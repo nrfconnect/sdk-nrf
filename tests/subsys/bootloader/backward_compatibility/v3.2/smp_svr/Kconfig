@@ -1,0 +1,14 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# Controller settings for the Bluetooth scenarios (extra-bt.conf). They apply where the
+# SoftDevice Controller is part of this image; on nRF54H20 it runs on the radio core and
+# these symbols do not exist here.
+
+configdefault BT_CTLR_DATA_LENGTH_MAX
+	default 251
+
+source "Kconfig.zephyr"
