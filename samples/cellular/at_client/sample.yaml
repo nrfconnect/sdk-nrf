@@ -37,12 +37,12 @@ tests:
   sample.cellular.at_client.legacy:
     sysbuild: true
     build_only: true
+    # nRF9251 is not listed: it has no nordic,nrf-clock node, so the legacy CLOCK_CONTROL_NRF
+    # driver cannot be enabled there.
     integration_platforms:
       - nrf9151dk/nrf9151/ns
-      - nrf9251dk/nrf9251/cpuapp
     platform_allow:
       - nrf9151dk/nrf9151/ns
-      - nrf9251dk/nrf9251/cpuapp
       - thingy91x/nrf9151/ns
     tags:
       - ci_build

@@ -1,0 +1,16 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# Controller settings. They apply where the SoftDevice Controller is part of this
+# image; on boards that run it in the ipc_radio image, these symbols do not exist here.
+
+configdefault BT_CTLR_SDC_ALLOW_PARALLEL_SCANNING_AND_INITIATING
+	default y
+
+configdefault BT_CTLR_FAL_SIZE
+	default 255
+
+source "Kconfig.zephyr"

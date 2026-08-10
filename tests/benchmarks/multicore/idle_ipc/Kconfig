@@ -4,5 +4,15 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
+configdefault LOG_PROCESS_THREAD_CUSTOM_PRIORITY
+	default y
+
+configdefault LOG_PROCESS_THREAD_PRIORITY
+	default -15
+
+choice IPC_SERVICE_LOG_LEVEL_CHOICE
+	default IPC_SERVICE_LOG_LEVEL_INF
+endchoice
+
 source "Kconfig.zephyr"
 rsource "Kconfig.common"

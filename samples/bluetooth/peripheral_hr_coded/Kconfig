@@ -1,0 +1,14 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# The controller options apply only where the controller is part of this image.
+configdefault BT_CTLR_PHY_CODED
+	default y
+
+configdefault BT_CTLR_ADV_EXT
+	default y
+
+source "Kconfig.zephyr"

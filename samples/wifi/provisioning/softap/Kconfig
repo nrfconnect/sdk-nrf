@@ -15,6 +15,14 @@ config SOFTAP_WIFI_PROVISION_SAMPLE_PSM_DISABLED_SECONDS
 	  mDNS post provisioning.
 	  Service Discovery has proven to be unstable in PSM.
 
+choice TFM_PROFILE_TYPE
+	default TFM_PROFILE_TYPE_SMALL
+endchoice
+
+choice TLS_CREDENTIALS_BACKEND
+	default TLS_CREDENTIALS_BACKEND_PROTECTED_STORAGE
+endchoice
+
 menu "Zephyr Kernel"
 source "Kconfig.zephyr"
 endmenu

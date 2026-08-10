@@ -200,7 +200,9 @@ tests:
       - CONFIG_GPIO=n
       - CONFIG_BOOT_BANNER=n
       - CONFIG_NCS_BOOT_BANNER=n
-      - CONFIG_LTO=y
+      # Ineffective here: LTO depends on !CODE_DATA_RELOCATION, which nRF54H20 defaults to y
+      # when PM or POWEROFF is enabled without MCUboot.
+      # - CONFIG_LTO=y
       - CONFIG_ISR_TABLES_LOCAL_DECLARATION=y
       - remote_CONFIG_PM_DEVICE=y
       - remote_CONFIG_PM_DEVICE_RUNTIME_ASYNC=n
@@ -212,7 +214,9 @@ tests:
       - remote_CONFIG_GPIO=n
       - remote_CONFIG_BOOT_BANNER=n
       - remote_CONFIG_NCS_BOOT_BANNER=n
-      - remote_CONFIG_LTO=y
+      # Ineffective here: LTO depends on !CODE_DATA_RELOCATION, which nRF54H20 cpurad defaults
+      # to y when PM or POWEROFF is enabled.
+      # - remote_CONFIG_LTO=y
       - remote_CONFIG_ISR_TABLES_LOCAL_DECLARATION=y
     harness: pytest
     harness_config:

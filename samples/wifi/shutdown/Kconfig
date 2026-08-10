@@ -4,6 +4,15 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
+choice DEBUG_COREDUMP_MEMORY_DUMP
+	default DEBUG_COREDUMP_MEMORY_DUMP_MIN
+endchoice
+
+# Debugging. STACK_SENTINEL depends on !MPU_STACK_GUARD, so it is not available on
+# SoCs that guard stacks with the MPU (nRF52840).
+configdefault STACK_SENTINEL
+	default y
+
 source "Kconfig.zephyr"
 
 choice SHUTDOWN_OPERATION_MODE
