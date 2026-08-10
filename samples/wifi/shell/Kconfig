@@ -30,6 +30,38 @@ config NET_PKT_BUF_RX_DATA_POOL_SIZE
 
 endif
 
+configdefault NET_IF_UNICAST_IPV6_ADDR_COUNT
+	default 4
+
+configdefault NET_IF_MCAST_IPV6_ADDR_COUNT
+	default 5
+
+configdefault L2_WIFI_CONNECTIVITY
+	default y
+
+configdefault NET_CONNECTION_MANAGER_MONITOR_STACK_SIZE
+	default 5000
+
+choice WIFI_NM_WPA_SUPPLICANT_LOG_LEVEL_CHOICE
+	default WIFI_NM_WPA_SUPPLICANT_LOG_LEVEL_INF
+endchoice
+
+configdefault FLASH_PAGE_LAYOUT
+	default y
+
+configdefault FLASH_MAP
+	default y
+
+choice SETTINGS_BACKEND
+	default SETTINGS_NVS
+endchoice
+
+configdefault ZVFS_POLL_MAX
+	default 12
+
+configdefault CACHE_MANAGEMENT
+	default y if NET_ZPERF && SPEED_OPTIMIZATIONS
+
 
 source "Kconfig.zephyr"
 

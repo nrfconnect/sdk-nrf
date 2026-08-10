@@ -25,7 +25,6 @@ tests:
   nrf.extended.drivers.uart.pm.int_driven:
     extra_configs:
       - CONFIG_UART_INTERRUPT_DRIVEN=y
-      - CONFIG_UART_0_INTERRUPT_DRIVEN=y
       - CONFIG_UART_ASYNC_API=n
       - CONFIG_UART_0_ENHANCED_POLL_OUT=n
 
@@ -33,5 +32,4 @@ tests:
     extra_configs:
       - CONFIG_UART_INTERRUPT_DRIVEN=n
       - CONFIG_UART_ASYNC_API=y
-      - CONFIG_UART_0_ASYNC=y
       - CONFIG_UART_0_ENHANCED_POLL_OUT=n

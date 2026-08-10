@@ -94,6 +94,8 @@ tests:
       - nrf54ls05dk/nrf54ls05b/cpuapp
 
   nrf.extended.drivers.spi.direct_xfer:
+    # SPI_NRFX_RAM_BUFFER_SIZE depends on !HAS_NORDIC_DMM; DMM SoCs never use a RAM buffer.
+    filter: not CONFIG_HAS_NORDIC_DMM
     platform_allow: *default_platform_allow
     extra_configs:
       - CONFIG_SPI_NRFX_RAM_BUFFER_SIZE=0
@@ -101,8 +103,11 @@ tests:
   nrf.extended.drivers.spi.direct_xfer.no_prealloc:
     platform_allow: *default_platform_allow
     extra_configs:
-      - CONFIG_SPI_NRFX_RAM_BUFFER_SIZE=0
       - CONFIG_PREALLOC_BUFFERS=n
+    extra_args:
+      # SPI_NRFX_RAM_BUFFER_SIZE depends on !HAS_NORDIC_DMM, which nRF9251 selects.
+      - platform:nrf54ls05dk:CONFIG_SPI_NRFX_RAM_BUFFER_SIZE=0
+      - platform:nrf54lc10dk:CONFIG_SPI_NRFX_RAM_BUFFER_SIZE=0
 
   nrf.extended.drivers.spi.spi_mode0.fast_spis:
     harness_config:

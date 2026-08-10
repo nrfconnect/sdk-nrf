@@ -78,6 +78,10 @@ tests:
       - coap_client_SHIELD="nrf7002eb_interposer_p1;nrf7002eb"
       - coap_client_SNIPPET="nrf70-wifi;wifi-credentials"
       - coap_client_EXTRA_CONF_FILE="wifi.conf;wifi-dtls.conf"
+      # TLS_CREDENTIALS_BACKEND_PROTECTED_STORAGE from wifi-dtls.conf is ineffective here: it
+      # depends on BUILD_WITH_TFM or SECURE_STORAGE, neither of which nRF54H20 enables, so the
+      # backend falls back to volatile storage.
+      - coap_client_CONFIG_TLS_CREDENTIALS_BACKEND_VOLATILE=y
   sample.net.coap_client.nrf54lm20_nrf7002eb2.wifi:
     sysbuild: true
     build_only: true

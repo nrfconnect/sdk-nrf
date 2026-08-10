@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
+configdefault PM
+	default y
+
 source "Kconfig.zephyr"
 
 config TEST_FIXED_OPERATION_SIZE
