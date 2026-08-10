@@ -4,6 +4,19 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
+# The controller options apply only where the controller is part of this image.
+configdefault BT_CTLR_DATA_LENGTH_MAX
+	default 251
+
+configdefault BT_CTLR_PHY_2M
+	default y
+
+configdefault BT_CTLR_PHY_CODED
+	default y
+
+configdefault BT_CTLR_SDC_MAX_CONN_EVENT_LEN_DEFAULT
+	default 4000000
+
 source "Kconfig.zephyr"
 
 menu "Nordic BLE throughput sample"

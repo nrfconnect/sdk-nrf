@@ -6,4 +6,8 @@
 
 source "${ZEPHYR_NRF_MODULE_DIR}/samples/wifi/Kconfig.sysbuild.nrf70"
 
+choice WIFI_NRF70_OPER_MODES
+	default WIFI_NRF70_OFFLOADED_RAW_TX
+endchoice
+
 source "share/sysbuild/Kconfig"

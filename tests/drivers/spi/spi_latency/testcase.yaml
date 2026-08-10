@@ -77,7 +77,9 @@ tests:
     extra_args:
       - DTC_OVERLAY_FILE="boards/nrf54h20dk_nrf54h20_cpuapp_fast.overlay"
       - CONFIG_TEST_MEASUREMENT_REPEATS=200
-      - CONFIG_SPI_NRFX_RAM_BUFFER_SIZE=512
+      # Ineffective here: SPI_NRFX_RAM_BUFFER_SIZE depends on !HAS_NORDIC_DMM, which nRF54H20
+      # selects.
+      # - CONFIG_SPI_NRFX_RAM_BUFFER_SIZE=512
 
   drivers.spim_latency_16Mbps_fast_loopback:
     platform_allow:
@@ -93,4 +95,5 @@ tests:
     extra_args:
       - FILE_SUFFIX=fast
       - CONFIG_TEST_MEASUREMENT_REPEATS=200
-      - CONFIG_SPI_NRFX_RAM_BUFFER_SIZE=512
+      # SPI_NRFX_RAM_BUFFER_SIZE depends on !HAS_NORDIC_DMM, which nRF9251 cpuapp selects.
+      - platform:nrf9251dk/nrf9251/cpuflpr/xip:CONFIG_SPI_NRFX_RAM_BUFFER_SIZE=512

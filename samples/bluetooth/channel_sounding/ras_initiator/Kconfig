@@ -40,4 +40,20 @@ endchoice
 
 endmenu
 
+# Controller settings. They apply where the SoftDevice Controller is part of this
+# image; on boards that run it in the ipc_radio image, these symbols do not exist here.
+
+configdefault BT_CTLR_DATA_LENGTH_MAX
+	default 251
+
+configdefault BT_CTLR_SDC_CS_MAX_ANTENNA_PATHS
+	default 1
+
+configdefault BT_CTLR_SDC_CS_NUM_ANTENNAS
+	default 1
+
+choice BT_CTLR_SDC_CS_ROLE
+	default BT_CTLR_SDC_CS_ROLE_INITIATOR_ONLY
+endchoice
+
 source "Kconfig.zephyr"

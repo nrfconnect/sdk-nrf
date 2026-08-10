@@ -1,0 +1,22 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# Controller settings. They apply where the SoftDevice Controller is part of this
+# image; on boards that run it in the ipc_radio image, these symbols do not exist here.
+
+configdefault BT_CTLR_SDC_CENTRAL_ACL_EVENT_SPACING_DEFAULT
+	default 10000
+
+configdefault BT_CTLR_SDC_MAX_CONN_EVENT_LEN_DEFAULT
+	default 2500
+
+configdefault BT_CTLR_SDC_BIG_RESERVED_TIME_US
+	default 5000
+
+configdefault BT_CTLR_SDC_CIG_RESERVED_TIME_US
+	default 5000
+
+source "Kconfig.zephyr"
