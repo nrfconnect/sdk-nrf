@@ -3,4 +3,10 @@ config TEST_USB_AND_SYSTEMOFF
 
 source "$(ZEPHYR_BASE)/samples/subsys/usb/common/Kconfig.sample_usbd"
 
+configdefault PM
+	default y
+
+configdefault SOC_NRF54H20_CPURAD_ENABLE
+	default y
+
 source "Kconfig.zephyr"

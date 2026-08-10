@@ -1,0 +1,12 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# Software stack sentinel. Boards with MPU stack guards, such as the nRF52840 DK, use those
+# instead, and there STACK_SENTINEL is not available.
+configdefault STACK_SENTINEL
+	default y
+
+source "Kconfig.zephyr"

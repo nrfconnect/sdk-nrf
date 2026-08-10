@@ -242,6 +242,9 @@ endif
 module = WIFI_NRF_CLOUD
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 
+configdefault MEMFAULT_RAM_BACKED_COREDUMP_SIZE
+	default 2048 if BOARD_NRF7002DK_NRF5340_CPUAPP_NS
+
 menu "Zephyr Kernel"
 source "Kconfig.zephyr"
 endmenu

@@ -163,6 +163,22 @@ configdefault TFM_LOG_LEVEL_SILENCE
 
 endif # BUILD_WITH_TFM
 
+# Board tuning of IPSO objects is done through defaults, so that overlays disabling
+# APP_PUSH_BUTTON or APP_LIGHT_CONTROL do not leave ineffective assignments behind.
+if BOARD_NRF9151DK_NRF9151_NS
+
+configdefault LWM2M_IPSO_PUSH_BUTTON_INSTANCE_COUNT
+	default 4
+
+configdefault LWM2M_IPSO_LIGHT_CONTROL_INSTANCE_COUNT
+	default 4
+
+choice LWM2M_IPSO_PUSH_BUTTON_VERSION
+	default LWM2M_IPSO_PUSH_BUTTON_VERSION_1_1
+endchoice
+
+endif # BOARD_NRF9151DK_NRF9151_NS
+
 menu "Zephyr Kernel"
 source "Kconfig.zephyr"
 endmenu # Zephyr Kernel

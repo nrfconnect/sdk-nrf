@@ -14,4 +14,10 @@ config SAMPLE_DECT_RPC_CLIENT_IPERF3
 
 endmenu
 
+configdefault DECT_NR_RPC_CLIENT_IFACE_NAME
+	default "dect0"
+
+configdefault DECT_NR_RPC_CLIENT_SHELL
+	default y
+
 source "Kconfig.zephyr"

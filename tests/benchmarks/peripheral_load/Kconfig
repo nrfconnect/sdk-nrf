@@ -1,3 +1,6 @@
 source "$(ZEPHYR_BASE)/samples/subsys/usb/common/Kconfig.sample_usbd"
 
+configdefault BT_DEVICE_NAME
+	default "Test beacon"
+
 source "Kconfig.zephyr"

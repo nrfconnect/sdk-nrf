@@ -72,7 +72,9 @@ tests:
     extra_args:
       - thread_coex_SHIELD=nrf7002eb
       - ipc_radio_SHIELD=nrf7002eb_coex
-      - CONFIG_MPSL_CX=y
+      # Ineffective here: unsatisfied dependency MPSL_CX_ANY_SUPPORT, because the coex shield is
+      # applied only to the ipc_radio image, so MPSL_CX stays n in the application.
+      # - CONFIG_MPSL_CX=y
       - ipc_radio_CONFIG_MPSL_CX=y
       - CONFIG_COEX_SEP_ANTENNAS=y
       - EXTRA_CONF_FILE="overlay-wifi-udp-client-thread-udp-client.conf"

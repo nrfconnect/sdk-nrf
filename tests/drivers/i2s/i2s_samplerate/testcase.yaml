@@ -639,6 +639,8 @@ tests:
       - nrf5340dk/nrf5340/cpuapp
   # PCLK is 16M instead of 32M -> different divider and expected values
   drivers.i2s.samplerate.nrf54h.pclk16.rc.legacy:
+    # CLOCK_CONTROL_NRF needs a nordic,nrf-clock node, which nRF54H20 does not have.
+    filter: CONFIG_DT_HAS_NORDIC_NRF_CLOCK_ENABLED
     harness_config:
       fixture: i2s_loopback
     extra_args:
@@ -673,6 +675,8 @@ tests:
   # ACLK allows to obtain more accurate actual samplerate
   # ACLK instead of PCLK results in different divider and expected
   drivers.i2s.samplerate.nrf54h.aclk.implicit_hfxo.legacy:
+    # CLOCK_CONTROL_NRF needs a nordic,nrf-clock node, which nRF54H20 does not have.
+    filter: CONFIG_DT_HAS_NORDIC_NRF_CLOCK_ENABLED
     harness_config:
       fixture: i2s_loopback
     extra_args:

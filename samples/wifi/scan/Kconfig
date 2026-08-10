@@ -4,6 +4,11 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
+# Debugging. STACK_SENTINEL depends on !MPU_STACK_GUARD, so it is not available on
+# SoCs that guard stacks with the MPU (nRF52840).
+configdefault STACK_SENTINEL
+	default y
+
 source "Kconfig.zephyr"
 
 menu "Nordic Scan sample"
