@@ -6,6 +6,8 @@
 
 #include "../../hpf-gpio-app.overlay"
 
+/delete-node/ &ipc0;
+
 / {
 	reserved-memory {
 		ranges;
@@ -36,7 +38,6 @@
 			compatible = "zephyr,ipc-icmsg";
 			/delete-property/ tx-blocks;
 			/delete-property/ rx-blocks;
-			dcache-alignment = <32>;
 			tx-region = <&sram_tx>;
 			rx-region = <&sram_rx>;
 			mboxes = <&cpuapp_vevif_rx 20>, <&cpuapp_vevif_tx 16>;
