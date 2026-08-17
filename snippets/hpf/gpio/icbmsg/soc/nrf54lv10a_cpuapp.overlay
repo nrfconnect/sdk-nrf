@@ -6,11 +6,13 @@
 
 #include "../../hpf-gpio-app.overlay"
 
+/delete-node/ &ipc0;
+
 / {
 	reserved-memory {
+		ranges;
 		#address-cells = <1>;
 		#size-cells = <1>;
-		ranges;
 
 		sram_rx: memory@2002ac00 {
 			reg = <0x2002ac00 0x0800>;
@@ -25,16 +27,15 @@
 		cpuflpr_code_data_sram: memory@2002bc00 {
 			compatible = "mmio-sram";
 			reg = <0x2002bc00 DT_SIZE_K(16)>;
+			ranges = <0x0 0x2002bc00 DT_SIZE_K(16)>;
 			#address-cells = <1>;
 			#size-cells = <1>;
-			ranges = <0x0 0x2002bc00 DT_SIZE_K(16)>;
 		};
 	};
 
 	ipc {
 		ipc0: ipc0 {
 			compatible = "zephyr,ipc-icbmsg";
-			dcache-alignment = <32>;
 			tx-region = <&sram_tx>;
 			rx-region = <&sram_rx>;
 			tx-blocks = <16>;
@@ -49,10 +50,10 @@
 &rram_controller {
 	cpuflpr_rram: rram@f9000 {
 		compatible = "soc-nv-flash";
-		erase-block-size = <4096>;
-		write-block-size = <16>;
 		reg = <0xf9000 DT_SIZE_K(16)>;
 		ranges = <0x0 0xf9000 DT_SIZE_K(16)>;
+		erase-block-size = <4096>;
+		write-block-size = <16>;
 		#address-cells = <1>;
 		#size-cells = <1>;
 	};
@@ -80,7 +81,7 @@
 };
 
 &hpf_gpio {
-	status = "okay";
 	ngpios = <25>;
 	port = <1>;
+	status = "okay";
 };
