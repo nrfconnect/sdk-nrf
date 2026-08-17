@@ -35,11 +35,20 @@
 	mbox-names = "tx", "rx";
 	tx-region = <&cpuflpr_cpuapp_ipc_shm>;
 	rx-region = <&cpuapp_cpuflpr_ipc_shm>;
+	status = "okay";
+};
+
+&cpuflpr_vevif {
+	status = "okay";
+};
+
+&cpuapp_bellboard {
+	status = "okay";
 };
 
 &grtc {
-	status = "okay";
 	owned-channels = <6>;
+	status = "okay";
 };
 
 &dma_fast_region {
@@ -47,13 +56,13 @@
 };
 
 &uart120 {
-	status = "okay";
 	/* This will not work on this core. Use runtime configure to set baudrate. */
 	current-speed = <115200>;
 	pinctrl-0 = <&uart120_default>;
 	pinctrl-1 = <&uart120_sleep>;
 	pinctrl-names = "default", "sleep";
 	memory-regions = <&dma_fast_region>;
+	status = "okay";
 };
 
 /* HFXO and FLL16M are requested through LRCCONF010, which is not mapped
