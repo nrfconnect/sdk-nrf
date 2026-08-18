@@ -5,17 +5,9 @@
  */
 
 ipc0: &cpuapp_cpuppr_ipc {
+	compatible = "zephyr,ipc-icmsg";
+	unbound = "enable";
 	status = "okay";
-};
-
-&cpuppr_vevif {
-	status = "okay";
-};
-
-&cpuapp_bellboard {
-	status = "okay";
-};
-
-&uart135 {
-	/delete-property/ hw-flow-control;
+	/delete-property/ tx-blocks;
+	/delete-property/ rx-blocks;
 };
