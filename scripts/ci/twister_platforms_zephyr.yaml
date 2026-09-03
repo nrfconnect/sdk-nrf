@@ -19,6 +19,7 @@ COMMIT: &commit
   - nrf54l15dk/nrf54l15/cpuapp
   - nrf54l15dk/nrf54l15/cpuflpr
   - nrf54lm20dk/nrf54lm20b/cpuapp
+  - nrf54lm20dk/nrf54lm20b/cpuapp/ite
 
 # Additional platforms tested on NIGHTLY and WEEKLY runs
 NIGHTLY:
