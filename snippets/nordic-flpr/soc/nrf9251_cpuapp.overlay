@@ -4,6 +4,18 @@
  */
 
 &uart120 {
-	status = "reserved";
 	interrupt-parent = <&cpuflpr_clic>;
+	status = "reserved";
+};
+
+&cpuapp_cpuflpr_ipc {
+	status = "okay";
+};
+
+&cpuflpr_vevif {
+	status = "okay";
+};
+
+&cpuapp_bellboard {
+	status = "okay";
 };
