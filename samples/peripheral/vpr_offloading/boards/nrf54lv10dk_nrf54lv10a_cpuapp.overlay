@@ -4,11 +4,6 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
-/* The nordic-flpr snippet splits the 192k RAM into 123k for the application core,
- * 4k for the default IPC buffers (2k per direction), 64k for the FLPR code and data,
- * and 1k for the FLPR hibernation space.
- */
-
 / {
 	aliases {
 		remote-temp-monitor-ipc = &ipc0;
@@ -35,10 +30,10 @@
 };
 
 app_spi: &spi21 {
-	status = "okay";
 	pinctrl-0 = <&spi21_default_alt>;
 	pinctrl-1 = <&spi21_sleep_alt>;
 	pinctrl-names = "default", "sleep";
 	overrun-character = <0x00>;
 	cs-gpios = <&gpio1 22 GPIO_ACTIVE_LOW>;
+	status = "okay";
 };
