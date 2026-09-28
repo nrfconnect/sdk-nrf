@@ -13,6 +13,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/sys_heap.h>
 #include <zephyr/shell/shell.h>
+#include <zephyr/shell/shell_string_conv.h>
 #include <common/fw_if/nrf71_wifi_ctrl.h>
 #include <common/util.h>
 #include <common/mem_mgmt.h>
@@ -1314,6 +1315,67 @@ static const struct dbg_category phy_cats[] = {
 	{ "dc_rssi_snr", PHY_DC_RSSI_SNR_STATS, dump_phy_stats },
 };
 
+struct dbg_type {
+	const char *name;
+	const char *type_name;
+	enum rpu_stats_type stats_type;
+	const struct dbg_category *cats;
+	size_t num_cats;
+};
+
+static const struct dbg_type dbg_types[] = {
+	{ "umac", "UMAC", RPU_STATS_TYPE_UMAC, umac_cats, ARRAY_SIZE(umac_cats) },
+	{ "lmac", "LMAC", RPU_STATS_TYPE_LMAC, lmac_cats, ARRAY_SIZE(lmac_cats) },
+	{ "phy", "PHY", RPU_STATS_TYPE_PHY, phy_cats, ARRAY_SIZE(phy_cats) },
+};
+
+/*
+ * Looks up a umac, lmac or phy type and, if cat_name is given, one of its
+ * categories. Prints the error and returns NULL if either is invalid.
+ */
+static const struct dbg_type *dbg_lookup(const struct shell *sh, const char *type,
+					 const char *cat_name, const struct dbg_category **cat)
+{
+	const struct dbg_type *t = NULL;
+
+	*cat = NULL;
+
+	if (!strcmp(type, "all")) {
+		shell_fprintf(sh, SHELL_ERROR, "A category needs type umac, lmac or phy\n");
+		return NULL;
+	}
+
+	for (size_t i = 0; i < ARRAY_SIZE(dbg_types); i++) {
+		if (!strcmp(type, dbg_types[i].name)) {
+			t = &dbg_types[i];
+			break;
+		}
+	}
+
+	if (!t) {
+		shell_fprintf(sh, SHELL_ERROR, "Invalid type %s (umac|lmac|phy|all)\n", type);
+		return NULL;
+	}
+
+	if (!cat_name) {
+		return t;
+	}
+
+	for (size_t i = 0; i < t->num_cats; i++) {
+		if (!strcmp(cat_name, t->cats[i].name)) {
+			*cat = &t->cats[i];
+			return t;
+		}
+	}
+
+	shell_fprintf(sh, SHELL_ERROR, "Invalid %s category %s. Valid:", type, cat_name);
+	for (size_t i = 0; i < t->num_cats; i++) {
+		shell_fprintf(sh, SHELL_ERROR, " %s", t->cats[i].name);
+	}
+	shell_fprintf(sh, SHELL_ERROR, "\n");
+	return NULL;
+}
+
 static int debug_stats_get_one(const struct shell *sh, enum rpu_stats_type stats_type,
 			       const char *type_name, const struct dbg_category *cat)
 {
@@ -1329,7 +1391,7 @@ static int debug_stats_get_one(const struct shell *sh, enum rpu_stats_type stats
 	}
 
 	memset(&stats, 0, sizeof(stats));
-	status = nrf_wifi_sys_fmac_debug_stats_get(dbg_ctx->rpu_ctx, stats_type, cat->bit,
+	status = nrf_wifi_sys_fmac_debug_stats_get(dbg_ctx->rpu_ctx, stats_type, cat->bit, 0, 0,
 						   &stats);
 	k_mutex_unlock(&dbg_ctx->rpu_lock);
 
@@ -1354,70 +1416,425 @@ static int debug_stats_get_one(const struct shell *sh, enum rpu_stats_type stats
 	return 0;
 }
 
-static int debug_stats_get_type(const struct shell *sh, enum rpu_stats_type stats_type,
-				const char *type_name, const struct dbg_category *cats,
-				size_t num_cats, const char *cat_name)
+static int debug_stats_get_type(const struct shell *sh, const struct dbg_type *t)
 {
 	int ret = 0;
 
-	for (size_t i = 0; i < num_cats; i++) {
-		if (cat_name && strcmp(cat_name, cats[i].name)) {
-			continue;
-		}
-		if (debug_stats_get_one(sh, stats_type, type_name, &cats[i])) {
+	for (size_t i = 0; i < t->num_cats; i++) {
+		if (debug_stats_get_one(sh, t->stats_type, t->type_name, &t->cats[i])) {
 			ret = -ENOEXEC;
 		}
-		if (cat_name) {
-			return ret;
-		}
-	}
-
-	if (cat_name) {
-		shell_fprintf(sh, SHELL_ERROR, "Invalid %s category %s. Valid:", type_name,
-			      cat_name);
-		for (size_t i = 0; i < num_cats; i++) {
-			shell_fprintf(sh, SHELL_ERROR, " %s", cats[i].name);
-		}
-		shell_fprintf(sh, SHELL_ERROR, "\n");
-		return -ENOEXEC;
 	}
 
 	return ret;
+}
+
+static bool dbg_periodic_busy(const struct shell *sh, const struct dbg_type *t);
+
+static int debug_stats_run(const struct shell *sh, const char *type, const char *cat_name)
+{
+	const struct dbg_category *cat;
+	const struct dbg_type *t;
+	int ret = 0;
+
+	if (!strcmp(type, "all") && !cat_name) {
+		if (dbg_periodic_busy(sh, NULL)) {
+			return -ENOEXEC;
+		}
+
+		for (size_t i = 0; i < ARRAY_SIZE(dbg_types); i++) {
+			ret |= debug_stats_get_type(sh, &dbg_types[i]);
+		}
+		return ret ? -ENOEXEC : 0;
+	}
+
+	t = dbg_lookup(sh, type, cat_name, &cat);
+	if (!t) {
+		return -ENOEXEC;
+	}
+
+	/*
+	 * A one-shot request of the session's type would end the session in the
+	 * RPU, and its reply could not be told apart from a periodic report.
+	 */
+	if (dbg_periodic_busy(sh, t)) {
+		return -ENOEXEC;
+	}
+
+	if (cat) {
+		return debug_stats_get_one(sh, t->stats_type, t->type_name, cat);
+	}
+
+	return debug_stats_get_type(sh, t);
+}
+
+enum dbg_periodic_state {
+	DBG_PERIODIC_IDLE,
+	DBG_PERIODIC_ACTIVE,
+	/* The stop command could not be sent, "debug_stats stop" retries it */
+	DBG_PERIODIC_CANCEL_PENDING,
+};
+
+/*
+ * The session fields are only written by the shell thread, with dbg_periodic_lock
+ * held, while the state is DBG_PERIODIC_IDLE and the work item is idle.
+ */
+static struct {
+	const struct shell *sh;
+	enum rpu_stats_type stats_type;
+	const char *type_name;
+	const struct dbg_category *cat;
+	unsigned int count;
+	/* Only accessed by the work item while a session is in progress */
+	unsigned int printed;
+	/* Reports sent by the RPU, including dropped ones */
+	atomic_t reported;
+	atomic_t dropped;
+	atomic_t state;
+} periodic;
+
+/* Serializes the debug_stats commands, which start, stop and query sessions */
+static K_MUTEX_DEFINE(dbg_periodic_lock);
+
+/*
+ * Reports are queued by the driver's event context and printed from the system
+ * workqueue
+ */
+K_MSGQ_DEFINE_STATIC(dbg_periodic_q, sizeof(struct nrf_wifi_rpu_debug_stats), 2, 4);
+static void dbg_periodic_work_fn(struct k_work *work);
+static K_WORK_DEFINE(dbg_periodic_work, dbg_periodic_work_fn);
+
+static void dbg_periodic_print(const struct nrf_wifi_rpu_debug_stats *stats)
+{
+	unsigned int category;
+
+	memcpy(&category, stats, sizeof(category));
+	if (category != periodic.cat->bit) {
+		shell_fprintf(periodic.sh, SHELL_WARNING,
+			      "Periodic %s debug stats: unexpected category 0x%x ignored\n",
+			      periodic.type_name, category);
+		return;
+	}
+
+	periodic.printed++;
+	shell_fprintf(periodic.sh, SHELL_INFO,
+		      "Periodic %s debug stats %s (category=0x%x) #%u:\n",
+		      periodic.type_name, periodic.cat->name, category, periodic.printed);
+	periodic.cat->dump(periodic.sh, (const uint8_t *)stats + sizeof(category));
+}
+
+static void dbg_periodic_print_summary(const struct shell *sh, const char *what)
+{
+	unsigned int dropped = atomic_get(&periodic.dropped);
+
+	shell_fprintf(sh, SHELL_INFO, "Periodic %s debug stats %s %s after %u reports",
+		      periodic.type_name, periodic.cat->name, what, periodic.printed);
+	if (dropped) {
+		shell_fprintf(sh, SHELL_INFO, " (%u dropped)", dropped);
+	}
+	shell_fprintf(sh, SHELL_INFO, "\n");
+}
+
+static void dbg_periodic_work_fn(struct k_work *work)
+{
+	static struct nrf_wifi_rpu_debug_stats stats;
+	/* Read first: dbg_periodic_cb queues a report before counting it */
+	bool done = (unsigned int)atomic_get(&periodic.reported) >= periodic.count;
+
+	ARG_UNUSED(work);
+
+	while (!k_msgq_get(&dbg_periodic_q, &stats, K_NO_WAIT)) {
+		if (atomic_get(&periodic.state) == DBG_PERIODIC_ACTIVE) {
+			dbg_periodic_print(&stats);
+		}
+	}
+
+	/* The RPU stops by itself after count reports, so no cancel is needed */
+	if (done && atomic_cas(&periodic.state, DBG_PERIODIC_ACTIVE, DBG_PERIODIC_IDLE)) {
+		dbg_periodic_print_summary(periodic.sh, "completed");
+	}
+}
+
+static void dbg_periodic_cb(void *priv, enum rpu_stats_type stats_type,
+			    const struct nrf_wifi_rpu_debug_stats *stats)
+{
+	ARG_UNUSED(priv);
+
+	/* Stop replies and reports still in flight after a stop are dropped here */
+	if (atomic_get(&periodic.state) != DBG_PERIODIC_ACTIVE ||
+	    stats_type != periodic.stats_type) {
+		return;
+	}
+
+	if (k_msgq_put(&dbg_periodic_q, stats, K_NO_WAIT)) {
+		atomic_inc(&periodic.dropped);
+	}
+	atomic_inc(&periodic.reported);
+	k_work_submit(&dbg_periodic_work);
+}
+
+/*
+ * Returns true if a session blocks a request of type t, or of any type if t is
+ * NULL. A session only blocks its own type, as the RPU handles UMAC, LMAC and
+ * PHY stats independently.
+ */
+static bool dbg_periodic_busy(const struct shell *sh, const struct dbg_type *t)
+{
+	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx;
+	struct k_work_sync sync;
+	bool lost;
+
+	if (atomic_get(&periodic.state) == DBG_PERIODIC_IDLE) {
+		return false;
+	}
+
+	/* An RPU removal or recovery replaces the device context, ending the session */
+	k_mutex_lock(&dbg_ctx->rpu_lock, K_FOREVER);
+	fmac_dev_ctx = dbg_ctx->rpu_ctx;
+	lost = !fmac_dev_ctx || fmac_dev_ctx->debug_stats_periodic_cb != dbg_periodic_cb;
+	k_mutex_unlock(&dbg_ctx->rpu_lock);
+
+	if (lost) {
+		atomic_set(&periodic.state, DBG_PERIODIC_IDLE);
+		k_work_cancel_sync(&dbg_periodic_work, &sync);
+		k_msgq_purge(&dbg_periodic_q);
+		shell_fprintf(sh, SHELL_WARNING,
+			      "Periodic debug stats ended, the RPU was reinitialized\n");
+		return false;
+	}
+
+	if (t && t->stats_type != periodic.stats_type) {
+		return false;
+	}
+
+	switch (atomic_get(&periodic.state)) {
+	case DBG_PERIODIC_ACTIVE:
+		shell_fprintf(sh, SHELL_ERROR,
+			      "Periodic %s debug stats running, use \"debug_stats stop\"\n",
+			      periodic.type_name);
+		return true;
+	case DBG_PERIODIC_CANCEL_PENDING:
+		shell_fprintf(sh, SHELL_ERROR,
+			      "Periodic %s debug stats not stopped in RPU, retry \"debug_stats stop\"\n",
+			      periodic.type_name);
+		return true;
+	default:
+		return false;
+	}
+}
+
+/* Caller holds rpu_lock */
+static enum nrf_wifi_status dbg_periodic_cancel(void)
+{
+	if (!dbg_ctx->rpu_ctx) {
+		/* RPU is gone, so there are no reports left to cancel */
+		return NRF_WIFI_STATUS_SUCCESS;
+	}
+
+	/*
+	 * The reply and any reports still in flight reach dbg_periodic_cb, which
+	 * drops them as the session is no longer active. A later one-shot request
+	 * of the same type can still take one of them as its reply, as the event
+	 * does not say whether it answers a request. This is a FW limitation.
+	 */
+	return nrf_wifi_sys_fmac_debug_stats_periodic_stop(dbg_ctx->rpu_ctx, periodic.stats_type,
+							   periodic.cat->bit);
+}
+
+/* Parses a periodic_stats_enable or periodic_stats_interval value */
+static int dbg_parse_uint(const struct shell *sh, const char *what, const char *str,
+			  unsigned int *val)
+{
+	unsigned long v;
+	int err = 0;
+
+	v = shell_strtoul(str, 10, &err);
+	if (err || v == 0) {
+		shell_fprintf(sh, SHELL_ERROR, "Invalid %s %s, must be at least 1\n", what, str);
+		return -ENOEXEC;
+	}
+
+	*val = v;
+	return 0;
+}
+
+static int dbg_periodic_start(const struct shell *sh, const char *type, const char *cat_name,
+			      const char *count_str, const char *interval)
+{
+	unsigned int count;
+	unsigned int interval_s;
+	enum nrf_wifi_status cancel_status = NRF_WIFI_STATUS_SUCCESS;
+	enum nrf_wifi_status status;
+	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx;
+	struct k_work_sync sync;
+	enum rpu_stats_type stats_type;
+	const char *type_name;
+	const struct dbg_category *cat;
+	const struct dbg_type *t;
+
+	if (dbg_parse_uint(sh, "count", count_str, &count) ||
+	    dbg_parse_uint(sh, "interval_s", interval, &interval_s)) {
+		return -ENOEXEC;
+	}
+
+	t = dbg_lookup(sh, type, cat_name, &cat);
+	if (!t) {
+		return -ENOEXEC;
+	}
+	stats_type = t->stats_type;
+	type_name = t->type_name;
+
+	/* One session at a time, as the session state is shared */
+	if (dbg_periodic_busy(sh, NULL)) {
+		return -ENOEXEC;
+	}
+
+	/* A completed session's work item may still be printing its summary */
+	k_work_flush(&dbg_periodic_work, &sync);
+
+	k_mutex_lock(&dbg_ctx->rpu_lock, K_FOREVER);
+	fmac_dev_ctx = dbg_ctx->rpu_ctx;
+	if (!fmac_dev_ctx) {
+		k_mutex_unlock(&dbg_ctx->rpu_lock);
+		shell_fprintf(sh, SHELL_ERROR, "RPU context not initialized\n");
+		return -ENOEXEC;
+	}
+
+	k_msgq_purge(&dbg_periodic_q);
+	periodic.sh = sh;
+	periodic.stats_type = stats_type;
+	periodic.type_name = type_name;
+	periodic.cat = cat;
+	periodic.count = count;
+	periodic.printed = 0;
+	atomic_set(&periodic.reported, 0);
+	atomic_set(&periodic.dropped, 0);
+	status = nrf_wifi_sys_fmac_debug_stats_cb_register(fmac_dev_ctx, dbg_periodic_cb,
+							    &periodic);
+	if (status != NRF_WIFI_STATUS_SUCCESS) {
+		k_mutex_unlock(&dbg_ctx->rpu_lock);
+		shell_fprintf(sh, SHELL_ERROR,
+			      "Failed to register periodic debug stats callback\n");
+		return -ENOEXEC;
+	}
+	atomic_set(&periodic.state, DBG_PERIODIC_ACTIVE);
+
+	/* Printed first, as reports can reach dbg_periodic_cb as soon as the command is sent */
+	shell_fprintf(sh, SHELL_INFO,
+		      "Periodic %s debug stats %s %u times every %u s starting, "
+		      "\"debug_stats stop\" to end early\n",
+		      type_name, cat->name, count, interval_s);
+
+	status = nrf_wifi_sys_fmac_debug_stats_get(fmac_dev_ctx, stats_type, cat->bit,
+						   count, interval_s, NULL);
+	if (status != NRF_WIFI_STATUS_SUCCESS) {
+		/* The command may have reached the RPU before the failure */
+		atomic_set(&periodic.state, DBG_PERIODIC_CANCEL_PENDING);
+		cancel_status = dbg_periodic_cancel();
+		if (cancel_status == NRF_WIFI_STATUS_SUCCESS) {
+			nrf_wifi_sys_fmac_debug_stats_cb_unregister(fmac_dev_ctx);
+		}
+	}
+	k_mutex_unlock(&dbg_ctx->rpu_lock);
+
+	if (status != NRF_WIFI_STATUS_SUCCESS) {
+		k_work_cancel_sync(&dbg_periodic_work, &sync);
+		shell_fprintf(sh, SHELL_ERROR, "Failed to start periodic %s %s debug stats\n",
+			      type_name, cat->name);
+		if (cancel_status != NRF_WIFI_STATUS_SUCCESS) {
+			shell_fprintf(sh, SHELL_ERROR,
+				      "Failed to cancel them in RPU, use \"debug_stats stop\"\n");
+			return -ENOEXEC;
+		}
+		k_msgq_purge(&dbg_periodic_q);
+		atomic_set(&periodic.state, DBG_PERIODIC_IDLE);
+		return -ENOEXEC;
+	}
+
+	return 0;
+}
+
+static int dbg_periodic_stop(const struct shell *sh)
+{
+	struct k_work_sync sync;
+	enum nrf_wifi_status status;
+
+	if (!atomic_cas(&periodic.state, DBG_PERIODIC_ACTIVE, DBG_PERIODIC_CANCEL_PENDING) &&
+	    atomic_get(&periodic.state) != DBG_PERIODIC_CANCEL_PENDING) {
+		shell_fprintf(sh, SHELL_INFO, "No periodic debug stats running\n");
+		return 0;
+	}
+
+	/* Reports arriving from now on are dropped, not printed */
+	k_work_cancel_sync(&dbg_periodic_work, &sync);
+
+	k_mutex_lock(&dbg_ctx->rpu_lock, K_FOREVER);
+	status = dbg_periodic_cancel();
+	k_mutex_unlock(&dbg_ctx->rpu_lock);
+
+	if (status != NRF_WIFI_STATUS_SUCCESS) {
+		shell_fprintf(sh, SHELL_ERROR,
+			      "Failed to stop periodic debug stats in RPU, retry \"debug_stats stop\"\n");
+		return -ENOEXEC;
+	}
+
+	k_msgq_purge(&dbg_periodic_q);
+	dbg_periodic_print_summary(sh, "stopped");
+	atomic_set(&periodic.state, DBG_PERIODIC_IDLE);
+	return 0;
+}
+
+static int debug_stats_cmd(const struct shell *sh, size_t argc, const char *argv[])
+{
+	const char *type = (argc > 1) ? argv[1] : "all";
+
+	if (!strcmp(type, "stop")) {
+		if (argc != 2) {
+			shell_fprintf(sh, SHELL_ERROR, "Usage: debug_stats stop\n");
+			return -ENOEXEC;
+		}
+		return dbg_periodic_stop(sh);
+	}
+
+	/* debug_stats <umac|lmac|phy> <category> <count> <interval_s> */
+	if (argc == 4) {
+		shell_fprintf(sh, SHELL_ERROR,
+			      "Periodic stats need an interval: debug_stats %s %s %s <interval_s>\n",
+			      type, argv[2], argv[3]);
+		return -ENOEXEC;
+	}
+
+	if (argc == 5) {
+		return dbg_periodic_start(sh, type, argv[2], argv[3], argv[4]);
+	}
+
+	if (argc == 3) {
+		int err = 0;
+
+		shell_strtoul(argv[2], 10, &err);
+		if (!err) {
+			shell_fprintf(sh, SHELL_ERROR,
+				      "Periodic stats need a category: debug_stats %s <category> %s\n",
+				      type, argv[2]);
+			return -ENOEXEC;
+		}
+	}
+
+	return debug_stats_run(sh, type, (argc > 2) ? argv[2] : NULL);
 }
 
 static int nrf_wifi_dbg_debug_stats(const struct shell *sh,
 				     size_t argc,
 				     const char *argv[])
 {
-	const char *type = (argc > 1) ? argv[1] : "all";
-	const char *cat_name = (argc > 2) ? argv[2] : NULL;
-	bool all = !strcmp(type, "all");
-	int ret = 0;
+	int ret;
 
-	if (all && cat_name) {
-		shell_fprintf(sh, SHELL_ERROR, "A category needs type umac, lmac or phy\n");
-		return -ENOEXEC;
-	}
+	/* The work item never takes this lock, so start and stop can wait for it */
+	k_mutex_lock(&dbg_periodic_lock, K_FOREVER);
+	ret = debug_stats_cmd(sh, argc, argv);
+	k_mutex_unlock(&dbg_periodic_lock);
 
-	if (!all && strcmp(type, "umac") && strcmp(type, "lmac") && strcmp(type, "phy")) {
-		shell_fprintf(sh, SHELL_ERROR, "Invalid type %s (umac|lmac|phy|all)\n", type);
-		return -ENOEXEC;
-	}
-
-	if (all || !strcmp(type, "umac")) {
-		ret |= debug_stats_get_type(sh, RPU_STATS_TYPE_UMAC, "UMAC", umac_cats,
-					    ARRAY_SIZE(umac_cats), cat_name);
-	}
-	if (all || !strcmp(type, "lmac")) {
-		ret |= debug_stats_get_type(sh, RPU_STATS_TYPE_LMAC, "LMAC", lmac_cats,
-					    ARRAY_SIZE(lmac_cats), cat_name);
-	}
-	if (all || !strcmp(type, "phy")) {
-		ret |= debug_stats_get_type(sh, RPU_STATS_TYPE_PHY, "PHY", phy_cats,
-					    ARRAY_SIZE(phy_cats), cat_name);
-	}
-
-	return ret ? -ENOEXEC : 0;
+	return ret;
 }
 
 static int nrf_wifi_dbg_umac_int_stats(const struct shell *sh,
@@ -1586,14 +2003,19 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 		      NULL,
 		      "Request debug stats from RPU.\n"
 		      "Usage: debug_stats [umac|lmac|phy|all (default)] [category]\n"
+		      "       [count interval_s]\n"
 		      "Without a category, all categories of the type are shown.\n"
+		      "With a category, count and interval_s, the RPU sends the stats\n"
+		      "count times, every interval_s seconds. \"debug_stats stop\" ends\n"
+		      "them early. Meanwhile, single requests are only allowed for the\n"
+		      "other types.\n"
 		      "umac: cmd_event tx rx sleep interface raw misc scan\n"
 		      "lmac: common phy_if tx rx scan sleep wake_sleep twt he ftm\n"
 		      "      lp_rx sqi edca crypto agg deagg mac_ctrl offload_raw_tx\n"
 		      "phy: rx_dbg sw_dbg rssi_hist dc_rssi_snr",
 		      nrf_wifi_dbg_debug_stats,
 		      1,
-		      2),
+		      4),
 	SHELL_CMD_ARG(umac_int_stats,
 		      NULL,
 		      "Request UMAC internal (memory pool) stats from RPU",

@@ -287,9 +287,25 @@ static enum nrf_wifi_status umac_event_sys_debug_stats_process(
 		goto out;
 	}
 
-	if (!fmac_dev_ctx->debug_stats_req) {
-		LOG_DBG("%s: Debug stats recd when req was not sent!",
-			__func__);
+	/*
+	 * The event does not say whether it answers a request. The RPU handles
+	 * UMAC, LMAC and PHY stats independently, so an event of another type is
+	 * a periodic report or stop reply, but one of the requested type is taken
+	 * as the reply. This is a FW limitation.
+	 */
+	if (!fmac_dev_ctx->debug_stats_req ||
+	    ev->stats_type != fmac_dev_ctx->debug_stats_req_type) {
+		void (*periodic_cb)(void *priv, enum rpu_stats_type stats_type,
+				    const struct nrf_wifi_rpu_debug_stats *stats) =
+			fmac_dev_ctx->debug_stats_periodic_cb;
+
+		if (periodic_cb) {
+			periodic_cb(fmac_dev_ctx->debug_stats_periodic_priv, ev->stats_type,
+				    &ev->stats);
+		} else {
+			LOG_DBG("%s: Debug stats recd when req was not sent!",
+				__func__);
+		}
 		status = NRF_WIFI_STATUS_SUCCESS;
 		goto out;
 	}

@@ -3752,12 +3752,14 @@ out:
 enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_get(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 						       enum rpu_stats_type stats_type,
 						       unsigned int stats_ctrl,
+						       unsigned int periodic_count,
+						       unsigned int periodic_interval,
 						       struct nrf_wifi_rpu_debug_stats *stats)
 {
 	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
 	unsigned char count = 0;
 
-	if (!fmac_dev_ctx || !stats) {
+	if (!fmac_dev_ctx || (!periodic_count && !stats)) {
 		LOG_ERR("%s: Invalid parameters", __func__);
 		goto out;
 	}
@@ -3773,11 +3775,30 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_get(struct nrf_wifi_fmac_dev_
 		goto out;
 	}
 
+	if (periodic_count) {
+		/* The RPU does not check the interval */
+		if (!periodic_interval) {
+			LOG_ERR("%s: Invalid periodic interval 0", __func__);
+			goto out;
+		}
 
-	fmac_dev_ctx->debug_stats_req = true;
+		if (!fmac_dev_ctx->debug_stats_periodic_cb) {
+			LOG_ERR("%s: No periodic debug stats callback registered", __func__);
+			goto out;
+		}
+
+		/* No request is pending, so every report reaches debug_stats_periodic_cb */
+		status = umac_cmd_sys_debug_stats_get(fmac_dev_ctx, stats_type, stats_ctrl,
+						      periodic_count, periodic_interval);
+		goto out;
+	}
+
+	fmac_dev_ctx->debug_stats_req_type = stats_type;
 	fmac_dev_ctx->debug_stats = stats;
+	fmac_dev_ctx->debug_stats_req = true;
 
-	status = umac_cmd_sys_debug_stats_get(fmac_dev_ctx, stats_type, stats_ctrl);
+	status = umac_cmd_sys_debug_stats_get(fmac_dev_ctx, stats_type, stats_ctrl,
+					      periodic_count, periodic_interval);
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		fmac_dev_ctx->debug_stats_req = false;
 		goto out;
@@ -3801,6 +3822,55 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_get(struct nrf_wifi_fmac_dev_
 	status = NRF_WIFI_STATUS_SUCCESS;
 out:
 	return status;
+}
+
+enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_periodic_stop(
+	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
+	enum rpu_stats_type stats_type,
+	unsigned int stats_ctrl)
+{
+	if (!fmac_dev_ctx) {
+		LOG_ERR("%s: Invalid parameters", __func__);
+		return NRF_WIFI_STATUS_FAIL;
+	}
+
+	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
+		LOG_ERR("%s: Invalid op mode", __func__);
+		return NRF_WIFI_STATUS_FAIL;
+	}
+
+	/*
+	 * periodic_count 0 ends the reports. debug_stats_req is not set, so the
+	 * reply goes to debug_stats_periodic_cb along with any in-flight reports.
+	 */
+	return umac_cmd_sys_debug_stats_get(fmac_dev_ctx, stats_type, stats_ctrl, 0, 0);
+}
+
+enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_cb_register(
+	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
+	void (*cb)(void *priv, enum rpu_stats_type stats_type,
+		   const struct nrf_wifi_rpu_debug_stats *stats),
+	void *priv)
+{
+	if (!fmac_dev_ctx || !cb) {
+		LOG_ERR("%s: Invalid parameters", __func__);
+		return NRF_WIFI_STATUS_FAIL;
+	}
+
+	fmac_dev_ctx->debug_stats_periodic_priv = priv;
+	fmac_dev_ctx->debug_stats_periodic_cb = cb;
+
+	return NRF_WIFI_STATUS_SUCCESS;
+}
+
+void nrf_wifi_sys_fmac_debug_stats_cb_unregister(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
+{
+	if (!fmac_dev_ctx) {
+		return;
+	}
+
+	fmac_dev_ctx->debug_stats_periodic_cb = NULL;
+	fmac_dev_ctx->debug_stats_periodic_priv = NULL;
 }
 
 enum nrf_wifi_status nrf_wifi_sys_fmac_umac_int_stats_get(
