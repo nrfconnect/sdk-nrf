@@ -1158,14 +1158,72 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_stats_get(struct nrf_wifi_fmac_dev_ctx *f
  * @param stats_ctrl Category bit to request, from &enum UMAC_STATS_CATEGORY,
  *	  &enum LMAC_STATS_CATEGORY or &enum PHY_STATS_CATEGORY depending on
  *	  @p stats_type. The RPU returns one category per request.
+ * @param periodic_count 0 for a single report, which is waited for and copied
+ *	  to @p stats. Otherwise the RPU sends the stats @p periodic_count times,
+ *	  every @p periodic_interval seconds, and every report, including the
+ *	  first, is passed to the callback registered with
+ *	  nrf_wifi_sys_fmac_debug_stats_cb_register(); this call returns once
+ *	  the command is sent, and fails if no callback is registered.
+ * @param periodic_interval Interval in seconds between periodic reports, at
+ *	  least 1. Ignored if @p periodic_count is 0.
  * @param stats Buffer to receive the stats (filled on NRF_WIFI_EVENT_DEBUG_STATS).
+ *	  Unused, and may be NULL, if @p periodic_count is non-zero.
+ *
+ * The RPU handles UMAC, LMAC and PHY stats independently, and a single report
+ * also stops any periodic reports of the same @p stats_type. The event does
+ * not say whether it answers a request, so a periodic report of the same
+ * @p stats_type can be taken as the single report. This is a FW limitation.
+ *
  * @return Command execution status.
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_get(
 	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 	enum rpu_stats_type stats_type,
 	unsigned int stats_ctrl,
+	unsigned int periodic_count,
+	unsigned int periodic_interval,
 	struct nrf_wifi_rpu_debug_stats *stats);
+
+/**
+ * @brief Stop periodic debug stats reports from RPU.
+ * @param fmac_dev_ctx FMAC context.
+ * @param stats_type Type of stats (UMAC, LMAC, or PHY) of the periodic reports.
+ * @param stats_ctrl Category bit of the periodic reports.
+ *
+ * Returns once the command is sent. Its reply, and any reports still in
+ * flight, are passed to the registered callback, if any.
+ *
+ * @return Command execution status.
+ */
+enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_periodic_stop(
+	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
+	enum rpu_stats_type stats_type,
+	unsigned int stats_ctrl);
+
+/**
+ * @brief Register the callback for periodic debug stats reports.
+ * @param fmac_dev_ctx FMAC context.
+ * @param cb Called from the event context for each debug stats event that does
+ *	  not answer a pending request, i.e. periodic reports and stop replies.
+ * @param priv Private data passed to @p cb.
+ *
+ * Replaces any callback registered before.
+ *
+ * @return Command execution status.
+ */
+enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_cb_register(
+	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
+	void (*cb)(void *priv, enum rpu_stats_type stats_type,
+		   const struct nrf_wifi_rpu_debug_stats *stats),
+	void *priv);
+
+/**
+ * @brief Unregister the callback for periodic debug stats reports.
+ * @param fmac_dev_ctx FMAC context.
+ *
+ * Later debug stats events that do not answer a pending request are dropped.
+ */
+void nrf_wifi_sys_fmac_debug_stats_cb_unregister(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx);
 
 /**
  * @brief Synchronously get UMAC internal (memory) stats from RPU.

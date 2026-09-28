@@ -168,6 +168,16 @@ struct nrf_wifi_fmac_dev_ctx {
 	bool debug_stats_req;
 	/** Debug statistics destination. */
 	void *debug_stats;
+	/** Type (&enum rpu_stats_type) of the pending debug statistics request. */
+	int debug_stats_req_type;
+	/**
+	 * Called from the event context for debug statistics events that do not
+	 * answer a pending request, i.e. periodic reports and stop replies.
+	 */
+	void (*debug_stats_periodic_cb)(void *priv, enum rpu_stats_type stats_type,
+					const struct nrf_wifi_rpu_debug_stats *stats);
+	/** Private data passed to debug_stats_periodic_cb. */
+	void *debug_stats_periodic_priv;
 	/** UMAC internal (memory) stats requested. */
 	bool umac_int_stats_req;
 	/** UMAC internal stats destination. */
