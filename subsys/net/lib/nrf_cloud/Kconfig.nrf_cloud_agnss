@@ -5,8 +5,8 @@
 
 menuconfig NRF_CLOUD_AGNSS
 	bool "nRF Cloud Assisted GNSS (A-GNSS)"
-	depends on MODEM_INFO
-	depends on MODEM_INFO_ADD_NETWORK
+	depends on !NRF_CLOUD_MQTT || (MODEM_INFO && MODEM_INFO_ADD_NETWORK)
+	depends on NRF_MODEM_LIB
 	select CJSON_LIB
 
 if NRF_CLOUD_AGNSS
