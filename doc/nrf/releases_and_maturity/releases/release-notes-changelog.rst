@@ -1601,8 +1601,12 @@ Libraries for networking
       Previously, when ``SO_KEEPOPEN`` was in use, a send could block indefinitely when the modem send buffer was full, for example, after losing LTE coverage.
       The default timeout is 20 seconds.
 
-  * Updated the logging of location requests that nRF Cloud cannot resolve (error code ``40410``).
-    Instead of several errors, the library now logs a single warning, as this can happen in normal circumstances, for example, with unknown Wi-Fi access points.
+  * Updated:
+
+    * The logging of location requests that nRF Cloud cannot resolve (error code ``40410``).
+      Instead of several errors, the library now logs a single warning, as this can happen in normal circumstances, for example, with unknown Wi-Fi access points.
+
+    * The :c:enumerator:`NRF_CLOUD_LOCATION_WIFI_AP_CNT_MIN` to ``1`` to reflect the improvements on the service side.
 
   * Fixed:
 
