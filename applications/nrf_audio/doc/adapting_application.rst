@@ -42,8 +42,9 @@ Only one :file:`.conf` file is included at a time.
 The :file:`prj.conf` file is the default configuration file and it implements the debug application version.
 For the release application version, you need to include the :file:`prj_release.conf` configuration file.
 In the release application version no debug features should be enabled.
+For more information, see :ref:`nrf_audio_app_building_config_files`.
 
-Each nRF Audio application also uses its own :file:`Kconfig.default` file to change configuration defaults automatically.
+All nRF Audio applications also use the same :file:`Kconfig.defaults` file in the :file:`nrf_audio` directory to change configuration defaults automatically.
 
 You need to edit :file:`prj.conf` and :file:`prj_release.conf` if you want to add new functionalities to your application, but editing these files when adding a new board is not required.
 

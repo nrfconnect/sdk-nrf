@@ -208,7 +208,21 @@ Matter bridge
 nRF Audio (formerly nRF5340 Audio)
 ----------------------------------
 
-|no_changes_yet_note|
+* Added:
+
+  * The :term:`Set Identity Resolving Key (SIRK)` glossary entry and the firmware architecture source diagrams in documentation.
+
+* Updated:
+
+  * The nRF Audio application documentation to align with the current application structure and user feedback.
+    The updates clarify the following topics:
+
+    * Building and programming (device roles, required overlay files, SIRK configuration with links to the Bluetooth CSIP and CSIS specifications)
+    * Transport and audio source configuration
+    * Headset location (including UICR versus runtime overrides)
+    * User interface behavior across supported development kits
+
+  * Button and LED names to match development kit silkscreen labels.
 
 nRF Desktop
 -----------
