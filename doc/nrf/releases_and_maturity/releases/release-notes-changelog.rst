@@ -480,6 +480,7 @@ nRF Audio (formerly nRF5340 Audio)
   * Experimental support for the nRF54LM20 SoC in the nRF Audio applications.
     The support is limited to the :ref:`unicast client app <nrf_audio_unicast_client_app>` application with USB as audio source, which can be built for the ``nrf54lm20dk/nrf54lm20a/cpuapp`` board target.
     The support is experimental and not yet fully tested, so it is not recommended for production use.
+  * The :term:`Set Identity Resolving Key (SIRK)` glossary entry and the firmware architecture source diagrams in documentation.
 
 * Removed:
 
@@ -493,6 +494,15 @@ nRF Audio (formerly nRF5340 Audio)
 
   * The :file:`audio_datapath.c` to use the new audio rate control API.
   * The local application kconfigs to prefix ``NRF_AUDIO_*``, to signify that they belong to the nRF Audio application.
+  * The nRF Audio application documentation to align with the current application structure and user feedback.
+    The updates clarify the following topics:
+
+    * Building and programming (device roles, required overlay files, SIRK configuration with links to the Bluetooth CSIP and CSIS specifications)
+    * Transport and audio source configuration
+    * Headset location (including UICR versus runtime overrides)
+    * User interface behavior across supported development kits
+
+  * Button and LED names to match development kit silkscreen labels.
 
 nRF Desktop
 -----------
