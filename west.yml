@@ -65,7 +65,7 @@ manifest:
     # https://developer.nordicsemi.com/nRF_Connect_SDK/doc/latest/zephyr/guides/modules.html
     - name: zephyr
       repo-path: sdk-zephyr
-      revision: 9f45b1f460cafad693b534732a0f0cc393c007be
+      revision: 38285b8639338db9f0dc265c51b0a3e79d1d4ed4
       import:
         # In addition to the zephyr repository itself, NCS also
         # imports the contents of zephyr/west.yml at the above
@@ -79,8 +79,6 @@ manifest:
         #
         # Please keep this list sorted alphabetically.
         name-allowlist:
-          - canopennode
-          - chre
           - cmsis
           - cmsis-dsp
           - cmsis-nn
@@ -129,7 +127,7 @@ manifest:
           compare-by-default: true
     - name: mcuboot
       repo-path: sdk-mcuboot
-      revision: c0ab97f5320c132f247dbfed2683522478070ab9
+      revision: f0858377d854cbbbec35f0e2008f5f54e9fdfa9f
       path: bootloader/mcuboot
     - name: qcbor
       repo-path: sdk-qcbor
@@ -150,7 +148,7 @@ manifest:
     - name: nrfxlib
       repo-path: sdk-nrfxlib
       path: nrfxlib
-      revision: d40bf42e411c758bb2ccc5e22407f91a1cd95646
+      revision: e3dc0391271aa87bcc3f019250c256e0153b1963
     - name: trusted-firmware-m
       repo-path: sdk-trusted-firmware-m
       path: modules/tee/tf-m/trusted-firmware-m
@@ -183,7 +181,7 @@ manifest:
           compare-by-default: false
     - name: find-my
       repo-path: sdk-find-my
-      revision: 565ceaf188b07a0f0f1313e7578bae77b6270fbf
+      revision: 6d4ae18cf4d24be18064316882ce88b48e68d255
       groups:
         - find-my
     - name: azure-sdk-for-c
@@ -235,7 +233,7 @@ manifest:
       remote: throwtheswitch
     - name: memfault-firmware-sdk
       path: modules/lib/memfault-firmware-sdk
-      revision: 1.47.0
+      revision: 1.47.1
       remote: memfault
     - name: bsim
       repo-path: bsim_west
@@ -266,7 +264,7 @@ manifest:
     - name: hostap
       repo-path: sdk-hostap
       path: modules/lib/hostap
-      revision: 2affc05ed61860bf82bc5626d5cd10b1db3190d6
+      revision: b543bf8a90a53aa8e8ba435a6fee93e9777118f7
   # West-related configuration for the nrf repository.
   self:
     # This repository should be cloned to ncs/nrf.
