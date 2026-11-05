@@ -1769,7 +1769,11 @@ Libraries for networking
 
 * :ref:`lib_aws_iot` library:
 
-  * Added documentation describing how the library receives direct messages sent with the AWS IoT Core ``SendDirectMessage`` API.
+  * Added:
+
+    * Documentation describing how the library receives direct messages sent with the AWS IoT Core ``SendDirectMessage`` API.
+    * The :kconfig:option:`CONFIG_AWS_IOT_RESUBSCRIBE_ON_SESSION_PRESENT` Kconfig option to send the subscription lists on every connection, also when the broker resumes a previous session.
+      Without it, a resumed session that does not hold all of the library's subscriptions leaves the device unable to receive on the missing topics, with no error reported.
 
   * Updated:
 
