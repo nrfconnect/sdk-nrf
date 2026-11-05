@@ -19,6 +19,7 @@
 #include <zephyr/ipc/icmsg.h>
 #include <zephyr/ipc/pbuf.h>
 #include <ironside/se/api.h>
+#include <ironside_se_event_dispatcher.h>
 
 /* Cache line size the modem shared memory layout is built for. */
 #define SHMEM_CACHE_LINE_SIZE 32
@@ -112,6 +113,11 @@ struct nrf_modem_os_rpc_signal inst_modem_sysoff;
  */
 static bool ironside_se_cellcore_is_booted;
 
+/**
+ * Callback invoked when IronSide SE reports a cellcore reset.
+ */
+static void (*volatile cellcore_reset_cb)(uint32_t resetreas);
+
 uintptr_t nrf_modem_os_rpc_sigdev_app_get(void)
 {
 	const struct device *app_bellboard = DEVICE_DT_GET(DT_NODELABEL(cpuapp_bellboard));
@@ -162,6 +168,33 @@ int nrf_modem_os_rpc_cellcore_boot(void)
 int nrf_modem_os_rpc_cellcore_boot_bootloader(uint32_t loader_addr)
 {
 	return cellcore_boot(loader_addr, NRF_MODEM_SHMEM_BOOTLOADER_SIZE, loader_addr);
+}
+
+void nrf_modem_os_rpc_cellcore_reset_cb_set(void (*cb)(uint32_t resetreas))
+{
+	cellcore_reset_cb = cb;
+}
+
+IRONSIDE_SE_EVENT_DISPATCHER_HANDLER(
+	nrf_modem_os_rpc_cell_reset,
+	IRONSIDE_SE_EVENT_DISPATCHER_EVT_BIT(IRONSIDE_SE_EVENT_DISPATCHER_EVT_CELL_RESET),
+	on_cell_reset);
+
+static void on_cell_reset(const struct ironside_se_event_dispatcher_evt *evt)
+{
+	/* May race with nrf_modem_os_rpc_cellcore_reset_cb_set(), read once. */
+	void (*cb)(uint32_t resetreas) = cellcore_reset_cb;
+
+	/* IronSide SE clears the cellcore boot status on a reset requested through RESETHUB,
+	 * the cellcore must then be started with cpuconf again.
+	 */
+	if (evt->cell_reset.resetreas == 0) {
+		ironside_se_cellcore_is_booted = false;
+	}
+
+	if (cb != NULL) {
+		cb(evt->cell_reset.resetreas);
+	}
 }
 
 static inline void pbuf_configure(struct pbuf_cfg *pb_cfg, uintptr_t mem_addr, size_t size)
