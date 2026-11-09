@@ -369,6 +369,7 @@ choice BT_LL_SOFTDEVICE_VARIANT
 		BT_CTLR_FRAME_SPACE_UPDATE || \
 		BT_CTLR_SHORTER_CONNECTION_INTERVALS || \
 		BT_CTLR_LE_FLUSHABLE_ACL_DATA || \
+		BT_CTLR_SDC_LE_POWER_CONTROL_EXT || \
 		BT_CTLR_SDC_LOG || \
 		SOC_COMPATIBLE_NRF5340_CPUNET || \
 		SOC_SERIES_NRF71)
@@ -752,6 +753,14 @@ config BT_CTLR_SDC_CS_T_PM_LEN_DEFAULT
 
 config BT_CTLR_LE_PATH_LOSS_MONITORING
 	select BT_CTLR_LE_POWER_CONTROL
+
+config BT_CTLR_SDC_LE_POWER_CONTROL_EXT
+	bool "LE Power Control extensions [EXPERIMENTAL]"
+	depends on BT_CTLR_LE_POWER_CONTROL
+	select EXPERIMENTAL
+	help
+	  Enables the vendor-specific HCI command of the extensions to LE Power Control in the
+	  SoftDevice Controller. Only the multirole library supports it.
 
 config BT_CTLR_SDC_CS_BOARD_DISTANCE_OFFSET
 	int "Board distance offset [cm]"
