@@ -1122,6 +1122,7 @@ Peripheral samples
 
 * :ref:`802154_phy_test` sample:
 
+  * Added support for the ``nrf7120dk/nrf7120/cpuapp`` board target.
   * Removed support for the nRF52 Series devices.
 
 * :ref:`802154_sniffer` sample:
