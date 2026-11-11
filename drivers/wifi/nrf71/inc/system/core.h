@@ -122,10 +122,10 @@ struct nrf_wifi_vif_ctx_zep {
 	unsigned int connect_scan_res_cnt;
 #endif /* CONFIG_NRF_WIFI_CONNECT_SCAN_RESULTS_GDRAM */
 #endif /* CONFIG_NRF71_STA_SUPPORT */
-#ifdef CONFIG_NRF71_AP_MODE
+#ifdef CONFIG_NRF71_AP_SUPPORT
 	int inactive_time_sec;
 	unsigned char pending_sta_addr[NRF_WIFI_ETH_ADDR_LEN];
-#endif /* CONFIG_NRF71_AP_MODE */
+#endif /* CONFIG_NRF71_AP_SUPPORT */
 #ifdef CONFIG_NRF_WIFI_RPU_RECOVERY
 	struct k_work nrf_wifi_rpu_recovery_work;
 	struct k_work_delayable nrf_wifi_rpu_recovery_bringup_work;
@@ -313,8 +313,8 @@ extern struct nrf_wifi_drv_priv_zep rpu_drv_priv_zep;
 
 #ifdef CONFIG_NRF_WIFI_RPU_RECOVERY
 void nrf_wifi_rpu_recovery_cb(void *vif_ctx,
-		void *event_data,
-		unsigned int event_len);
+			      void *event_data,
+			      unsigned int event_len);
 #endif /* CONFIG_NRF_WIFI_RPU_RECOVERY */
 
 enum nrf_wifi_status nrf_wifi_sys_fmac_dev_add_zep(struct nrf_wifi_drv_priv_zep *drv_priv_zep);
