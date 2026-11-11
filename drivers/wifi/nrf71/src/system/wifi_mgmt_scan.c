@@ -208,9 +208,9 @@ int nrf_wifi_disp_scan_zep(const struct device *dev,
 		      CONFIG_NRF71_SCAN_MAX_BSS_CNT;
 	LOG_DBG("%s: max_bss_cnt = %d", __func__, max_bss_cnt);
 
-#ifdef CONFIG_NRF71_PASSIVE_SCAN
+#ifdef CONFIG_NRF71_FORCE_PASSIVE_SCAN
 	scan_info->scan_params.passive_scan = 1;
-#endif /* CONFIG_NRF71_PASSIVE_SCAN */
+#endif /* CONFIG_NRF71_FORCE_PASSIVE_SCAN */
 
 	if (nrf_wifi_scan_db_alloc(vif_ctx_zep, scan_info,
 				   max_bss_cnt * sizeof(struct umac_display_results))) {
