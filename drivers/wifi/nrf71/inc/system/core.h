@@ -229,7 +229,7 @@ static inline bool nrf_wifi_fmac_tkip_in_use(struct nrf_wifi_fmac_vif_ctx *fmac_
 	return false;
 }
 
-#ifdef CONFIG_NRF71_TCP_IP_CHECKSUM_OFFLOAD
+#ifdef CONFIG_NRF71_TCP_IP_CHKSUM_OFFLOAD_SUPPORT
 /**
  * @brief Whether TCP/IP checksum offload to the RPU is allowed on this VIF.
  *
@@ -239,7 +239,7 @@ static inline bool nrf_wifi_fmac_tcp_ip_chksum_offload_ok(struct nrf_wifi_fmac_v
 {
 	return !nrf_wifi_fmac_tkip_in_use(fmac_vif);
 }
-#endif /* CONFIG_NRF71_TCP_IP_CHECKSUM_OFFLOAD */
+#endif /* CONFIG_NRF71_TCP_IP_CHKSUM_OFFLOAD_SUPPORT */
 
 static inline bool nrf_wifi_txinjection_active(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep)
 {
