@@ -185,7 +185,6 @@ static int nrf_wifi_util_set_he_ltf_gi(const struct shell *sh,
 	return 0;
 }
 
-
 static int nrf_wifi_util_set_coding_type(const struct shell *sh,
 					 size_t argc,
 					 const char *argv[])
@@ -236,7 +235,7 @@ unlock:
 	return ret;
 }
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 static int nrf_wifi_util_set_uapsd_queue(const struct shell *sh,
 					 size_t argc,
 					 const char *argv[])
@@ -258,8 +257,8 @@ static int nrf_wifi_util_set_uapsd_queue(const struct shell *sh,
 
 	if (ctx->conf_params.uapsd_queue != val) {
 		status = nrf_wifi_sys_fmac_set_uapsd_queue(ctx->rpu_ctx,
-						       0,
-						       val);
+							   0,
+							   val);
 
 		if (status != NRF_WIFI_STATUS_SUCCESS) {
 			shell_fprintf(sh,
@@ -273,7 +272,7 @@ static int nrf_wifi_util_set_uapsd_queue(const struct shell *sh,
 
 	return 0;
 }
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 
 
 static int nrf_wifi_util_show_cfg(const struct shell *sh,
@@ -324,7 +323,7 @@ static int nrf_wifi_util_show_cfg(const struct shell *sh,
 	return 0;
 }
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 static const char *ac_str(int ac)
 {
 	static const char * const names[NRF_WIFI_FMAC_AC_MAX] = {
@@ -422,7 +421,7 @@ static void tx_token_stats_summary(const struct shell *sh,
 		      cap ? ((avg_bytes * 100U) / cap) : 0U,
 		      cap,
 		      ts->tx_cmd_pkts ?
-			      (unsigned int)(ts->tx_cmd_data_bytes / ts->tx_cmd_pkts) : 0U);
+		      (unsigned int)(ts->tx_cmd_data_bytes / ts->tx_cmd_pkts) : 0U);
 	shell_fprintf(sh, SHELL_INFO,
 		      "    tokens: %u of %u used, %u max in flight, %u busy, %u starved | "
 		      "limiter: %s (%u%%)\n",
@@ -454,17 +453,17 @@ static void tx_token_stats_summary(const struct shell *sh,
 			      (unsigned int)(inflight_us / ts->tx_cmds),
 			      busy_us ? (unsigned int)(inflight_us / busy_us) : 0U,
 			      busy_us ? (unsigned int)((inflight_us * 100ULL / busy_us) % 100U) :
-					0U,
+			      0U,
 			      ts->max_cmds_in_flight,
 			      busy_us ? (unsigned int)((ts->tx_cmd_bytes * 1000ULL) / busy_us) :
-					0U);
+			      0U);
 		shell_fprintf(sh, SHELL_INFO,
 			      "    pipe: busy %llu ms, idle %llu ms, busy %u%% of the "
 			      "%u ms window since clear\n",
 			      ts->pipe_busy_us / 1000ULL,
 			      ts->pipe_idle_us / 1000ULL,
 			      window_us ? (unsigned int)((ts->pipe_busy_us * 100ULL) /
-							 window_us) : 0U,
+			      window_us) : 0U,
 			      window_us / 1000U);
 	}
 
@@ -474,7 +473,7 @@ static void tx_token_stats_summary(const struct shell *sh,
 		      ts->if_send_calls,
 		      ts->pkts_queued,
 		      ts->if_send_accepted ?
-			      ((ts->pkts_queued * 100U) / ts->if_send_accepted) : 0U,
+		      ((ts->pkts_queued * 100U) / ts->if_send_accepted) : 0U,
 		      q_full,
 		      ts->if_drop_no_nbuf + ts->if_drop_unknown_peer + ts->if_drop_not_ready,
 		      starved ? " | STARVED, see -v" : "");
@@ -542,8 +541,8 @@ static void tx_token_stats_dump(const struct shell *sh,
 			      us_per_cmd,
 			      ts->token_max_inflight_us[i],
 			      ts->token_inflight_us[i] ?
-				      (unsigned int)((ts->token_bytes[i] * 1000ULL) /
-						     ts->token_inflight_us[i]) : 0U,
+			      (unsigned int)((ts->token_bytes[i] * 1000ULL) /
+			      ts->token_inflight_us[i]) : 0U,
 			      spare ? "spare" : ac_str(i % NRF_WIFI_FMAC_AC_MAX));
 	}
 
@@ -560,10 +559,10 @@ static void tx_token_stats_dump(const struct shell *sh,
 			      i + 1,
 			      ts->pkts_per_cmd[i],
 			      ts->tx_cmds ?
-				      ((ts->pkts_per_cmd[i] * 100U) / ts->tx_cmds) : 0U,
+			      ((ts->pkts_per_cmd[i] * 100U) / ts->tx_cmds) : 0U,
 			      ts->tx_cmds ?
-				      (((ts->pkts_per_cmd[i] * 10000U) / ts->tx_cmds) % 100U) :
-				      0U);
+			      (((ts->pkts_per_cmd[i] * 10000U) / ts->tx_cmds) % 100U) :
+			      0U);
 	}
 
 	shell_fprintf(sh, SHELL_INFO,
@@ -689,7 +688,7 @@ static void tx_token_stats_dump(const struct shell *sh,
 		      "(%u%%)\n",
 		      ts->pkts_queued,
 		      ts->if_send_accepted ?
-			      ((ts->pkts_queued * 100U) / ts->if_send_accepted) : 0U);
+		      ((ts->pkts_queued * 100U) / ts->if_send_accepted) : 0U);
 	shell_fprintf(sh, SHELL_INFO,
 		      "if_send drops: no_nbuf: %u, unknown_peer: %u, not_ready: %u, "
 		      "fmac_fail: %u\n",
@@ -777,9 +776,9 @@ static int nrf_wifi_util_tx_stats(const struct shell *sh,
 
 	/* TODO: Get peer_index from shell once AP mode is supported */
 	shell_fprintf(sh,
-		SHELL_INFO,
-		"************* Tx Stats: vif(%d) peer(0) ***********\n",
-		vif_index);
+		      SHELL_INFO,
+		      "************* Tx Stats: vif(%d) peer(0) ***********\n",
+		      vif_index);
 
 	for (int i = 0; i < NRF_WIFI_FMAC_AC_MAX ; i++) {
 		tx_pending_pkts = (unsigned int)sys_dlist_len(
@@ -803,7 +802,7 @@ unlock:
 	k_mutex_unlock(&ctx->rpu_lock);
 	return ret;
 }
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 
 
 static int nrf_wifi_util_tx_rate(const struct shell *sh,
@@ -842,8 +841,8 @@ static int nrf_wifi_util_tx_rate(const struct shell *sh,
 		data_rate = strtol(argv[2], &ptr, 10);
 
 		if (!(check_valid_data_rate(sh,
-					    rate_flag,
-					    data_rate))) {
+		    rate_flag,
+		    data_rate))) {
 			shell_fprintf(sh,
 				      SHELL_ERROR,
 				      "Invalid data_rate %ld for rate_flag %ld\n",
@@ -873,8 +872,8 @@ static int nrf_wifi_util_tx_rate(const struct shell *sh,
 
 
 static int nrf_wifi_util_show_vers(const struct shell *sh,
-				  size_t argc,
-				  const char *argv[])
+				   size_t argc,
+				   const char *argv[])
 {
 	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
 	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx = NULL;
@@ -883,23 +882,23 @@ static int nrf_wifi_util_show_vers(const struct shell *sh,
 	fmac_dev_ctx = ctx->rpu_ctx;
 
 	shell_fprintf(sh, SHELL_INFO, "Driver version: %s\n",
-				  NRF71_DRIVER_VERSION);
+		      NRF71_DRIVER_VERSION);
 
 	status = nrf_wifi_fmac_ver_get(fmac_dev_ctx, &fw_ver);
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		shell_fprintf(sh,
-		 SHELL_INFO,
-		 "Failed to get firmware version\n");
+			      SHELL_INFO,
+			      "Failed to get firmware version\n");
 		return -ENOEXEC;
 	}
 
 	shell_fprintf(sh, SHELL_INFO,
-		 "Firmware version: %d.%d.%d.%d\n",
-		  NRF_WIFI_UMAC_VER(fw_ver),
-		  NRF_WIFI_UMAC_VER_MAJ(fw_ver),
-		  NRF_WIFI_UMAC_VER_MIN(fw_ver),
-		  NRF_WIFI_UMAC_VER_EXTRA(fw_ver));
+		      "Firmware version: %d.%d.%d.%d\n",
+		      NRF_WIFI_UMAC_VER(fw_ver),
+		      NRF_WIFI_UMAC_VER_MAJ(fw_ver),
+		      NRF_WIFI_UMAC_VER_MIN(fw_ver),
+		      NRF_WIFI_UMAC_VER_EXTRA(fw_ver));
 
 	return status;
 }
@@ -1174,21 +1173,21 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 		      nrf_wifi_util_set_coding_type,
 		      2,
 		      0),
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 	SHELL_CMD_ARG(uapsd_queue,
 		      NULL,
 		      "<val> - 0 to 15",
 		      nrf_wifi_util_set_uapsd_queue,
 		      2,
 		      0),
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 	SHELL_CMD_ARG(show_config,
 		      NULL,
 		      "Display the current configuration values",
 		      nrf_wifi_util_show_cfg,
 		      1,
 		      0),
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 	SHELL_CMD_ARG(tx_stats,
 		      NULL,
 		      "Displays a TX statistics summary: aggregation, token usage\n"
@@ -1200,7 +1199,7 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 		      nrf_wifi_util_tx_stats,
 		      2,
 		      2),
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 	SHELL_CMD_ARG(tx_rate,
 		      NULL,
 		      "Sets TX data rate to either a fixed value or AUTO\n"

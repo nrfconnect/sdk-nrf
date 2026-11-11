@@ -395,13 +395,13 @@ enum ethernet_hw_caps nrf_wifi_if_caps_get(const struct device *dev,
 #ifdef CONFIG_NRF71_PROMISCUOUS_SUPPORT
 	caps |= ETHERNET_PROMISC_MODE;
 #endif
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_WIFI_STA_SUPPORT
 	caps |= ETHERNET_HW_FILTERING;
 #endif
 	return caps;
 }
 
-#if defined(CONFIG_NRF71_DATA_TX) && defined(CONFIG_NRF71_STA_MODE)
+#if defined(CONFIG_NRF71_DATA_TX) && defined(CONFIG_NRF71_STA_SUPPORT)
 static struct tx_token_stats *tx_token_stats_get(struct nrf_wifi_sys_fmac_dev_ctx *sys_dev_ctx)
 {
 	return sys_dev_ctx ? &sys_dev_ctx->tx_config.token_stats : NULL;
@@ -416,7 +416,7 @@ static struct tx_token_stats *tx_token_stats_get(struct nrf_wifi_sys_fmac_dev_ct
 	} while (false)
 #else
 #define TX_TOKEN_STAT_INC(_sys_dev_ctx, _field) ((void)0)
-#endif /* CONFIG_NRF71_DATA_TX && CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_DATA_TX && CONFIG_NRF71_STA_SUPPORT */
 
 int nrf_wifi_if_send(const struct device *dev,
 		     struct net_pkt *pkt)
@@ -699,7 +699,7 @@ out:
 	return ret;
 }
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 /* The caller holds vif_lock and has checked that the RPU context exists. */
 static int nrf_wifi_mcast_filter_set(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep,
 				     const struct net_eth_addr *mac_addr, bool add)
@@ -731,7 +731,7 @@ static void nrf_wifi_mcast_replay_cb(struct net_if *iface __unused,
 	/* A failure is logged by the helper, the remaining groups are still programmed. */
 	(void)nrf_wifi_mcast_filter_set(user_data, &maddr->addr, true);
 }
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 
 #ifdef CONFIG_WIFI_FIXED_MAC_ADDRESS_ENABLED
 BUILD_ASSERT(sizeof(CONFIG_WIFI_FIXED_MAC_ADDRESS) - 1 == ((WIFI_MAC_ADDR_LEN * 2) + 5),
@@ -939,7 +939,7 @@ static void nrf_wifi_if_reset_vif_state(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep
 
 	nrf_wifi_clear_session_state(vif_ctx_zep);
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 	vif_ctx_zep->assoc_freq = 0;
 	vif_ctx_zep->twt_flows_map = 0;
 	vif_ctx_zep->twt_flow_in_progress_map = 0;
@@ -953,7 +953,7 @@ static void nrf_wifi_if_reset_vif_state(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep
 	}
 	vif_ctx_zep->connect_scan_res_cnt = 0;
 #endif /* CONFIG_NRF_WIFI_CONNECT_SCAN_RESULTS_GDRAM */
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 }
 
 int nrf_wifi_if_start_zep(const struct device *dev, struct net_if *iface)
@@ -1117,7 +1117,7 @@ int nrf_wifi_if_start_zep(const struct device *dev, struct net_if *iface)
 		goto del_vif;
 	}
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 	nrf_wifi_wpa_supp_event_mac_chgd(vif_ctx_zep);
 
 	/* Groups joined while the interface was down are only tracked by the L2. */
@@ -1135,7 +1135,7 @@ int nrf_wifi_if_start_zep(const struct device *dev, struct net_if *iface)
 		goto dev_rem;
 	}
 #endif /* CONFIG_NRF_WIFI_LOW_POWER */
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 
 	vif_ctx_zep->if_op_state = NRF_WIFI_FMAC_IF_OP_STATE_UP;
 
@@ -1224,7 +1224,7 @@ int nrf_wifi_if_stop_zep(const struct device *dev, struct net_if *iface __unused
 		goto unlock;
 	}
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 #ifdef CONFIG_NRF_WIFI_LOW_POWER
 	status = nrf_wifi_sys_fmac_set_power_save(rpu_ctx_zep->rpu_ctx,
 					      vif_ctx_zep->vif_idx,
@@ -1235,7 +1235,7 @@ int nrf_wifi_if_stop_zep(const struct device *dev, struct net_if *iface __unused
 			__func__);
 	}
 #endif /* CONFIG_NRF_WIFI_LOW_POWER */
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 
 	memset(&vif_info,
 	       0,
@@ -1436,7 +1436,7 @@ int nrf_wifi_if_set_config_zep(const struct device *dev,
 		goto unlock;
 	}
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_WIFI_STA_SUPPORT
 	if (type == ETHERNET_CONFIG_TYPE_FILTER) {
 		if (config->filter.type != ETHERNET_FILTER_TYPE_DST_MAC_ADDRESS) {
 			ret = -ENOTSUP;
@@ -1454,7 +1454,7 @@ int nrf_wifi_if_set_config_zep(const struct device *dev,
 						config->filter.set);
 		goto unlock;
 	}
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
 
 	rpu_ctx_zep = vif_ctx_zep->rpu_ctx_zep;
 	if (!rpu_ctx_zep || !rpu_ctx_zep->rpu_ctx) {
