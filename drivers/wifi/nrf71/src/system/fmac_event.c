@@ -64,7 +64,7 @@ static int nrf_wifi_work_queues_init(void)
 
 SYS_INIT(nrf_wifi_work_queues_init, POST_KERNEL, 0);
 
-#ifdef CONFIG_NRF71_SYSTEM_WITH_RAW_MODES
+#ifdef CONFIG_NRF71_RAW_DATA_SUPPORT
 static enum nrf_wifi_status
 nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				     struct nrf_wifi_event_raw_config_mode *mode_event)
@@ -81,12 +81,12 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 
 	if (!mode_event->status) {
 		vif->mode = mode_event->op_mode;
-#ifdef CONFIG_NRF71_RAW_DATA_TX
+#ifdef CONFIG_NRF71_TX_INJECTION_SUPPORT
 		vif->txinjection_mode = false;
-#endif /* CONFIG_NRF71_RAW_DATA_TX */
-#ifdef CONFIG_NRF71_PROMISC_DATA_RX
+#endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT */
+#ifdef CONFIG_NRF71_PROMISCUOUS_SUPPORT
 		vif->promisc_mode = false;
-#endif /* CONFIG_NRF71_PROMISC_DATA_RX */
+#endif /* CONFIG_NRF71_PROMISCUOUS_SUPPORT */
 		if ((mode_event->op_mode & NRF_WIFI_STA_MODE)
 			== NRF_WIFI_STA_MODE) {
 			mode_event->op_mode ^= NRF_WIFI_STA_MODE;
@@ -94,7 +94,7 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 			config->peers[MAX_PEERS].peer_id = -1;
 			config->peers[MAX_PEERS].if_idx = -1;
 
-#if defined(CONFIG_NRF71_RAW_DATA_TX) && defined(CONFIG_NRF71_PROMISC_DATA_RX)
+#if defined(CONFIG_NRF71_TX_INJECTION_SUPPORT) && defined(CONFIG_NRF71_PROMISCUOUS_SUPPORT)
 			if ((mode_event->op_mode ^
 			    (NRF_WIFI_PROMISCUOUS_MODE |
 			     NRF_WIFI_TX_INJECTION_MODE)) == 0) {
@@ -107,8 +107,8 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				vif->txinjection_mode = true;
 				vif->promisc_mode = true;
 			}
-#endif /* CONFIG_NRF71_RAW_DATA_TX && defined CONFIG_NRF71_PROMISC_DATA_RX */
-#ifdef CONFIG_NRF71_RAW_DATA_TX
+#endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT && defined CONFIG_NRF71_PROMISCUOUS_SUPPORT */
+#ifdef CONFIG_NRF71_TX_INJECTION_SUPPORT
 			if ((mode_event->op_mode ^
 			     NRF_WIFI_TX_INJECTION_MODE) == 0) {
 				config->peers[MAX_PEERS].peer_id
@@ -118,24 +118,24 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				vif->if_type = NRF_WIFI_STA_TX_INJECTOR;
 				vif->txinjection_mode = true;
 			}
-#endif /* CONFIG_NRF71_RAW_DATA_TX */
-#ifdef CONFIG_NRF71_PROMISC_DATA_RX
+#endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT */
+#ifdef CONFIG_NRF71_PROMISCUOUS_SUPPORT
 			if ((mode_event->op_mode ^
 			     NRF_WIFI_PROMISCUOUS_MODE) == 0) {
 				vif->if_type = NRF_WIFI_STA_PROMISC;
 				vif->promisc_mode = true;
 			}
-#endif /* CONFIG_NRF71_PROMISC_DATA_RX */
+#endif /* CONFIG_NRF71_PROMISCUOUS_SUPPORT */
 			goto out;
 		}
-#ifdef CONFIG_NRF71_RAW_DATA_RX
+#ifdef CONFIG_NRF71_MONITOR_SUPPORT
 		if ((mode_event->op_mode & NRF_WIFI_MONITOR_MODE)
 			== NRF_WIFI_MONITOR_MODE) {
 			mode_event->op_mode ^= NRF_WIFI_MONITOR_MODE;
 			vif->if_type = NRF_WIFI_IFTYPE_MONITOR;
 			config->peers[MAX_PEERS].peer_id = -1;
 			config->peers[MAX_PEERS].if_idx = -1;
-#ifdef CONFIG_NRF71_RAW_DATA_TX
+#ifdef CONFIG_NRF71_TX_INJECTION_SUPPORT
 			if ((mode_event->op_mode ^
 			     NRF_WIFI_TX_INJECTION_MODE) == 0) {
 				config->peers[MAX_PEERS].peer_id
@@ -151,13 +151,13 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 #endif
 	} else {
 		LOG_ERR("%s: Set mode failed!",
-				      __func__);
+			__func__);
 		status = NRF_WIFI_STATUS_FAIL;
 	}
 out:
 	return status;
 }
-#endif /* CONFIG_NRF71_SYSTEM_WITH_RAW_MODES */
+#endif /* CONFIG_NRF71_RAW_DATA_SUPPORT */
 
 
 #ifdef CONFIG_NRF71_DATA_TX
@@ -177,14 +177,14 @@ nrf_wifi_fmac_if_carr_state_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ct
 
 	if (!fmac_dev_ctx || !umac_head) {
 		LOG_ERR("%s: Invalid parameters",
-				      __func__);
+			__func__);
 
 		goto out;
 	}
 
 	if (!sys_fpriv->callbk_fns.if_carr_state_chg_callbk_fn) {
 		LOG_DBG("%s: No callback handler registered",
-				      __func__);
+			__func__);
 
 		status = NRF_WIFI_STATUS_SUCCESS;
 		goto out;
@@ -194,20 +194,20 @@ nrf_wifi_fmac_if_carr_state_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ct
 
 	if (if_idx >= MAX_NUM_VIFS) {
 		LOG_ERR("%s: Invalid wdev_id recd from UMAC %d",
-				      __func__,
-				      if_idx);
+			__func__,
+			if_idx);
 		goto out;
 	}
 
 	vif_ctx = sys_dev_ctx->vif_ctx[if_idx];
 
 	status = sys_fpriv->callbk_fns.if_carr_state_chg_callbk_fn(vif_ctx->os_vif_ctx,
-									     carr_state);
+								   carr_state);
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: IF carrier state change failed for VIF idx = %d",
-				      __func__,
-				      if_idx);
+			__func__,
+			if_idx);
 		goto out;
 	}
 out:
@@ -227,13 +227,13 @@ static enum nrf_wifi_status umac_event_sys_stats_process(
 
 	if (!event) {
 		LOG_ERR("%s: Invalid parameters",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (!fmac_dev_ctx->stats_req) {
 		LOG_DBG("%s: Stats recd when req was not sent!",
-				      __func__);
+			__func__);
 		status = NRF_WIFI_STATUS_SUCCESS;
 		goto out;
 	}
@@ -242,7 +242,7 @@ static enum nrf_wifi_status umac_event_sys_stats_process(
 
 	if (stats->sys_head.len < sizeof(stats->sys_head)) {
 		LOG_ERR("%s: Malformed stats event, len=%u",
-				      __func__, stats->sys_head.len);
+			__func__, stats->sys_head.len);
 		goto out;
 	}
 
@@ -255,13 +255,13 @@ static enum nrf_wifi_status umac_event_sys_stats_process(
 		 * of leaving stale bytes from a previous transfer in fw_stats.
 		 */
 		LOG_DBG("%s: Truncated stats event (recvd=%u, expected=%u)",
-				      __func__, recvd_len, (unsigned int)sizeof(stats->fw));
+			__func__, recvd_len, (unsigned int)sizeof(stats->fw));
 		nrf_wifi_mem_set(fmac_dev_ctx->fw_stats, 0, sizeof(stats->fw));
 	}
 
 	nrf_wifi_mem_cpy(fmac_dev_ctx->fw_stats,
-			      &stats->fw,
-			      copy_len);
+			 &stats->fw,
+			 copy_len);
 
 	fmac_dev_ctx->stats_req = false;
 
@@ -288,7 +288,7 @@ static enum nrf_wifi_status umac_event_sys_debug_stats_process(
 
 	if (!fmac_dev_ctx->debug_stats_req) {
 		LOG_DBG("%s: Debug stats recd when req was not sent!",
-				      __func__);
+			__func__);
 		status = NRF_WIFI_STATUS_SUCCESS;
 		goto out;
 	}
@@ -320,7 +320,7 @@ static enum nrf_wifi_status umac_event_sys_umac_int_stats_process(
 
 	if (!fmac_dev_ctx->umac_int_stats_req) {
 		LOG_DBG("%s: UMAC int stats recd when req was not sent!",
-				      __func__);
+			__func__);
 		status = NRF_WIFI_STATUS_SUCCESS;
 		goto out;
 	}
@@ -371,13 +371,13 @@ static void log_error_stats(const char *func,
 	for (i = 0; i < table_size; i++) {
 		if (table[i].status_code == status_code) {
 			LOG_INF("%s: %s error: %s", func, type,
-					       table[i].msg);
+				table[i].msg);
 			return;
 		}
 	}
 
 	LOG_INF("%s: %s error stats: status_code=%u", func, type,
-			       status_code);
+		status_code);
 }
 #endif /* CONFIG_WIFI_NRF71_LOG_LEVEL >= NRF_WIFI_LOG_LEVEL_INF */
 
@@ -411,19 +411,26 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 		fmac_dev_ctx->fw_deinit_done = 1;
 		status = NRF_WIFI_STATUS_SUCCESS;
 		break;
-#ifdef CONFIG_NRF71_RAW_DATA_TX
-	case NRF_WIFI_EVENT_RAW_TX_DONE:
+#ifdef CONFIG_NRF71_TX_INJECTION_SUPPORT
+	case NRF_WIFI_EVENT_RAW_TX_DONE: {
+		struct nrf_wifi_event_raw_tx_done *raw_tx_done =
+			(struct nrf_wifi_event_raw_tx_done *)sys_head;
+
 		status = nrf_wifi_fmac_rawtx_done_event_process(fmac_dev_ctx,
-						(struct nrf_wifi_event_raw_tx_done *)sys_head);
+								raw_tx_done);
 		break;
+	}
 #endif
-#ifdef CONFIG_NRF71_SYSTEM_WITH_RAW_MODES
-	case NRF_WIFI_EVENT_MODE_SET_DONE:
-		status = nrf_wifi_fmac_if_mode_set_event_proc(fmac_dev_ctx,
-						(struct nrf_wifi_event_raw_config_mode *)sys_head);
+#ifdef CONFIG_NRF71_RAW_DATA_SUPPORT
+	case NRF_WIFI_EVENT_MODE_SET_DONE: {
+		struct nrf_wifi_event_raw_config_mode *mode_ev =
+			(struct nrf_wifi_event_raw_config_mode *)sys_head;
+
+		status = nrf_wifi_fmac_if_mode_set_event_proc(fmac_dev_ctx, mode_ev);
 		break;
+	}
 #endif
-#if defined(CONFIG_NRF71_RAW_DATA_TX) || defined(CONFIG_NRF71_RAW_DATA_RX)
+#if defined(CONFIG_NRF71_TX_INJECTION_SUPPORT) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
 	case NRF_WIFI_EVENT_CHANNEL_SET_DONE: {
 		struct nrf_wifi_event_set_channel *channel_event;
 		struct nrf_wifi_sys_fmac_priv *sys_fpriv;
@@ -434,7 +441,7 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 		vif_ctx = sys_dev_ctx->vif_ctx[channel_event->if_index];
 		if (channel_event->status) {
 			LOG_ERR("%s: set channel failed, status=%d",
-					     __func__, channel_event->status);
+				__func__, channel_event->status);
 		} else if (vif_ctx) {
 			vif_ctx->channel = channel_event->chan.primary_num;
 		}
@@ -447,8 +454,8 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 		status = NRF_WIFI_STATUS_SUCCESS;
 		break;
 	}
-#endif /* CONFIG_NRF71_RAW_DATA_TX */
-#if defined(CONFIG_NRF71_RAW_DATA_RX) || defined(CONFIG_NRF71_PROMISC_DATA_RX)
+#endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT */
+#if defined(CONFIG_NRF71_MONITOR_SUPPORT) || defined(CONFIG_NRF71_PROMISCUOUS_SUPPORT)
 	case NRF_WIFI_EVENT_FILTER_SET_DONE:
 		struct nrf_wifi_event_raw_config_filter *filter_event;
 
@@ -459,7 +466,7 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 		}
 		status = NRF_WIFI_STATUS_SUCCESS;
 		break;
-#endif /* CONFIG_NRF71_RAW_DATA_RX || CONFIG_NRF71_PROMISC_DATA_RX */
+#endif /* CONFIG_NRF71_MONITOR_SUPPORT || CONFIG_NRF71_PROMISCUOUS_SUPPORT */
 	case NRF_WIFI_EVENT_DEBUG_STATS:
 #ifdef CONFIG_NRF71_DEBUG_SHELL
 		status = umac_event_sys_debug_stats_process(fmac_dev_ctx,
@@ -529,8 +536,8 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 	}
 	default:
 		LOG_ERR("%s: Unknown event recd: %d",
-				      __func__,
-				      ((struct nrf_wifi_sys_head *)sys_head)->cmd_event);
+			__func__,
+			((struct nrf_wifi_sys_head *)sys_head)->cmd_event);
 		nrf_wifi_drv_dbg_fmac_err(fmac_dev_ctx, NRF_WIFI_DRV_DBG_ERR_EVT_UNKNOWN);
 		break;
 	}
@@ -554,7 +561,7 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 
 	if (!umac_head) {
 		LOG_ERR("%s: Invalid parameters",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -562,12 +569,12 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 
 #ifdef CONFIG_NRF_WIFI_CMD_EVENT_LOG
 	LOG_INF("%s: Event %d received from UMAC",
-			      __func__,
-			      event);
+		__func__,
+		event);
 #else
 	LOG_DBG("%s: Event %d received from UMAC",
-			      __func__,
-			      event);
+		__func__,
+		event);
 #endif /* CONFIG_NRF_WIFI_CMD_EVENT_LOG */
 
 	switch (event) {
@@ -578,13 +585,13 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 					    sizeof(*item));
 		if (!item) {
 			LOG_ERR("%s: Failed to allocate memory (RX)",
-					      __func__);
+				__func__);
 			status = NRF_WIFI_STATUS_FAIL;
 			break;
 		}
 		nrf_wifi_mem_cpy(&item->buff,
-				      umac_head,
-				      sizeof(item->buff));
+				 umac_head,
+				 sizeof(item->buff));
 		sys_dnode_init(&item->node);
 		sys_dlist_append(&sys_dev_ctx->rx_event_q, &item->node);
 		k_work_submit_to_queue(&nrf_wifi_rx_wq, &sys_dev_ctx->rx_work);
@@ -602,20 +609,20 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 					    sizeof(*item));
 		if (!item) {
 			LOG_ERR("%s: Failed to allocate memory (TX)",
-					      __func__);
+				__func__);
 			status = NRF_WIFI_STATUS_FAIL;
 			break;
 		}
 		nrf_wifi_mem_cpy(&item->buff,
-				      umac_head,
-				      sizeof(item->buff));
+				 umac_head,
+				 sizeof(item->buff));
 		sys_dnode_init(&item->node);
 		sys_dlist_append(&sys_dev_ctx->tx_config.tx_done_event_q,
 				 &item->node);
 		k_work_submit_to_queue(&nrf_wifi_tx_done_wq, &sys_dev_ctx->tx_done_work);
 #else
 		status = nrf_wifi_fmac_tx_done_event_process(fmac_dev_ctx,
-								umac_head);
+							     umac_head);
 #endif /* CONFIG_NRF71_TX_DONE_WQ_ENABLED */
 		break;
 	}
@@ -647,8 +654,8 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 out:
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: Failed for event = %d",
-				      __func__,
-				      event);
+			__func__,
+			event);
 		nrf_wifi_drv_dbg_fmac_err(fmac_dev_ctx, NRF_WIFI_DRV_DBG_ERR_EVT_DATA);
 	}
 
@@ -677,7 +684,7 @@ nrf_wifi_fmac_data_events_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 
 		if (status != NRF_WIFI_STATUS_SUCCESS) {
 			LOG_ERR("%s: umac_process_data_event failed",
-					      __func__);
+				__func__);
 			goto out;
 		}
 
@@ -691,7 +698,7 @@ out:
 
 #ifdef CONFIG_NRF71_STA_MODE
 static enum nrf_wifi_status umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
-						 void *event_data)
+					       void *event_data)
 {
 	unsigned char if_index = 0;
 	int peer_id = -1;
@@ -707,16 +714,16 @@ static enum nrf_wifi_status umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fma
 	vif_ctx = sys_dev_ctx->vif_ctx[if_index];
 	if (if_index >= MAX_NUM_VIFS) {
 		LOG_ERR("%s: Invalid wdev_id recd from UMAC %d",
-				      __func__,
-				      if_index);
+			__func__,
+			if_index);
 		return NRF_WIFI_STATUS_FAIL;
 	}
 
 	if (event->umac_hdr.cmd_evnt == NRF_WIFI_UMAC_EVENT_NEW_STATION) {
 		if (vif_ctx->if_type == 2) {
 			nrf_wifi_mem_cpy(vif_ctx->bssid,
-					      event->mac_addr,
-					      NRF_WIFI_ETH_ADDR_LEN);
+					 event->mac_addr,
+					 NRF_WIFI_ETH_ADDR_LEN);
 		}
 		peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx, event->mac_addr);
 
@@ -729,7 +736,7 @@ static enum nrf_wifi_status umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fma
 
 			if (peer_id == -1) {
 				LOG_ERR("%s:Can't add new station.",
-						      __func__);
+					__func__);
 				return NRF_WIFI_STATUS_FAIL;
 			}
 		}
@@ -764,7 +771,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 
 	if (!fmac_dev_ctx || !event_data) {
 		LOG_ERR("%s: Invalid parameters",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -781,18 +788,18 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 
 #ifdef CONFIG_NRF_WIFI_CMD_EVENT_LOG
 	LOG_INF("%s: Event %d received from UMAC",
-			      __func__,
-			      event_num);
+		__func__,
+		event_num);
 #else
 	LOG_DBG("%s: Event %d received from UMAC",
-			      __func__,
-			      event_num);
+		__func__,
+		event_num);
 #endif /* CONFIG_NRF_WIFI_CMD_EVENT_LOG */
 
 	if (if_id >= MAX_NUM_VIFS) {
 		LOG_ERR("%s: Invalid wdev_id recd from UMAC %d",
-				      __func__,
-				      if_id);
+			__func__,
+			if_id);
 		nrf_wifi_drv_dbg_fmac_err(fmac_dev_ctx, NRF_WIFI_DRV_DBG_ERR_EVT_INVALID_VIF);
 		goto out;
 	}
@@ -816,15 +823,15 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 	vif_ctx = sys_dev_ctx->vif_ctx[if_id];
 	if (!vif_ctx) {
 		LOG_DBG("%s: No host VIF for wdev_id %d (teardown or bring-up)",
-				      __func__,
-				      if_id);
+			__func__,
+			if_id);
 		nrf_wifi_drv_dbg_fmac_err(fmac_dev_ctx, NRF_WIFI_DRV_DBG_ERR_EVT_NO_VIF);
 		goto out;
 	}
 	callbk_fns = &sys_fpriv->callbk_fns;
 	if (!callbk_fns) {
 		LOG_ERR("%s: Invalid callbk_fns",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -837,8 +844,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						  event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_REG_CHANGE:
@@ -848,8 +855,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							 event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_TRIGGER_SCAN_START:
@@ -859,8 +866,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							 event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_SCAN_DONE:
@@ -870,8 +877,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_SCAN_ABORTED:
@@ -881,8 +888,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							 event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_SCAN_DISPLAY_RESULT:
@@ -897,8 +904,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							    more_res);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_IFFLAGS_STATUS:
@@ -906,13 +913,13 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 
 		if (evnt_vif_state->status < 0) {
 			LOG_ERR("%s: Failed to set interface flags: %d",
-					      __func__,
-						evnt_vif_state->status);
+				__func__,
+				evnt_vif_state->status);
 		}
 		vif_ctx->ifflags_status = evnt_vif_state->status;
 		vif_ctx->ifflags = true;
 		break;
-#if defined(CONFIG_NRF71_STA_MODE) || defined(CONFIG_NRF71_RAW_DATA_RX)
+#if defined(CONFIG_NRF71_STA_MODE) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
 	case NRF_WIFI_UMAC_EVENT_SET_INTERFACE:
 		if (callbk_fns->set_if_callbk_fn) {
 			callbk_fns->set_if_callbk_fn(vif_ctx->os_vif_ctx,
@@ -920,8 +927,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						     event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 #endif
@@ -933,8 +940,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_SCAN_RESULT:
@@ -949,8 +956,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						       more_res);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_AUTHENTICATE:
@@ -960,8 +967,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_ASSOCIATE:
@@ -971,8 +978,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							 event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_DEAUTHENTICATE:
@@ -982,8 +989,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						     event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_DISASSOCIATE:
@@ -993,8 +1000,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						       event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_FRAME:
@@ -1004,8 +1011,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						      event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_GET_TX_POWER:
@@ -1015,8 +1022,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							 event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_GET_CHANNEL:
@@ -1026,19 +1033,19 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						       event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_GET_STATION:
 		if (callbk_fns->get_station_callbk_fn) {
 			callbk_fns->get_station_callbk_fn(vif_ctx->os_vif_ctx,
-							event_data,
-							event_len);
+							  event_data,
+							  event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_NEW_INTERFACE:
@@ -1048,8 +1055,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							    event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_COOKIE_RESP:
@@ -1059,8 +1066,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							 event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_FRAME_TX_STATUS:
@@ -1070,8 +1077,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						   event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_UNPROT_DEAUTHENTICATE:
@@ -1082,19 +1089,19 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 								  event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_CONFIG_TWT:
 		if (callbk_fns->twt_config_callbk_fn) {
 			callbk_fns->twt_config_callbk_fn(vif_ctx->os_vif_ctx,
-							event_data,
-							event_len);
+							 event_data,
+							 event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_TEARDOWN_TWT:
@@ -1104,8 +1111,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							   event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_NEW_WIPHY:
@@ -1115,8 +1122,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						    event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_BEACON_HINT:
@@ -1131,8 +1138,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						      event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 #ifdef CONFIG_NRF71_STA_MODE
@@ -1157,8 +1164,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 						  event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_CANCEL_REMAIN_ON_CHANNEL:
@@ -1168,8 +1175,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							 event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 #endif /* CONFIG_NRF71_P2P_MODE */
@@ -1180,21 +1187,21 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							    event_len);
 		} else {
 			LOG_ERR("%s: No callback registered for event %d",
-					      __func__,
-					      umac_hdr->cmd_evnt);
+				__func__,
+				umac_hdr->cmd_evnt);
 		}
 		break;
 #endif /* CONFIG_NRF71_STA_MODE */
 	default:
 		LOG_DBG("%s: No callback registered for event %d",
-				      __func__,
-				      umac_hdr->cmd_evnt);
+			__func__,
+			umac_hdr->cmd_evnt);
 		break;
 	}
 
 	LOG_DBG("%s: Event %d processed",
-			      __func__,
-			      event_num);
+		__func__,
+		event_num);
 
 out:
 	return status;
@@ -1221,12 +1228,12 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_event_callback(void *mac_dev_ctx,
 
 #ifdef CONFIG_NRF_WIFI_CMD_EVENT_LOG
 	LOG_INF("%s: Event type %d recd",
-			      __func__,
-			      rpu_msg->type);
+		__func__,
+		rpu_msg->type);
 #else
 	LOG_DBG("%s: Event type %d recd",
-			      __func__,
-			      rpu_msg->type);
+		__func__,
+		rpu_msg->type);
 #endif /* CONFIG_NRF_WIFI_CMD_EVENT_LOG */
 
 	switch (rpu_msg->type) {
@@ -1241,7 +1248,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_event_callback(void *mac_dev_ctx,
 
 		if (status != NRF_WIFI_STATUS_SUCCESS) {
 			LOG_ERR("%s: umac_event_ctrl_process failed",
-					      __func__);
+				__func__);
 			goto out;
 		}
 		break;
