@@ -497,13 +497,13 @@ config WIFI_MGMT_SCAN_SSID_FILT_MAX
 
 # The nRF71 supports up to 8 SoftAP clients.
 configdefault WIFI_MGMT_AP_MAX_NUM_STA
-	default 8 if NRF71_AP_MODE
+	default 8 if NRF71_AP_SUPPORT
 
 configdefault WIFI_SHELL_MAX_AP_STA
-	default 8 if NRF71_AP_MODE
+	default 8 if NRF71_AP_SUPPORT
 
 configdefault NET_DHCPV4_SERVER_ADDR_COUNT
-	default 8 if NRF71_AP_MODE
+	default 8 if NRF71_AP_SUPPORT
 
 config NRF71_SCAN_MAX_BSS_CNT
 	int "Maximum number of scan results to return."
@@ -519,7 +519,7 @@ config NRF71_BEAMFORMING
 	  Enable this option to enable Wi-Fi beamforming.
 	  Beamforming can provide a slight improvement in performance, whereas disabling it can provide better power savings in low network activity applications.
 
-config WIFI_NRF71_SCAN_TIMEOUT_S
+config NRF71_SCAN_TIMEOUT
 	int "Scan timeout in seconds"
 	default 30
 
