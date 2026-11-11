@@ -36,15 +36,15 @@
 #include <vtf_monitoring/vtf_monitoring.h>
 #include <drivers/wifi/nrf71/nrf71_wifi_coex.h>
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 #include <zephyr/net/wifi_nm.h>
 #include <system/wifi_mgmt_scan.h>
 #include <system/wifi_mgmt.h>
 #include <system/wpa_supp_if.h>
-#else /* CONFIG_NRF71_STA_MODE */
+#else /* CONFIG_NRF71_STA_SUPPORT */
 #include <system/wifi_mgmt_scan.h>
 #include <system/wifi_mgmt.h>
-#endif /* !CONFIG_NRF71_STA_MODE */
+#endif /* !CONFIG_NRF71_STA_SUPPORT */
 
 #include <system/fmac_api.h>
 #include <common/fw_if/nrf71_wifi_rf.h>
@@ -114,14 +114,14 @@ SYS_INIT(nrf_wifi_disp_scan_res_wq_init, POST_KERNEL, 0);
 	(CONFIG_NRF71_RX_NUM_BUFS * CONFIG_NRF71_RX_MAX_DATA_SIZE)
 
 BUILD_ASSERT(CONFIG_NRF71_MAX_TX_TOKENS >= NRF_WIFI_FMAC_AC_MAX,
-	"At least one TX token per access category is required");
+	     "At least one TX token per access category is required");
 BUILD_ASSERT(CONFIG_NRF71_MAX_TX_AGGREGATION <= 15,
-	"Max TX aggregation is 15");
+	     "Max TX aggregation is 15");
 BUILD_ASSERT(CONFIG_NRF71_TX_MAX_DATA_SIZE >= MAX_TX_FRAME_SIZE,
-	"TX buffer size must be at least as big as the MTU and headroom");
+	     "TX buffer size must be at least as big as the MTU and headroom");
 
 BUILD_ASSERT(CONFIG_NRF71_TX_MAX_DATA_SIZE % 4 == 0,
-	"TX buffer size must be a multiple of 4");
+	     "TX buffer size must be a multiple of 4");
 
 static const unsigned char aggregation = 1;
 static const unsigned char max_num_tx_agg_sessions = 4;
@@ -135,7 +135,7 @@ static const unsigned char rate_protection_type;
 #endif /* CONFIG_NRF71_DATA_TX */
 
 BUILD_ASSERT(CONFIG_NRF71_RX_MAX_DATA_SIZE % 4 == 0,
-	"RX buffer size must be a multiple of 4");
+	     "RX buffer size must be a multiple of 4");
 
 #define MAX_RX_QUEUES 3
 
@@ -163,9 +163,9 @@ static void nrf_wifi_event_proc_scan_start_zep(
 		return;
 	}
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 	nrf_wifi_wpa_supp_event_proc_scan_start(if_priv);
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 }
 
 bool nrf_wifi_scan_db_held(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep)
@@ -303,7 +303,7 @@ void nrf_wifi_event_proc_scan_done_zep(void *vif_ctx,
 		break;
 	}
 #endif /* CONFIG_NET_L2_WIFI_MGMT */
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 	case SCAN_CONNECT:
 #ifdef CONFIG_NRF_WIFI_CONNECT_SCAN_RESULTS_GDRAM
 		/* Cache for the get scan results call, under vif_lock as the
@@ -312,7 +312,7 @@ void nrf_wifi_event_proc_scan_done_zep(void *vif_ctx,
 		k_mutex_lock(&vif_ctx_zep->vif_lock, K_FOREVER);
 		if (vif_ctx_zep->connect_scan_db_addr) {
 			nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL,
-				(void *)(uintptr_t)vif_ctx_zep->connect_scan_db_addr);
+					  (void *)(uintptr_t)vif_ctx_zep->connect_scan_db_addr);
 		}
 		vif_ctx_zep->connect_scan_db_addr = scan_db_addr;
 		vif_ctx_zep->connect_scan_res_cnt = scan_done_event->scan_results_cnt;
@@ -323,7 +323,7 @@ void nrf_wifi_event_proc_scan_done_zep(void *vif_ctx,
 						       event_len,
 						       0);
 		break;
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 	default:
 		LOG_ERR("%s: Scan type = %d not supported yet", __func__, vif_ctx_zep->scan_type);
 		if (scan_db_addr) {
@@ -415,7 +415,7 @@ static void nrf_wifi_scan_timeout_work(struct k_work *work)
 		cb(vif_ctx_zep->zep_net_if_ctx, -ETIMEDOUT, NULL);
 	} else {
 #endif /* CONFIG_NET_L2_WIFI_MGMT */
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 		/* WPA supplicant scan */
 		union wpa_event_data event;
 		struct scan_info *info = NULL;
@@ -431,9 +431,9 @@ static void nrf_wifi_scan_timeout_work(struct k_work *work)
 		if (vif_ctx_zep->supp_drv_if_ctx &&
 			vif_ctx_zep->supp_callbk_fns.scan_done) {
 			vif_ctx_zep->supp_callbk_fns.scan_done(vif_ctx_zep->supp_drv_if_ctx,
-				&event);
+							       &event);
 		}
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 #ifdef CONFIG_NET_L2_WIFI_MGMT
 	}
 #endif /* CONFIG_NET_L2_WIFI_MGMT */
@@ -463,13 +463,13 @@ void nrf_wifi_disp_scan_res_work_handler(struct k_work *work)
 	}
 
 	nrf_wifi_event_proc_disp_scan_res_zep(vif_ctx_zep,
-		&vif_ctx_zep->scan_done_event,
-		sizeof(vif_ctx_zep->scan_done_event));
+					      &vif_ctx_zep->scan_done_event,
+					      sizeof(vif_ctx_zep->scan_done_event));
 }
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 static void nrf_wifi_process_rssi_from_rx(void *vif_ctx,
-					    signed short signal)
+					  signed short signal)
 {
 	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep = vif_ctx;
 	struct nrf_wifi_ctx_zep *rpu_ctx_zep = NULL;
@@ -497,7 +497,7 @@ static void nrf_wifi_process_rssi_from_rx(void *vif_ctx,
 }
 
 static void nrf_wifi_process_tx_rate_from_tx_done(void *vif_ctx,
-						   unsigned int tx_rate_kbps)
+						  unsigned int tx_rate_kbps)
 {
 	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep = vif_ctx;
 
@@ -512,7 +512,7 @@ static void nrf_wifi_process_tx_rate_from_tx_done(void *vif_ctx,
 
 	vif_ctx_zep->tx_rate_kbps = tx_rate_kbps;
 }
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 
 void nrf_wifi_event_get_reg_zep(void *vif_ctx,
 				struct nrf_wifi_reg *get_reg_event,
@@ -523,8 +523,8 @@ void nrf_wifi_event_get_reg_zep(void *vif_ctx,
 	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx = NULL;
 
 	LOG_DBG("%s: alpha2 = %c%c", __func__,
-		   get_reg_event->nrf_wifi_alpha2[0],
-		   get_reg_event->nrf_wifi_alpha2[1]);
+		get_reg_event->nrf_wifi_alpha2[0],
+		get_reg_event->nrf_wifi_alpha2[1]);
 	vif_ctx_zep = vif_ctx;
 
 	if (!vif_ctx_zep) {
@@ -541,14 +541,14 @@ void nrf_wifi_event_get_reg_zep(void *vif_ctx,
 	}
 
 	memcpy(&fmac_dev_ctx->alpha2,
-		   &get_reg_event->nrf_wifi_alpha2,
-		   sizeof(get_reg_event->nrf_wifi_alpha2));
+	       &get_reg_event->nrf_wifi_alpha2,
+	       sizeof(get_reg_event->nrf_wifi_alpha2));
 
 	fmac_dev_ctx->reg_chan_count = get_reg_event->num_channels;
 	memcpy(fmac_dev_ctx->reg_chan_info,
 	       &get_reg_event->chn_info,
 	       fmac_dev_ctx->reg_chan_count *
-		   sizeof(struct nrf_wifi_get_reg_chn_info));
+	       sizeof(struct nrf_wifi_get_reg_chn_info));
 
 	fmac_dev_ctx->alpha2_valid = true;
 }
@@ -644,7 +644,7 @@ out:
 	return ret;
 }
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 void nrf_wifi_event_proc_cookie_rsp(void *vif_ctx,
 				    struct nrf_wifi_umac_event_cookie_rsp *cookie_rsp_event,
 				    unsigned int event_len)
@@ -678,12 +678,13 @@ void nrf_wifi_event_proc_cookie_rsp(void *vif_ctx,
 	 * here to use the cookie and host_cookie to map requests to responses.
 	 */
 	if (vif_ctx_zep->supp_drv_if_ctx &&
-		vif_ctx_zep->supp_callbk_fns.cookie_event) {
+	    vif_ctx_zep->supp_callbk_fns.cookie_event) {
 		vif_ctx_zep->supp_callbk_fns.cookie_event(vif_ctx_zep->supp_drv_if_ctx,
-			cookie_rsp_event->host_cookie, cookie_rsp_event->cookie);
-		}
+							  cookie_rsp_event->host_cookie,
+							  cookie_rsp_event->cookie);
+	}
 }
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 
 void reg_change_callbk_fn(void *vif_ctx,
 			  struct nrf_wifi_event_regulatory_change *reg_change_event,
@@ -728,15 +729,15 @@ void reg_change_callbk_fn(void *vif_ctx,
 	}
 
 	memcpy(fmac_dev_ctx->reg_change,
-		   reg_change_event,
-		   sizeof(struct nrf_wifi_event_regulatory_change));
+	       reg_change_event,
+	       sizeof(struct nrf_wifi_event_regulatory_change));
 	fmac_dev_ctx->reg_set_status = true;
 }
 
 #if defined(CONFIG_NRF71_TX_INJECTION_SUPPORT) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
 void nrf_wifi_event_proc_channel_set_done_zep(void *os_vif_ctx,
-	struct nrf_wifi_event_set_channel *channel_event,
-	unsigned int event_len)
+					      struct nrf_wifi_event_set_channel *channel_event,
+					      unsigned int event_len)
 {
 	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep = NULL;
 	struct nrf_wifi_ctx_zep *rpu_ctx_zep = NULL;
@@ -761,25 +762,25 @@ void nrf_wifi_event_proc_channel_set_done_zep(void *os_vif_ctx,
  * @return Bitmap of bands (NRF_WIFI_OP_BAND_2GHZ, NRF_WIFI_OP_BAND_5GHZ,
  *         NRF_WIFI_OP_BAND_6GHZ).
  */
-unsigned char get_nrf_wifi_op_band(void)
-{
-	if (IS_ENABLED(CONFIG_NRF_WIFI_2G_BAND)) {
-		return NRF_WIFI_OP_BAND_2GHZ;
-	}
-	if (IS_ENABLED(CONFIG_NRF_WIFI_5G_BAND)) {
-		return NRF_WIFI_OP_BAND_5GHZ;
-	}
-	if (IS_ENABLED(CONFIG_NRF_WIFI_6G_BAND)) {
-		return NRF_WIFI_OP_BAND_6GHZ;
-	}
-	if (IS_ENABLED(CONFIG_NRF_WIFI_DUAL_BAND)) {
-		return NRF_WIFI_OP_BAND_2GHZ | NRF_WIFI_OP_BAND_5GHZ;
-	}
-	if (IS_ENABLED(CONFIG_NRF_WIFI_6G_SUPPORT)) {
-		return NRF_WIFI_OP_BAND_2GHZ | NRF_WIFI_OP_BAND_5GHZ | NRF_WIFI_OP_BAND_6GHZ;
-	}
-	return NRF_WIFI_OP_BAND_2GHZ | NRF_WIFI_OP_BAND_5GHZ;
-}
+			    unsigned char get_nrf_wifi_op_band(void)
+			    {
+			    if (IS_ENABLED(CONFIG_NRF_WIFI_2G_BAND)) {
+			    return NRF_WIFI_OP_BAND_2GHZ;
+			    }
+			    if (IS_ENABLED(CONFIG_NRF_WIFI_5G_BAND)) {
+			    return NRF_WIFI_OP_BAND_5GHZ;
+			    }
+			    if (IS_ENABLED(CONFIG_NRF_WIFI_6G_BAND)) {
+			    return NRF_WIFI_OP_BAND_6GHZ;
+			    }
+			    if (IS_ENABLED(CONFIG_NRF_WIFI_DUAL_BAND)) {
+			    return NRF_WIFI_OP_BAND_2GHZ | NRF_WIFI_OP_BAND_5GHZ;
+			    }
+			    if (IS_ENABLED(CONFIG_NRF_WIFI_6G_SUPPORT)) {
+			    return NRF_WIFI_OP_BAND_2GHZ | NRF_WIFI_OP_BAND_5GHZ | NRF_WIFI_OP_BAND_6GHZ;
+			    }
+			    return NRF_WIFI_OP_BAND_2GHZ | NRF_WIFI_OP_BAND_5GHZ;
+			    }
 
 enum nrf_wifi_status nrf_wifi_sys_fmac_dev_add_zep(struct nrf_wifi_drv_priv_zep *drv_priv_zep)
 {
@@ -958,10 +959,10 @@ static int nrf_wifi_sys_drv_main_zep(const struct device *dev)
 #ifdef CONFIG_WIFI_MGMT_RAW_SCAN_RESULTS
 	callbk_fns.rx_bcn_prb_resp_callbk_fn = nrf_wifi_rx_bcn_prb_resp_frm;
 #endif /* CONFIG_WIFI_MGMT_RAW_SCAN_RESULTS */
-#if defined(CONFIG_NRF71_STA_MODE) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
+#if defined(CONFIG_NRF71_STA_SUPPORT) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
 	callbk_fns.set_if_callbk_fn = nrf_wifi_set_iface_event_handler;
-#endif /* CONFIG_NRF71_STA_MODE || CONFIG_NRF71_MONITOR_SUPPORT */
-#ifdef CONFIG_NRF71_STA_MODE
+#endif /* CONFIG_NRF71_STA_SUPPORT || CONFIG_NRF71_MONITOR_SUPPORT */
+#ifdef CONFIG_NRF71_STA_SUPPORT
 	callbk_fns.twt_config_callbk_fn = nrf_wifi_event_proc_twt_setup_zep;
 	callbk_fns.twt_teardown_callbk_fn = nrf_wifi_event_proc_twt_teardown_zep;
 	callbk_fns.twt_sleep_callbk_fn = nrf_wifi_event_proc_twt_sleep_zep;
@@ -986,7 +987,7 @@ static int nrf_wifi_sys_drv_main_zep(const struct device *dev)
 #ifdef CONFIG_NRF71_AP_MODE
 	callbk_fns.new_station_callbk_fn = nrf_wifi_wpa_supp_event_proc_new_sta;
 #endif /* CONFIG_NRF71_AP_MODE */
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 #if defined(CONFIG_NRF71_TX_INJECTION_SUPPORT) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
 	callbk_fns.channel_set_done_callbk_fn = nrf_wifi_event_proc_channel_set_done_zep;
 #endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT || CONFIG_NRF71_MONITOR_SUPPORT */
@@ -1036,17 +1037,17 @@ static const struct wifi_mgmt_ops nrf_wifi_mgmt_ops = {
 	.get_stats = nrf_wifi_stats_get,
 	.reset_stats = nrf_wifi_stats_reset,
 #endif /* CONFIG_NET_STATISTICS_WIFI */
-#if defined(CONFIG_NRF71_STA_MODE) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
+#if defined(CONFIG_NRF71_STA_SUPPORT) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
 	.reg_domain = nrf_wifi_reg_domain,
-#endif /* CONFIG_NRF71_STA_MODE || CONFIG_NRF71_MONITOR_SUPPORT */
-#ifdef CONFIG_NRF71_STA_MODE
+#endif /* CONFIG_NRF71_STA_SUPPORT || CONFIG_NRF71_MONITOR_SUPPORT */
+#ifdef CONFIG_NRF71_STA_SUPPORT
 	.set_power_save = nrf_wifi_set_power_save,
 	.set_twt = nrf_wifi_set_twt,
 	.get_power_save_config = nrf_wifi_get_power_save_config,
 	.set_rts_threshold = nrf_wifi_set_rts_threshold,
 	.get_rts_threshold = nrf_wifi_get_rts_threshold,
 	.set_bss_max_idle_period = nrf_wifi_set_bss_max_idle_period,
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 #ifdef CONFIG_NRF71_RAW_DATA_SUPPORT
 	.mode = nrf_wifi_mode,
 #endif /* CONFIG_NRF71_RAW_DATA_SUPPORT */
@@ -1059,7 +1060,7 @@ static const struct wifi_mgmt_ops nrf_wifi_mgmt_ops = {
 };
 #endif /* CONFIG_NET_L2_WIFI_MGMT */
 
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 static const struct zep_wpa_supp_dev_ops wpa_supp_ops = {
 	.init = nrf_wifi_wpa_supp_dev_init,
 	.deinit = nrf_wifi_wpa_supp_dev_deinit,
@@ -1096,7 +1097,7 @@ static const struct zep_wpa_supp_dev_ops wpa_supp_ops = {
 	.get_inact_sec = nrf_wifi_wpa_supp_sta_get_inact_sec,
 #endif /* CONFIG_NRF71_AP_MODE */
 };
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 
 #ifdef CONFIG_NET_L2_ETHERNET
 static const struct net_wifi_mgmt_offload wifi_offload_ops = {
@@ -1113,29 +1114,29 @@ static const struct net_wifi_mgmt_offload wifi_offload_ops = {
 #ifdef CONFIG_NET_L2_WIFI_MGMT
 	.wifi_mgmt_api = &nrf_wifi_mgmt_ops,
 #endif /* CONFIG_NET_L2_WIFI_MGMT */
-#ifdef CONFIG_NRF71_STA_MODE
+#ifdef CONFIG_NRF71_STA_SUPPORT
 	.wifi_drv_ops = &wpa_supp_ops,
-#endif /* CONFIG_NRF71_STA_MODE */
+#endif /* CONFIG_NRF71_STA_SUPPORT */
 };
 
 ETH_NET_DEVICE_DT_INST_DEFINE(0,
-		    nrf_wifi_sys_drv_main_zep, /* init_fn */
-		    NULL, /* pm_action_cb */
-		    &rpu_drv_priv_zep.rpu_ctx_zep.vif_ctx_zep[0], /* data */
-		    NULL, /* cfg */
-		    CONFIG_WIFI_INIT_PRIORITY, /* prio */
-		    &wifi_offload_ops, /* api */
-		    CONFIG_NRF_WIFI_IFACE_MTU); /*mtu */
+			      nrf_wifi_sys_drv_main_zep, /* init_fn */
+			      NULL, /* pm_action_cb */
+			      &rpu_drv_priv_zep.rpu_ctx_zep.vif_ctx_zep[0], /* data */
+			      NULL, /* cfg */
+			      CONFIG_WIFI_INIT_PRIORITY, /* prio */
+			      &wifi_offload_ops, /* api */
+			      CONFIG_NRF_WIFI_IFACE_MTU); /*mtu */
 #ifdef CONFIG_NRF71_ENABLE_DUAL_VIF
 /* Register second interface */
 ETH_NET_DEVICE_DT_INST_DEFINE(1,
-		    nrf_wifi_sys_drv_main_zep, /* init_fn */
-		    NULL, /* pm_action_cb */
-		    &rpu_drv_priv_zep.rpu_ctx_zep.vif_ctx_zep[1], /* data */
-		    NULL, /* cfg */
-		    CONFIG_WIFI_INIT_PRIORITY, /* prio */
-		    &wifi_offload_ops, /* api */
-		    CONFIG_NRF_WIFI_IFACE_MTU); /*mtu */
+			      nrf_wifi_sys_drv_main_zep, /* init_fn */
+			      NULL, /* pm_action_cb */
+			      &rpu_drv_priv_zep.rpu_ctx_zep.vif_ctx_zep[1], /* data */
+			      NULL, /* cfg */
+			      CONFIG_WIFI_INIT_PRIORITY, /* prio */
+			      &wifi_offload_ops, /* api */
+			      CONFIG_NRF_WIFI_IFACE_MTU); /*mtu */
 #endif /* NRF71_ENABLE_DUAL_VIF */
 #endif /* CONFIG_NET_L2_ETHERNET */
 
