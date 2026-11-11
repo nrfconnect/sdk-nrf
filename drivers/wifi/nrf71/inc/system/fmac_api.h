@@ -83,8 +83,8 @@ struct nrf_wifi_fmac_priv *nrf_wifi_sys_fmac_init(struct nrf_wifi_data_config_pa
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_scan(void *fmac_dev_ctx,
-					unsigned char if_idx,
-					struct nrf_wifi_umac_scan_info *scan_info);
+					    unsigned char if_idx,
+					    struct nrf_wifi_umac_scan_info *scan_info);
 
 
 /**
@@ -103,8 +103,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_scan(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_scan_res_get(void *fmac_dev_ctx,
-						unsigned char if_idx,
-						int scan_type);
+						    unsigned char if_idx,
+						    int scan_type);
 
 /**
  * @brief Issue abort of an ongoing scan to the RPU firmware.
@@ -120,7 +120,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_scan_res_get(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_abort_scan(void *fmac_dev_ctx,
-						unsigned char if_idx);
+						  unsigned char if_idx);
 
 #if defined(CONFIG_NRF71_STA_SUPPORT) || defined(__DOXYGEN__)
 /**
@@ -139,8 +139,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_abort_scan(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_auth(void *fmac_dev_ctx,
-					unsigned char if_idx,
-					struct nrf_wifi_umac_auth_info *auth_info);
+					    unsigned char if_idx,
+					    struct nrf_wifi_umac_auth_info *auth_info);
 
 
 /**
@@ -158,8 +158,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_auth(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_deauth(void *fmac_dev_ctx,
-					  unsigned char if_idx,
-					  struct nrf_wifi_umac_disconn_info *deauth_info);
+					      unsigned char if_idx,
+					      struct nrf_wifi_umac_disconn_info *deauth_info);
 
 
 /**
@@ -178,8 +178,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_deauth(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_assoc(void *fmac_dev_ctx,
-					 unsigned char if_idx,
-					 struct nrf_wifi_umac_assoc_info *assoc_info);
+					     unsigned char if_idx,
+					     struct nrf_wifi_umac_assoc_info *assoc_info);
 
 
 /**
@@ -197,8 +197,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_assoc(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_disassoc(void *fmac_dev_ctx,
-					    unsigned char if_idx,
-					    struct nrf_wifi_umac_disconn_info *disassoc_info);
+						unsigned char if_idx,
+						struct nrf_wifi_umac_disconn_info *disassoc_info);
 
 
 /**
@@ -217,9 +217,9 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_disassoc(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_key_info *key_info,
-					   const char *mac_addr);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_key_info *key_info,
+					       const char *mac_addr);
 
 
 /**
@@ -238,9 +238,9 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_del_key(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_key_info *key_info,
-					   const char *mac_addr);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_key_info *key_info,
+					       const char *mac_addr);
 
 
 /**
@@ -259,8 +259,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_key(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_key(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_key_info *key_info);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_key_info *key_info);
 
 
 /**
@@ -276,8 +276,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_key(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_bss(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_bss_info *bss_info);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_bss_info *bss_info);
 
 
 /**
@@ -293,8 +293,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_bss(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_chg_bcn(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_set_beacon_info *data);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_set_beacon_info *data);
 
 /**
  * @brief Start a SoftAP.
@@ -310,8 +310,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_bcn(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_start_ap(void *fmac_dev_ctx,
-					    unsigned char if_idx,
-					    struct nrf_wifi_umac_start_ap_info *ap_info);
+						unsigned char if_idx,
+						struct nrf_wifi_umac_start_ap_info *ap_info);
 
 
 /**
@@ -327,7 +327,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_start_ap(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_stop_ap(void *fmac_dev_ctx,
-					   unsigned char if_idx);
+					       unsigned char if_idx);
 
 
 /**
@@ -343,7 +343,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_stop_ap(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_dev_start(void *fmac_dev_ctx,
-						 unsigned char if_idx);
+						     unsigned char if_idx);
 
 
 /**
@@ -359,7 +359,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_dev_start(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_dev_stop(void *fmac_dev_ctx,
-						unsigned char if_idx);
+						    unsigned char if_idx);
 
 /**
  * @brief Start p2p remain on channel.
@@ -375,8 +375,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_dev_stop(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_roc_start(void *fmac_dev_ctx,
-						 unsigned char if_idx,
-						 struct remain_on_channel_info *roc_info);
+						     unsigned char if_idx,
+						     struct remain_on_channel_info *roc_info);
 
 /**
  * @brief Stop p2p remain on channel.
@@ -392,8 +392,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_roc_start(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_roc_stop(void *fmac_dev_ctx,
-						unsigned char if_idx,
-						unsigned long long cookie);
+						    unsigned char if_idx,
+						    unsigned long long cookie);
 
 /**
  * @brief Transmit a management frame.
@@ -410,8 +410,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_roc_stop(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_tx(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_mgmt_tx_info *mgmt_tx_info);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_mgmt_tx_info *mgmt_tx_info);
 
 
 /**
@@ -428,8 +428,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_tx(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_del_sta(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_del_sta_info *del_sta_info);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_del_sta_info *del_sta_info);
 
 
 /**
@@ -445,8 +445,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_sta(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_add_sta(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_add_sta_info *add_sta_info);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_add_sta_info *add_sta_info);
 
 /**
  * @brief Indicate changes to STA connection parameters to the RPU firmware.
@@ -461,8 +461,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_sta(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_chg_sta(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_chg_sta_info *chg_sta_info);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_chg_sta_info *chg_sta_info);
 
 
 
@@ -482,8 +482,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_sta(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_frame_reg(void *fmac_dev_ctx,
-						  unsigned char if_idx,
-						  struct nrf_wifi_umac_mgmt_frame_info *frame_info);
+						      unsigned char if_idx,
+						      struct nrf_wifi_umac_mgmt_frame_info *frame_info);
 
 #endif /* CONFIG_NRF71_STA_SUPPORT */
 /**
@@ -495,7 +495,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_frame_reg(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_mac_addr(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
-					    unsigned char *addr);
+						unsigned char *addr);
 
 
 /**
@@ -514,8 +514,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mac_addr(struct nrf_wifi_fmac_dev_ctx *fm
  *         In case of error MAX_NUM_VIFS will be returned.
  */
 unsigned char nrf_wifi_sys_fmac_add_vif(void *fmac_dev_ctx,
-				    void *os_vif_ctx,
-				    struct nrf_wifi_umac_add_vif_info *vif_info);
+					void *os_vif_ctx,
+					struct nrf_wifi_umac_add_vif_info *vif_info);
 
 
 /**
@@ -531,7 +531,7 @@ unsigned char nrf_wifi_sys_fmac_add_vif(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_del_vif(void *fmac_dev_ctx,
-					   unsigned char if_idx);
+					       unsigned char if_idx);
 
 /**
  * @brief Change the attributes of an interface.
@@ -548,8 +548,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_vif(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif(void *fmac_dev_ctx,
-					   unsigned char if_idx,
-					   struct nrf_wifi_umac_chg_vif_attr_info *vif_info);
+					       unsigned char if_idx,
+					       struct nrf_wifi_umac_chg_vif_attr_info *vif_info);
 
 
 /**
@@ -569,8 +569,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif_state(void *fmac_dev_ctx,
-						 unsigned char if_idx,
-						 struct nrf_wifi_umac_chg_vif_state_info *vif_info);
+						     unsigned char if_idx,
+						     struct nrf_wifi_umac_chg_vif_state_info *vif_info);
 
 
 /**
@@ -586,8 +586,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif_state(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_vif_macaddr(void *fmac_dev_ctx,
-						   unsigned char if_idx,
-						   unsigned char *mac_addr);
+						       unsigned char if_idx,
+						       unsigned char *mac_addr);
 
 /**
  * @brief Transmit a frame to the RPU.
@@ -654,7 +654,7 @@ enum nrf_wifi_status nrf_wifi_fmac_resume(void *fmac_dev_ctx);
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_get_tx_power(void *fmac_dev_ctx,
-						unsigned int if_idx);
+						    unsigned int if_idx);
 
 /**
  * @brief Get channel definition.
@@ -669,7 +669,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_tx_power(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_get_channel(void *fmac_dev_ctx,
-					       unsigned int if_idx);
+						   unsigned int if_idx);
 
 /**
  * @brief Get station statistics
@@ -685,8 +685,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_channel(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_get_station(void *fmac_dev_ctx,
-					       unsigned int if_idx,
-					       unsigned char *mac);
+						   unsigned int if_idx,
+						   unsigned char *mac);
 
 
 /* @brief Get interface statistics
@@ -701,7 +701,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_station(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_get_interface(void *dev_ctx,
-					       unsigned int if_idx);
+						     unsigned int if_idx);
 
 
 /**
@@ -717,8 +717,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_interface(void *dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_power_save(void *fmac_dev_ctx,
-						  unsigned char if_idx,
-						  bool state);
+						      unsigned char if_idx,
+						      bool state);
 
 /**
  * @brief Configure WLAN U-APSD queue.
@@ -733,8 +733,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_power_save(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_uapsd_queue(void *fmac_dev_ctx,
-						   unsigned char if_idx,
-						   unsigned int uapsd_queue);
+						       unsigned char if_idx,
+						       unsigned int uapsd_queue);
 
 /**
  * @brief Configure Power save timeout.
@@ -749,8 +749,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_uapsd_queue(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_power_save_timeout(void *fmac_dev_ctx,
-							  unsigned char if_idx,
-							  int ps_timeout);
+							      unsigned char if_idx,
+							      int ps_timeout);
 
 /**
  * @brief Configure qos_map of for data
@@ -765,8 +765,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_power_save_timeout(void *fmac_dev_ctx
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_qos_map(void *fmac_dev_ctx,
-					       unsigned char if_idx,
-					       struct nrf_wifi_umac_qos_map_info *qos_info);
+						   unsigned char if_idx,
+						   struct nrf_wifi_umac_qos_map_info *qos_info);
 
 /**
  * @brief Configure WoWLAN.
@@ -806,7 +806,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_wiphy(void *fmac_dev_ctx, unsigned ch
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_register_frame(void *fmac_dev_ctx, unsigned char if_idx,
-						  struct nrf_wifi_umac_mgmt_frame_info *frame_info);
+						      struct nrf_wifi_umac_mgmt_frame_info *frame_info);
 
 /**
  * @brief Set wiphy parameters
@@ -823,8 +823,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_register_frame(void *fmac_dev_ctx, unsign
  */
 
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_wiphy_params(void *fmac_dev_ctx,
-						 unsigned char if_idx,
-						 struct nrf_wifi_umac_set_wiphy_info *wiphy_info);
+							unsigned char if_idx,
+							struct nrf_wifi_umac_set_wiphy_info *wiphy_info);
 
 /**
  * @brief TWT setup command
@@ -839,8 +839,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_wiphy_params(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_twt_setup(void *fmac_dev_ctx,
-					     unsigned char if_idx,
-					     struct nrf_wifi_umac_config_twt_info *twt_info);
+						 unsigned char if_idx,
+						 struct nrf_wifi_umac_config_twt_info *twt_info);
 
 /**
  * @brief TWT teardown command
@@ -855,8 +855,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_twt_setup(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_twt_teardown(void *fmac_dev_ctx,
-						unsigned char if_idx,
-						struct nrf_wifi_umac_config_twt_info *twt_info);
+						    unsigned char if_idx,
+						    struct nrf_wifi_umac_config_twt_info *twt_info);
 
 /**
  * @brief Get connection info from RPU
@@ -870,7 +870,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_twt_teardown(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_get_conn_info(void *fmac_dev_ctx,
-						unsigned char if_idx);
+						     unsigned char if_idx);
 
 /**
  * @brief Adds a RPU instance.
@@ -910,9 +910,9 @@ struct nrf_wifi_fmac_dev_ctx *nrf_wifi_sys_fmac_dev_add(struct nrf_wifi_fmac_pri
  */
 enum nrf_wifi_status
 nrf_wifi_sys_fmac_dev_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
-#if defined(CONFIG_NRF71_LOW_POWER_SUPPORT) || defined(__DOXYGEN__)
+			   #if defined(CONFIG_NRF71_LOW_POWER_SUPPORT) || defined(__DOXYGEN__)
 			   int sleep_type,
-#endif /* CONFIG_NRF71_LOW_POWER_SUPPORT */
+			   #endif /* CONFIG_NRF71_LOW_POWER_SUPPORT */
 			   unsigned int phy_calib, unsigned char op_band, bool beamforming,
 			   struct nrf_wifi_tx_pwr_ctrl_params *tx_pwr_ctrl_params,
 			   struct nrf_wifi_tx_pwr_ceil_params *tx_pwr_ceil_params,
@@ -942,8 +942,8 @@ void nrf_wifi_sys_fmac_dev_deinit(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx);
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_listen_interval(void *fmac_dev_ctx,
-							unsigned char if_idx,
-							unsigned short listen_interval);
+							   unsigned char if_idx,
+							   unsigned short listen_interval);
 
 /**
  * @brief Configure WLAN PS wakeup mode to DTIM interval or listen interval.
@@ -961,8 +961,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_listen_interval(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_ps_wakeup_mode(void *fmac_dev_ctx,
-							unsigned char if_idx,
-							bool ps_wakeup_mode);
+							  unsigned char if_idx,
+							  bool ps_wakeup_mode);
 
 /**
  * @brief Configure power save exit strategy.
@@ -1024,8 +1024,8 @@ enum nrf_wifi_status nrf_wifi_check_mode_validity(unsigned char mode);
 #if defined(CONFIG_NRF_WIFI_RPU_RECOVERY) || defined(__DOXYGEN__)
 /** @cond INTERNAL_HIDDEN */
 enum nrf_wifi_status nrf_wifi_sys_fmac_rpu_recovery_callback(void *mac_dev_ctx,
-						void *event_data,
-						unsigned int len);
+							     void *event_data,
+							     unsigned int len);
 /** @endcond */
 #endif /* CONFIG_NRF_WIFI_RPU_RECOVERY */
 
@@ -1088,7 +1088,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_packet_filter(void *dev_ctx,
 							 unsigned short buffer_size);
 #endif /* CONFIG_NRF71_MONITOR_SUPPORT || CONFIG_NRF71_PROMISCUOUS_SUPPORT */
 
-#if defined(CONFIG_NRF71_UTIL) || defined(__DOXYGEN__)
+#if defined(CONFIG_NRF71_UTIL_SHELL) || defined(__DOXYGEN__)
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_tx_rate(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 						   unsigned char rate_flag,
 						   int data_rate);
@@ -1105,7 +1105,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_tx_rate(struct nrf_wifi_fmac_dev_ctx 
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_coding_type(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 						       unsigned char coding_type);
-#endif /* CONFIG_NRF71_UTIL */
+#endif /* CONFIG_NRF71_UTIL_SHELL */
 
 /**
  * @brief Configure HE LTF and GI parameters.
@@ -1169,7 +1169,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_umac_int_stats_get(
 	struct umac_int_stats *stats);
 #endif /* CONFIG_NRF71_DEBUG_SHELL */
 
-#if defined(CONFIG_NRF71_UTIL) || defined(__DOXYGEN__)
+#if defined(CONFIG_NRF71_UTIL_SHELL) || defined(__DOXYGEN__)
 /**
  * @brief Request an extended sleep interval for the nRF71.
  * @param fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.
@@ -1190,7 +1190,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_umac_int_stats_get(
 enum nrf_wifi_status nrf_wifi_fmac_req_extended_sleep(void *fmac_dev_ctx,
 						      unsigned char if_idx,
 						      unsigned int duration_sec);
-#endif /* CONFIG_NRF71_UTIL */
+#endif /* CONFIG_NRF71_UTIL_SHELL */
 
 /**
  * @brief Send  Rx buffer details to firmware.
@@ -1204,8 +1204,8 @@ enum nrf_wifi_status nrf_wifi_fmac_req_extended_sleep(void *fmac_dev_ctx,
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
 enum nrf_wifi_status nrf_wifi_fmac_prog_rx_buf_info(void *fmac_dev_ctx,
-					       struct nrf_wifi_rx_buf *rx_buf,
-					       unsigned int num_buffs);
+						    struct nrf_wifi_rx_buf *rx_buf,
+						    unsigned int num_buffs);
 
 enum nrf_wifi_status nrf_wifi_fmac_config_rf_params(void *dev_ctx, unsigned int *rf_params_addr);
 

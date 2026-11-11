@@ -111,7 +111,7 @@ static enum nrf_wifi_status nrf_wifi_sys_fmac_init_rx(struct nrf_wifi_fmac_dev_c
 
 	if (!sys_dev_ctx->rx_buf_info) {
 		LOG_ERR("%s: No space for RX buf info",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -122,8 +122,8 @@ static enum nrf_wifi_status nrf_wifi_sys_fmac_init_rx(struct nrf_wifi_fmac_dev_c
 
 		if (status != NRF_WIFI_STATUS_SUCCESS) {
 			LOG_ERR("%s: RX init failed for desc_id = %d",
-					      __func__,
-					      desc_id);
+				__func__,
+				desc_id);
 			goto out;
 		}
 	}
@@ -162,8 +162,8 @@ static enum nrf_wifi_status nrf_wifi_sys_fmac_deinit_rx(struct nrf_wifi_fmac_dev
 
 		if (status != NRF_WIFI_STATUS_SUCCESS) {
 			LOG_ERR("%s: RX deinit failed for desc_id = %d",
-					      __func__,
-					      desc_id);
+				__func__,
+				desc_id);
 			goto out;
 		}
 	}
@@ -178,9 +178,9 @@ out:
 static enum nrf_wifi_status
 nrf_wifi_sys_fmac_fw_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx, unsigned int *rf_params_addr,
 			  unsigned int vtf_buffer_start_address,
-#ifdef CONFIG_NRF71_LOW_POWER_SUPPORT
+			  #ifdef CONFIG_NRF71_LOW_POWER_SUPPORT
 			  int sleep_type,
-#endif /* CONFIG_NRF71_LOW_POWER_SUPPORT */
+			  #endif /* CONFIG_NRF71_LOW_POWER_SUPPORT */
 			  unsigned int phy_calib, unsigned char op_band, bool beamforming,
 			  struct nrf_wifi_tx_pwr_ctrl_params *tx_pwr_ctrl,
 			  unsigned char *country_code)
@@ -199,7 +199,7 @@ nrf_wifi_sys_fmac_fw_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx, unsigned i
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: Init TX failed",
-				      __func__);
+			__func__);
 		goto out;
 	}
 #endif /* CONFIG_NRF71_DATA_TX */
@@ -208,7 +208,7 @@ nrf_wifi_sys_fmac_fw_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx, unsigned i
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: Init RX failed",
-				      __func__);
+			__func__);
 #ifdef CONFIG_NRF71_DATA_TX
 		nrf_wifi_sys_fmac_deinit_tx(fmac_dev_ctx);
 #endif
@@ -224,7 +224,7 @@ nrf_wifi_sys_fmac_fw_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx, unsigned i
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: UMAC init failed",
-				      __func__);
+			__func__);
 		nrf_wifi_sys_fmac_deinit_rx(fmac_dev_ctx);
 #ifdef CONFIG_NRF71_DATA_TX
 		nrf_wifi_sys_fmac_deinit_tx(fmac_dev_ctx);
@@ -242,7 +242,7 @@ nrf_wifi_sys_fmac_fw_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx, unsigned i
 
 	if (!fmac_dev_ctx->fw_init_done) {
 		LOG_ERR("%s: UMAC init timed out",
-				      __func__);
+			__func__);
 		nrf_wifi_drv_dbg_fmac_tmo(fmac_dev_ctx, NRF_WIFI_DRV_DBG_TMO_FW_INIT);
 		nrf_wifi_sys_fmac_deinit_rx(fmac_dev_ctx);
 #ifdef CONFIG_NRF71_DATA_TX
@@ -256,7 +256,7 @@ nrf_wifi_sys_fmac_fw_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx, unsigned i
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: LMAC tuning params config failed",
-				      __func__);
+			__func__);
 		nrf_wifi_sys_fmac_deinit_rx(fmac_dev_ctx);
 #ifdef CONFIG_NRF71_DATA_TX
 		nrf_wifi_sys_fmac_deinit_tx(fmac_dev_ctx);
@@ -271,16 +271,16 @@ nrf_wifi_sys_fmac_fw_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx, unsigned i
 
 	for (desc_id = 0; desc_id < sys_fpriv->num_rx_bufs; desc_id++) {
 		buf_addr = (unsigned int)nrf_wifi_fmac_get_rx_buf_map_addr(fmac_dev_ctx,
-									  desc_id);
+			    desc_id);
 		if (buf_addr) {
 			rx_buf_info_iter->skb_pointer = buf_addr;
 			LOG_DBG("%s: RX buf mapped desc_id=%d buf_addr=%p",
-					      __func__, desc_id, (void *)buf_addr);
+				__func__, desc_id, (void *)buf_addr);
 			rx_buf_info_iter->skb_desc_no = desc_id;
 			rx_buf_info_iter++;
 		} else {
 			LOG_ERR("%s: UMAC rx buff not mapped for desc_id=%d",
-					      __func__, desc_id);
+				__func__, desc_id);
 			status = NRF_WIFI_STATUS_FAIL;
 			goto out;
 		}
@@ -290,12 +290,12 @@ nrf_wifi_sys_fmac_fw_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx, unsigned i
 						sys_fpriv->num_rx_bufs);
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: UMAC rx buff programming failed",
-				      __func__);
+			__func__);
 		status = NRF_WIFI_STATUS_FAIL;
 		goto out;
 	} else {
 		LOG_DBG("%s: UMAC rx buff programmed num_buffs=%d",
-				      __func__, sys_fpriv->num_rx_bufs);
+			__func__, sys_fpriv->num_rx_bufs);
 		nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, rx_buf_ipc);
 	}
 	status = NRF_WIFI_STATUS_SUCCESS;
@@ -315,7 +315,7 @@ static void nrf_wifi_sys_fmac_fw_deinit(struct nrf_wifi_fmac_dev_ctx *fmac_dev_c
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: UMAC deinit failed",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -331,7 +331,7 @@ static void nrf_wifi_sys_fmac_fw_deinit(struct nrf_wifi_fmac_dev_ctx *fmac_dev_c
 
 	if (!fmac_dev_ctx->fw_deinit_done) {
 		LOG_ERR("%s: UMAC deinit timed out",
-				      __func__);
+			__func__);
 		status = NRF_WIFI_STATUS_FAIL;
 		goto out;
 	}
@@ -356,7 +356,7 @@ struct nrf_wifi_fmac_dev_ctx *nrf_wifi_sys_fmac_dev_add(struct nrf_wifi_fmac_pri
 
 	if (fpriv->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -365,7 +365,7 @@ struct nrf_wifi_fmac_dev_ctx *nrf_wifi_sys_fmac_dev_add(struct nrf_wifi_fmac_pri
 
 	if (!fmac_dev_ctx) {
 		LOG_ERR("%s: Unable to allocate fmac_dev_ctx",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -379,9 +379,9 @@ out:
 
 enum nrf_wifi_status
 nrf_wifi_sys_fmac_dev_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
-#ifdef CONFIG_NRF71_LOW_POWER_SUPPORT
+			   #ifdef CONFIG_NRF71_LOW_POWER_SUPPORT
 			   int sleep_type,
-#endif /* CONFIG_NRF71_LOW_POWER_SUPPORT */
+			   #endif /* CONFIG_NRF71_LOW_POWER_SUPPORT */
 			   unsigned int phy_calib, unsigned char op_band, bool beamforming,
 			   struct nrf_wifi_tx_pwr_ctrl_params *tx_pwr_ctrl_params,
 			   struct nrf_wifi_tx_pwr_ceil_params *tx_pwr_ceil_params,
@@ -392,13 +392,13 @@ nrf_wifi_sys_fmac_dev_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 
 	if (!fmac_dev_ctx) {
 		LOG_ERR("%s: Invalid device context",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -406,20 +406,20 @@ nrf_wifi_sys_fmac_dev_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: nrf_wifi_ipc_open failed",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	status = nrf_wifi_sys_fmac_fw_init(fmac_dev_ctx, rf_params_addr, vtf_buffer_start_address,
-#ifdef CONFIG_NRF71_LOW_POWER_SUPPORT
+					   #ifdef CONFIG_NRF71_LOW_POWER_SUPPORT
 					   sleep_type,
-#endif /* CONFIG_NRF71_LOW_POWER_SUPPORT */
+					   #endif /* CONFIG_NRF71_LOW_POWER_SUPPORT */
 					   phy_calib, op_band, beamforming, tx_pwr_ctrl_params,
 					   country_code);
 
 	if (status == NRF_WIFI_STATUS_FAIL) {
 		LOG_ERR("%s: nrf_wifi_sys_fmac_fw_init failed",
-				      __func__);
+			__func__);
 		goto out;
 	}
 out:
@@ -430,7 +430,7 @@ void nrf_wifi_sys_fmac_dev_deinit(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
 {
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		return;
 	}
 
@@ -460,7 +460,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_rpu_recovery_callback(void *mac_dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -470,19 +470,19 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_rpu_recovery_callback(void *mac_dev_ctx,
 	sys_dev_ctx = wifi_dev_priv(fmac_dev_ctx);
 	if (!sys_dev_ctx) {
 		LOG_ERR("%s: Invalid device context",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (!sys_fpriv->callbk_fns.rpu_recovery_callbk_fn) {
 		LOG_ERR("%s: No RPU recovery callback function",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	/* Here we only care about FMAC, so, just use VIF0 */
 	sys_fpriv->callbk_fns.rpu_recovery_callbk_fn(sys_dev_ctx->vif_ctx[0],
-			event_data, len);
+						     event_data, len);
 
 	status = NRF_WIFI_STATUS_SUCCESS;
 out:
@@ -504,19 +504,19 @@ struct nrf_wifi_fmac_priv *nrf_wifi_sys_fmac_init(struct nrf_wifi_data_config_pa
 
 	if (!fpriv) {
 		LOG_ERR("%s: Unable to allocate fpriv",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	sys_fpriv = wifi_fmac_priv(fpriv);
 
 	nrf_wifi_mem_cpy(&sys_fpriv->callbk_fns,
-			      callbk_fns,
-			      sizeof(sys_fpriv->callbk_fns));
+			 callbk_fns,
+			 sizeof(sys_fpriv->callbk_fns));
 
 	nrf_wifi_mem_cpy(&sys_fpriv->data_config,
-			      data_config,
-			      sizeof(sys_fpriv->data_config));
+			 data_config,
+			 sizeof(sys_fpriv->data_config));
 
 #ifdef CONFIG_NRF71_DATA_TX
 	sys_fpriv->num_tx_tokens = CONFIG_NRF71_MAX_TX_TOKENS;
@@ -530,8 +530,8 @@ struct nrf_wifi_fmac_priv *nrf_wifi_sys_fmac_init(struct nrf_wifi_data_config_pa
 	}
 #endif /* CONFIG_NRF71_DATA_TX */
 	nrf_wifi_mem_cpy(sys_fpriv->rx_buf_pools,
-			      rx_buf_pools,
-			      sizeof(sys_fpriv->rx_buf_pools));
+			 rx_buf_pools,
+			 sizeof(sys_fpriv->rx_buf_pools));
 
 	for (pool_idx = 0; pool_idx < MAX_NUM_OF_RX_QUEUES; pool_idx++) {
 		sys_fpriv->rx_desc[pool_idx] = desc;
@@ -563,14 +563,14 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_scan(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	sys_dev_ctx = wifi_dev_priv(fmac_dev_ctx);
 	if (!sys_dev_ctx) {
 		LOG_ERR("%s: Invalid device context",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -579,14 +579,14 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_scan(void *dev_ctx,
 
 	if (!scan_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (scan_info->scan_db_len && !scan_info->scan_db_addr) {
 		LOG_ERR("%s: No scan results database for %d bytes",
-				      __func__,
-				      scan_info->scan_db_len);
+			__func__,
+			scan_info->scan_db_len);
 		goto out;
 	}
 
@@ -600,8 +600,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_scan(void *dev_ctx,
 		CONFIG_NRF_WIFI_SCAN_BT_GRANT_TOLERANCE_TIME_MS;
 
 	nrf_wifi_mem_cpy(&scan_cmd->info,
-			      scan_info,
-			      (sizeof(scan_cmd->info) + channel_info_len));
+			 scan_info,
+			 (sizeof(scan_cmd->info) + channel_info_len));
 
 	status = umac_cmd_cfg(fmac_dev_ctx,
 			      scan_cmd,
@@ -626,7 +626,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_abort_scan(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -636,7 +636,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_abort_scan(void *dev_ctx,
 
 	if (!scan_abort_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -656,8 +656,8 @@ out:
 }
 
 enum nrf_wifi_status nrf_wifi_sys_fmac_scan_res_get(void *dev_ctx,
-						unsigned char vif_idx,
-						int scan_type)
+						    unsigned char vif_idx,
+						    int scan_type)
 
 {
 	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
@@ -669,7 +669,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_scan_res_get(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -679,7 +679,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_scan_res_get(void *dev_ctx,
 
 	if (!scan_res_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -714,7 +714,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_auth(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -729,7 +729,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_auth(void *dev_ctx,
 
 	if (!auth_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -738,8 +738,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_auth(void *dev_ctx,
 	auth_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&auth_cmd->info,
-			      auth_info,
-			      sizeof(auth_cmd->info));
+			 auth_info,
+			 sizeof(auth_cmd->info));
 
 	if (auth_info->frequency != 0) {
 		auth_cmd->valid_fields |= NRF_WIFI_CMD_AUTHENTICATE_FREQ_VALID;
@@ -785,7 +785,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_deauth(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -801,11 +801,11 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_deauth(void *dev_ctx,
 	deauth_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&deauth_cmd->info,
-			      deauth_info,
-			      sizeof(deauth_cmd->info));
+			 deauth_info,
+			 sizeof(deauth_cmd->info));
 
 	if (!nrf_wifi_util_is_arr_zero(deauth_info->mac_addr,
-				       sizeof(deauth_info->mac_addr))) {
+	    sizeof(deauth_info->mac_addr))) {
 		deauth_cmd->valid_fields |= NRF_WIFI_CMD_MLME_MAC_ADDR_VALID;
 	}
 
@@ -837,7 +837,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_assoc(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -850,14 +850,14 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_assoc(void *dev_ctx,
 	}
 
 	nrf_wifi_mem_cpy(vif_ctx->bssid,
-			      assoc_info->nrf_wifi_bssid,
-			      NRF_WIFI_ETH_ADDR_LEN);
+			 assoc_info->nrf_wifi_bssid,
+			 NRF_WIFI_ETH_ADDR_LEN);
 
 	assoc_cmd = nrf_wifi_mem_zalloc(NRF_WIFI_MEM_POOL_TYPE_CTRL, sizeof(*assoc_cmd));
 
 	if (!assoc_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -868,19 +868,19 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_assoc(void *dev_ctx,
 	connect_common_info = &assoc_cmd->connect_common_info;
 
 	nrf_wifi_mem_cpy(connect_common_info->mac_addr,
-			      assoc_info->nrf_wifi_bssid,
-			      NRF_WIFI_ETH_ADDR_LEN);
+			 assoc_info->nrf_wifi_bssid,
+			 NRF_WIFI_ETH_ADDR_LEN);
 
 	if (!nrf_wifi_util_is_arr_zero(connect_common_info->mac_addr,
-				       sizeof(connect_common_info->mac_addr))) {
+	    sizeof(connect_common_info->mac_addr))) {
 		connect_common_info->valid_fields |=
 			NRF_WIFI_CONNECT_COMMON_INFO_MAC_ADDR_VALID;
 	}
 
 	if (assoc_info->ssid.nrf_wifi_ssid_len > 0) {
 		nrf_wifi_mem_cpy(&connect_common_info->ssid,
-				      &assoc_info->ssid,
-				      sizeof(connect_common_info->ssid));
+				 &assoc_info->ssid,
+				 sizeof(connect_common_info->ssid));
 
 		connect_common_info->valid_fields |=
 			NRF_WIFI_CONNECT_COMMON_INFO_SSID_VALID;
@@ -891,8 +891,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_assoc(void *dev_ctx,
 
 	if (assoc_info->wpa_ie.ie_len > 0) {
 		nrf_wifi_mem_cpy(&connect_common_info->wpa_ie,
-				      &assoc_info->wpa_ie,
-				      sizeof(connect_common_info->wpa_ie));
+				 &assoc_info->wpa_ie,
+				 sizeof(connect_common_info->wpa_ie));
 
 		connect_common_info->valid_fields |=
 			NRF_WIFI_CONNECT_COMMON_INFO_WPA_IE_VALID;
@@ -910,8 +910,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_assoc(void *dev_ctx,
 
 	if (assoc_info->prev_bssid_flag) {
 		nrf_wifi_mem_cpy(connect_common_info->prev_bssid,
-				      assoc_info->prev_bssid,
-				      NRF_WIFI_ETH_ADDR_LEN);
+				 assoc_info->prev_bssid,
+				 NRF_WIFI_ETH_ADDR_LEN);
 		connect_common_info->nrf_wifi_flags |= NRF_WIFI_CONNECT_COMMON_INFO_PREV_BSSID;
 	}
 
@@ -948,7 +948,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_disassoc(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -956,7 +956,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_disassoc(void *dev_ctx,
 
 	if (!disassoc_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -965,11 +965,11 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_disassoc(void *dev_ctx,
 	disassoc_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&disassoc_cmd->info,
-			      disassoc_info,
-			      sizeof(disassoc_cmd->info));
+			 disassoc_info,
+			 sizeof(disassoc_cmd->info));
 
 	if (!nrf_wifi_util_is_arr_zero(disassoc_info->mac_addr,
-				       sizeof(disassoc_info->mac_addr))) {
+	    sizeof(disassoc_info->mac_addr))) {
 		disassoc_cmd->valid_fields |= NRF_WIFI_CMD_MLME_MAC_ADDR_VALID;
 	}
 
@@ -1024,7 +1024,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1047,14 +1047,14 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *dev_ctx,
 	key_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&key_cmd->key_info,
-			      key_info,
-			      sizeof(key_cmd->key_info));
+			 key_info,
+			 sizeof(key_cmd->key_info));
 
 #ifdef CONFIG_NRF_WIFI_USE_KMU
 	struct nrf_wifi_key *key = &key_cmd->key_info.key;
 
 	if (!nrf_wifi_fmac_umac_needs_mgmt_key_material(key_cmd->key_info.cipher_suite,
-							key_cmd->key_info.key_type) &&
+	    key_cmd->key_info.key_type) &&
 	    key->nrf_wifi_key_len) {
 		/* Encryption keys live in KMU; do not send key bytes to UMAC. */
 		nrf_wifi_mem_set(key->nrf_wifi_key, 0, key->nrf_wifi_key_len);
@@ -1074,8 +1074,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *dev_ctx,
 
 	if (mac_addr) {
 		nrf_wifi_mem_cpy(key_cmd->mac_addr,
-				      mac_addr,
-				      NRF_WIFI_ETH_ADDR_LEN);
+				 mac_addr,
+				 NRF_WIFI_ETH_ADDR_LEN);
 
 		key_cmd->valid_fields |= NRF_WIFI_CMD_KEY_MAC_ADDR_VALID;
 	}
@@ -1088,15 +1088,15 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *dev_ctx,
 
 		if (peer_id == -1) {
 			LOG_ERR("%s: Invalid peer",
-					      __func__);
+				__func__);
 			goto out;
 		}
 
 		sys_dev_ctx->tx_config.peers[peer_id].pairwise_cipher = key_info->cipher_suite;
 	} else {
 		LOG_ERR("%s: Invalid key type %d",
-				      __func__,
-				      key_info->key_type);
+			__func__,
+			key_info->key_type);
 		goto out;
 	}
 
@@ -1140,7 +1140,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_key(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1155,7 +1155,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_key(void *dev_ctx,
 
 	if (!key_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1164,13 +1164,13 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_key(void *dev_ctx,
 	key_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&key_cmd->key_info,
-			      key_info,
-			      sizeof(key_cmd->key_info));
+			 key_info,
+			 sizeof(key_cmd->key_info));
 
 	if (mac_addr) {
 		nrf_wifi_mem_cpy(key_cmd->mac_addr,
-				      mac_addr,
-				      NRF_WIFI_ETH_ADDR_LEN);
+				 mac_addr,
+				 NRF_WIFI_ETH_ADDR_LEN);
 
 		key_cmd->valid_fields |= NRF_WIFI_CMD_KEY_MAC_ADDR_VALID;
 	}
@@ -1191,8 +1191,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_key(void *dev_ctx,
 		}
 	} else {
 		LOG_ERR("%s: Invalid key type %d",
-			      __func__,
-			      key_info->key_type);
+			__func__,
+			key_info->key_type);
 	}
 
 	status = umac_cmd_cfg(fmac_dev_ctx,
@@ -1220,7 +1220,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_key(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1228,7 +1228,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_key(void *dev_ctx,
 
 	if (!set_key_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1237,8 +1237,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_key(void *dev_ctx,
 	set_key_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&set_key_cmd->key_info,
-			      key_info,
-			      sizeof(set_key_cmd->key_info));
+			 key_info,
+			 sizeof(set_key_cmd->key_info));
 
 	set_key_cmd->key_info.valid_fields |= NRF_WIFI_KEY_IDX_VALID;
 
@@ -1266,7 +1266,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_sta(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1274,7 +1274,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_sta(void *dev_ctx,
 
 	if (!chg_sta_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1283,8 +1283,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_sta(void *dev_ctx,
 	chg_sta_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&chg_sta_cmd->info,
-			      chg_sta_info,
-			      sizeof(chg_sta_cmd->info));
+			 chg_sta_info,
+			 sizeof(chg_sta_cmd->info));
 
 	if (chg_sta_info->aid) {
 		chg_sta_cmd->valid_fields |=
@@ -1339,7 +1339,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_bss(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1347,7 +1347,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_bss(void *dev_ctx,
 
 	if (!set_bss_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1356,8 +1356,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_bss(void *dev_ctx,
 	set_bss_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&set_bss_cmd->bss_info,
-			      bss_info,
-			      sizeof(set_bss_cmd->bss_info));
+			 bss_info,
+			 sizeof(set_bss_cmd->bss_info));
 
 	set_bss_cmd->valid_fields = NRF_WIFI_CMD_SET_BSS_CTS_VALID |
 		NRF_WIFI_CMD_SET_BSS_PREAMBLE_VALID |
@@ -1396,7 +1396,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_bcn(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1412,11 +1412,11 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_bcn(void *dev_ctx,
 	set_bcn_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&set_bcn_cmd->info,
-			      data,
-			      sizeof(set_bcn_cmd->info));
+			 data,
+			 sizeof(set_bcn_cmd->info));
 
 	LOG_DBG("%s: Sending command to rpu",
-			      __func__);
+		__func__);
 
 	status = umac_cmd_cfg(fmac_dev_ctx,
 			      set_bcn_cmd,
@@ -1444,7 +1444,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_start_ap(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1452,7 +1452,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_start_ap(void *dev_ctx,
 
 	if (!start_ap_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1461,8 +1461,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_start_ap(void *dev_ctx,
 	start_ap_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&start_ap_cmd->info,
-			      ap_info,
-			      sizeof(start_ap_cmd->info));
+			 ap_info,
+			 sizeof(start_ap_cmd->info));
 
 	start_ap_cmd->valid_fields |=
 		NRF_WIFI_CMD_BEACON_INFO_BEACON_INTERVAL_VALID |
@@ -1511,7 +1511,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_start_ap(void *dev_ctx,
 
 	if (!wiphy_info) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1525,12 +1525,12 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_start_ap(void *dev_ctx,
 	wiphy_info->freq_params.channel_type = ap_info->freq_params.channel_type;
 
 	status = nrf_wifi_sys_fmac_set_wiphy_params(fmac_dev_ctx,
-						if_idx,
-						wiphy_info);
+						    if_idx,
+						    wiphy_info);
 
 	if (status == NRF_WIFI_STATUS_FAIL) {
 		LOG_ERR("%s: nrf_wifi_sys_fmac_set_wiphy_params failes",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1564,7 +1564,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_stop_ap(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1572,7 +1572,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_stop_ap(void *dev_ctx,
 
 	if (!stop_ap_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1606,7 +1606,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_sta(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1614,7 +1614,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_sta(void *dev_ctx,
 
 	if (!del_sta_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1623,11 +1623,11 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_sta(void *dev_ctx,
 	del_sta_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&del_sta_cmd->info,
-			      del_sta_info,
-			      sizeof(del_sta_cmd->info));
+			 del_sta_info,
+			 sizeof(del_sta_cmd->info));
 
 	if (!nrf_wifi_util_is_arr_zero(del_sta_info->mac_addr,
-				       sizeof(del_sta_info->mac_addr))) {
+	    sizeof(del_sta_info->mac_addr))) {
 		del_sta_cmd->valid_fields |= NRF_WIFI_CMD_DEL_STATION_MAC_ADDR_VALID;
 	}
 
@@ -1666,7 +1666,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_sta(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1674,7 +1674,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_sta(void *dev_ctx,
 
 	if (!add_sta_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1683,8 +1683,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_sta(void *dev_ctx,
 	add_sta_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&add_sta_cmd->info,
-			      add_sta_info,
-			      sizeof(add_sta_cmd->info));
+			 add_sta_info,
+			 sizeof(add_sta_cmd->info));
 
 	if (add_sta_info->aid) {
 		add_sta_cmd->valid_fields |= NRF_WIFI_CMD_NEW_STATION_AID_VALID;
@@ -1762,7 +1762,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_frame_reg(
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1770,7 +1770,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_frame_reg(
 
 	if (!frame_reg_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1779,8 +1779,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_frame_reg(
 	frame_reg_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&frame_reg_cmd->info,
-			      frame_info,
-			      sizeof(frame_reg_cmd->info));
+			 frame_info,
+			 sizeof(frame_reg_cmd->info));
 
 	status = umac_cmd_cfg(fmac_dev_ctx,
 			      frame_reg_cmd,
@@ -1808,7 +1808,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_dev_start(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1848,7 +1848,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_dev_stop(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1857,7 +1857,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_dev_stop(void *dev_ctx,
 
 	if (!stop_p2p_dev_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1889,7 +1889,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_roc_start(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1898,7 +1898,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_roc_start(void *dev_ctx,
 
 	if (!roc_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1907,8 +1907,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_roc_start(void *dev_ctx,
 	roc_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&roc_cmd->info,
-			      roc_info,
-			      sizeof(roc_cmd->info));
+			 roc_info,
+			 sizeof(roc_cmd->info));
 
 	if (roc_info->dur != 0) {
 		roc_cmd->valid_fields |= NRF_WIFI_CMD_ROC_DURATION_VALID;
@@ -1942,7 +1942,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_roc_stop(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1950,7 +1950,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_p2p_roc_stop(void *dev_ctx,
 
 	if (!cancel_roc_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1986,7 +1986,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_tx(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -1994,7 +1994,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_tx(void *dev_ctx,
 
 	if (!mgmt_tx_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2003,8 +2003,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_tx(void *dev_ctx,
 	mgmt_tx_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&mgmt_tx_cmd->info,
-			      mgmt_tx_info,
-			      sizeof(mgmt_tx_cmd->info));
+			 mgmt_tx_info,
+			 sizeof(mgmt_tx_cmd->info));
 
 	mgmt_tx_cmd->valid_fields |= (NRF_WIFI_CMD_FRAME_FREQ_VALID |
 				      NRF_WIFI_CMD_FRAME_DURATION_VALID |
@@ -2037,7 +2037,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mac_addr(struct nrf_wifi_fmac_dev_ctx *fm
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		return NRF_WIFI_STATUS_FAIL;
 	}
 
@@ -2049,12 +2049,12 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_mac_addr(struct nrf_wifi_fmac_dev_ctx *fm
 	}
 
 	nrf_wifi_mem_cpy(addr,
-			      sys_dev_ctx->vif_ctx[vif_idx]->mac_addr,
-			      NRF_WIFI_ETH_ADDR_LEN);
+			 sys_dev_ctx->vif_ctx[vif_idx]->mac_addr,
+			 NRF_WIFI_ETH_ADDR_LEN);
 
 	if (((unsigned short)addr[5] + vif_idx) > 0xff) {
 		LOG_ERR("%s: MAC Address rollover!!",
-				      __func__);
+			__func__);
 	}
 
 	addr[5] += vif_idx;
@@ -2078,7 +2078,7 @@ unsigned char nrf_wifi_sys_fmac_add_vif(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2097,12 +2097,12 @@ unsigned char nrf_wifi_sys_fmac_add_vif(void *dev_ctx,
 		break;
 	default:
 		LOG_ERR("%s: VIF type %d not supported",
-				      __func__, vif_info->iftype);
+			__func__, vif_info->iftype);
 		goto err;
 	}
 
 	if (nrf_wifi_fmac_vif_check_if_limit(fmac_dev_ctx,
-					     vif_info->iftype)) {
+	    vif_info->iftype)) {
 		goto err;
 	}
 
@@ -2110,7 +2110,7 @@ unsigned char nrf_wifi_sys_fmac_add_vif(void *dev_ctx,
 
 	if (!vif_ctx) {
 		LOG_ERR("%s: Unable to allocate memory for VIF ctx",
-				      __func__);
+			__func__);
 		goto err;
 	}
 
@@ -2130,14 +2130,14 @@ unsigned char nrf_wifi_sys_fmac_add_vif(void *dev_ctx,
 #endif
 
 	nrf_wifi_mem_cpy(vif_ctx->mac_addr,
-			      vif_info->mac_addr,
-			      sizeof(vif_ctx->mac_addr));
+			 vif_info->mac_addr,
+			 sizeof(vif_ctx->mac_addr));
 
 	vif_idx = nrf_wifi_fmac_vif_idx_get(fmac_dev_ctx);
 
 	if (vif_idx == MAX_NUM_VIFS) {
 		LOG_ERR("%s: Unable to add additional VIF",
-				      __func__);
+			__func__);
 		goto err;
 	}
 
@@ -2151,7 +2151,7 @@ unsigned char nrf_wifi_sys_fmac_add_vif(void *dev_ctx,
 
 		if (!add_vif_cmd) {
 			LOG_ERR("%s: Unable to allocate memory for cmd",
-					      __func__);
+				__func__);
 			goto err;
 		}
 
@@ -2160,8 +2160,8 @@ unsigned char nrf_wifi_sys_fmac_add_vif(void *dev_ctx,
 		add_vif_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 		nrf_wifi_mem_cpy(&add_vif_cmd->info,
-				      vif_info,
-				      sizeof(add_vif_cmd->info));
+				 vif_info,
+				 sizeof(add_vif_cmd->info));
 
 		add_vif_cmd->valid_fields |= NRF_WIFI_CMD_NEW_INTERFACE_IFTYPE_VALID;
 		add_vif_cmd->valid_fields |= NRF_WIFI_CMD_NEW_INTERFACE_IFNAME_VALID;
@@ -2173,7 +2173,7 @@ unsigned char nrf_wifi_sys_fmac_add_vif(void *dev_ctx,
 
 		if (status == NRF_WIFI_STATUS_FAIL) {
 			LOG_ERR("%s: NRF_WIFI_UMAC_CMD_NEW_INTERFACE failed",
-					      __func__);
+				__func__);
 			goto err;
 		}
 
@@ -2215,13 +2215,13 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_vif(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (if_idx >= MAX_NUM_VIFS) {
 		LOG_ERR("%s: Invalid VIF index %d",
-				      __func__, if_idx);
+			__func__, if_idx);
 		goto out;
 	}
 
@@ -2231,7 +2231,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_vif(void *dev_ctx,
 
 	if (!vif_ctx) {
 		LOG_ERR("%s: VIF ctx does not exist",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2248,7 +2248,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_vif(void *dev_ctx,
 		break;
 	default:
 		LOG_ERR("%s: VIF type %d not supported",
-				      __func__, vif_ctx->if_type);
+			__func__, vif_ctx->if_type);
 		goto out;
 	}
 
@@ -2270,22 +2270,22 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_vif(void *dev_ctx,
 			struct nrf_wifi_umac_chg_vif_attr_info sta_info;
 
 			nrf_wifi_mem_set(&sta_info, 0,
-					     sizeof(sta_info));
+					 sizeof(sta_info));
 			sta_info.iftype = NRF_WIFI_IFTYPE_STATION;
 			reset_status = nrf_wifi_sys_fmac_chg_vif(fmac_dev_ctx, if_idx,
-						  &sta_info);
+								 &sta_info);
 		}
 #ifdef CONFIG_NRF71_RAW_DATA_SUPPORT
 		else {
 			reset_status = nrf_wifi_sys_fmac_set_mode(fmac_dev_ctx, if_idx,
-						   NRF_WIFI_STA_MODE);
+								  NRF_WIFI_STA_MODE);
 		}
 #endif /* CONFIG_NRF71_RAW_DATA_SUPPORT */
 	}
 
 	if (reset_status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: Failed to reset VIF %d",
-				      __func__, if_idx);
+			__func__, if_idx);
 		status = reset_status;
 		nrf_wifi_fmac_vif_decr_if_type(fmac_dev_ctx, vif_ctx->if_type);
 		goto out;
@@ -2300,7 +2300,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_vif(void *dev_ctx,
 
 		if (!del_vif_cmd) {
 			LOG_ERR("%s: Unable to allocate memory for cmd",
-					      __func__);
+				__func__);
 			goto out;
 		}
 
@@ -2314,7 +2314,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_vif(void *dev_ctx,
 
 		if (status != NRF_WIFI_STATUS_SUCCESS) {
 			LOG_ERR("%s: NRF_WIFI_UMAC_CMD_DEL_INTERFACE failed",
-					      __func__);
+				__func__);
 			goto out;
 		}
 	} else {
@@ -2354,7 +2354,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2377,12 +2377,12 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif(void *dev_ctx,
 		break;
 	default:
 		LOG_ERR("%s: VIF type %d not supported",
-				      __func__, vif_info->iftype);
+			__func__, vif_info->iftype);
 		goto out;
 	}
 
 	if (nrf_wifi_fmac_vif_check_if_limit(fmac_dev_ctx,
-					     vif_info->iftype)) {
+	    vif_info->iftype)) {
 		goto out;
 	}
 
@@ -2390,7 +2390,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif(void *dev_ctx,
 
 	if (!chg_vif_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2399,8 +2399,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif(void *dev_ctx,
 	chg_vif_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&chg_vif_cmd->info,
-			      vif_info,
-			      sizeof(chg_vif_cmd->info));
+			 vif_info,
+			 sizeof(chg_vif_cmd->info));
 
 	chg_vif_cmd->valid_fields |= NRF_WIFI_SET_INTERFACE_IFTYPE_VALID;
 	chg_vif_cmd->valid_fields |= NRF_WIFI_SET_INTERFACE_USE_4ADDR_VALID;
@@ -2442,7 +2442,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif_state(
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2458,7 +2458,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif_state(
 
 	if (!chg_vif_state_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2468,8 +2468,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif_state(
 		NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&chg_vif_state_cmd->info,
-			      vif_info,
-			      sizeof(chg_vif_state_cmd->info));
+			 vif_info,
+			 sizeof(chg_vif_state_cmd->info));
 
 	vif_ctx->ifflags = false;
 	vif_ctx->ifflags_status = 0;
@@ -2489,7 +2489,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif_state(
 	if (count == 0) {
 		status = NRF_WIFI_STATUS_FAIL;
 		LOG_ERR("%s: RPU is unresponsive for %d sec",
-				      __func__, RPU_CMD_TIMEOUT_MS / 1000);
+			__func__, RPU_CMD_TIMEOUT_MS / 1000);
 		goto out;
 	}
 
@@ -2533,7 +2533,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_vif_macaddr(void *dev_ctx,
 
 	if (!mac_addr) {
 		LOG_ERR("%s: Invalid MAC address",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2541,7 +2541,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_vif_macaddr(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2549,7 +2549,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_vif_macaddr(void *dev_ctx,
 
 	if (!cmd) {
 		LOG_ERR("%s: Unable to allocate cmd",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2558,8 +2558,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_vif_macaddr(void *dev_ctx,
 	cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(cmd->macaddr_info.mac_addr,
-			      mac_addr,
-			      sizeof(cmd->macaddr_info.mac_addr));
+			 mac_addr,
+			 sizeof(cmd->macaddr_info.mac_addr));
 
 	status = umac_cmd_cfg(fmac_dev_ctx,
 			      cmd,
@@ -2590,13 +2590,13 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_wiphy_params(
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (!wiphy_info) {
 		LOG_ERR("%s: wiphy_info: Invalid memory",
-				       __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2604,7 +2604,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_wiphy_params(
 
 	if (!set_wiphy_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2668,8 +2668,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_wiphy_params(
 	}
 
 	nrf_wifi_mem_cpy(&set_wiphy_cmd->info,
-			      wiphy_info,
-			      sizeof(set_wiphy_cmd->info));
+			 wiphy_info,
+			 sizeof(set_wiphy_cmd->info));
 
 	status = umac_cmd_cfg(fmac_dev_ctx,
 			      set_wiphy_cmd,
@@ -2695,7 +2695,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_tx_power(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2703,7 +2703,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_tx_power(void *dev_ctx,
 
 	if (!cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2733,7 +2733,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_channel(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2741,7 +2741,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_channel(void *dev_ctx,
 
 	if (!cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2773,7 +2773,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_station(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2781,7 +2781,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_station(void *dev_ctx,
 
 	if (!cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2790,8 +2790,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_station(void *dev_ctx,
 	cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(cmd->info.mac_addr,
-			      mac,
-			      NRF_WIFI_ETH_ADDR_LEN);
+			 mac,
+			 NRF_WIFI_ETH_ADDR_LEN);
 
 	status = umac_cmd_cfg(fmac_dev_ctx,
 			      cmd,
@@ -2818,7 +2818,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_interface(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2826,7 +2826,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_interface(void *dev_ctx,
 
 	if (!cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2858,7 +2858,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_qos_map(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2866,7 +2866,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_qos_map(void *dev_ctx,
 
 	if (!set_qos_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2876,8 +2876,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_qos_map(void *dev_ctx,
 
 	if (qos_info->qos_map_info_len) {
 		nrf_wifi_mem_cpy(&set_qos_cmd->info.qos_map_info,
-				      qos_info->qos_map_info,
-				      qos_info->qos_map_info_len);
+				 qos_info->qos_map_info,
+				 qos_info->qos_map_info_len);
 
 		set_qos_cmd->info.qos_map_info_len =
 			qos_info->qos_map_info_len;
@@ -2907,7 +2907,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_power_save(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2952,14 +2952,14 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_uapsd_queue(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	set_uapsdq_cmd = nrf_wifi_mem_zalloc(NRF_WIFI_MEM_POOL_TYPE_CTRL, sizeof(*set_uapsdq_cmd));
 	if (!set_uapsdq_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -2993,12 +2993,12 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_power_save_timeout(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	set_ps_timeout_cmd = nrf_wifi_mem_zalloc(NRF_WIFI_MEM_POOL_TYPE_CTRL,
-					       sizeof(*set_ps_timeout_cmd));
+						 sizeof(*set_ps_timeout_cmd));
 
 	if (!set_ps_timeout_cmd) {
 		LOG_ERR("%s: Unable to allocate memory", __func__);
@@ -3037,7 +3037,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_wiphy(void *dev_ctx, unsigned char if
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3045,7 +3045,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_wiphy(void *dev_ctx, unsigned char if
 
 	if (!get_wiphy) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3081,7 +3081,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_register_frame(
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3090,7 +3090,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_register_frame(
 
 	if (!frame_reg_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3126,7 +3126,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_twt_setup(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3134,13 +3134,13 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_twt_setup(void *dev_ctx,
 
 	if (!twt_setup_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	nrf_wifi_mem_cpy(&twt_setup_cmd->info,
-			      twt_params,
-			      sizeof(twt_setup_cmd->info));
+			 twt_params,
+			 sizeof(twt_setup_cmd->info));
 
 	twt_setup_cmd->umac_hdr.cmd_evnt = NRF_WIFI_UMAC_CMD_CONFIG_TWT;
 	twt_setup_cmd->umac_hdr.ids.wdev_id = if_idx;
@@ -3176,7 +3176,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_twt_teardown(
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3185,13 +3185,13 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_twt_teardown(
 
 	if (!twt_teardown_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	nrf_wifi_mem_cpy(&twt_teardown_cmd->info,
-			      twt_params,
-			      sizeof(twt_teardown_cmd->info));
+			 twt_params,
+			 sizeof(twt_teardown_cmd->info));
 
 	twt_teardown_cmd->umac_hdr.cmd_evnt = NRF_WIFI_UMAC_CMD_TEARDOWN_TWT;
 	twt_teardown_cmd->umac_hdr.ids.wdev_id = if_idx;
@@ -3217,7 +3217,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_mcast_addr(struct nrf_wifi_fmac_dev_c
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3225,7 +3225,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_mcast_addr(struct nrf_wifi_fmac_dev_c
 
 	if (!set_mcast_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3234,8 +3234,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_mcast_addr(struct nrf_wifi_fmac_dev_c
 	set_mcast_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
 
 	nrf_wifi_mem_cpy(&set_mcast_cmd->info,
-			      mcast_info,
-			      sizeof(*mcast_info));
+			 mcast_info,
+			 sizeof(*mcast_info));
 
 	status = umac_cmd_cfg(fmac_dev_ctx,
 			      set_mcast_cmd,
@@ -3260,7 +3260,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_conn_info(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3268,7 +3268,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_conn_info(void *dev_ctx,
 
 	if (!cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 	cmd->umac_hdr.cmd_evnt = NRF_WIFI_UMAC_CMD_GET_CONNECTION_INFO;
@@ -3297,7 +3297,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_power_save_info(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3337,7 +3337,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_listen_interval(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3379,7 +3379,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_ps_wakeup_mode(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3422,7 +3422,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_ps_exit_strategy(void *dev_ctx,
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3461,13 +3461,13 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_stats_get(struct nrf_wifi_fmac_dev_ctx *f
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (fmac_dev_ctx->stats_req == true) {
 		LOG_ERR("%s: Stats request already pending",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3490,7 +3490,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_stats_get(struct nrf_wifi_fmac_dev_ctx *f
 		status = NRF_WIFI_STATUS_FAIL;
 		fmac_dev_ctx->stats_req = false;
 		LOG_ERR("%s: Timed out (%d ms)", __func__,
-				      NRF_WIFI_FMAC_STATS_RECV_TIMEOUT);
+			NRF_WIFI_FMAC_STATS_RECV_TIMEOUT);
 		nrf_wifi_drv_dbg_fmac_tmo(fmac_dev_ctx, NRF_WIFI_DRV_DBG_TMO_FW_STATS);
 		goto out;
 	}
@@ -3514,13 +3514,13 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_mode(void *dev_ctx,
 
 	if (!fmac_dev_ctx) {
 		LOG_ERR("%s: Invalid parameters",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3531,7 +3531,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_mode(void *dev_ctx,
 
 	if (!umac_cmd) {
 		LOG_ERR("%s: umac_cmd_alloc failed",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3563,13 +3563,13 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_channel(void *dev_ctx,
 
 	if (!fmac_dev_ctx) {
 		LOG_ERR("%s: Invalid parameters",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3580,7 +3580,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_channel(void *dev_ctx,
 
 	if (!umac_cmd) {
 		LOG_ERR("%s: umac_cmd_alloc failed",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3612,13 +3612,13 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_packet_filter(void *dev_ctx, unsigned
 
 	if (!fmac_dev_ctx) {
 		LOG_ERR("%s: Invalid parameters",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3628,7 +3628,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_packet_filter(void *dev_ctx, unsigned
 				  len);
 	if (!umac_cmd) {
 		LOG_ERR("%s: umac_cmd_alloc failed",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3648,7 +3648,7 @@ out:
 #endif /* CONFIG_NRF71_MONITOR_SUPPORT || CONFIG_NRF71_PROMISCUOUS_SUPPORT */
 
 
-#ifdef CONFIG_NRF71_UTIL
+#ifdef CONFIG_NRF71_UTIL_SHELL
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_tx_rate(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 						   unsigned char rate_flag,
 						   int data_rate)
@@ -3660,7 +3660,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_tx_rate(struct nrf_wifi_fmac_dev_ctx 
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3672,7 +3672,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_tx_rate(struct nrf_wifi_fmac_dev_ctx 
 
 	if (!umac_cmd) {
 		LOG_ERR("%s: umac_cmd_alloc failed",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3700,7 +3700,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_conf_ltf_gi(struct nrf_wifi_fmac_dev_ctx 
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3717,7 +3717,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_coding_type(struct nrf_wifi_fmac_dev_
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3726,7 +3726,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_coding_type(struct nrf_wifi_fmac_dev_
 out:
 	return status;
 }
-#endif /* CONFIG_NRF71_UTIL */
+#endif /* CONFIG_NRF71_UTIL_SHELL */
 
 #ifdef CONFIG_NRF71_DEBUG_SHELL
 enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_get(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
@@ -3749,7 +3749,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_get(struct nrf_wifi_fmac_dev_
 
 	if (fmac_dev_ctx->debug_stats_req) {
 		LOG_ERR("%s: Debug stats request already pending",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3773,7 +3773,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_debug_stats_get(struct nrf_wifi_fmac_dev_
 		status = NRF_WIFI_STATUS_FAIL;
 		fmac_dev_ctx->debug_stats_req = false;
 		LOG_ERR("%s: Timed out (%d ms)", __func__,
-				      NRF_WIFI_FMAC_STATS_RECV_TIMEOUT);
+			NRF_WIFI_FMAC_STATS_RECV_TIMEOUT);
 		nrf_wifi_drv_dbg_fmac_tmo(fmac_dev_ctx, NRF_WIFI_DRV_DBG_TMO_FW_STATS);
 		goto out;
 	}
@@ -3802,7 +3802,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_umac_int_stats_get(
 
 	if (fmac_dev_ctx->umac_int_stats_req) {
 		LOG_ERR("%s: UMAC int stats request already pending",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3825,7 +3825,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_umac_int_stats_get(
 		status = NRF_WIFI_STATUS_FAIL;
 		fmac_dev_ctx->umac_int_stats_req = false;
 		LOG_ERR("%s: Timed out (%d ms)", __func__,
-				      NRF_WIFI_FMAC_STATS_RECV_TIMEOUT);
+			NRF_WIFI_FMAC_STATS_RECV_TIMEOUT);
 		nrf_wifi_drv_dbg_fmac_tmo(fmac_dev_ctx, NRF_WIFI_DRV_DBG_TMO_FW_STATS);
 		goto out;
 	}
@@ -3836,7 +3836,7 @@ out:
 }
 #endif /* CONFIG_NRF71_DEBUG_SHELL */
 
-#ifdef CONFIG_NRF71_UTIL
+#ifdef CONFIG_NRF71_UTIL_SHELL
 enum nrf_wifi_status nrf_wifi_fmac_req_extended_sleep(void *dev_ctx,
 						      unsigned char if_idx,
 						      unsigned int duration_sec)
@@ -3849,13 +3849,13 @@ enum nrf_wifi_status nrf_wifi_fmac_req_extended_sleep(void *dev_ctx,
 
 	if (!fmac_dev_ctx) {
 		LOG_ERR("%s: Invalid parameters",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
 	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) {
 		LOG_ERR("%s: Invalid op mode",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3864,7 +3864,7 @@ enum nrf_wifi_status nrf_wifi_fmac_req_extended_sleep(void *dev_ctx,
 
 	if (!set_quiet_period_cmd) {
 		LOG_ERR("%s: Unable to allocate memory",
-				      __func__);
+			__func__);
 		goto out;
 	}
 
@@ -3884,13 +3884,13 @@ out:
 
 	return status;
 }
-#endif /* CONFIG_NRF71_UTIL */
+#endif /* CONFIG_NRF71_UTIL_SHELL */
 
 
 #define MAX_BUFS_PER_CMD 32
 enum nrf_wifi_status nrf_wifi_fmac_prog_rx_buf_info(void *dev_ctx,
-						struct nrf_wifi_rx_buf *rx_buf,
-						unsigned int rx_buf_nums)
+						    struct nrf_wifi_rx_buf *rx_buf,
+						    unsigned int rx_buf_nums)
 {
 	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
 	struct nrf_wifi_cmd_rx_buf_info *rx_buf_cmd = NULL;
@@ -3923,8 +3923,8 @@ enum nrf_wifi_status nrf_wifi_fmac_prog_rx_buf_info(void *dev_ctx,
 
 		rx_buf_cmd->umac_hdr.cmd_evnt = NRF_WIFI_UMAC_CMD_CONFIG_RX_BUF;
 		nrf_wifi_mem_cpy(&rx_buf_cmd->info,
-				      rx_buf,
-				      rx_buff_prog_cnt * sizeof(struct nrf_wifi_rx_buf));
+				 rx_buf,
+				 rx_buff_prog_cnt * sizeof(struct nrf_wifi_rx_buf));
 
 		rx_buf_cmd->rx_buf_num = rx_buff_prog_cnt;
 
@@ -3946,9 +3946,9 @@ enum nrf_wifi_status nrf_wifi_fmac_prog_rx_buf_info(void *dev_ctx,
 
 		rx_buf_cmd->umac_hdr.cmd_evnt = NRF_WIFI_UMAC_CMD_CONFIG_RX_BUF;
 		nrf_wifi_mem_cpy(&rx_buf_cmd->info,
-				      rx_buf + (MAX_BUFS_PER_CMD),
-				      remained_buf_cnt *
-				      sizeof(struct nrf_wifi_rx_buf));
+				 rx_buf + (MAX_BUFS_PER_CMD),
+				 remained_buf_cnt *
+				 sizeof(struct nrf_wifi_rx_buf));
 
 		rx_buf_cmd->rx_buf_num = remained_buf_cnt;
 
