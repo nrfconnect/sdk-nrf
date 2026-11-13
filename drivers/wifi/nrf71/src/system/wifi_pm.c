@@ -230,7 +230,7 @@ int nrf_wifi_power_off(void)
 	return ret;
 }
 
-#if defined(CONFIG_NRF71_SYSTEM_MODE) || defined(CONFIG_NRF71_OFFLOADED_RAW_TX)
+#if defined(CONFIG_NRF71_WIFI_SYSTEM_MODE) || defined(CONFIG_NRF71_WIFI_OFFLOADED_RAW_TX_MODE)
 /*
  * An application core reset can leave Wi-Fi state from the previous kernel.
  * SOC_NRF71_WIFI_BOOT currently starts LMAC before this hook, so cleanup
