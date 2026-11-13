@@ -18,7 +18,7 @@
 #include <common/util.h>
 #include <system/fmac_peer.h>
 
-LOG_MODULE_DECLARE(wifi_nrf, CONFIG_WIFI_NRF71_LOG_LEVEL);
+LOG_MODULE_DECLARE(wifi_nrf, CONFIG_NRF71_WIFI_LOG_LEVEL);
 
 BUILD_ASSERT(MAX_PEERS <= NRF_WIFI_MAX_SAP_CLIENTS,
 	     "SoftAP pending frames bitmap has fewer slots than MAX_PEERS");

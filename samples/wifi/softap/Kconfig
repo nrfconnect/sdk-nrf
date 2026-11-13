@@ -87,7 +87,7 @@ config SOFTAP_SAMPLE_PASSWORD
 
 config SAMPLE_SOFTAP_MAX_STATIONS
 	int "Maximum number of stations"
-	range 1 8 if WIFI_NRF71
+	range 1 8 if NRF71_WIFI
 	range 1 1
 	default 1
 	help
