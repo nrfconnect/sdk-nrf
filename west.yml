@@ -148,7 +148,7 @@ manifest:
     - name: nrfxlib
       repo-path: sdk-nrfxlib
       path: nrfxlib
-      revision: da9edc52f174f9108679784d0fbb459edcbc95f6
+      revision: 9426e036bcb2424c8d6397d1570d0b476700f8f1
     - name: trusted-firmware-m
       repo-path: sdk-trusted-firmware-m
       path: modules/tee/tf-m/trusted-firmware-m
@@ -233,7 +233,7 @@ manifest:
       remote: throwtheswitch
     - name: memfault-firmware-sdk
       path: modules/lib/memfault-firmware-sdk
-      revision: 1.47.1
+      revision: 1.48.0
       remote: memfault
     - name: bsim
       repo-path: bsim_west
