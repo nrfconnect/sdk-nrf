@@ -67,12 +67,12 @@ void nrf_wifi_nbuf_free(void *nbuf)
 		return;
 	}
 
-#ifdef CONFIG_NRF71_ZERO_COPY_TX
+#ifdef CONFIG_NRF71_WIFI_ZERO_COPY_TX
 	if (nwb->pkt) {
 		net_pkt_unref(nwb->pkt);
 		nwb->pkt = NULL;
 	}
-#endif /* CONFIG_NRF71_ZERO_COPY_TX */
+#endif /* CONFIG_NRF71_WIFI_ZERO_COPY_TX */
 
 	nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_DATA, nwb->priv);
 	nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_DATA, nwb);
@@ -163,7 +163,7 @@ void nrf_wifi_nbuf_set_chksum_done(void *nbuf, unsigned char chksum_done)
 	((struct nrf_wifi_nwb *)nbuf)->chksum_done = (bool)chksum_done;
 }
 
-#if defined(CONFIG_NRF71_TX_INJECTION_SUPPORT)
+#if defined(CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT)
 void *nrf_wifi_nbuf_set_raw_tx_hdr(void *nbuf, unsigned short raw_hdr_len)
 {
 	struct nrf_wifi_nwb *nwb = nbuf;
@@ -207,9 +207,9 @@ bool nrf_wifi_nbuf_is_raw_tx(void *nbuf)
 
 	return (nwb->raw_tx_hdr != NULL);
 }
-#endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT */
 
-#ifdef CONFIG_NRF71_ZERO_COPY_TX
+#ifdef CONFIG_NRF71_WIFI_ZERO_COPY_TX
 /*
  * The RPU uses the NRF_WIFI_EXTRA_TX_HEADROOM bytes in front of the payload
  * and, with TKIP, the MIC tailroom after it, in the host buffer. A net_buf can
@@ -245,7 +245,7 @@ static void *nrf_wifi_net_pkt_to_nbuf_zc(struct net_pkt *pkt)
 
 	return nbuff;
 }
-#endif /* CONFIG_NRF71_ZERO_COPY_TX */
+#endif /* CONFIG_NRF71_WIFI_ZERO_COPY_TX */
 
 void *nrf_wifi_net_pkt_to_nbuf(struct net_pkt *pkt, bool tkip)
 {
@@ -257,13 +257,13 @@ void *nrf_wifi_net_pkt_to_nbuf(struct net_pkt *pkt, bool tkip)
 		return NULL;
 	}
 
-#ifdef CONFIG_NRF71_ZERO_COPY_TX
+#ifdef CONFIG_NRF71_WIFI_ZERO_COPY_TX
 	if (nrf_wifi_net_pkt_zc_ok(pkt, tkip)) {
 		return nrf_wifi_net_pkt_to_nbuf_zc(pkt);
 	}
 #else
 	ARG_UNUSED(tkip);
-#endif /* CONFIG_NRF71_ZERO_COPY_TX */
+#endif /* CONFIG_NRF71_WIFI_ZERO_COPY_TX */
 
 	len = net_pkt_get_len(pkt);
 
@@ -314,7 +314,7 @@ out:
 	return pkt;
 }
 
-#if defined(CONFIG_NRF71_MONITOR_SUPPORT) || defined(CONFIG_NRF71_PROMISCUOUS_SUPPORT)
+#if defined(CONFIG_NRF71_WIFI_MONITOR_SUPPORT) || defined(CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT)
 struct net_pkt *nrf_wifi_net_raw_pkt_from_nbuf(void *iface, void *frm,
 					       unsigned short raw_hdr_len,
 					       void *raw_rx_hdr,
@@ -367,4 +367,4 @@ out:
 
 	return pkt;
 }
-#endif /* CONFIG_NRF71_MONITOR_SUPPORT || CONFIG_NRF71_PROMISCUOUS_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_MONITOR_SUPPORT || CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT */

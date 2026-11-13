@@ -27,44 +27,44 @@
 
 LOG_MODULE_DECLARE(wifi_nrf, CONFIG_WIFI_NRF71_LOG_LEVEL);
 
-#if defined(CONFIG_NRF71_TX_DONE_WQ_ENABLED)
-K_THREAD_STACK_DEFINE(nrf_wifi_tx_done_wq_stack, CONFIG_NRF71_TX_DONE_WQ_STACK_SIZE);
+#if defined(CONFIG_NRF71_WIFI_TX_DONE_WQ_ENABLED)
+K_THREAD_STACK_DEFINE(nrf_wifi_tx_done_wq_stack, CONFIG_NRF71_WIFI_TX_DONE_WQ_STACK_SIZE);
 struct k_work_q nrf_wifi_tx_done_wq;
-#endif /* CONFIG_NRF71_TX_DONE_WQ_ENABLED */
+#endif /* CONFIG_NRF71_WIFI_TX_DONE_WQ_ENABLED */
 
-#if defined(CONFIG_NRF71_RX_WQ_ENABLED)
-K_THREAD_STACK_DEFINE(nrf_wifi_rx_wq_stack, CONFIG_NRF71_RX_WQ_STACK_SIZE);
+#if defined(CONFIG_NRF71_WIFI_RX_WQ_ENABLED)
+K_THREAD_STACK_DEFINE(nrf_wifi_rx_wq_stack, CONFIG_NRF71_WIFI_RX_WQ_STACK_SIZE);
 struct k_work_q nrf_wifi_rx_wq;
-#endif /* CONFIG_NRF71_RX_WQ_ENABLED */
+#endif /* CONFIG_NRF71_WIFI_RX_WQ_ENABLED */
 
 static int nrf_wifi_work_queues_init(void)
 {
-#if defined(CONFIG_NRF71_TX_DONE_WQ_ENABLED)
+#if defined(CONFIG_NRF71_WIFI_TX_DONE_WQ_ENABLED)
 	k_work_queue_init(&nrf_wifi_tx_done_wq);
 	k_work_queue_start(&nrf_wifi_tx_done_wq,
 			   nrf_wifi_tx_done_wq_stack,
 			   K_THREAD_STACK_SIZEOF(nrf_wifi_tx_done_wq_stack),
-			   CONFIG_NRF71_TX_DONE_WQ_PRIORITY,
+			   CONFIG_NRF71_WIFI_TX_DONE_WQ_PRIORITY,
 			   NULL);
 	k_thread_name_set(nrf_wifi_tx_done_wq.thread_id, "nrf71_tx_done_wq");
-#endif /* CONFIG_NRF71_TX_DONE_WQ_ENABLED */
+#endif /* CONFIG_NRF71_WIFI_TX_DONE_WQ_ENABLED */
 
-#if defined(CONFIG_NRF71_RX_WQ_ENABLED)
+#if defined(CONFIG_NRF71_WIFI_RX_WQ_ENABLED)
 	k_work_queue_init(&nrf_wifi_rx_wq);
 	k_work_queue_start(&nrf_wifi_rx_wq,
 			   nrf_wifi_rx_wq_stack,
 			   K_THREAD_STACK_SIZEOF(nrf_wifi_rx_wq_stack),
-			   CONFIG_NRF71_RX_WQ_PRIORITY,
+			   CONFIG_NRF71_WIFI_RX_WQ_PRIORITY,
 			   NULL);
 	k_thread_name_set(nrf_wifi_rx_wq.thread_id, "nrf71_rx_wq");
-#endif /* CONFIG_NRF71_RX_WQ_ENABLED */
+#endif /* CONFIG_NRF71_WIFI_RX_WQ_ENABLED */
 
 	return 0;
 }
 
 SYS_INIT(nrf_wifi_work_queues_init, POST_KERNEL, 0);
 
-#ifdef CONFIG_NRF71_RAW_DATA_SUPPORT
+#ifdef CONFIG_NRF71_WIFI_RAW_DATA_SUPPORT
 static enum nrf_wifi_status
 nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				     struct nrf_wifi_event_raw_config_mode *mode_event)
@@ -81,12 +81,12 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 
 	if (!mode_event->status) {
 		vif->mode = mode_event->op_mode;
-#ifdef CONFIG_NRF71_TX_INJECTION_SUPPORT
+#ifdef CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT
 		vif->txinjection_mode = false;
-#endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT */
-#ifdef CONFIG_NRF71_PROMISCUOUS_SUPPORT
+#endif /* CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT */
+#ifdef CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT
 		vif->promisc_mode = false;
-#endif /* CONFIG_NRF71_PROMISCUOUS_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT */
 		if ((mode_event->op_mode & NRF_WIFI_STA_MODE)
 			== NRF_WIFI_STA_MODE) {
 			mode_event->op_mode ^= NRF_WIFI_STA_MODE;
@@ -94,7 +94,8 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 			config->peers[MAX_PEERS].peer_id = -1;
 			config->peers[MAX_PEERS].if_idx = -1;
 
-#if defined(CONFIG_NRF71_TX_INJECTION_SUPPORT) && defined(CONFIG_NRF71_PROMISCUOUS_SUPPORT)
+#if defined(CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT) && \
+	defined(CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT)
 			if ((mode_event->op_mode ^
 			    (NRF_WIFI_PROMISCUOUS_MODE |
 			     NRF_WIFI_TX_INJECTION_MODE)) == 0) {
@@ -107,8 +108,8 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				vif->txinjection_mode = true;
 				vif->promisc_mode = true;
 			}
-#endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT && defined CONFIG_NRF71_PROMISCUOUS_SUPPORT */
-#ifdef CONFIG_NRF71_TX_INJECTION_SUPPORT
+#endif /* CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT && defined CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT */
+#ifdef CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT
 			if ((mode_event->op_mode ^
 			     NRF_WIFI_TX_INJECTION_MODE) == 0) {
 				config->peers[MAX_PEERS].peer_id
@@ -118,24 +119,24 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				vif->if_type = NRF_WIFI_STA_TX_INJECTOR;
 				vif->txinjection_mode = true;
 			}
-#endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT */
-#ifdef CONFIG_NRF71_PROMISCUOUS_SUPPORT
+#endif /* CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT */
+#ifdef CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT
 			if ((mode_event->op_mode ^
 			     NRF_WIFI_PROMISCUOUS_MODE) == 0) {
 				vif->if_type = NRF_WIFI_STA_PROMISC;
 				vif->promisc_mode = true;
 			}
-#endif /* CONFIG_NRF71_PROMISCUOUS_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT */
 			goto out;
 		}
-#ifdef CONFIG_NRF71_MONITOR_SUPPORT
+#ifdef CONFIG_NRF71_WIFI_MONITOR_SUPPORT
 		if ((mode_event->op_mode & NRF_WIFI_MONITOR_MODE)
 			== NRF_WIFI_MONITOR_MODE) {
 			mode_event->op_mode ^= NRF_WIFI_MONITOR_MODE;
 			vif->if_type = NRF_WIFI_IFTYPE_MONITOR;
 			config->peers[MAX_PEERS].peer_id = -1;
 			config->peers[MAX_PEERS].if_idx = -1;
-#ifdef CONFIG_NRF71_TX_INJECTION_SUPPORT
+#ifdef CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT
 			if ((mode_event->op_mode ^
 			     NRF_WIFI_TX_INJECTION_MODE) == 0) {
 				config->peers[MAX_PEERS].peer_id
@@ -157,10 +158,10 @@ nrf_wifi_fmac_if_mode_set_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 out:
 	return status;
 }
-#endif /* CONFIG_NRF71_RAW_DATA_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_RAW_DATA_SUPPORT */
 
 
-#ifdef CONFIG_NRF71_DATA_TX
+#ifdef CONFIG_NRF71_WIFI_DATA_TX
 static enum nrf_wifi_status
 nrf_wifi_fmac_if_carr_state_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				       unsigned char *umac_head,
@@ -213,7 +214,7 @@ nrf_wifi_fmac_if_carr_state_event_proc(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ct
 out:
 	return status;
 }
-#endif /* CONFIG_NRF71_DATA_TX */
+#endif /* CONFIG_NRF71_WIFI_DATA_TX */
 
 
 static enum nrf_wifi_status umac_event_sys_stats_process(
@@ -272,7 +273,7 @@ out:
 }
 
 
-#ifdef CONFIG_NRF71_DEBUG_SHELL
+#ifdef CONFIG_NRF71_WIFI_DEBUG_SHELL
 static enum nrf_wifi_status umac_event_sys_debug_stats_process(
 	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 	void *event)
@@ -335,7 +336,7 @@ static enum nrf_wifi_status umac_event_sys_umac_int_stats_process(
 out:
 	return status;
 }
-#endif /* CONFIG_NRF71_DEBUG_SHELL */
+#endif /* CONFIG_NRF71_WIFI_DEBUG_SHELL */
 
 #if CONFIG_WIFI_NRF71_LOG_LEVEL >= NRF_WIFI_LOG_LEVEL_INF
 struct error_stats_log_entry {
@@ -411,7 +412,7 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 		fmac_dev_ctx->fw_deinit_done = 1;
 		status = NRF_WIFI_STATUS_SUCCESS;
 		break;
-#ifdef CONFIG_NRF71_TX_INJECTION_SUPPORT
+#ifdef CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT
 	case NRF_WIFI_EVENT_RAW_TX_DONE: {
 		struct nrf_wifi_event_raw_tx_done *raw_tx_done =
 			(struct nrf_wifi_event_raw_tx_done *)sys_head;
@@ -421,7 +422,7 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 		break;
 	}
 #endif
-#ifdef CONFIG_NRF71_RAW_DATA_SUPPORT
+#ifdef CONFIG_NRF71_WIFI_RAW_DATA_SUPPORT
 	case NRF_WIFI_EVENT_MODE_SET_DONE: {
 		struct nrf_wifi_event_raw_config_mode *mode_ev =
 			(struct nrf_wifi_event_raw_config_mode *)sys_head;
@@ -430,7 +431,7 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 		break;
 	}
 #endif
-#if defined(CONFIG_NRF71_TX_INJECTION_SUPPORT) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
+#if defined(CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT) || defined(CONFIG_NRF71_WIFI_MONITOR_SUPPORT)
 	case NRF_WIFI_EVENT_CHANNEL_SET_DONE: {
 		struct nrf_wifi_event_set_channel *channel_event;
 		struct nrf_wifi_sys_fmac_priv *sys_fpriv;
@@ -454,8 +455,8 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 		status = NRF_WIFI_STATUS_SUCCESS;
 		break;
 	}
-#endif /* CONFIG_NRF71_TX_INJECTION_SUPPORT */
-#if defined(CONFIG_NRF71_MONITOR_SUPPORT) || defined(CONFIG_NRF71_PROMISCUOUS_SUPPORT)
+#endif /* CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT */
+#if defined(CONFIG_NRF71_WIFI_MONITOR_SUPPORT) || defined(CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT)
 	case NRF_WIFI_EVENT_FILTER_SET_DONE:
 		struct nrf_wifi_event_raw_config_filter *filter_event;
 
@@ -466,9 +467,9 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 		}
 		status = NRF_WIFI_STATUS_SUCCESS;
 		break;
-#endif /* CONFIG_NRF71_MONITOR_SUPPORT || CONFIG_NRF71_PROMISCUOUS_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_MONITOR_SUPPORT || CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT */
 	case NRF_WIFI_EVENT_DEBUG_STATS:
-#ifdef CONFIG_NRF71_DEBUG_SHELL
+#ifdef CONFIG_NRF71_WIFI_DEBUG_SHELL
 		status = umac_event_sys_debug_stats_process(fmac_dev_ctx,
 							    sys_head);
 #else
@@ -477,7 +478,7 @@ static enum nrf_wifi_status umac_event_sys_proc_events(struct nrf_wifi_fmac_dev_
 #endif
 		break;
 	case NRF_WIFI_EVENT_INT_UMAC_STATS:
-#ifdef CONFIG_NRF71_DEBUG_SHELL
+#ifdef CONFIG_NRF71_WIFI_DEBUG_SHELL
 		status = umac_event_sys_umac_int_stats_process(fmac_dev_ctx,
 							       sys_head);
 #else
@@ -567,7 +568,7 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 
 	event = ((struct nrf_wifi_umac_head *)umac_head)->cmd;
 
-#ifdef CONFIG_NRF71_CMD_EVENT_LOG
+#ifdef CONFIG_NRF71_WIFI_CMD_EVENT_LOG
 	LOG_INF("%s: Event %d received from UMAC",
 		__func__,
 		event);
@@ -575,11 +576,11 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 	LOG_DBG("%s: Event %d received from UMAC",
 		__func__,
 		event);
-#endif /* CONFIG_NRF71_CMD_EVENT_LOG */
+#endif /* CONFIG_NRF71_WIFI_CMD_EVENT_LOG */
 
 	switch (event) {
 	case NRF_WIFI_CMD_RX_BUFF: {
-#ifdef CONFIG_NRF71_RX_WQ_ENABLED
+#ifdef CONFIG_NRF71_WIFI_RX_WQ_ENABLED
 		struct nrf_wifi_fmac_rx_node *item =
 			nrf_wifi_mem_zalloc(NRF_WIFI_MEM_POOL_TYPE_CTRL,
 					    sizeof(*item));
@@ -598,12 +599,12 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 #else
 		status = nrf_wifi_fmac_rx_event_process(fmac_dev_ctx,
 							umac_head);
-#endif /* CONFIG_NRF71_RX_WQ_ENABLED */
+#endif /* CONFIG_NRF71_WIFI_RX_WQ_ENABLED */
 		break;
 	}
-#ifdef CONFIG_NRF71_DATA_TX
+#ifdef CONFIG_NRF71_WIFI_DATA_TX
 	case NRF_WIFI_CMD_TX_BUFF_DONE: {
-#ifdef CONFIG_NRF71_TX_DONE_WQ_ENABLED
+#ifdef CONFIG_NRF71_WIFI_TX_DONE_WQ_ENABLED
 		struct nrf_wifi_fmac_tx_done_node *item =
 			nrf_wifi_mem_zalloc(NRF_WIFI_MEM_POOL_TYPE_CTRL,
 					    sizeof(*item));
@@ -623,7 +624,7 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 #else
 		status = nrf_wifi_fmac_tx_done_event_process(fmac_dev_ctx,
 							     umac_head);
-#endif /* CONFIG_NRF71_TX_DONE_WQ_ENABLED */
+#endif /* CONFIG_NRF71_WIFI_TX_DONE_WQ_ENABLED */
 		break;
 	}
 	case NRF_WIFI_CMD_CARRIER_ON:
@@ -636,8 +637,8 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 								umac_head,
 								NRF_WIFI_FMAC_IF_CARR_STATE_OFF);
 		break;
-#endif /* CONFIG_NRF71_DATA_TX */
-#ifdef CONFIG_NRF71_AP_SUPPORT
+#endif /* CONFIG_NRF71_WIFI_DATA_TX */
+#ifdef CONFIG_NRF71_WIFI_AP_SUPPORT
 	case NRF_WIFI_CMD_PM_MODE:
 		status = sap_client_update_pmmode(fmac_dev_ctx,
 						  umac_head);
@@ -646,7 +647,7 @@ nrf_wifi_fmac_data_event_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 		status = sap_client_ps_get_frames(fmac_dev_ctx,
 						  umac_head);
 		break;
-#endif /* CONFIG_NRF71_AP_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_AP_SUPPORT */
 	default:
 		break;
 	}
@@ -696,7 +697,7 @@ out:
 }
 
 
-#ifdef CONFIG_NRF71_STA_SUPPORT
+#ifdef CONFIG_NRF71_WIFI_STA_SUPPORT
 static enum nrf_wifi_status umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 					       void *event_data)
 {
@@ -751,7 +752,7 @@ static enum nrf_wifi_status umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fma
 
 	return NRF_WIFI_STATUS_SUCCESS;
 }
-#endif /* CONFIG_NRF71_STA_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
 
 
 static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
@@ -786,7 +787,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 	if_id = umac_hdr->ids.wdev_id;
 	event_num = umac_hdr->cmd_evnt;
 
-#ifdef CONFIG_NRF71_CMD_EVENT_LOG
+#ifdef CONFIG_NRF71_WIFI_CMD_EVENT_LOG
 	LOG_INF("%s: Event %d received from UMAC",
 		__func__,
 		event_num);
@@ -794,7 +795,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 	LOG_DBG("%s: Event %d received from UMAC",
 		__func__,
 		event_num);
-#endif /* CONFIG_NRF71_CMD_EVENT_LOG */
+#endif /* CONFIG_NRF71_WIFI_CMD_EVENT_LOG */
 
 	if (if_id >= MAX_NUM_VIFS) {
 		LOG_ERR("%s: Invalid wdev_id recd from UMAC %d",
@@ -919,7 +920,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 		vif_ctx->ifflags_status = evnt_vif_state->status;
 		vif_ctx->ifflags = true;
 		break;
-#if defined(CONFIG_NRF71_STA_SUPPORT) || defined(CONFIG_NRF71_MONITOR_SUPPORT)
+#if defined(CONFIG_NRF71_WIFI_STA_SUPPORT) || defined(CONFIG_NRF71_WIFI_MONITOR_SUPPORT)
 	case NRF_WIFI_UMAC_EVENT_SET_INTERFACE:
 		if (callbk_fns->set_if_callbk_fn) {
 			callbk_fns->set_if_callbk_fn(vif_ctx->os_vif_ctx,
@@ -932,7 +933,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 		}
 		break;
 #endif
-#ifdef CONFIG_NRF71_STA_SUPPORT
+#ifdef CONFIG_NRF71_WIFI_STA_SUPPORT
 	case NRF_WIFI_UMAC_EVENT_TWT_SLEEP:
 		if (callbk_fns->twt_sleep_callbk_fn) {
 			callbk_fns->twt_sleep_callbk_fn(vif_ctx->os_vif_ctx,
@@ -1142,7 +1143,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 				umac_hdr->cmd_evnt);
 		}
 		break;
-#ifdef CONFIG_NRF71_STA_SUPPORT
+#ifdef CONFIG_NRF71_WIFI_STA_SUPPORT
 	case NRF_WIFI_UMAC_EVENT_NEW_STATION:
 	case NRF_WIFI_UMAC_EVENT_DEL_STATION:
 		status = umac_event_connect(fmac_dev_ctx,
@@ -1155,8 +1156,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 							  event_len);
 		}
 		break;
-#endif /* CONFIG_NRF71_STA_SUPPORT */
-#ifdef CONFIG_NRF71_P2P_SUPPORT
+#endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
+#ifdef CONFIG_NRF71_WIFI_P2P_SUPPORT
 	case NRF_WIFI_UMAC_EVENT_REMAIN_ON_CHANNEL:
 		if (callbk_fns->roc_callbk_fn) {
 			callbk_fns->roc_callbk_fn(vif_ctx->os_vif_ctx,
@@ -1179,7 +1180,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 				umac_hdr->cmd_evnt);
 		}
 		break;
-#endif /* CONFIG_NRF71_P2P_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_P2P_SUPPORT */
 	case NRF_WIFI_UMAC_EVENT_GET_CONNECTION_INFO:
 		if (callbk_fns->get_conn_info_callbk_fn) {
 			callbk_fns->get_conn_info_callbk_fn(vif_ctx->os_vif_ctx,
@@ -1191,7 +1192,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 				umac_hdr->cmd_evnt);
 		}
 		break;
-#endif /* CONFIG_NRF71_STA_SUPPORT */
+#endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
 	default:
 		LOG_DBG("%s: No callback registered for event %d",
 			__func__,
@@ -1226,7 +1227,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_event_callback(void *mac_dev_ctx,
 	umac_msg_len = rpu_msg->hdr.len;
 	umac_msg_type = umac_hdr->cmd_evnt;
 
-#ifdef CONFIG_NRF71_CMD_EVENT_LOG
+#ifdef CONFIG_NRF71_WIFI_CMD_EVENT_LOG
 	LOG_INF("%s: Event type %d recd",
 		__func__,
 		rpu_msg->type);
@@ -1234,7 +1235,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_event_callback(void *mac_dev_ctx,
 	LOG_DBG("%s: Event type %d recd",
 		__func__,
 		rpu_msg->type);
-#endif /* CONFIG_NRF71_CMD_EVENT_LOG */
+#endif /* CONFIG_NRF71_WIFI_CMD_EVENT_LOG */
 
 	switch (rpu_msg->type) {
 	case NRF_WIFI_HOST_RPU_MSG_TYPE_DATA:
