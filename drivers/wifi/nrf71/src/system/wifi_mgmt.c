@@ -23,6 +23,9 @@
 
 LOG_MODULE_DECLARE(wifi_nrf, CONFIG_NRF71_WIFI_LOG_LEVEL);
 
+#define NRF71_MAX_TWT_RETRY_INTERVAL_S 60
+#define NRF71_MAX_TWT_RETRY_COUNT 10
+
 extern struct nrf_wifi_drv_priv_zep rpu_drv_priv_zep;
 
 #ifdef CONFIG_NRF71_WIFI_STA_SUPPORT
@@ -575,6 +578,15 @@ int nrf_wifi_set_twt(const struct device *dev,
 			}
 		}
 
+		if (twt_params->setup.twt_retry_interval > NRF71_MAX_TWT_RETRY_INTERVAL_S ||
+		    twt_params->setup.twt_retry_count > NRF71_MAX_TWT_RETRY_COUNT) {
+			LOG_ERR("%s: Invalid TWT retry interval %u or retry count %u",
+				__func__, twt_params->setup.twt_retry_interval,
+				twt_params->setup.twt_retry_count);
+			twt_params->fail_reason = WIFI_TWT_FAIL_CMD_EXEC_FAIL;
+			goto out;
+		}
+
 		struct twt_interval_float twt_interval_fp =
 			nrf_wifi_twt_us_to_float(twt_params->setup.twt_interval);
 
@@ -596,6 +608,8 @@ int nrf_wifi_set_twt(const struct device *dev,
 
 		twt_info.dialog_token = twt_params->dialog_token;
 		twt_info.twt_wake_ahead_duration = twt_params->setup.twt_wake_ahead_duration;
+		twt_info.twt_retry_interval = twt_params->setup.twt_retry_interval;
+		twt_info.twt_retry_count = twt_params->setup.twt_retry_count;
 		/*
 		 * Mark the flow as in progress before sending so that a fast response event
 		 * cannot be missed; further setup requests are rejected until it arrives.
