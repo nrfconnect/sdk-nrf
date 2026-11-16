@@ -483,7 +483,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_sta(void *fmac_dev_ctx,
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_mgmt_frame_reg(void *fmac_dev_ctx,
 						      unsigned char if_idx,
-						      struct nrf_wifi_umac_mgmt_frame_info *frame_info);
+						      struct nrf_wifi_umac_mgmt_frame_info
+						      *frame_info);
 
 #endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
 /**
@@ -520,15 +521,20 @@ unsigned char nrf_wifi_sys_fmac_add_vif(void *fmac_dev_ctx,
 
 /**
  * @brief Deletes a virtual interface.
- * @param fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.
- * @param if_idx Index of the interface to be deleted.
+ * @param[in] fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.
+ * @param[in] if_idx Index of the interface to be deleted.
  *
  * This function is used to send a command to:
  *     - Instruct the RPU firmware to delete an interface which was added using
- *       \p nrf_wifi_sys_fmac_add_vif.
+ *       @ref nrf_wifi_sys_fmac_add_vif.
  *
- *@retval	NRF_WIFI_STATUS_SUCCESS On success
- *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
+ * The default interface (@p if_idx ``0``) is managed internally by the
+ * firmware and is not removed with the DEL_INTERFACE command. For that index,
+ * non-STA modes (AP, P2P, or raw overlays) are reset on the host before return;
+ * only non-default interfaces are deleted in the firmware.
+ *
+ * @retval NRF_WIFI_STATUS_SUCCESS On success.
+ * @retval NRF_WIFI_STATUS_FAIL On failure to execute command.
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_del_vif(void *fmac_dev_ctx,
 					       unsigned char if_idx);
@@ -570,7 +576,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif(void *fmac_dev_ctx,
  */
 enum nrf_wifi_status nrf_wifi_sys_fmac_chg_vif_state(void *fmac_dev_ctx,
 						     unsigned char if_idx,
-						     struct nrf_wifi_umac_chg_vif_state_info *vif_info);
+						     struct nrf_wifi_umac_chg_vif_state_info
+						     *vif_info);
 
 
 /**
@@ -805,8 +812,10 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_get_wiphy(void *fmac_dev_ctx, unsigned ch
  *@retval	NRF_WIFI_STATUS_SUCCESS On success
  *@retval	NRF_WIFI_STATUS_FAIL On failure to execute command
  */
-enum nrf_wifi_status nrf_wifi_sys_fmac_register_frame(void *fmac_dev_ctx, unsigned char if_idx,
-						      struct nrf_wifi_umac_mgmt_frame_info *frame_info);
+enum nrf_wifi_status nrf_wifi_sys_fmac_register_frame(void *fmac_dev_ctx,
+						      unsigned char if_idx,
+						      struct nrf_wifi_umac_mgmt_frame_info
+						      *frame_info);
 
 /**
  * @brief Set wiphy parameters
@@ -824,7 +833,8 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_register_frame(void *fmac_dev_ctx, unsign
 
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_wiphy_params(void *fmac_dev_ctx,
 							unsigned char if_idx,
-							struct nrf_wifi_umac_set_wiphy_info *wiphy_info);
+							struct nrf_wifi_umac_set_wiphy_info
+							*wiphy_info);
 
 /**
  * @brief TWT setup command
@@ -1009,15 +1019,14 @@ enum nrf_wifi_status nrf_wifi_fmac_start_rawpkt_xmit(void *dev_ctx,
 
 /**
  * @brief Check if a valid mode is being set.
- * @param mode The mode value attempted to be configured.
+ * @param[in] mode The mode value attempted to be configured.
  *
- * This function checks the mode value attempted to be configured
- * is a valid mode as supported by the driver. If the mode is valid,
- * the mode will be configured to the lower layers, else an error value
- * will be flagged.
+ * This function only checks whether @p mode is valid for the current driver
+ * build. It does not send commands to the RPU or change the interface mode
+ * in the firmware.
  *
- *@retval      NRF_WIFI_STATUS_SUCCESS On success
- *@retval      NRF_WIFI_STATUS_FAIL On failure
+ * @retval NRF_WIFI_STATUS_SUCCESS On success.
+ * @retval NRF_WIFI_STATUS_FAIL On failure.
  */
 enum nrf_wifi_status nrf_wifi_check_mode_validity(unsigned char mode);
 
