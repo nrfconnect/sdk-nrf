@@ -1,0 +1,138 @@
+.. _bluetooth_utp:
+
+.. ncs-sample::
+   :title: Bluetooth: UTP
+
+   This sample builds a Bluetooth® LE HCI controller that is accessed over UART and that supports the Unified Test Protocol (UTP), the Nordic UTP extensions, and Direct Test Mode (DTM) over HCI.
+
+Requirements
+************
+
+The sample supports the following development kits:
+
+.. table-from-sample-yaml::
+
+Additionally, the sample requires one of the following testing devices:
+
+* Dedicated test equipment that supports HCI over UART and the Unified Test Protocol.
+  This can be, for example, a Bluetooth RFPHY tester.
+  See :ref:`bluetooth_utp_testing`.
+* A computer that sends HCI commands over the serial port of the development kit.
+
+Overview
+********
+
+The sample is based on the Zephyr :zephyr:code-sample:`bluetooth_hci_uart_async` sample.
+It runs the Bluetooth LE controller on the device and exposes it to the host as an HCI H4 transport over UART.
+The controller supports the following test features:
+
+* UTP
+* Nordic UTP extensions
+* DTM over HCI
+
+You can use the sample to test the following features of the radio:
+
+* Transmission power and receiver sensitivity
+* Frequency offset and drift
+* Modulation characteristics
+* Packet error rate
+* Intermodulation performance
+
+Implementation
+==============
+
+The sample reuses the sources of the Zephyr :zephyr:code-sample:`bluetooth_hci_uart_async` sample.
+The controller is configured in the :ncs-file:`/samples/bluetooth/utp/prj.conf` file and the UART used for HCI is selected in a devicetree overlay.
+
+Unlike the :ref:`direct_test_mode` sample, no conversion between the 2-wire UART protocol and HCI is needed, because the host speaks HCI directly.
+
+UART configuration
+==================
+
+The UART that carries the HCI traffic is set as the ``zephyr,bt-c2h-uart`` chosen node and is configured to run at 1000000 baud with hardware flow control.
+The sample removes the console, shell, MCUmgr, and Bluetooth monitor assignments from the chosen nodes, so that they do not interfere with the HCI UART.
+
+Each supported board has its own overlay in the :file:`boards` directory.
+The following table lists the UART instances used on each board:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Board target
+     - HCI UART
+   * - ``nrf54h20dk/nrf54h20/cpurad``
+     - ``uart135``
+   * - ``nrf54l15dk/nrf54l05/cpuapp``, ``nrf54l15dk/nrf54l10/cpuapp``, ``nrf54l15dk/nrf54l15/cpuapp``
+     - ``uart20``
+   * - ``nrf54lc10dk/nrf54lc10a/cpuapp``
+     - ``uart30``
+   * - ``nrf54lm20dk/nrf54lm20b/cpuapp``
+     - ``uart20``
+   * - ``nrf54ls05dk/nrf54ls05a/cpuapp``, ``nrf54ls05dk/nrf54ls05b/cpuapp``
+     - ``uart20``
+   * - ``nrf54lv10dk/nrf54lv10a/cpuapp``
+     - ``uart20``
+   * - ``nrf7120dk/nrf7120/cpuapp``
+     - ``uart20``
+
+Configuration
+*************
+|config|
+
+Configuration options
+=====================
+
+The sample configuration is in the :ncs-file:`/samples/bluetooth/utp/prj.conf` file.
+To enable and configure UTP, the sample enables the following Kconfig options:
+
+* :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_HCI` - Enables UTP over HCI support in the controller.
+* :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_OTA` - Enables UTP over-the-air support in the controller.
+* :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_VS_NORDIC` - Enables the Nordic vendor-specific UTP additions.
+
+Debugging
+*********
+
+The HCI UART is the only UART used by the sample.
+The console, shell and Bluetooth monitor are not available on it, and the default configuration does not enable logging.
+If you want to view debug messages, enable logging with an alternative backend, such as RTT.
+See :ref:`testing_rtt_connect` and :ref:`debugging` for details.
+
+Building and running
+********************
+
+.. |sample path| replace:: :file:`samples/bluetooth/utp`
+
+.. include:: /includes/build_and_run.txt
+
+.. _bluetooth_utp_testing:
+
+Testing
+=======
+
+After programming the sample to your development kit, connect the host to the serial port of the HCI UART.
+Use eight data bits, no parity, one stop bit, a baud rate of 1000000 and hardware flow control enabled.
+Then send HCI commands to the controller, using one of the following methods:
+
+* Use a certified tester or an RFPHY tester that supports HCI over UART.
+  The setup and test procedures depend on the tester used.
+  See the tester documentation for details.
+* Use a host application that implements the HCI H:4 transport and sends the UTP commands.
+
+A typical test sequence consists of the following steps:
+
+1. Reset the controller using the ``HCI Reset`` command.
+#. Enable the ``LE meta`` event using the ``Set Event Mask`` command.
+#. Enable the ``LE UTP Receive`` event using the ``LE Set Event Mask`` command.
+#. Configure the test, for example the PHY, the packet length, the packet pattern and the frequency, using the ``LE UTP Send`` command.
+#. Observe the ``LE UTP Receive`` event to check if the parameters were accepted.
+#. Start the test, for example a transmitter or receiver test, using the ``LE UTP Send`` command.
+#. Observe the ``LE UTP Receive`` event to check if the test was started.
+#. End the test and read the result, for example the number of received packets.
+
+Dependencies
+************
+
+This sample uses the following Zephyr libraries:
+
+* :ref:`zephyr:bluetooth_api`
+* :ref:`zephyr:uart_api`
