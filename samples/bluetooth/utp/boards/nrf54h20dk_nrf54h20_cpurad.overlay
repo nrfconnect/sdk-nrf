@@ -1,0 +1,17 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+bt_c2h_uart: &uart135 {
+	current-speed = <1000000>;
+	hw-flow-control;
+	status = "okay";
+};
+
+/ {
+	chosen {
+		zephyr,bt-c2h-uart = &bt_c2h_uart;
+	};
+};

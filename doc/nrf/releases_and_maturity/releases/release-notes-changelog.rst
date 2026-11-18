@@ -557,6 +557,7 @@ Bluetooth samples
 
   * The :ref:`ble_channel_classification` sample that demonstrates peripheral-initiated channel classification reports and the central applying them as the channel map.
   * The :ref:`ble_le_adv_report_chan_idx` sample that demonstrates the channel index in advertising reports for legacy advertising PDUs.
+  * The :ref:`bluetooth_utp` sample that demonstrates the use of UTP (unified test protocol) over UART and that supports UTP OTA (over the air) testing.
 
 * Removed:
 

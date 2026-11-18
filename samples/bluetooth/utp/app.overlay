@@ -1,0 +1,18 @@
+/* This is the default app device tree overlay. This file is ignored if
+ * there is a board-specific overlay in `./boards`.
+ *
+ * Most boards define a convenient `&uart0`. It's used here to make the
+ * sample 'just work' automatically for those boards.
+ */
+
+bt_c2h_uart: &uart0 {
+	current-speed = <1000000>;
+	hw-flow-control;
+	status = "okay";
+};
+
+/ {
+	chosen {
+		zephyr,bt-c2h-uart = &bt_c2h_uart;
+	};
+};
