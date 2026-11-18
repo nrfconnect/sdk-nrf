@@ -47,9 +47,7 @@ Build and configuration system
 Bootloaders and DFU
 ===================
 
-* Added:
-
-  * The :ref:`ug_fw_update_test_confirm` documentation page that describes the upload-test-confirm DFU scheme.
+|no_changes_yet_note|
 
 Developing with nRF91 Series
 ============================
@@ -124,8 +122,7 @@ Mbed TLS
 Trusted Firmware-M (TF-M)
 -------------------------
 
-* Removed the "TF-M: Platform security architecture test" documentation page from the sample documentation section.
-  The test is still available as a standalone test in the :file:`tests/tfm/tfm_psa_test` directory.
+|no_changes_yet_note|
 
 Protocols
 =========
@@ -356,9 +353,7 @@ SUIT samples
 Trusted Firmware-M (TF-M) samples
 ---------------------------------
 
-* :ref:`tfm_secure_peripheral_partition` sample:
-
-  * Added support for the ``nrf7120dk/nrf7120/cpuapp/ns`` board target to the Twister configuration.
+|no_changes_yet_note|
 
 Thread samples
 --------------
@@ -420,9 +415,7 @@ Debug libraries
 DFU libraries
 -------------
 
-* :ref:`lib_dfu_target` library:
-
-  * Updated the library to clear the last page of the flash area when scheduling an update, in case the page contains leftover data from a previous operation.
+|no_changes_yet_note|
 
 Gazell libraries
 ----------------
@@ -474,30 +467,7 @@ Scripts
 
 This section provides detailed lists of changes by :ref:`script <scripts>`.
 
-* :ref:`west_sbom` script:
-
-* Added:
-
-  * ``--package-download-format`` option to control the SPDX PackageDownloadLocation format.
-  * ``--input-dir`` option to the :ref:`west ncs-sbom <west_sbom>` command.
-    It recursively adds all files in the given directory to the report, equivalent to ``--input-files DIR/**/*``.
-  * ``--spdx-version`` option to generate SPDX 3.0 (JSON-LD) reports.
-    The default remains SPDX 2.3.
-  * Package dependency relationships collected from Ninja build inputs and GNU linker maps, including those from nested GN and CMake builds, in both SPDX output formats.
-  * ``--sign-key`` option to sign the SPDX report with a cosign or PEM private key file.
-    The command writes a Sigstore bundle next to each generated report, appending ``.sigstore.json`` to the report file name, which `Sigstore cosign`_ can also verify.
-    Signing is private.
-    No signature, report digest, or signing identity is sent to the public Sigstore services.
-  * ``--public-key-out`` option to export the public key of the signing key.
-  * ``--verify-spdx`` and ``--verify-key`` options to verify signed SPDX reports.
-  * The ``reuse`` detector for extracting licenses and copyright notices using the `REUSE tool`_, enabled by default.
-    The reports now include copyright text for files that also have an SPDX license tag.
-    The detector also reads the licenses from :file:`.license` files and :file:`REUSE.toml`.
-
-* Updated:
-
-  * The SPDX output format from ``SPDX-2.2`` to ``SPDX-2.3``.
-  * The ScanCode Toolkit detector to support macOS on ARM64 and Linux aarch64.
+|no_changes_yet_note|
 
 Integrations
 ============
@@ -517,8 +487,7 @@ Edge Impulse integration
 Memfault integration
 --------------------
 
-* Updated Memfault to version 1.47.0.
-  See the `Memfault firmware SDK changelog`_ for details.
+|no_changes_yet_note|
 
 AVSystem integration
 --------------------
@@ -571,10 +540,7 @@ For the list of |NCS| specific commits added since v3.4.0, including commits che
 Additions specific to |NCS|
 ---------------------------
 
-* Fixed an issue where the GRTC settings for nrfx were not applied according to Kconfig.
-  When one of the :kconfig:option:`CONFIG_NRF_GRTC_TIMER_AUTO_KEEP_ALIVE`, :kconfig:option:`CONFIG_NRF_GRTC_START_SYSCOUNTER`, :kconfig:option:`CONFIG_NRF_GRTC_TIMER_STOP_AT_UNINIT`, or :kconfig:option:`CONFIG_NRF_GRTC_TIMER_CLEAR_AT_UNINIT` Kconfig options was disabled, the default nrfx configuration was used instead.
-  As a result, the corresponding behavior could still be enabled.
-  For example, the GRTC counter could be cleared when the GRTC driver was uninitialized.
+|no_changes_yet_note|
 
 zcbor
 =====
@@ -584,9 +550,4 @@ zcbor
 Documentation
 =============
 
-* Updated:
-
-  * The :ref:`software_maturity_security_features_psa` section on the :ref:`software_maturity` page by changing the support level of the :ref:`nrf_oberon <crypto_drivers_oberon>` driver on the nRF54LS05A SoC from experimental to supported.
-  * The :ref:`ug_crypto_supported_features` page by moving the ``CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_*`` and ``CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_*`` configuration options from the :ref:`ug_crypto_supported_features_key_types` section to the :ref:`ug_crypto_supported_features_key_size` section under the new :ref:`ug_crypto_supported_features_ml_dsa_key_sizes` and :ref:`ug_crypto_supported_features_ml_kem_key_sizes` subsections.
-  * The :ref:`ug_nrf54h20_gs` page by requiring the latest version of the ``nrfutil trace`` command instead of version 4.4.0.
-  * The :ref:`ug_nrf54h20_logging` page by removing the ``--stdout`` option from the ``nrfutil trace stm`` command example, because the latest version of the ``nrfutil trace`` command no longer supports it, and by describing how to save the output to a file.
+|no_changes_yet_note|
