@@ -123,6 +123,8 @@ Then send HCI commands to the controller, using one of the following methods:
   The setup and test procedures depend on the tester used.
   See the tester documentation for details.
 * Use a host application that implements the HCI H:4 transport and sends the UTP commands.
+* Use the Python shell distributed with the sample.
+  See :ref:`bluetooth_utp_scripts`.
 
 A typical test sequence consists of the following steps:
 
@@ -134,6 +136,66 @@ A typical test sequence consists of the following steps:
 #. Start the test, for example a transmitter or receiver test, using the ``LE UTP Send`` command.
 #. Observe the ``LE UTP Receive`` event to check if the test was started.
 #. End the test and read the result, for example the number of received packets.
+
+.. _bluetooth_utp_scripts:
+
+Testing with the Python scripts
+-------------------------------
+
+The :ncs-file:`/samples/bluetooth/utp/scripts` directory contains Python scripts that can connect to a device running the sample over UART and send and receive UTP messages using HCI.
+The scripts require Python 3 and the ``pyserial`` package (``pip install pyserial``).
+The :file:`utp_shell.py` script uses ``nrfutil device list`` to list the connected devices when no serial port is provided.
+
+Both the :file:`utp_shell.py` and :file:`run_script.py` scripts open the serial port at a baud rate of 1000000 with hardware flow control enabled, and send an ``HCI Reset`` command before executing any other command.
+If communication to the device fails, try a lower baud rate.
+Change the baud rate in the board overlay in the devicetree configuration, and use the ``--baud`` option to set the same baud rate in the scripts.
+
+Interactive shell
+~~~~~~~~~~~~~~~~~
+
+The :ncs-file:`/samples/bluetooth/utp/scripts/utp_shell.py` script starts an interactive shell for the controller.
+To use the script, complete the following steps:
+
+1. Go to the :ncs-file:`/samples/bluetooth/utp` directory.
+#. Start the shell, optionally specifying the serial port of the HCI UART and a file to log the executed commands:
+
+   .. code-block:: console
+
+      python3 scripts/utp_shell.py /dev/ttyACM1 --log my_test.txt
+
+   If you do not specify a port, the script lists the connected devices and prompts you to select one.
+#. Type ``?`` to list the available commands, grouped by category, or ``help <command>`` to see the usage and the allowed values of a command.
+   Press Tab to complete command names, parameter names, and parameter values.
+#. Run the commands of your test.
+   Parameters can be given by position or by name, and numbers in decimal or as ``0x`` hexadecimal values.
+   For example:
+
+   .. code-block:: console
+
+      utp> vs_set_tx_mode BACK_TO_BACK
+      utp> set_payload_length 10
+      utp> vs_set_frequency 2440
+      utp> start_test TRANSMITTER
+      utp> stop_test
+
+#. Type ``exit`` or press Ctrl+D to leave the shell.
+
+When the ``--log`` option is used, every successfully executed test command is written to the given file, one command per line.
+The file can be replayed using the :ncs-file:`/samples/bluetooth/utp/scripts/run_script.py` script.
+The log file must be located in the current directory or one of its subdirectories.
+
+Running a script
+~~~~~~~~~~~~~~~~
+
+The :ncs-file:`/samples/bluetooth/utp/scripts/run_script.py` script runs a file with one command per line, using the same syntax as the interactive shell.
+Empty lines and lines starting with ``#`` are ignored.
+The file can be a log created with ``utp_shell.py --log`` or a file written manually.
+
+.. code-block:: console
+
+   python3 scripts/run_script.py my_test.txt /dev/ttyACM1
+
+The script resets the controller, prints and executes each command, and stops with an error message at the first unknown or failing command.
 
 Dependencies
 ************
