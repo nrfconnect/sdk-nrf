@@ -17,16 +17,16 @@
 
 		retainedmem {
 			compatible = "zephyr,retained-ram";
-			status = "okay";
 			#address-cells = <1>;
 			#size-cells = <1>;
+			status = "okay";
 
 			boot_request: boot_request@0 {
 				compatible = "zephyr,retention";
-				status = "okay";
 				reg = <0x0 0x10>;
 				prefix = [0b 01];
 				checksum = <4>;
+				status = "okay";
 			};
 		};
 	};
@@ -34,5 +34,5 @@
 
 &cpuapp_sram_app {
 	/* Keep top 16 bytes for retention-backed boot requests. */
-	reg = <0x60 (0x7fff0 - 0x60)>;
+	reg = <0x5060 (0x7fff0 - 0x5060)>;
 };
