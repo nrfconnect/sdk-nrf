@@ -10,10 +10,10 @@
 
 / {
 	soc {
-		cpuflpr_code_data_sram: memory@2003c800 {
+		cpuflpr_code_data_sram: memory@2003c400 {
 			compatible = "mmio-sram";
-			reg = <0x2003c800 DT_SIZE_K(14)>;
-			ranges = <0x0 0x2003c800 0x3800>;
+			reg = <0x2003c400 DT_SIZE_K(14)>;
+			ranges = <0x0 0x2003c400 0x3800>;
 			#address-cells = <1>;
 			#size-cells = <1>;
 		};
@@ -37,12 +37,12 @@
 		#address-cells = <1>;
 		#size-cells = <1>;
 
-		sram_rx: memory@2003b800 {
-			reg = <0x2003b800 0x0800>;
+		sram_rx: memory@2003b400 {
+			reg = <0x2003b400 0x0800>;
 		};
 
-		sram_tx: memory@2003c000 {
-			reg = <0x2003c000 0x0800>;
+		sram_tx: memory@2003bc00 {
+			reg = <0x2003bc00 0x0800>;
 		};
 	};
 };
@@ -68,7 +68,7 @@
 };
 
 &cpuapp_sram_app {
-	reg = <0x60 (DT_SIZE_K(242) - 0x60)>;
+	reg = <0x60 (DT_SIZE_K(241) - 0x60)>;
 };
 
 &cpuflpr_vpr {
