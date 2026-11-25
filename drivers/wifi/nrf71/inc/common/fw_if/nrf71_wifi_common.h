@@ -244,6 +244,8 @@ enum nrf_wifi_sys_commands {
 	NRF_WIFI_CMD_LMAC_TUNING_PARAMS,
 	/** Radio test: push full @ref rpu_conf_params (MAC/PHY update) to LMAC/PHY */
 	NRF_WIFI_CMD_MAC_PARAM_UPDATE,
+	/** Ignore/honor the broadcast TIM, @ref nrf_wifi_cmd_bcast_rx_config */
+	NRF_WIFI_CMD_BCAST_RX_CONFIG,
 };
 
 /**
@@ -529,6 +531,7 @@ struct nrf_wifi_ftm_loc_params {
 
 #define NRF_WIFI_LDPC_ENABLE_HT  (1 << 0)
 #define NRF_WIFI_LDPC_ENABLE_VHT (1 << 1)
+#define NRF_WIFI_LDPC_ENABLE_HE  (1 << 2)
 /**
  * @brief This structure defines the command responsible for initializing the UMAC.
  *  After the host driver brings up, the host sends NRF_WIFI_CMD_INIT to the RPU.
@@ -621,6 +624,7 @@ struct nrf_wifi_cmd_sys_init {
 	struct nrf_wifi_ftm_loc_params ftm_loc_params;
 	/** Bit 0 : LDPC in HT mode. Use NRF_WIFI_LDPC_ENABLE_HT
 	 *  Bit 1 : LDPC in VHT mode. Use NRF_WIFI_LDPC_ENABLE_VHT
+	 *  Bit 2 : LDPC in HE mode. Use NRF_WIFI_LDPC_ENABLE_HE
 	 */
 	unsigned char ldpc_config;
 	/** Protocol mode bitmap for registration. Use NRF_WIFI_802_11G,
@@ -874,6 +878,8 @@ struct nrf_wifi_radio_test_init_info {
 	unsigned char rx_bss_color;
 	/** Receive station ID value (1 to 2047) */
 	unsigned short rx_station_id;
+	/** BSS check in RX filter: 0=disable, 1=enable */
+	unsigned char bss_check_enable;
 } __NRF_WIFI_PKD;
 
 /**
@@ -909,6 +915,25 @@ struct nrf_wifi_cmd_mac_param_update {
 	struct nrf_wifi_sys_head sys_head;
 	/** Full radio-test configuration @ref rpu_conf_params */
 	struct rpu_conf_params conf;
+} __NRF_WIFI_PKD;
+
+/**
+ * @brief Ignore or honor the broadcast TIM in power save.
+ *
+ *  With enable 0 the firmware ignores a broadcast TIM in the BET
+ *  and in the normal beacon path (no wake-up or wait for buffered
+ *  broadcast, no switch to TRX), so the station goes back to sleep
+ *  as soon as possible. Broadcast/multicast frames received while
+ *  it is awake for another reason still go to the host.
+ *  1 (default) honors the broadcast TIM. UMAC forwards it to LMAC as
+ *  LMAC_CMD_BCAST_RX_CONFIG. The setting goes back to the default on
+ *  LMAC reset (firmware init).
+ */
+struct nrf_wifi_cmd_bcast_rx_config {
+	/** UMAC header, @ref nrf_wifi_sys_head */
+	struct nrf_wifi_sys_head sys_head;
+	/** 1: honor the broadcast TIM, 0: ignore it */
+	unsigned int enable;
 } __NRF_WIFI_PKD;
 
 /**
@@ -2283,8 +2308,21 @@ struct lmac_tuning_params {
 	int tod_offset;
 	int toa_offset;
 	unsigned int clock_mode;
+	/* Receive buffered broadcast/multicast in LP RX instead
+	 * of switching to TRX (patch). Disabled until the host sets it
+	 */
+	unsigned int lp_rx_bcast_enable;
+	/* Highest broadcast/multicast rate received in LP RX, encoded
+	 * like a TX rate: DSSS/CCK and legacy OFDM in 500 kbps units
+	 * (4 = 2 Mbps, 18 = 9 Mbps), HT/VHT/HE as 0x80 + MCS (0x82 = MCS2).
+	 * These four fields take the place of reserved[0..3],
+	 * so the layout is unchanged.
+	 */
+	unsigned int lp_rx_max_dsss_rate;
+	unsigned int lp_rx_max_ofdm_rate;
+	unsigned int lp_rx_max_mcs;
 	/* reserved for patching */
-	unsigned int reserved[16];
+	unsigned int reserved[12];
 } __NRF_WIFI_PKD;
 
 struct nrf_wifi_vtf_params {
