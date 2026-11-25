@@ -343,6 +343,10 @@ struct umac_scan_dbg_params {
 	unsigned int scan_abort_cancel_scan_irq_done;
 	/** cancel_hw_scan: forced ieee80211_scan_completed after abort wait timeout */
 	unsigned int scan_abort_cancel_scan_timeout_umac;
+	/** Connect scan restarted because no BSS with the requested SSID was seen */
+	unsigned int connect_scan_retry;
+	/** Connect scan widened to every channel after display_ret_db misses */
+	unsigned int connect_scan_full_band;
 } __NRF_WIFI_PKD;
 
 /**
