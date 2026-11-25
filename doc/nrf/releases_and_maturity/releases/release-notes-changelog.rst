@@ -2021,7 +2021,6 @@ Documentation
   * The :ref:`install_ncs` page by adding a button for installing the |nRFVSC| with the latest stable release of the |NCS|.
     This has also simplified the structure of the page.
   * The :ref:`ug_wifi` documentation to make it agnostic to Nordic Semiconductor Wi-Fi devices by moving nRF70 Series specific pages, including Wi-Fi stack configuration and performance, Debugging, and Wi-Fi certification, under :ref:`ug_nrf70`.
-  * The :ref:`thingy53_app_guide` page by removing the section about samples and applications that enable FOTA for Thingy:53 by default.
   * The :ref:`dfu_over_ble` page by removing the section about out-of-the-box point-to-point DFU over Bluetooth Low Energy on Thingy:53.
   * The :ref:`ug_bt_mesh_configuring` page by removing Thingy:53 as an example of a board with the Bluetooth LE Controller on a separate image.
   * The :ref:`ug_bt_mesh_configuring` page by adding the :ref:`ug_bt_mesh_configuring_lto` section.
@@ -2038,3 +2037,5 @@ Documentation
   * The :ref:`ug_crypto_supported_features` page by moving the ``CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_*`` and ``CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_*`` configuration options from the :ref:`ug_crypto_supported_features_key_types` section to the :ref:`ug_crypto_supported_features_key_size` section under the new :ref:`ug_crypto_supported_features_ml_dsa_key_sizes` and :ref:`ug_crypto_supported_features_ml_kem_key_sizes` subsections.
   * The :ref:`ug_nrf54h20_gs` page by requiring the latest version of the ``nrfutil trace`` command instead of version 4.4.0.
   * The :ref:`ug_nrf54h20_logging` page by removing the ``--stdout`` option from the ``nrfutil trace stm`` command example, because the latest version of the ``nrfutil trace`` command no longer supports it, and by describing how to save the output to a file.
+
+* Removed the Developing with Thingy:53 guide and Thingy:53 references from the documentation.
