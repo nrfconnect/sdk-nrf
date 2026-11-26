@@ -1,0 +1,15 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+if BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP
+
+choice MCUBOOT_MODE
+	default MCUBOOT_MODE_SINGLE_APP
+endchoice
+
+endif # BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP
+
+source "share/sysbuild/Kconfig"
