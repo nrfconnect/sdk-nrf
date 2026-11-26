@@ -42,6 +42,16 @@ tests:
   sample.benchmarks.power_consumption.ram_powerdown_used:
     extra_configs:
       - CONFIG_NRF71_IDLE_POWER_RAM_RETAIN_USED_ONLY=y
+  sample.benchmarks.power_consumption.lfxo_pixo:
+    filter: not CONFIG_TRUSTED_EXECUTION_NONSECURE
+    extra_args:
+      - FILE_SUFFIX=lfxo_pixo
+    harness_config:
+      type: multi_line
+      ordered: true
+      regex:
+        - "Power consumption demo ready."
+        - 'Woken up 2 time\(s\)'
   #
   # Configurations to use in CI with Power Profiler Kit
   #
