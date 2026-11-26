@@ -1,0 +1,46 @@
+name: Assign reviewers
+
+# Requests reviews from the CODEOWNERS of the changed files whenever the PR
+# is opened or updated, and from the reviewers mapped to a label whenever that
+# label is added. The labeled event also fires for the labels added by the
+# labeler workflow when the PR is opened. For the label job only the base
+# branch is checked out, so the PR cannot change the map or the script.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  codeowners:
+    if: github.event.action != 'labeled'
+    runs-on: ubuntu-24.04
+    name: Assign Reviewers from CODEOWNERS
+    steps:
+      - name: Assign
+        uses: nrfconnect/action-codeowners-reviewers@a3b47381afacb4bb2973b2334504140be838da0a
+        with:
+          github_token: ${{ secrets.NCS_GITHUB_TOKEN }}
+
+  labels:
+    if: github.event.action == 'labeled'
+    runs-on: ubuntu-24.04
+    name: Assign Reviewers for label
+    steps:
+      - name: Checkout base branch
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          sparse-checkout: |
+            .github/label-reviewers.yml
+            .github/scripts/label_reviewers.py
+          sparse-checkout-cone-mode: false
+
+      - name: Request reviews
+        env:
+          GH_TOKEN: ${{ secrets.NCS_GITHUB_TOKEN }}
+          LABEL: ${{ github.event.label.name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: python3 .github/scripts/label_reviewers.py

@@ -1,0 +1,9 @@
+# Map of PR label -> reviewers to request when that label is added.
+#
+# Entries of the form "org/team-slug" are GitHub teams, anything else is a
+# GitHub user login. Used by .github/workflows/assign-reviewers.yml.
+
+manifest-mbedtls:
+  - nrfconnect/ncs-aegir-doc
+manifest-mcuboot:
+  - nrfconnect/ncs-eris-doc
