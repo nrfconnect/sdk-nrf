@@ -51,6 +51,7 @@ extensions = [
     "zephyr.gh_utils",
     "sphinx_tabs.tabs",
     "software_maturity_table",
+    "sml_feature_view",
     "sphinx_togglebutton",
     "toggle_custom_hints",
     "sphinx_copybutton",
@@ -222,6 +223,10 @@ options_from_kconfig_zephyr_dir = ZEPHYR_BASE
 # Options for manifest_revisions_table -----------------------------------------
 
 manifest_revisions_table_manifest = NRF_BASE / "west.yml"
+
+# Options for sml_feature_view -------------------------------------------------
+
+sml_feature_view_docs = ["releases_and_maturity/software_maturity"]
 
 # Options for nrfutil_command --------------------------------------------------
 

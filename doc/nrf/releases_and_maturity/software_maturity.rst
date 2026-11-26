@@ -173,6 +173,63 @@ Protocol support
 
 The following table indicates the software maturity levels of the support for each :ref:`protocol <protocols>`:
 
+.. Format of the software maturity tables
+
+   The sml_feature_view extension (doc/_extensions/sml_feature_view.py) reads
+   every tabs block on this page from this file and converts it into a feature
+   list, a compact table and device summaries. The rst stays the source. Keep
+   each tabs block in this format:
+
+   Tabs
+   - One group-tab or tab per series, for example "nRF52 Series". Use the same
+     series names in all tabs blocks.
+   - Each tab contains exactly one list-table. Text in a tab, outside the
+     table, is shown with the converted section, labelled with the series name.
+     Tabs with the same text share one label.
+   - Apart from the list-table, a tab can only contain text and comments.
+     Do not use other directives, such as notes or nested tabs, in a tab.
+
+   Tables
+   - Use ":header-rows: 1". Give each table a title; the title of the first
+     tab is used for the "<title> by device" heading.
+   - Write the rows as "* - <first cell>", and each other cell on its own line
+     as "- <cell>", aligned with the dash of the first cell. A long cell can
+     continue on the next lines, indented further.
+   - Header row: the first cell names the feature column and can be empty.
+     The other cells are device names or detail column names and cannot be
+     empty.
+   - One row per feature, with the feature name in the first column. Use the
+     same feature name in every tab, so the rows are shown as one feature.
+   - Every row has one cell per column. Merged or spanning cells are not
+     supported.
+
+   Cell values in device columns
+   - Supported, Experimental, or Deprecated, in any letter case.
+   - "--" for not supported. An empty cell, "-", or "Not supported" also means
+     not supported.
+   - No other text. Use a note for conditions or explanations.
+
+   Detail columns
+   - A column without any status value, such as "Sample" or "Implementation",
+     is shown as a detail of the feature. Fill in every cell of such a column.
+   - Rows can share a feature name if a detail column tells them apart.
+
+   Notes
+   - Add a note number with :sup: right after the value, for example
+     "Supported\ :sup:`1`" or "--\ :sup:`2`". Several notes: ":sup:`1, 2`".
+   - A note on the feature name, for example "**Matter**\ :sup:`8`", applies
+     to the whole feature.
+   - Explain every note in a line block right after the tabs block (after the
+     toggle, if the tabs are inside one), one line per note:
+     "| [1]: Note text". Every line of the block must have this form, and
+     each note must fit on one line.
+
+   If a tabs block does not follow this format, the build reports a warning
+   that names the problem and points to this comment, and the block is shown
+   as plain tabs. A note number without a line in the note block also causes
+   a warning. The documentation build treats warnings as errors, so fix the
+   table before merging.
+
 .. tabs::
 
    .. group-tab:: nRF52 Series
@@ -571,6 +628,8 @@ Bluetooth features support
 The following table indicates the software maturity levels of the support for each Bluetooth feature:
 
 .. toggle::
+
+  .. Converted by sml_feature_view: keep the table format described before the first table.
 
   .. tabs::
 
@@ -1008,6 +1067,8 @@ The following table indicates the software maturity levels of the support for ea
 
 .. toggle::
 
+   .. Converted by sml_feature_view: keep the table format described before the first table.
+
    .. tabs::
 
       .. tab:: nRF52 Series
@@ -1170,6 +1231,8 @@ Thread features support
 The following table indicates the software maturity levels of the support for each Thread feature:
 
 .. toggle::
+
+   .. Converted by sml_feature_view: keep the table format described before the first table.
 
    .. tabs::
 
@@ -1390,6 +1453,8 @@ The following table indicates the software maturity levels of the support for ea
 
 .. toggle::
 
+   .. Converted by sml_feature_view: keep the table format described before the first table.
+
    .. tabs::
 
       .. group-tab:: nRF53 Series
@@ -1554,6 +1619,8 @@ Wi-Fi feature support
 The following table indicates the software maturity levels of the support for each Wi-Fi feature:
 
 .. toggle::
+
+   .. Converted by sml_feature_view: keep the table format described before the first table.
 
    .. tabs::
 
@@ -1907,6 +1974,8 @@ The following table indicates the software maturity levels of the support for Go
 
    .. _software_maturity_fast_pair_use_case:
 
+   .. Converted by sml_feature_view: keep the table format described before the first table.
+
    .. tabs::
 
       .. tab:: nRF52 Series
@@ -2017,6 +2086,8 @@ The following table indicates the software maturity levels of the support for ea
 .. toggle::
 
    .. _software_maturity_fast_pair_feature:
+
+   .. Converted by sml_feature_view: keep the table format described before the first table.
 
    .. tabs::
 
@@ -2181,6 +2252,8 @@ The following table indicates the software maturity levels of the support for th
 
 .. toggle::
 
+   .. Converted by sml_feature_view: keep the table format described before the first table.
+
    .. tabs::
 
       .. tab:: nRF52 Series
@@ -2295,6 +2368,8 @@ Trusted Firmware-M support
 .. toggle::
 
    .. tfm_ncs_profiles_support_table_start
+
+   .. Converted by sml_feature_view: keep the table format described before the first table.
 
    .. tabs::
 
@@ -2434,6 +2509,8 @@ The lists are organized by device Series and implementation.
 .. toggle::
 
    .. crypto_support_table_start
+
+   .. Converted by sml_feature_view: keep the table format described before the first table.
 
    .. tabs::
 
@@ -2652,6 +2729,8 @@ The lists are organized by device Series and implementation.
 
 .. toggle::
 
+   .. Converted by sml_feature_view: keep the table format described before the first table.
+
    .. tabs::
 
       .. tab:: nRF52 Series
@@ -2747,6 +2826,8 @@ Hardware Unique Key
 ===================
 
 .. toggle::
+
+   .. Converted by sml_feature_view: keep the table format described before the first table.
 
    .. tabs::
 
@@ -2846,6 +2927,8 @@ The Secure Storage subsystem implements the PSA Certified Secure Storage API wit
 
 .. toggle::
 
+   .. Converted by sml_feature_view: keep the table format described before the first table.
+
    .. tabs::
 
       .. tab:: nRF52 Series
@@ -2941,6 +3024,8 @@ MCUboot bootloader
 The following table indicates the software maturity levels of the support for each MCUboot bootloader feature:
 
 .. toggle::
+
+   .. Converted by sml_feature_view: keep the table format described before the first table.
 
    .. tabs::
 
@@ -3168,6 +3253,8 @@ The following table indicates the software maturity levels of the support for ea
 
 .. toggle::
 
+   .. Converted by sml_feature_view: keep the table format described before the first table.
+
    .. tabs::
 
       .. tab:: nRF52 Series
@@ -3354,6 +3441,8 @@ The following table indicates the software maturity levels of the support for Fr
 .. toggle::
 
   .. software_maturity_fem_support_table_start
+
+  .. Converted by sml_feature_view: keep the table format described before the first table.
 
   .. tabs::
 
