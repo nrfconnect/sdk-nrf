@@ -140,7 +140,7 @@ manifest:
     - name: mbedtls
       path: modules/crypto/mbedtls
       repo-path: sdk-mbedtls
-      revision: fb89e478302ba0191e18cb966cede813e6d89cad
+      revision: 70ab7ed8ab8da1ef96d82b01e44e02a55cdfb9d1
     - name: oberon-psa-crypto
       path: modules/crypto/oberon-psa-crypto
       repo-path: sdk-oberon-psa-crypto
