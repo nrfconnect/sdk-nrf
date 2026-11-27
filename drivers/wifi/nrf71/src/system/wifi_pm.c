@@ -62,6 +62,15 @@ LOG_MODULE_REGISTER(wifi_pm, CONFIG_WIFI_NRF71_LOG_LEVEL);
 	((NRF_BELLBOARD_Type *)DT_REG_ADDR(DT_MBOX_CTLR_BY_NAME(WIFI_IPC_NODE, tx)))
 #define WIFI_IPC_TX_CHANNEL             DT_MBOX_CHANNEL_BY_NAME(WIFI_IPC_NODE, tx)
 
+/* GRTC compare channels and SYSCOUNTER indices used by the Wi-Fi cores, as
+ * set by the firmware (wifi_mdk_common.h). LMAC interrupts are routed through
+ * INTEN4 and UMAC ones through INTEN5.
+ */
+#define WIFI_GRTC_LMAC_CC               15
+#define WIFI_GRTC_UMAC_CC               14
+#define WIFI_GRTC_LMAC_SYSCOUNTER       4
+#define WIFI_GRTC_UMAC_SYSCOUNTER       5
+
 int nrf_wifi_power_on(void)
 {
 	if (nrf_vpr_cpurun_get(NRF_WIFICORE_LMAC_VPR)) {
@@ -104,6 +113,25 @@ static void vpr_reset(NRF_VPR_Type *vpr)
 	nrf_vpr_debugif_dmcontrol_mask_set(vpr, VPR_DEBUGIF_DMCONTROL_ResetValue);
 }
 
+/* The cores only disarm their GRTC wake-up compare on wake and drop the
+ * SYSCOUNTER active request right after reading it. A halt in between leaves
+ * either one behind, and a compare firing later raises an interrupt towards a
+ * core that is held in reset.
+ */
+static void wifi_grtc_release(void)
+{
+	NRF_GRTC_NS->INTENCLR4 = BIT(WIFI_GRTC_LMAC_CC);
+	NRF_GRTC_NS->INTENCLR5 = BIT(WIFI_GRTC_UMAC_CC);
+
+	NRF_GRTC_NS->CC[WIFI_GRTC_LMAC_CC].CCEN = 0;
+	NRF_GRTC_NS->CC[WIFI_GRTC_UMAC_CC].CCEN = 0;
+	NRF_GRTC_NS->EVENTS_COMPARE[WIFI_GRTC_LMAC_CC] = 0;
+	NRF_GRTC_NS->EVENTS_COMPARE[WIFI_GRTC_UMAC_CC] = 0;
+
+	NRF_GRTC_NS->SYSCOUNTER[WIFI_GRTC_LMAC_SYSCOUNTER].ACTIVE = 0;
+	NRF_GRTC_NS->SYSCOUNTER[WIFI_GRTC_UMAC_SYSCOUNTER].ACTIVE = 0;
+}
+
 int nrf_wifi_power_off(void)
 {
 	NRF_BELLBOARD_Type *const wifi_bellboard =
@@ -113,11 +141,16 @@ int nrf_wifi_power_off(void)
 
 	LOG_DBG("Powering off Wi-Fi subsystem");
 
-	/* Halt the LMAC and UMAC processors and reset their VPR debug state */
+	/* Clearing CPURUN only takes effect at the next core reset, and the LMAC
+	 * is the one that starts the UMAC. Stop and reset the LMAC first so it
+	 * cannot set the UMAC running again after we clear it.
+	 */
 	nrf_vpr_cpurun_set(NRF_WIFICORE_LMAC_VPR, false);
-	nrf_vpr_cpurun_set(NRF_WIFICORE_UMAC_VPR, false);
 	vpr_reset(NRF_WIFICORE_LMAC_VPR);
+	nrf_vpr_cpurun_set(NRF_WIFICORE_UMAC_VPR, false);
 	vpr_reset(NRF_WIFICORE_UMAC_VPR);
+
+	wifi_grtc_release();
 
 	/* A host doorbell that the UMAC did not service before being halted stays
 	 * latched, and the interrupt it raises towards the halted Wi-Fi core keeps
