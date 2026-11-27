@@ -527,9 +527,9 @@ Dependencies
 
 This sample uses the following |NCS| components:
 
-* TF-M module from the :ncs-file:`trusted-firmware-m:/` folder
+* TF-M module from the :ncs-file:`modules/tee/tf-m/trusted-firmware-m <trusted-firmware-m:/>` folder
 * The :ref:`lib_tfm_ioctl_api` library
-* On the nRF5340 devices: the :ref:`subsys_pcd` library
+* On the nRF5340 devices, the :ref:`subsys_pcd` library
 
 .. |mcumgr_installation_step| replace:: Install the MCUmgr command-line tool if you have not already done so.
    See :ref:`dfu_tools_mcumgr_cli` for installation and usage instructions.
