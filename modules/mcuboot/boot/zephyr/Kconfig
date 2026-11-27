@@ -78,3 +78,7 @@ config NCS_MCUBOOT_LOAD_IRONSIDE_SE_CONF_RESET_ON_ERROR
 	  If this option is disabled, MCUboot will instead loop indefinitely on failure.
 
 endif
+
+# Needed to resume from S2RAM when the bootloader mediates the wake up.
+configdefault SOC_EARLY_RESET_HOOK
+	default y if SOC_NRF54H20_CPUAPP || SOC_NRF9251_CPUAPP
