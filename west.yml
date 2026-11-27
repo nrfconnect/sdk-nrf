@@ -20,6 +20,9 @@ manifest:
     # NCS repositories are hosted here.
     - name: ncs
       url-base: https://github.com/nrfconnect
+    # Fork remotes for sample/wifi-htol dependency pins (see branch sample/wifi-htol).
+    - name: udaynordic
+      url-base: https://github.com/udaynordic
     # Third-party repository sources:
     - name: zephyrproject
       url-base: https://github.com/zephyrproject-rtos
@@ -64,8 +67,9 @@ manifest:
     # https://developer.nordicsemi.com/nRF_Connect_SDK/doc/latest/zephyr/introduction/index.html
     # https://developer.nordicsemi.com/nRF_Connect_SDK/doc/latest/zephyr/guides/modules.html
     - name: zephyr
+      remote: udaynordic
       repo-path: sdk-zephyr
-      revision: 9f45b1f460cafad693b534732a0f0cc393c007be
+      revision: 61c81614ebd80f29e9a26a8be058147b3119ebd6
       import:
         # In addition to the zephyr repository itself, NCS also
         # imports the contents of zephyr/west.yml at the above
@@ -148,9 +152,12 @@ manifest:
       repo-path: sdk-oberon-psa-crypto
       revision: 2e87fdd61cdd411d2e4ac5b369f909584bae624b
     - name: nrfxlib
+      remote: udaynordic
       repo-path: sdk-nrfxlib
       path: nrfxlib
-      revision: ee59add42d4ce60756d0482f5e0a7115d61780b7
+      revision: 3e5acdbdaa079ed2524d7480fa11666fc77cc5cb
+    # TF-M UMAC in wifi_setup (70a55d2cf): cherry-pick on modules/tee/tf-m/trusted-firmware-m
+    # when building *_cpuapp_ns until that commit is on sdk-trusted-firmware-m main.
     - name: trusted-firmware-m
       repo-path: sdk-trusted-firmware-m
       path: modules/tee/tf-m/trusted-firmware-m
