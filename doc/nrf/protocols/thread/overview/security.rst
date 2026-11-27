@@ -77,7 +77,7 @@ CRACEN Key Management Unit
 ==========================
 
 CRACEN Key Management Unit (KMU) is a hardware-based key storage solution that can be used to store the Thread cryptographic materials.
-It is available on the nRF54L Series devices.
+It is available on the nRF54L and nRF71 Series devices.
 It allows storing cryptographic materials in the non-volatile memory and provides a secure way to access them.
 To learn more about the CRACEN Key Management Unit (KMU) and its usage, see :ref:`ug_kmu_hardware_peripheral`.
 
@@ -183,7 +183,7 @@ This is a reference configuration that you can modify in the production firmware
      - Oberon + CryptoCell [2]_
      - Yes
      - Trusted Storage library + Hardware Unique Key (HUK)
-   * - nRF54LM20A, nRF54LM20B, nRF54L15, nRF54L10, nRF54LC10A, nRF54L05 SoCs
+   * - nRF54LM20A, nRF54LM20B, nRF54L15, nRF54L10, nRF54LC10A, nRF54L05, nRF7120 SoCs
      - Thread
      - CRACEN [3]_
      - Yes

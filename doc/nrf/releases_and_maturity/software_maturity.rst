@@ -475,7 +475,7 @@ The following table indicates the software maturity levels of the support for ea
            - --\ :sup:`4`
            - --\ :sup:`4`
          * - **Thread**
-           - --
+           - Experimental
            - --
          * - **Wi-Fi®**
            - Experimental
@@ -1374,6 +1374,52 @@ The following table indicates the software maturity levels of the support for ea
               - Supported
               - --
               - --
+              - --
+
+      .. tab:: nRF71 Series
+
+         .. list-table:: Thread features support
+            :widths: auto
+            :header-rows: 1
+
+            * - Feature
+              - nRF7120
+              - nRF7120E
+            * - **Thread - Full Thread Device (FTD)**
+              - Experimental
+              - --
+            * - **Thread - Minimal Thread Device (MTD)**
+              - Experimental
+              - --
+            * - **Thread 1.1**
+              - Experimental
+              - --
+            * - **Thread 1.2 - CSL Receiver**
+              - Experimental
+              - --
+            * - **Thread 1.2 - Core**
+              - Experimental
+              - --
+            * - **Thread 1.2 - Link Metrics**
+              - Experimental
+              - --
+            * - **Thread 1.3 - Core**
+              - Experimental
+              - --
+            * - **Thread 1.4 - Core**
+              - Experimental
+              - --
+            * - **Thread FTD + Bluetooth LE multiprotocol**
+              - Experimental
+              - --
+            * - **Thread MTD + Bluetooth LE multiprotocol**
+              - Experimental
+              - --
+            * - **Thread Radio Co-Processor (RCP)**
+              - --
+              - --
+            * - **Thread TCP**
+              - Experimental
               - --
 
 .. _software_maturity_protocol_matter:
