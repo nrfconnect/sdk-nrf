@@ -71,3 +71,10 @@ nRF5340 DK RAM and flash memory requirements
 The following tables present memory requirements for samples running on the :zephyr:board:`nrf5340dk` with the cryptography support provided by the :ref:`crypto_drivers_cracen`.
 
 .. include:: memory_tables/nrf5340.txt
+
+.. _thread_ot_memory_7120:
+
+nRF7120 DK RAM and flash memory requirements
+********************************************
+
+.. include:: memory_tables/nrf7120.txt
