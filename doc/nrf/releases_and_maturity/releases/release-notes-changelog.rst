@@ -1654,6 +1654,10 @@ Libraries for networking
     * The library to enable the TLS Server Name Indication (SNI) extension (:kconfig:option:`CONFIG_MBEDTLS_SSL_SERVER_NAME_INDICATION`) by default when Mbed TLS is used.
       AWS IoT Core rejects TLS connections without SNI, so the TLS handshake failed for applications that did not enable the option.
 
+  * Fixed an issue where a device that resumed a persistent MQTT session kept the subscriptions of the previous session after the list of topics changed, for example after a firmware update.
+    The library now stores a checksum of the subscribed topics and starts a clean session when the topics change.
+    This is controlled by the :kconfig:option:`CONFIG_AWS_IOT_SUBSCRIPTION_CHANGE_CHECK` Kconfig option, which is enabled by default when the :kconfig:option:`CONFIG_MQTT_CLEAN_SESSION` Kconfig option is disabled and the settings subsystem is enabled.
+
 * :ref:`lib_azure_iot_hub` library:
 
   * Updated the API documentation of the :c:func:`azure_iot_hub_connect` and :c:func:`azure_iot_hub_dps_start` functions to describe the positive error code that they return when the host name cannot be resolved.

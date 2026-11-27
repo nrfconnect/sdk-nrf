@@ -12,6 +12,11 @@
 #include <net/mqtt_helper.h>
 #include <stdio.h>
 
+#if defined(CONFIG_AWS_IOT_SUBSCRIPTION_CHANGE_CHECK)
+#include <zephyr/settings/settings.h>
+#include <zephyr/sys/crc.h>
+#endif
+
 LOG_MODULE_REGISTER(aws_iot, CONFIG_AWS_IOT_LOG_LEVEL);
 
 /* Empty string used to request the AWS IoT shadow document. */
@@ -120,6 +125,141 @@ static struct suback_conf {
 /* Semaphore used to wait for acknowledgment of MQTT subscriptions. */
 static K_SEM_DEFINE(subs_acked_sem, 0, 1);
 
+#if defined(CONFIG_AWS_IOT_SUBSCRIPTION_CHANGE_CHECK)
+#define SUBS_CRC_SETTINGS_SUBTREE "aws_iot"
+#define SUBS_CRC_SETTINGS_KEY	  "subs_crc"
+
+/* State used to detect changes in the subscribed topics between persistent sessions.
+ * The CRC of the topics that were subscribed in the last session is stored using the
+ * settings subsystem.
+ */
+static struct {
+	/* The settings subsystem is initialized and the stored CRC was loaded. */
+	bool ready;
+
+	/* A CRC is stored. */
+	bool stored_valid;
+
+	/* CRC of the topics that were subscribed in the last session. */
+	uint32_t stored;
+
+	/* CRC of the topics that are subscribed in the current connection attempt. */
+	uint32_t current;
+} subs_crc;
+
+static uint32_t topics_crc_update(uint32_t crc, const struct mqtt_topic *list, size_t count)
+{
+	uint32_t count32 = count;
+
+	crc = crc32_ieee_update(crc, (const uint8_t *)&count32, sizeof(count32));
+
+	for (size_t i = 0; i < count; i++) {
+		uint32_t size = list[i].topic.size;
+		uint8_t qos = list[i].qos;
+
+		crc = crc32_ieee_update(crc, (const uint8_t *)&size, sizeof(size));
+		crc = crc32_ieee_update(crc, list[i].topic.utf8, size);
+		crc = crc32_ieee_update(crc, &qos, sizeof(qos));
+	}
+
+	return crc;
+}
+
+static int subs_crc_load_cb(const char *key, size_t len, settings_read_cb read_cb,
+			    void *cb_arg, void *param)
+{
+	const char *next;
+	uint32_t value;
+
+	ARG_UNUSED(param);
+
+	if (!settings_name_steq(key, SUBS_CRC_SETTINGS_KEY, &next) || next) {
+		return 0;
+	}
+
+	if (len != sizeof(value)) {
+		LOG_WRN("Ignoring stored subscription CRC of invalid size: %zu", len);
+		return 0;
+	}
+
+	if (read_cb(cb_arg, &value, sizeof(value)) == sizeof(value)) {
+		subs_crc.stored = value;
+		subs_crc.stored_valid = true;
+	}
+
+	return 0;
+}
+
+static void subs_crc_init(void)
+{
+	int err;
+
+	err = settings_subsys_init();
+	if (err) {
+		LOG_WRN("settings_subsys_init, error: %d, subscription change check disabled", err);
+		return;
+	}
+
+	err = settings_load_subtree_direct(SUBS_CRC_SETTINGS_SUBTREE, subs_crc_load_cb, NULL);
+	if (err) {
+		LOG_WRN("Failed to load subscription CRC, error: %d, "
+			"subscription change check disabled", err);
+		return;
+	}
+
+	subs_crc.ready = true;
+}
+
+/* Returns true if the topics to subscribe to differ from the topics of the last session. */
+static bool subs_changed(void)
+{
+	uint32_t crc;
+
+	if (!subs_crc.ready) {
+		return false;
+	}
+
+	crc = topics_crc_update(0, app_topic_list, app_topic_count);
+	crc = topics_crc_update(crc, aws_topic_list, ARRAY_SIZE(aws_topic_list));
+
+	subs_crc.current = crc;
+
+	if (!subs_crc.stored_valid) {
+		LOG_INF("No stored subscription CRC, starting a clean session");
+		return true;
+	}
+
+	if (subs_crc.stored != subs_crc.current) {
+		LOG_INF("Subscribed topics changed, starting a clean session");
+		return true;
+	}
+
+	return false;
+}
+
+/* Store the CRC of the topics that were subscribed in the current session. */
+static void subs_crc_store(void)
+{
+	int err;
+
+	if (!subs_crc.ready ||
+	    (subs_crc.stored_valid && (subs_crc.stored == subs_crc.current))) {
+		return;
+	}
+
+	err = settings_save_one(SUBS_CRC_SETTINGS_SUBTREE "/" SUBS_CRC_SETTINGS_KEY,
+				&subs_crc.current, sizeof(subs_crc.current));
+	if (err) {
+		/* Not fatal. The next connection starts a clean session and subscribes again. */
+		LOG_WRN("Failed to store subscription CRC, error: %d", err);
+		return;
+	}
+
+	subs_crc.stored = subs_crc.current;
+	subs_crc.stored_valid = true;
+}
+#endif /* CONFIG_AWS_IOT_SUBSCRIPTION_CHANGE_CHECK */
+
 /* Include size flavour of strstr for safety. */
 #if defined(CONFIG_EXTERNAL_LIBC)
 /* Pull in memmem and strnstr due to being an extension to the C library and
@@ -177,6 +317,13 @@ static void connected_notify(int session_present)
 		.type = AWS_IOT_EVT_CONNECTED,
 		.data.persistent_session = session_present
 	};
+
+#if defined(CONFIG_AWS_IOT_SUBSCRIPTION_CHANGE_CHECK)
+	/* The current topics were subscribed to and acknowledged in a new session. */
+	if (!session_present) {
+		subs_crc_store();
+	}
+#endif
 
 	if (IS_ENABLED(CONFIG_AWS_IOT_AUTO_DEVICE_SHADOW_REQUEST)) {
 		device_shadow_document_request();
@@ -688,6 +835,14 @@ int aws_iot_connect(const struct aws_iot_config *const config)
 		return err;
 	}
 
+#if defined(CONFIG_AWS_IOT_SUBSCRIPTION_CHANGE_CHECK)
+	/* A resumed session keeps the subscriptions of the last session. If the topics have
+	 * changed, start a clean session so that the broker discards the old subscriptions
+	 * and the library subscribes to the current topics.
+	 */
+	conn_params.force_clean_session = subs_changed();
+#endif
+
 	err = mqtt_helper_connect(&conn_params);
 	if (err) {
 		LOG_ERR("mqtt_helper_connect, error: %d", err);
@@ -757,6 +912,10 @@ int aws_iot_init(aws_iot_evt_handler_t event_handler)
 		LOG_ERR("mqtt_helper_init, error: %d", err);
 		return err;
 	}
+
+#if defined(CONFIG_AWS_IOT_SUBSCRIPTION_CHANGE_CHECK)
+	subs_crc_init();
+#endif
 
 	module_evt_handler = event_handler;
 	return 0;

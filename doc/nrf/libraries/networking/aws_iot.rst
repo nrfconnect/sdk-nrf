@@ -424,6 +424,19 @@ If this API call fails, the application must retry the connection by calling :c:
 During an attempt to connect to the AWS IoT broker, the library tries to establish a connection using a TLS handshake, which usually spans a few seconds.
 When the library has established a connection and subscribed to all the configured and passed-in topics, it will propagate the :c:enumerator:`AWS_IOT_EVT_CONNECTED` event to signify that the library is connected and ready to be used.
 
+Persistent sessions
+===================
+
+When the :kconfig:option:`CONFIG_MQTT_CLEAN_SESSION` Kconfig option is disabled, the library connects with a persistent session.
+If AWS IoT Core resumes the session of the previous connection, the library does not subscribe to any topics, and the ``persistent_session`` field of the :c:enumerator:`AWS_IOT_EVT_CONNECTED` event is set.
+The subscriptions of the previous session are used.
+
+If the list of topics changes, for example after a firmware update, the subscriptions of the previous session no longer match.
+To handle this, the :kconfig:option:`CONFIG_AWS_IOT_SUBSCRIPTION_CHANGE_CHECK` Kconfig option is enabled by default when the settings subsystem (:kconfig:option:`CONFIG_SETTINGS`) is enabled.
+The library then stores a checksum of the subscribed topics.
+If the topics differ from the stored checksum, or no checksum is stored, the library connects with a clean session and subscribes to the current topics.
+AWS IoT Core discards the previous session, including its subscriptions and the messages that it queued for the device.
+
 Subscribing to non-AWS specific topics
 ======================================
 

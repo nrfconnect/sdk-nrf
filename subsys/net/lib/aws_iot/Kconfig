@@ -32,6 +32,17 @@ config AWS_IOT_CONNECT_TIMEOUT_SECONDS
 	int "Connect timeout in seconds"
 	default 30
 
+config AWS_IOT_SUBSCRIPTION_CHANGE_CHECK
+	bool "Start a clean session when the subscribed topics change"
+	depends on !MQTT_CLEAN_SESSION
+	depends on SETTINGS
+	select CRC
+	default y
+	help
+	  Store a checksum of the subscribed topics. If the topics change,
+	  connect with a clean session and subscribe again. Messages queued
+	  for the old session are lost.
+
 config AWS_IOT_AUTO_DEVICE_SHADOW_REQUEST
 	bool "Request the device shadow automatically upon a connection to AWS"
 	default y
