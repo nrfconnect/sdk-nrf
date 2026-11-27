@@ -57,8 +57,8 @@ Dependencies
 
 This sample uses the TF-M module that can be found in the following location in the |NCS| folder structure:
 
-* :ncs-file:`trusted-firmware-m:/`
+* :ncs-file:`modules/tee/tf-m/trusted-firmware-m <trusted-firmware-m:/>`
 
-This sample uses the following libraries:
+This sample uses the following library:
 
 * :ref:`lib_tfm_ioctl_api`
