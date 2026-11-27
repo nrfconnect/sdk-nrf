@@ -23,25 +23,25 @@
 		 */
 
 		boot_partition: partition@0 {
-			label = "mcuboot";
 			reg = <0x0 DT_SIZE_K(24)>;
+			label = "mcuboot";
 		};
 
 		/* firmware_loader */
 		slot1_partition: partition@6000 {
+			reg = <0x6000 DT_SIZE_K(164)>;
 			label = "image-1";
-			reg = <0x6000 DT_SIZE_K(116)>;
 		};
 
 		/* application */
-		slot0_partition: partition@23000 {
+		slot0_partition: partition@2f000 {
+			reg = <0x2f000 DT_SIZE_K(1784)>;
 			label = "image-0";
-			reg = <0x23000 DT_SIZE_K(1832)>;
 		};
 
 		storage_partition: partition@1ed000 {
-			label = "storage";
 			reg = <0x1ed000 DT_SIZE_K(64)>;
+			label = "storage";
 		};
 	};
 };
