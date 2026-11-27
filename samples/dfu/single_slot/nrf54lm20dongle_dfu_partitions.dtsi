@@ -27,20 +27,20 @@
 
 		/* Matches board layout */
 		boot_partition: partition@0 {
-			label = "mcuboot";
 			reg = <0x0 DT_SIZE_K(24)>;
+			label = "mcuboot";
 		};
 
 		/* Matches board layout */
 		slot1_partition: partition@6000 {
+			reg = <0x6000 DT_SIZE_K(164)>;
 			label = "image-1";
-			reg = <0x6000 DT_SIZE_K(116)>;
 		};
 
 		/* Start matches board layout */
-		slot0_partition: partition@23000 {
+		slot0_partition: partition@2f000 {
+			reg = <0x2f000 DT_SIZE_K(1848)>;
 			label = "image-0";
-			reg = <0x23000 DT_SIZE_K(1896)>;
 		};
 	};
 };
