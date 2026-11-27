@@ -529,6 +529,8 @@ static int client_connect(struct mqtt_helper_conn_params *conn_params)
 	mqtt_client.rx_buf_size	        = sizeof(rx_buffer);
 	mqtt_client.tx_buf	        = tx_buffer;
 	mqtt_client.tx_buf_size	        = sizeof(tx_buffer);
+	mqtt_client.clean_session       = (conn_params->force_clean_session ||
+					   IS_ENABLED(CONFIG_MQTT_CLEAN_SESSION)) ? 1U : 0U;
 
 #if defined(CONFIG_MQTT_HELPER_LAST_WILL)
 	static struct mqtt_topic last_will_topic = {

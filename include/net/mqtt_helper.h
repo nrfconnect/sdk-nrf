@@ -98,6 +98,11 @@ struct mqtt_helper_conn_params {
 	 *  Leave as NULL if not specified.
 	 */
 	const char *if_name;
+
+	/** If true, always use a clean session. If false, follow
+	 *  @kconfig{CONFIG_MQTT_CLEAN_SESSION}.
+	 */
+	bool force_clean_session;
 };
 
 /** @brief Initialize the MQTT helper.

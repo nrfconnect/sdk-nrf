@@ -1593,6 +1593,7 @@ Libraries for networking
   * Added the :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_NONE` Kconfig option for applications that install the TLS credentials themselves.
     It replaces disabling the :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option.
     See the :ref:`lib_aws_iot` and :ref:`lib_azure_iot_hub` libraries for how to generate the key and obtain the device certificate.
+  * Added the ``force_clean_session`` field to the :c:struct:`mqtt_helper_conn_params` structure to connect with a clean session regardless of the :kconfig:option:`CONFIG_MQTT_CLEAN_SESSION` Kconfig option.
   * Fixed an issue where the library could stop after one resolved broker address.
     The library now iterates all resolved IPv4/IPv6 addresses.
     In dual-stack builds, the library resolves the broker only for the address families that the Connection Manager reports as ready.
