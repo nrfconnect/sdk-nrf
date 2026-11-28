@@ -114,6 +114,7 @@ struct nrf_wifi_vif_ctx_zep {
 #endif /* CONFIG_NRF71_STA_MODE */
 #ifdef CONFIG_NRF71_AP_MODE
 	int inactive_time_sec;
+	unsigned char pending_sta_addr[NRF_WIFI_ETH_ADDR_LEN];
 #endif /* CONFIG_NRF71_AP_MODE */
 #ifdef CONFIG_NRF_WIFI_RPU_RECOVERY
 	struct k_work nrf_wifi_rpu_recovery_work;
