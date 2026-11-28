@@ -690,8 +690,8 @@ out:
 
 
 #ifdef CONFIG_NRF71_STA_MODE
-static void umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
-			       void *event_data)
+static enum nrf_wifi_status umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
+						 void *event_data)
 {
 	unsigned char if_index = 0;
 	int peer_id = -1;
@@ -709,7 +709,7 @@ static void umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 		LOG_ERR("%s: Invalid wdev_id recd from UMAC %d",
 				      __func__,
 				      if_index);
-		return;
+		return NRF_WIFI_STATUS_FAIL;
 	}
 
 	if (event->umac_hdr.cmd_evnt == NRF_WIFI_UMAC_EVENT_NEW_STATION) {
@@ -730,7 +730,7 @@ static void umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 			if (peer_id == -1) {
 				LOG_ERR("%s:Can't add new station.",
 						      __func__);
-				return;
+				return NRF_WIFI_STATUS_FAIL;
 			}
 		}
 	} else if (event->umac_hdr.cmd_evnt == NRF_WIFI_UMAC_EVENT_DEL_STATION) {
@@ -742,8 +742,7 @@ static void umac_event_connect(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 		}
 	}
 
-	return;
-
+	return NRF_WIFI_STATUS_SUCCESS;
 }
 #endif /* CONFIG_NRF71_STA_MODE */
 
@@ -1139,8 +1138,15 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 #ifdef CONFIG_NRF71_STA_MODE
 	case NRF_WIFI_UMAC_EVENT_NEW_STATION:
 	case NRF_WIFI_UMAC_EVENT_DEL_STATION:
-		umac_event_connect(fmac_dev_ctx,
-				   event_data);
+		status = umac_event_connect(fmac_dev_ctx,
+					    event_data);
+		if (status == NRF_WIFI_STATUS_SUCCESS &&
+		    event_num == NRF_WIFI_UMAC_EVENT_NEW_STATION &&
+		    callbk_fns->new_station_callbk_fn) {
+			callbk_fns->new_station_callbk_fn(vif_ctx->os_vif_ctx,
+							  event_data,
+							  event_len);
+		}
 		break;
 #endif /* CONFIG_NRF71_STA_MODE */
 #ifdef CONFIG_NRF71_P2P_MODE

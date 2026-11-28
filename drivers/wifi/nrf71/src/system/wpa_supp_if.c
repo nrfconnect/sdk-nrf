@@ -32,6 +32,9 @@ LOG_MODULE_DECLARE(wifi_nrf, CONFIG_WIFI_NRF71_LOG_LEVEL);
 
 K_SEM_DEFINE(wait_for_event_sem, 0, 1);
 K_SEM_DEFINE(wait_for_scan_resp_sem, 0, 1);
+#ifdef CONFIG_NRF71_AP_MODE
+static K_SEM_DEFINE(wait_for_new_sta_sem, 0, 1);
+#endif /* CONFIG_NRF71_AP_MODE */
 static K_MUTEX_DEFINE(mgmt_tx_lock);
 
 #define ACTION_FRAME_RESP_TIMEOUT_MS 5000
@@ -3196,6 +3199,7 @@ int nrf_wifi_wpa_supp_sta_add(void *if_priv, struct hostapd_sta_add_params *para
 	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
 	struct nrf_wifi_umac_add_sta_info sta_info = {0};
 	int ret = -1;
+	int sem_ret;
 	int i;
 
 	if (!if_priv || !params) {
@@ -3277,6 +3281,9 @@ int nrf_wifi_wpa_supp_sta_add(void *if_priv, struct hostapd_sta_add_params *para
 					vif_ctx_zep->vif_idx,
 					(struct nrf_wifi_umac_chg_sta_info *)&sta_info);
 	} else {
+		memcpy(vif_ctx_zep->pending_sta_addr, params->addr,
+		       sizeof(vif_ctx_zep->pending_sta_addr));
+		k_sem_reset(&wait_for_new_sta_sem);
 		status = nrf_wifi_sys_fmac_add_sta(rpu_ctx_zep->rpu_ctx,
 					vif_ctx_zep->vif_idx,
 					&sta_info);
@@ -3284,6 +3291,19 @@ int nrf_wifi_wpa_supp_sta_add(void *if_priv, struct hostapd_sta_add_params *para
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: nrf_wifi_sys_fmac_add_sta failed", __func__);
 		goto out;
+	}
+
+	/* The host peer entry is only created when the NEW_STATION event is
+	 * processed. hostapd follows up with sta_set_flags and set_key right
+	 * away, and those fail with an unknown peer if they get there first.
+	 */
+	if (!params->set) {
+		sem_ret = k_sem_take(&wait_for_new_sta_sem, K_MSEC(RPU_RESP_EVENT_TIMEOUT));
+		if (sem_ret) {
+			LOG_ERR("%s: Timed out waiting for new station event, ret = %d",
+				__func__, sem_ret);
+			goto out;
+		}
 	}
 
 	ret = 0;
@@ -3485,5 +3505,22 @@ int nrf_wifi_wpa_supp_sta_get_inact_sec(void *if_priv, const u8 *addr)
 out:
 	k_mutex_unlock(&vif_ctx_zep->vif_lock);
 	return inactive_time_sec;
+}
+
+void nrf_wifi_wpa_supp_event_proc_new_sta(void *if_priv,
+					  struct nrf_wifi_umac_event_new_station *info,
+					  unsigned int event_len)
+{
+	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep = if_priv;
+
+	if (!vif_ctx_zep || !info) {
+		LOG_ERR("%s: Invalid params", __func__);
+		return;
+	}
+
+	if (!memcmp(vif_ctx_zep->pending_sta_addr, info->mac_addr,
+		    sizeof(vif_ctx_zep->pending_sta_addr))) {
+		k_sem_give(&wait_for_new_sta_sem);
+	}
 }
 #endif /* CONFIG_NRF71_AP_MODE */

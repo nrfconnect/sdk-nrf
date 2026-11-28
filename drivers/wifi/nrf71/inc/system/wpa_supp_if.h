@@ -154,5 +154,8 @@ int nrf_wifi_wpa_supp_sta_set_flags(void *if_priv, const u8 *addr,
 			unsigned int total_flags, unsigned int flags_or,
 			unsigned int flags_and);
 int nrf_wifi_wpa_supp_sta_get_inact_sec(void *if_priv, const u8 *addr);
+void nrf_wifi_wpa_supp_event_proc_new_sta(void *if_priv,
+					  struct nrf_wifi_umac_event_new_station *info,
+					  unsigned int event_len);
 #endif /* CONFIG_NRF71_AP_MODE */
 #endif /*  __ZEPHYR_WPA_SUPP_IF_H__ */

@@ -983,6 +983,9 @@ static int nrf_wifi_sys_drv_main_zep(const struct device *dev)
 	callbk_fns.get_conn_info_callbk_fn = nrf_wifi_supp_event_proc_get_conn_info;
 	callbk_fns.roc_callbk_fn = nrf_wifi_supp_event_remain_on_channel;
 	callbk_fns.roc_cancel_callbk_fn = nrf_wifi_supp_event_roc_cancel_complete;
+#ifdef CONFIG_NRF71_AP_MODE
+	callbk_fns.new_station_callbk_fn = nrf_wifi_wpa_supp_event_proc_new_sta;
+#endif /* CONFIG_NRF71_AP_MODE */
 #endif /* CONFIG_NRF71_STA_MODE */
 #if defined(CONFIG_NRF71_RAW_DATA_TX) || defined(CONFIG_NRF71_RAW_DATA_RX)
 	callbk_fns.channel_set_done_callbk_fn = nrf_wifi_event_proc_channel_set_done_zep;

@@ -225,6 +225,11 @@ struct nrf_wifi_fmac_callbk_fns {
 				     struct nrf_wifi_umac_event_new_station *info,
 				     unsigned int event_len);
 
+	/** Callback function to be called after a new station event has updated the peer table. */
+	void (*new_station_callbk_fn)(void *os_vif_ctx,
+				      struct nrf_wifi_umac_event_new_station *info,
+				      unsigned int event_len);
+
 	/** Callback function to be called when a get interface response is received. */
 	void (*get_interface_callbk_fn)(void *os_vif_ctx,
 				     struct nrf_wifi_interface_info *info,
