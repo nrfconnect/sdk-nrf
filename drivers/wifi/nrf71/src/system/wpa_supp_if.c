@@ -1543,7 +1543,13 @@ void nrf_wifi_wpa_supp_event_proc_get_sta(void *if_priv,
 	}
 
 #ifdef CONFIG_NRF71_AP_MODE
-	vif_ctx_zep->inactive_time_sec = info->sta_info.inactive_time;
+	/* UMAC reports inactive_time in ms, hostapd expects seconds */
+	if (info->sta_info.valid_fields & NRF_WIFI_STA_INFO_INACTIVE_TIME_VALID) {
+		vif_ctx_zep->inactive_time_sec = info->sta_info.inactive_time / 1000;
+		LOG_DBG("%s: inactive_time %u ms", __func__, info->sta_info.inactive_time);
+	} else {
+		vif_ctx_zep->inactive_time_sec = -1;
+	}
 #endif /* CONFIG_NRF71_AP_MODE */
 
 	signal_info = vif_ctx_zep->signal_info;
@@ -3418,6 +3424,8 @@ int nrf_wifi_wpa_supp_sta_get_inact_sec(void *if_priv, const u8 *addr)
 		LOG_DBG("%s: RPU context not initialized", __func__);
 		goto out;
 	}
+
+	vif_ctx_zep->inactive_time_sec = -1;
 
 	status = nrf_wifi_sys_fmac_get_station(rpu_ctx_zep->rpu_ctx,
 					       vif_ctx_zep->vif_idx,
