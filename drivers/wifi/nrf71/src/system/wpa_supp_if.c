@@ -515,6 +515,7 @@ int nrf_wifi_wpa_supp_scan2(void *if_priv, struct wpa_driver_scan_params *params
 	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep = NULL;
 	struct nrf_wifi_ctx_zep *rpu_ctx_zep = NULL;
 	struct nrf_wifi_umac_scan_info *scan_info = NULL;
+	unsigned int scan_db_len = 0;
 	int indx = 0;
 	int ret = -1;
 	int num_freqs = 0;
@@ -539,6 +540,12 @@ int nrf_wifi_wpa_supp_scan2(void *if_priv, struct wpa_driver_scan_params *params
 
 	if (vif_ctx_zep->scan_in_progress) {
 		LOG_ERR("%s: Scan already in progress", __func__);
+		ret = -EBUSY;
+		goto out;
+	}
+
+	if (nrf_wifi_scan_db_held(vif_ctx_zep)) {
+		LOG_ERR("%s: RPU still holds the results of a timed out scan", __func__);
 		ret = -EBUSY;
 		goto out;
 	}
@@ -607,7 +614,7 @@ int nrf_wifi_wpa_supp_scan2(void *if_priv, struct wpa_driver_scan_params *params
 	}
 
 	/* Firmware builds the results database in a buffer of this size. */
-	scan_info->scan_db_len = CONFIG_NRF_WIFI_CONNECT_SCAN_RESULTS_GDRAM_SIZE;
+	scan_db_len = CONFIG_NRF_WIFI_CONNECT_SCAN_RESULTS_GDRAM_SIZE;
 #endif /* CONFIG_NRF_WIFI_CONNECT_SCAN_RESULTS_GDRAM */
 
 	/* Copy extra_ies */
@@ -620,10 +627,15 @@ int nrf_wifi_wpa_supp_scan2(void *if_priv, struct wpa_driver_scan_params *params
 		goto out;
 	}
 
+	if (nrf_wifi_scan_db_alloc(vif_ctx_zep, scan_info, scan_db_len)) {
+		goto out;
+	}
+
 	status = nrf_wifi_sys_fmac_scan(rpu_ctx_zep->rpu_ctx, vif_ctx_zep->vif_idx, scan_info);
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: Scan trigger failed", __func__);
+		nrf_wifi_scan_db_unsent(vif_ctx_zep, scan_info);
 		goto out;
 	}
 

@@ -92,6 +92,12 @@ int nrf_wifi_disp_scan_zep(const struct device *dev,
 		goto out;
 	}
 
+	if (nrf_wifi_scan_db_held(vif_ctx_zep)) {
+		LOG_ERR("%s: RPU still holds the results of a timed out scan", __func__);
+		ret = -EBUSY;
+		goto out;
+	}
+
 	if (params) {
 		band_flags &= (~(1 << WIFI_FREQ_BAND_2_4_GHZ));
 		band_flags &= (~(1 << WIFI_FREQ_BAND_5_GHZ));
@@ -212,16 +218,21 @@ int nrf_wifi_disp_scan_zep(const struct device *dev,
 	max_bss_cnt = vif_ctx_zep->max_bss_cnt ? vif_ctx_zep->max_bss_cnt :
 		      CONFIG_NRF_WIFI_SCAN_MAX_BSS_CNT;
 	LOG_DBG("%s: max_bss_cnt = %d", __func__, max_bss_cnt);
-	scan_info->scan_db_len = max_bss_cnt * sizeof(struct umac_display_results);
 
 #ifdef CONFIG_NRF71_PASSIVE_SCAN
 	scan_info->scan_params.passive_scan = 1;
 #endif /* CONFIG_NRF71_PASSIVE_SCAN */
 
+	if (nrf_wifi_scan_db_alloc(vif_ctx_zep, scan_info,
+				   max_bss_cnt * sizeof(struct umac_display_results))) {
+		goto out;
+	}
+
 	status = nrf_wifi_sys_fmac_scan(rpu_ctx_zep->rpu_ctx, vif_ctx_zep->vif_idx, scan_info);
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: nrf_wifi_sys_fmac_scan failed", __func__);
+		nrf_wifi_scan_db_unsent(vif_ctx_zep, scan_info);
 		goto out;
 	}
 

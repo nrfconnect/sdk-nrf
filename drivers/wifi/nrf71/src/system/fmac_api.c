@@ -581,22 +581,11 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_scan(void *dev_ctx,
 		goto out;
 	}
 
-	/* The firmware fills the scan results database into this buffer, both
-	 * for display scan and (when the host asks for it) connect scan. Any
-	 * scan that provides a non-zero database length gets a buffer.
-	 */
-	if (scan_info->scan_db_len) {
-		LOG_DBG("%s: scan_db_len = %d",
+	if (scan_info->scan_db_len && !scan_info->scan_db_addr) {
+		LOG_ERR("%s: No scan results database for %d bytes",
 				      __func__,
 				      scan_info->scan_db_len);
-		scan_info->scan_db_addr =
-			(unsigned int)nrf_wifi_mem_zalloc(NRF_WIFI_MEM_POOL_TYPE_CTRL,
-							  scan_info->scan_db_len);
-		if (!scan_info->scan_db_addr) {
-			LOG_ERR("%s: Unable to allocate memory",
-					      __func__);
-			goto out;
-		}
+		goto out;
 	}
 
 	scan_cmd->umac_hdr.cmd_evnt = NRF_WIFI_UMAC_CMD_TRIGGER_SCAN;
@@ -613,13 +602,6 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_scan(void *dev_ctx,
 out:
 	if (scan_cmd) {
 		nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, scan_cmd);
-	}
-
-	/* Free the database buffer if the scan did not start. */
-	if ((status != NRF_WIFI_STATUS_SUCCESS) && scan_info->scan_db_addr) {
-		nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL,
-				  (void *)(unsigned long)scan_info->scan_db_addr);
-		scan_info->scan_db_addr = 0;
 	}
 
 	return status;
