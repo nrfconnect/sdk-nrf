@@ -1243,6 +1243,7 @@ int nrf_wifi_if_stop_zep(const struct device *dev, struct net_if *iface __unused
 	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep = NULL;
 	struct nrf_wifi_ctx_zep *rpu_ctx_zep = NULL;
 	struct nrf_wifi_umac_chg_vif_state_info vif_info;
+	bool rpu_quiesced = false;
 	int ret = -1;
 
 	if (!dev) {
@@ -1283,6 +1284,7 @@ int nrf_wifi_if_stop_zep(const struct device *dev, struct net_if *iface __unused
 	if (!rpu_ctx_zep || !rpu_ctx_zep->rpu_ctx) {
 		LOG_ERR("%s: rpu_ctx_zep is NULL",
 			__func__);
+		rpu_quiesced = true;
 		goto unlock;
 	}
 
@@ -1321,6 +1323,11 @@ int nrf_wifi_if_stop_zep(const struct device *dev, struct net_if *iface __unused
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: nrf_wifi_sys_fmac_del_vif failed",
 			__func__);
+	} else if (vif_ctx_zep->vif_idx != 0) {
+		/* The firmware keeps VIF 0 alive across del_vif, only other VIFs
+		 * are really deleted and stop using their scan results database.
+		 */
+		rpu_quiesced = true;
 	}
 
 	vif_ctx_zep->vif_idx = MAX_NUM_VIFS;
@@ -1335,10 +1342,17 @@ int nrf_wifi_if_stop_zep(const struct device *dev, struct net_if *iface __unused
 			LOG_ERR("%s: nrf_wifi_power_off failed", __func__);
 		}
 		nrf_wifi_sys_fmac_dev_rem_zep(&rpu_drv_priv_zep);
+		rpu_quiesced = true;
 	}
 
 	ret = 0;
 unlock:
+	if (rpu_quiesced) {
+		nrf_wifi_scan_db_release(vif_ctx_zep);
+	} else if (nrf_wifi_scan_db_held(vif_ctx_zep)) {
+		LOG_WRN("%s: RPU still holds a scan results database, kept until power off",
+			__func__);
+	}
 	k_mutex_unlock(&vif_ctx_zep->vif_lock);
 	nrf_wifi_refresh_oper_state(vif_ctx_zep);
 

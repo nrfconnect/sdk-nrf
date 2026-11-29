@@ -57,9 +57,16 @@ struct nrf_wifi_vif_ctx_zep {
 	unsigned int scan_res_cnt;
 	struct k_work_delayable scan_timeout_work;
 	struct k_work disp_scan_res_work;
-	/* Guards disp_scan_cb, scan_in_progress and scan_done_event between the
-	 * scan timeout and display scan result works. Not vif_lock: interface
-	 * teardown holds vif_lock while synchronously cancelling both works.
+	/* Scan results database the RPU is filling, 0 if none. Set before the
+	 * scan command is sent and cleared only by the scan done event or by
+	 * interface stop once the RPU can no longer write to it. A timed out
+	 * scan keeps it set, so no new scan starts on top of it.
+	 */
+	unsigned int scan_db_rpu;
+	/* Guards disp_scan_cb, scan_in_progress, scan_done_event and scan_db_rpu
+	 * between the scan start paths, the scan done event and the scan timeout
+	 * and display scan result works. Not vif_lock: interface teardown holds
+	 * vif_lock while synchronously cancelling both works.
 	 */
 	struct k_spinlock scan_lock;
 
@@ -308,4 +315,50 @@ void nrf_wifi_rpu_recovery_cb(void *vif_ctx,
 
 enum nrf_wifi_status nrf_wifi_sys_fmac_dev_add_zep(struct nrf_wifi_drv_priv_zep *drv_priv_zep);
 enum nrf_wifi_status nrf_wifi_sys_fmac_dev_rem_zep(struct nrf_wifi_drv_priv_zep *drv_priv_zep);
+
+/**
+ * @brief Check whether the RPU still holds a scan results database.
+ *
+ * @param vif_ctx_zep VIF context.
+ *
+ * @return true if a previous scan has not handed its database back yet.
+ */
+bool nrf_wifi_scan_db_held(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep);
+
+/**
+ * @brief Allocate the scan results database for a scan about to be started.
+ *
+ * Fills in scan_db_addr and scan_db_len of @p scan_info and records the
+ * database as owned by the RPU. The caller holds vif_lock and has checked
+ * nrf_wifi_scan_db_held(). Call right before nrf_wifi_sys_fmac_scan() and
+ * call nrf_wifi_scan_db_unsent() if the command could not be sent.
+ *
+ * @param vif_ctx_zep VIF context.
+ * @param scan_info Scan command parameters.
+ * @param len Database length in bytes, 0 if the scan needs none.
+ *
+ * @retval 0 On success.
+ * @retval -ENOMEM Out of control pool memory.
+ */
+int nrf_wifi_scan_db_alloc(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep,
+			   struct nrf_wifi_umac_scan_info *scan_info, unsigned int len);
+
+/**
+ * @brief Free the scan results database of a scan command that was not sent.
+ *
+ * @param vif_ctx_zep VIF context.
+ * @param scan_info Scan command parameters passed to nrf_wifi_scan_db_alloc().
+ */
+void nrf_wifi_scan_db_unsent(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep,
+			     struct nrf_wifi_umac_scan_info *scan_info);
+
+/**
+ * @brief Free a scan results database the RPU never handed back.
+ *
+ * Only call once the RPU can no longer write to it, i.e. after the VIF is
+ * deleted or the RPU is powered off.
+ *
+ * @param vif_ctx_zep VIF context.
+ */
+void nrf_wifi_scan_db_release(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep);
 #endif /* __SYSTEM_CORE_H__ */
