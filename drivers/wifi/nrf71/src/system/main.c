@@ -166,12 +166,89 @@ static void nrf_wifi_event_proc_scan_start_zep(
 #endif /* CONFIG_NRF71_STA_MODE */
 }
 
+bool nrf_wifi_scan_db_held(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep)
+{
+	k_spinlock_key_t key = k_spin_lock(&vif_ctx_zep->scan_lock);
+	bool held = vif_ctx_zep->scan_db_rpu != 0;
+
+	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
+
+	return held;
+}
+
+int nrf_wifi_scan_db_alloc(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep,
+			   struct nrf_wifi_umac_scan_info *scan_info, unsigned int len)
+{
+	k_spinlock_key_t key;
+	void *db;
+
+	scan_info->scan_db_addr = 0;
+	scan_info->scan_db_len = 0;
+
+	if (!len) {
+		return 0;
+	}
+
+	db = nrf_wifi_mem_zalloc(NRF_WIFI_MEM_POOL_TYPE_CTRL, len);
+	if (!db) {
+		LOG_ERR("%s: Unable to allocate %u bytes", __func__, len);
+		return -ENOMEM;
+	}
+
+	scan_info->scan_db_addr = (unsigned int)(uintptr_t)db;
+	scan_info->scan_db_len = len;
+
+	/* Recorded before the command is sent: its scan done can arrive before
+	 * nrf_wifi_sys_fmac_scan() returns.
+	 */
+	key = k_spin_lock(&vif_ctx_zep->scan_lock);
+	vif_ctx_zep->scan_db_rpu = scan_info->scan_db_addr;
+	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
+
+	return 0;
+}
+
+void nrf_wifi_scan_db_unsent(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep,
+			     struct nrf_wifi_umac_scan_info *scan_info)
+{
+	k_spinlock_key_t key;
+
+	if (!scan_info->scan_db_addr) {
+		return;
+	}
+
+	key = k_spin_lock(&vif_ctx_zep->scan_lock);
+	vif_ctx_zep->scan_db_rpu = 0;
+	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
+
+	nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL,
+			  (void *)(uintptr_t)scan_info->scan_db_addr);
+	scan_info->scan_db_addr = 0;
+}
+
+void nrf_wifi_scan_db_release(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep)
+{
+	k_spinlock_key_t key = k_spin_lock(&vif_ctx_zep->scan_lock);
+	unsigned int db = vif_ctx_zep->scan_db_rpu;
+
+	vif_ctx_zep->scan_db_rpu = 0;
+	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
+
+	if (db) {
+		LOG_WRN("%s: Freeing scan results database 0x%x the RPU never handed back",
+			__func__, db);
+		nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, (void *)(uintptr_t)db);
+	}
+}
+
 void nrf_wifi_event_proc_scan_done_zep(void *vif_ctx,
 				       struct nrf_wifi_umac_event_scan_done *scan_done_event,
 				       unsigned int event_len)
 {
 	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
 	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep = NULL;
+	unsigned int scan_db_addr;
+	k_spinlock_key_t key;
 
 	vif_ctx_zep = vif_ctx;
 
@@ -182,14 +259,31 @@ void nrf_wifi_event_proc_scan_done_zep(void *vif_ctx,
 
 	LOG_DBG("%s: scan_done_event->scan_results_cnt = %d, scan_type = %d",
 		__func__, scan_done_event->scan_results_cnt, vif_ctx_zep->scan_type);
+
+	/* The database recorded at scan start is the one handed back, so a
+	 * duplicate or stray scan done cannot free it twice or free a buffer
+	 * the host never allocated.
+	 */
+	key = k_spin_lock(&vif_ctx_zep->scan_lock);
+	scan_db_addr = vif_ctx_zep->scan_db_rpu;
+	vif_ctx_zep->scan_db_rpu = 0;
+	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
+
+	if (scan_done_event->scan_db_addr != scan_db_addr) {
+		LOG_WRN("%s: Scan done database 0x%x, expected 0x%x", __func__,
+			scan_done_event->scan_db_addr, scan_db_addr);
+	}
+
 	switch (vif_ctx_zep->scan_type) {
 #ifdef CONFIG_NET_L2_WIFI_MGMT
 	case SCAN_DISPLAY: {
-		k_spinlock_key_t key = k_spin_lock(&vif_ctx_zep->scan_lock);
-		unsigned int stale_db_addr = vif_ctx_zep->scan_done_event.scan_db_addr;
+		unsigned int stale_db_addr;
 
+		key = k_spin_lock(&vif_ctx_zep->scan_lock);
+		stale_db_addr = vif_ctx_zep->scan_done_event.scan_db_addr;
 		memcpy(&vif_ctx_zep->scan_done_event, scan_done_event,
 		       MIN(event_len, sizeof(vif_ctx_zep->scan_done_event)));
+		vif_ctx_zep->scan_done_event.scan_db_addr = scan_db_addr;
 		k_spin_unlock(&vif_ctx_zep->scan_lock, key);
 
 		if (stale_db_addr) {
@@ -216,7 +310,7 @@ void nrf_wifi_event_proc_scan_done_zep(void *vif_ctx,
 			nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL,
 				(void *)(uintptr_t)vif_ctx_zep->connect_scan_db_addr);
 		}
-		vif_ctx_zep->connect_scan_db_addr = scan_done_event->scan_db_addr;
+		vif_ctx_zep->connect_scan_db_addr = scan_db_addr;
 		vif_ctx_zep->connect_scan_res_cnt = scan_done_event->scan_results_cnt;
 		k_mutex_unlock(&vif_ctx_zep->vif_lock);
 #endif /* CONFIG_NRF_WIFI_CONNECT_SCAN_RESULTS_GDRAM */
@@ -228,6 +322,10 @@ void nrf_wifi_event_proc_scan_done_zep(void *vif_ctx,
 #endif /* CONFIG_NRF71_STA_MODE */
 	default:
 		LOG_ERR("%s: Scan type = %d not supported yet", __func__, vif_ctx_zep->scan_type);
+		if (scan_db_addr) {
+			nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL,
+					  (void *)(uintptr_t)scan_db_addr);
+		}
 		return;
 	}
 

@@ -54,7 +54,11 @@ struct nrf_wifi_fmac_priv *nrf_wifi_sys_fmac_init(struct nrf_wifi_data_config_pa
  * @brief Issue a scan request to the RPU firmware.
  * @param fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.
  * @param if_idx Index of the interface on which the scan is to be performed.
- * @param scan_info The parameters needed by the RPU for scan operation.
+ * @param scan_info The parameters needed by the RPU for scan operation. If
+ *		    scan_db_len is non-zero, scan_db_addr must point to a buffer
+ *		    of that size from the control pool. The caller owns it: the
+ *		    RPU fills it until the scan done event, and it is not freed
+ *		    here even if the command fails.
  *
  * This function is used to send a command to:
  *	    Instruct the RPU firmware to trigger a scan. The scan can be performed in two
