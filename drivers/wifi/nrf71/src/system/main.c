@@ -52,6 +52,8 @@
 #define DT_DRV_COMPAT nordic_wlan
 LOG_MODULE_REGISTER(wifi_nrf, CONFIG_WIFI_NRF71_LOG_LEVEL);
 
+#define NRF_WIFI_SCAN_ABORT_TIMEOUT_MS 5000
+
 struct nrf_wifi_drv_priv_zep rpu_drv_priv_zep;
 
 #ifdef CONFIG_NET_L2_WIFI_MGMT
@@ -232,6 +234,7 @@ void nrf_wifi_scan_db_release(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep)
 	unsigned int db = vif_ctx_zep->scan_db_rpu;
 
 	vif_ctx_zep->scan_db_rpu = 0;
+	vif_ctx_zep->scan_abort_sent = false;
 	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
 
 	if (db) {
@@ -267,6 +270,7 @@ void nrf_wifi_event_proc_scan_done_zep(void *vif_ctx,
 	key = k_spin_lock(&vif_ctx_zep->scan_lock);
 	scan_db_addr = vif_ctx_zep->scan_db_rpu;
 	vif_ctx_zep->scan_db_rpu = 0;
+	vif_ctx_zep->scan_abort_sent = false;
 	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
 
 	if (scan_done_event->scan_db_addr != scan_db_addr) {
@@ -332,40 +336,83 @@ void nrf_wifi_event_proc_scan_done_zep(void *vif_ctx,
 	status = NRF_WIFI_STATUS_SUCCESS;
 }
 
+/* A timed out scan leaves its results database with the RPU, which may still
+ * write to it. Ask the RPU to abort the scan: its scan done hands the database
+ * back. The scan timeout work runs again after NRF_WIFI_SCAN_ABORT_TIMEOUT_MS
+ * to report an RPU that answers neither.
+ */
+static void nrf_wifi_scan_db_reclaim(struct nrf_wifi_vif_ctx_zep *vif_ctx_zep,
+				     struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
+{
+	k_spinlock_key_t key;
+
+	if (!fmac_dev_ctx || !nrf_wifi_scan_db_held(vif_ctx_zep)) {
+		return;
+	}
+
+	key = k_spin_lock(&vif_ctx_zep->scan_lock);
+	vif_ctx_zep->scan_abort_sent = true;
+	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
+
+	/* Armed before sending, so a quick scan done cancels it rather than
+	 * racing with the next scan's timeout.
+	 */
+	k_work_schedule(&vif_ctx_zep->scan_timeout_work, K_MSEC(NRF_WIFI_SCAN_ABORT_TIMEOUT_MS));
+
+	if (nrf_wifi_sys_fmac_abort_scan(fmac_dev_ctx, vif_ctx_zep->vif_idx) !=
+	    NRF_WIFI_STATUS_SUCCESS) {
+		LOG_ERR("%s: Failed to abort the timed out scan", __func__);
+	}
+}
+
 static void nrf_wifi_scan_timeout_work(struct k_work *work)
 {
 	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep = NULL;
 	struct nrf_wifi_ctx_zep *rpu_ctx_zep = NULL;
 	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx = NULL;
+	k_spinlock_key_t key;
+	bool abort_sent;
 
 	vif_ctx_zep = CONTAINER_OF(work, struct nrf_wifi_vif_ctx_zep, scan_timeout_work.work);
+	rpu_ctx_zep = vif_ctx_zep->rpu_ctx_zep;
+
+	key = k_spin_lock(&vif_ctx_zep->scan_lock);
+	abort_sent = vif_ctx_zep->scan_abort_sent;
+	vif_ctx_zep->scan_abort_sent = false;
+	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
+
+	if (abort_sent) {
+		if (nrf_wifi_scan_db_held(vif_ctx_zep)) {
+			nrf_wifi_drv_dbg_tmo(rpu_ctx_zep, NRF_WIFI_DRV_DBG_TMO_SCAN_ABORT);
+			LOG_ERR("%s: RPU did not abort the scan, scans fail until interface reset",
+				__func__);
+		}
+		return;
+	}
 
 	if (!vif_ctx_zep->scan_in_progress) {
 		LOG_INF("%s: Scan not in progress", __func__);
 		return;
 	}
 
-	rpu_ctx_zep = vif_ctx_zep->rpu_ctx_zep;
 	fmac_dev_ctx = rpu_ctx_zep->rpu_ctx;
 	nrf_wifi_drv_dbg_tmo(rpu_ctx_zep, NRF_WIFI_DRV_DBG_TMO_SCAN);
 
 #ifdef CONFIG_NET_L2_WIFI_MGMT
 	if (vif_ctx_zep->scan_type == SCAN_DISPLAY) {
-		k_spinlock_key_t key = k_spin_lock(&vif_ctx_zep->scan_lock);
-		scan_result_cb_t cb = vif_ctx_zep->disp_scan_cb;
+		scan_result_cb_t cb;
 
+		key = k_spin_lock(&vif_ctx_zep->scan_lock);
+		cb = vif_ctx_zep->disp_scan_cb;
 		/* A NULL callback means the result work already owns this scan */
 		vif_ctx_zep->disp_scan_cb = NULL;
 		k_spin_unlock(&vif_ctx_zep->scan_lock, key);
 
-		if (cb) {
-			cb(vif_ctx_zep->zep_net_if_ctx, -ETIMEDOUT, NULL);
-
-			key = k_spin_lock(&vif_ctx_zep->scan_lock);
-			vif_ctx_zep->scan_in_progress = false;
-			k_spin_unlock(&vif_ctx_zep->scan_lock, key);
+		if (!cb) {
+			return;
 		}
-		return;
+
+		cb(vif_ctx_zep->zep_net_if_ctx, -ETIMEDOUT, NULL);
 	} else {
 #endif /* CONFIG_NET_L2_WIFI_MGMT */
 #ifdef CONFIG_NRF71_STA_MODE
@@ -391,7 +438,11 @@ static void nrf_wifi_scan_timeout_work(struct k_work *work)
 	}
 #endif /* CONFIG_NET_L2_WIFI_MGMT */
 
+	key = k_spin_lock(&vif_ctx_zep->scan_lock);
 	vif_ctx_zep->scan_in_progress = false;
+	k_spin_unlock(&vif_ctx_zep->scan_lock, key);
+
+	nrf_wifi_scan_db_reclaim(vif_ctx_zep, fmac_dev_ctx);
 #ifdef CONFIG_NRF_WIFI_RPU_RECOVERY
 	if (fmac_dev_ctx && fmac_dev_ctx->fw_init_done && !fmac_dev_ctx->fw_deinit_done) {
 		LOG_ERR("Scan response timeout, scheduling RPU recovery");

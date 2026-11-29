@@ -63,10 +63,13 @@ struct nrf_wifi_vif_ctx_zep {
 	 * scan keeps it set, so no new scan starts on top of it.
 	 */
 	unsigned int scan_db_rpu;
-	/* Guards disp_scan_cb, scan_in_progress, scan_done_event and scan_db_rpu
-	 * between the scan start paths, the scan done event and the scan timeout
-	 * and display scan result works. Not vif_lock: interface teardown holds
-	 * vif_lock while synchronously cancelling both works.
+	/* Scan timeout sent an abort and is waiting for its scan done */
+	bool scan_abort_sent;
+	/* Guards disp_scan_cb, scan_in_progress, scan_done_event, scan_db_rpu
+	 * and scan_abort_sent between the scan start paths, the scan done event
+	 * and the scan timeout and display scan result works. Not vif_lock:
+	 * interface teardown holds vif_lock while synchronously cancelling both
+	 * works.
 	 */
 	struct k_spinlock scan_lock;
 
