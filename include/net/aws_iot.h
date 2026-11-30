@@ -53,8 +53,8 @@ enum aws_iot_shadow_topic_received_type {
 
 	/** This topic type corresponds to
 	 *  $aws/things/<thing-name>/shadow/update/delta.
-	 *  When there is a mismatch between the state.reported and state.desired shadow properties
-	 *  The desired state is published to this topic. These desired properties should be updated
+	 *  When there is a mismatch between the state.reported and state.desired shadow properties,
+	 *  the desired state is published to this topic. These desired properties should be updated
 	 *  on the device, and the device should report back its updated state to clear the delta.
 	 */
 	AWS_IOT_SHADOW_TOPIC_UPDATE_DELTA,
@@ -275,12 +275,12 @@ typedef void (*aws_iot_evt_handler_t)(const struct aws_iot_evt *evt);
 /** @brief Structure for AWS IoT broker connection parameters. */
 struct aws_iot_config {
 	/** AWS IoT client ID. Must be NULL terminated.
-	 *  If not set (NULL), CONFIG_AWS_IOT_CLIENT_ID_STATIC will be used.
+	 *  If not set (NULL), @kconfig{CONFIG_AWS_IOT_CLIENT_ID_STATIC} will be used.
 	 */
 	char *client_id;
 
 	/** AWS IoT broker hostname. Must be NULL terminated.
-	 *  If not set (NULL), CONFIG_AWS_IOT_BROKER_HOST_NAME will be used.
+	 *  If not set (NULL), @kconfig{CONFIG_AWS_IOT_BROKER_HOST_NAME} will be used.
 	 */
 	char *host_name;
 
@@ -299,24 +299,28 @@ struct aws_iot_config {
  *  @param[in] event_handler Pointer to an event handler to receive library events.
  *
  *  @retval 0 If successful.
- *  @retval -EINVAL if an invalid parameter is passed in.
+ *  @retval -EINVAL If an invalid parameter is passed in.
+ *  @return Otherwise a negative error code.
  */
 int aws_iot_init(aws_iot_evt_handler_t event_handler);
 
 /** @brief Connect to the AWS IoT broker.
  *
- *  @details This function is synchronous and will only return success when the client has connected
- *	     to the broker and all subscriptions (if any) have been acknowledged.
- *	     If these conditions have not completed within CONFIG_AWS_IOT_CONNECT_TIMEOUT_SECONDS,
- *	     the function times out and the application will need to call this function again.
+ *  @details This function is synchronous and will only return success when the client has
+ *	     connected to the broker and all subscriptions (if any) have been acknowledged.
+ *	     If these conditions have not completed within
+ *	     @kconfig{CONFIG_AWS_IOT_CONNECT_TIMEOUT_SECONDS}, the function times out and the
+ *	     application will need to call this function again.
  *
- *  @param[out] config Pointer to a structure that contains connection parameters.
- *		       If this structure is passed in as NULL, static configurations set via
- *		       Kconfig options are used.
- *		       See CONFIG_AWS_IOT_BROKER_HOST_NAME and CONFIG_AWS_IOT_CLIENT_ID_STATIC.
+ *  @param[in] config Pointer to a structure that contains connection parameters.
+ *		      If this structure is passed in as NULL, static configurations set via
+ *		      Kconfig options are used.
+ *		      See @kconfig{CONFIG_AWS_IOT_BROKER_HOST_NAME} and
+ *		      @kconfig{CONFIG_AWS_IOT_CLIENT_ID_STATIC}.
  *
  *  @retval 0 If successful.
- *  @retval -EAGAIN If the client failed to connect within CONFIG_AWS_IOT_CONNECT_TIMEOUT_SECONDS.
+ *  @retval -EAGAIN If the client failed to connect within
+ *		    @kconfig{CONFIG_AWS_IOT_CONNECT_TIMEOUT_SECONDS}.
  *  @return A positive error code in case of a DNS error. The value is the ``getaddrinfo()``
  *	    error code with the opposite sign, for example, 2 for ``DNS_EAI_NONAME``.
  *  @return Otherwise a negative error code.
@@ -326,6 +330,7 @@ int aws_iot_connect(const struct aws_iot_config *const config);
 /** @brief Disconnect from the AWS IoT broker.
  *
  *  @retval 0 If successful.
+ *  @return Otherwise a negative error code.
  */
 int aws_iot_disconnect(void);
 
@@ -335,8 +340,9 @@ int aws_iot_disconnect(void);
  *                     the AWS IoT broker.
  *
  *  @retval 0 If successful.
- *  @retval -EINVAL if an invalid parameter is passed in.
- *  @retval -ENODATA if no valid topic nor shadow topic type is passed in.
+ *  @retval -EINVAL If an invalid parameter is passed in.
+ *  @retval -ENODATA If no valid topic nor shadow topic type is passed in.
+ *  @return Otherwise a negative error code.
  */
 int aws_iot_send(const struct aws_iot_data *const tx_data);
 
@@ -349,11 +355,11 @@ int aws_iot_send(const struct aws_iot_data *const tx_data);
  *	  Therefore it is important that the memory of the passed in topic list is valid
  *	  when aws_iot_connect() is called.
  *
- *  @param[in] list Pointer to list a of topics.
+ *  @param[in] list Pointer to a list of topics.
  *  @param[in] count Number of entries in the list.
  *
  *  @retval 0 If successful.
- *  @retval -EINVAL if an invalid parameter is passed in.
+ *  @retval -EINVAL If an invalid parameter is passed in.
  */
 int aws_iot_application_topics_set(const struct mqtt_topic *const list, size_t count);
 
