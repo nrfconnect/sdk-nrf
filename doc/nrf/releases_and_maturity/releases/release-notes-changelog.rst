@@ -656,6 +656,11 @@ Bluetooth Mesh samples
 
   * Added support for the ``nrf54l15tag/nrf54l15/cpuapp`` board target in the LPN configuration.
 
+* :ref:`bluetooth_mesh_sensor_server` sample:
+
+  * Fixed an issue where the Time Since Presence Detected property (0x0069) was exposed on an element of an Occupancy Sensor NLC Profile instance, which the profile does not allow.
+    The property is moved from element 2 to element 5, which is not a part of any NLC Profile instance.
+
 Bluetooth Fast Pair samples
 ---------------------------
 

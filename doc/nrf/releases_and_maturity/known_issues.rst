@@ -3574,6 +3574,15 @@ NCSDK-21590: :ref:`bluetooth_mesh_sensor_client` sample does not compile for nRF
 
   **Workaround:** Disable the mesh shell support in the :file:`prj.conf` file for the sensor client sample.
 
+.. rst-class:: v3-4-2 v3-4-1 v3-4-0 v3-3-5 v3-3-4 v3-3-3 v3-3-2 v3-3-1 v3-3-0 v3-2-6 v3-2-5 v3-2-4 v3-2-3 v3-2-2 v3-2-1 v3-2-0 v3-1-1 v3-1-0 v3-0-2 v3-0-1 v3-0-0 v2-9-0-nRF54H20-1 v2-9-3 v2-9-2 v2-9-1 v2-9-0 v2-8-0 v2-7-99-cs2 v2-7-99-cs1 v2-7-0 v2-6-99-cs2 v2-6-99-cs1 v2-6-6 v2-6-5 v2-6-4 v2-6-3 v2-6-2 v2-6-1 v2-6-0 v2-5-3 v2-5-2 v2-5-1 v2-5-0
+
+NCSDK-42623: The :ref:`bluetooth_mesh_sensor_server` sample exposes the Time Since Presence Detected property on an Occupancy Sensor NLC Profile element
+  The sample exposes the Time Since Presence Detected property (0x0069) on element 2, which is a part of an Occupancy Sensor NLC Profile instance.
+  The Occupancy Sensor NLC Profile does not allow this property on its elements, so the sample fails the ``OCSNLCP/OCS/SPEC/PDES/BV-01-C`` test case on PTS 8.15.
+
+  **Workaround:** In the :file:`src/model_handler.c` file of the sample, move the Time Since Presence Detected property to an element that is not a part of any Occupancy Sensor NLC Profile instance in Composition Data Page 2.
+  On an already provisioned node, the property starts with the default cadence after the update, because the cadence stored by the previous firmware is not restored.
+
 Cellular samples
 ================
 
