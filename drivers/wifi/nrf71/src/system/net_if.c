@@ -795,6 +795,49 @@ unlock:
 	nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, mcast_info);
 	k_mutex_unlock(&vif_ctx_zep->vif_lock);
 }
+
+#ifdef CONFIG_NRF71_BCAST_TIM_IGNORE_AFTER_IP
+/* Ignore the broadcast TIM once the interface has an IPv4 address. The
+ * firmware honors it again on disconnect, so this runs for every connection.
+ */
+static void nrf_wifi_bcast_tim_ipv4_handler(uint64_t mgmt_event, struct net_if *iface,
+					    void *info, size_t info_length, void *user_data)
+{
+	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep;
+	struct nrf_wifi_ctx_zep *rpu_ctx_zep;
+
+	ARG_UNUSED(info);
+	ARG_UNUSED(info_length);
+	ARG_UNUSED(user_data);
+
+	if (mgmt_event != NET_EVENT_IPV4_ADDR_ADD) {
+		return;
+	}
+
+	vif_ctx_zep = nrf_wifi_get_vif_ctx(iface);
+	if (!vif_ctx_zep || vif_ctx_zep->if_type != NRF_WIFI_IFTYPE_STATION) {
+		return;
+	}
+
+	rpu_ctx_zep = vif_ctx_zep->rpu_ctx_zep;
+	k_mutex_lock(&rpu_ctx_zep->rpu_lock, K_FOREVER);
+	if (!rpu_ctx_zep->rpu_ctx) {
+		goto unlock;
+	}
+
+	if (nrf_wifi_sys_fmac_set_bcast_rx(rpu_ctx_zep->rpu_ctx, false) !=
+	    NRF_WIFI_STATUS_SUCCESS) {
+		LOG_ERR("%s: Failed to ignore the broadcast TIM", __func__);
+		goto unlock;
+	}
+	LOG_INF("IPv4 address assigned, broadcast TIM ignored");
+unlock:
+	k_mutex_unlock(&rpu_ctx_zep->rpu_lock);
+}
+
+NET_MGMT_REGISTER_EVENT_HANDLER(nrf_wifi_bcast_tim_ipv4, NET_EVENT_IPV4_ADDR_ADD,
+				nrf_wifi_bcast_tim_ipv4_handler, NULL);
+#endif /* CONFIG_NRF71_BCAST_TIM_IGNORE_AFTER_IP */
 #endif /* CONFIG_NRF71_STA_MODE */
 
 #ifdef CONFIG_WIFI_FIXED_MAC_ADDRESS_ENABLED

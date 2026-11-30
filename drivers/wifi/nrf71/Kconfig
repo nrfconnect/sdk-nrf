@@ -177,6 +177,38 @@ config NRF_WIFI_LP_RX
 	help
 	  Enable low power RX in the LMAC tuning parameters sent to the RPU.
 
+config NRF_WIFI_LP_RX_BCAST
+	bool "Receive buffered broadcast/multicast in low power RX mode"
+	depends on NRF_WIFI_LP_RX
+	default y
+	help
+	  Stay in low power RX instead of switching to normal RX when the beacon
+	  indicates buffered broadcast/multicast and no buffered unicast. The
+	  limits below apply to the rate of the AP's broadcast/multicast frames;
+	  a higher or unknown rate still switches to normal RX. Requires an RPU
+	  firmware patch that implements it, otherwise this has no effect.
+
+config NRF_WIFI_LP_RX_BCAST_MAX_DSSS_RATE
+	int "Highest DSSS/CCK broadcast rate received in LP RX (500 kbps units)"
+	depends on NRF_WIFI_LP_RX_BCAST
+	default 4
+	help
+	  4 = 2 Mbps. Frames at 1 Mbps and 2 Mbps are received in LP RX.
+
+config NRF_WIFI_LP_RX_BCAST_MAX_OFDM_RATE
+	int "Highest legacy OFDM broadcast rate received in LP RX (500 kbps units)"
+	depends on NRF_WIFI_LP_RX_BCAST
+	default 18
+	help
+	  18 = 9 Mbps. Frames at 6 Mbps and 9 Mbps are received in LP RX.
+
+config NRF_WIFI_LP_RX_BCAST_MAX_MCS
+	hex "Highest HT/VHT/HE broadcast rate received in LP RX (0x80 + MCS)"
+	depends on NRF_WIFI_LP_RX_BCAST
+	default 0x82
+	help
+	  0x82 = MCS2. Encoded like a TX rate: 0x80 plus the MCS index.
+
 config NRF_WIFI_BET
 	bool "Beacon early termination (BET) in nRF Wi-Fi chipsets"
 	depends on NRF_WIFI_LOW_POWER
@@ -358,6 +390,19 @@ config NRF71_RPU_EXTEND_TWT_SP
 	  of traffic available at the start of the SP.
 	  Note that if a frame is sent after the SP starts, it will be queued, and this
 	  mechanism is not used.
+
+config NRF71_BCAST_TIM_IGNORE_AFTER_IP
+	bool "Ignore the broadcast TIM once an IPv4 address is assigned"
+	depends on NRF71_STA_MODE && NET_IPV4
+	help
+	  Once the Wi-Fi interface gets an IPv4 address (DHCP or static), tell
+	  the firmware to ignore the broadcast TIM in power save, so the device
+	  does not wake up for buffered broadcast/multicast. This is the same
+	  as "nrf71 util bcast_tim 0", applied automatically. The firmware
+	  honors the broadcast TIM again on disconnect, and the setting is
+	  applied again when the next address is assigned.
+	  Broadcast frames such as ARP requests from the AP are then only
+	  received while the device is awake for other traffic.
 
 endif # NRF_WIFI_LOW_POWER
 
