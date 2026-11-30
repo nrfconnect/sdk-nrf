@@ -28,7 +28,8 @@
 #if (CONFIG_NRF_AUDIO_SW_CODEC_G722)
 #define G722_SAMPLE_RATE_HZ	 16000
 #define G722_BITRATE_BPS	 64000
-#define G722_MAX_FRAME_SIZE_US	 10000
+/* The G.722 frame has the duration of the application frame (10 ms or 15 ms). */
+#define G722_MAX_FRAME_SIZE_US	 CONFIG_NRF_AUDIO_FRAME_DURATION_US
 #define G722_ENC_MONO_FRAME_SIZE (G722_BITRATE_BPS * G722_MAX_FRAME_SIZE_US / (8 * USEC_PER_SEC))
 
 /* PCM buffers hold audio at the application rate before/after sample rate conversion */
@@ -37,11 +38,12 @@
 	 G722_MAX_FRAME_SIZE_US / USEC_PER_SEC)
 
 /* Per-mono-frame budgets including SRC, with margin over observed 3041/1949 us maxima.
- * Measured on nRF5340 Audio DK, 128 MHz, 48 kHz application PCM, 10 ms G.722 frames.
- * Live-stream observations with interrupts enabled, not guaranteed worst-case bounds.
+ * Measured on nRF5340 Audio DK, 128 MHz, 48 kHz application PCM, 10 ms G.722 frames. Scaled with
+ * the frame duration. Live-stream observations with interrupts enabled, not guaranteed worst-case
+ * bounds.
  */
-#define G722_ENC_TIME_US 4000
-#define G722_DEC_TIME_US 2500
+#define G722_ENC_TIME_US (4000 * G722_MAX_FRAME_SIZE_US / 10000)
+#define G722_DEC_TIME_US (2500 * G722_MAX_FRAME_SIZE_US / 10000)
 #else
 #define G722_ENC_MONO_FRAME_SIZE 0
 #define G722_PCM_NUM_BYTES_MONO	 0
