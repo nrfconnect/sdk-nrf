@@ -11,5 +11,7 @@ project(nrf_wifi_htol)
 
 target_sources(app PRIVATE
 	src/main.c
+	src/htol_test_cmd.c
+	src/htol_test_status.c
 	src/wifi_subsys_bringup.c
 )

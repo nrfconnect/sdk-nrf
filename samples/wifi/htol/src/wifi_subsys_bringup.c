@@ -85,7 +85,7 @@ int htol_wifi_subsys_bringup(void)
 {
 	int err = 0;
 
-	LOG_INF("Wi-Fi subsystem bring-up (no driver)");
+	LOG_DBG("Wi-Fi subsystem bring-up (no driver)");
 
 #if defined(CONFIG_SOC_NRF7120_WICR_SETUP) && !defined(CONFIG_BUILD_WITH_TFM)
 	err = wicr_setup();
@@ -93,7 +93,7 @@ int htol_wifi_subsys_bringup(void)
 		LOG_ERR("WICR setup failed: %d", err);
 		return err;
 	}
-	LOG_INF("WICR programmed");
+	LOG_DBG("WICR programmed");
 #elif defined(CONFIG_BUILD_WITH_TFM)
 	LOG_DBG("WICR setup handled by TF-M secure firmware");
 #endif
@@ -110,7 +110,7 @@ int htol_wifi_subsys_bringup(void)
 
 #if defined(NRF_APPLICATION)
 	wifi_processors_start();
-	LOG_INF("LMAC VPR @ %p, UMAC VPR @ %p",
+	LOG_DBG("LMAC VPR @ %p, UMAC VPR @ %p",
 		(void *)(uintptr_t)NRF_WICR->FIRMWARE.LMACINITPC,
 		(void *)(uintptr_t)NRF_WICR->FIRMWARE.UMACINITPC);
 #else

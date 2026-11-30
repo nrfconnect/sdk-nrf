@@ -1,5 +1,5 @@
 sample:
-  description: Minimal nRF71 Wi-Fi ROM patch / HTOL test harness
+  description: nRF71 Wi-Fi HTOL (High-Temperature Operating Life) test harness
   name: Wi-Fi HTOL
 tests:
   sample.nrf7120.htol:

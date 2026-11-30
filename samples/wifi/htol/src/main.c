@@ -16,6 +16,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "htol_test_cmd.h"
+#include "htol_test_status.h"
 #include "wifi_subsys_bringup.h"
 
 LOG_MODULE_REGISTER(htol, CONFIG_LOG_DEFAULT_LEVEL);
@@ -24,17 +26,26 @@ int main(void)
 {
 	int err;
 
-	LOG_INF("nRF71 HTOL sample (ROM patches in image, no Wi-Fi driver)");
-
 	err = htol_wifi_subsys_bringup();
 	if (err != 0) {
 		LOG_ERR("Bring-up failed (%d)", err);
 		return err;
 	}
 
+	if (CONFIG_HTOL_TEST_START_DELAY_MS > 0) {
+		k_sleep(K_MSEC(CONFIG_HTOL_TEST_START_DELAY_MS));
+	}
+
+	err = htol_test_cmd_start();
+	if (err != 0) {
+		LOG_ERR("HTOL test start failed (%d)", err);
+		return err;
+	}
+
+	/* Periodic output: firmware statistics from htol_status_mem only. */
 	while (true) {
-		k_sleep(K_SECONDS(CONFIG_HTOL_HEARTBEAT_INTERVAL_S));
-		LOG_INF("Heartbeat — add HTOL patch test steps here");
+		k_sleep(K_SECONDS(CONFIG_HTOL_STATUS_POLL_INTERVAL_S));
+		htol_test_status_log();
 	}
 
 	return 0;
