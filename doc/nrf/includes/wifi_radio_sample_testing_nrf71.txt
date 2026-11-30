@@ -201,6 +201,48 @@
         dsss_crc32_pass_cnt=449
         dsss_crc32_fail_cnt=9
 
+   * To run an RX test with BSS color filtering, with BSS check enabled:
+
+     * Band: 2.4 GHz
+     * Channel: 11
+     * BSS check: Enabled
+     * BSS color: 5
+
+     Configure BSS check and BSS color before initializing the radio.
+     Execute the following sequence of commands:
+
+     .. code-block:: console
+
+        wifi_radio_test rx_bss_check 1
+        wifi_radio_test rx_bss_color 5
+        wifi_radio_test init 0 11
+        wifi_radio_test rx 1
+
+     .. note::
+
+        The ``rx_bss_check`` and ``rx_bss_color`` values are programmed to the RPU during ``wifi_radio_test init``.
+        To change them, configure the new values and run ``wifi_radio_test init`` again on the desired band and channel.
+
+   * To run an RX test with station ID filtering:
+
+     * Band: 2.4 GHz
+     * Channel: 11
+     * Station ID: 12
+
+     Configure the station ID before initializing the radio.
+     Execute the following sequence of commands:
+
+     .. code-block:: console
+
+        wifi_radio_test rx_station_id 12
+        wifi_radio_test init 0 11
+        wifi_radio_test rx 1
+
+     .. note::
+
+        The ``rx_station_id`` value is programmed to the RPU during ``wifi_radio_test init``.
+        To change it, configure the new value and run ``wifi_radio_test init`` again on the desired band and channel.
+
    * To read die temperature in degree Celsius, execute the following command:
 
      .. code-block:: console
