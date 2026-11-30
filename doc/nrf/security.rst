@@ -152,6 +152,13 @@ Some of them are documented in detail in other parts of this documentation, whil
       | - :ref:`nrfxlib:crypto`
       | - :ref:`crypto_samples`
       | - :ref:`ug_kmu_guides`
+  * - TLS, DTLS, and X.509
+    - The |NCS| uses Mbed TLS for the TLS and DTLS protocols and for X.509 certificate parsing.
+      Mbed TLS calls the PSA Crypto API for all cryptographic operations.
+    - :kconfig:option:`CONFIG_NET_SOCKETS_SOCKOPT_TLS` (:ref:`more info<ug_tls_configuration>`)
+    - | - :ref:`nrf_security` subsystem
+      | - :ref:`crypto_tls`
+      | - :ref:`https_client`
   * - Trusted Firmware-M (TF-M)
     - TF-M is the reference implementation of `Platform Security Architecture (PSA)`_.
       On :ref:`boards with the /ns variant <app_boards_names>`, TF-M is used to configure and boot an application with :ref:`security by separation <app_boards_spe_nspe_cpuapp_ns>`.
@@ -184,6 +191,7 @@ Some of them are documented in detail in other parts of this documentation, whil
 
    security/psa_certified_api_overview
    security/crypto/index
+   security/tls_configuration
    security/tfm/index
    security/ap_protect
    security/secure_storage
