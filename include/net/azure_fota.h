@@ -22,6 +22,7 @@
 extern "C" {
 #endif
 
+/** @brief Azure FOTA event types. */
 enum azure_fota_evt_type {
 	/** Azure FOTA state report is created and ready to be sent */
 	AZURE_FOTA_EVT_REPORT,
@@ -47,7 +48,7 @@ struct azure_fota_event {
 	 *  A valid report is provided if the pointer is not NULL.
 	 */
 	char *report;
-	/* Firmware version associated with the event. */
+	/** Firmware version associated with the event. */
 	char *version;
 };
 
@@ -64,7 +65,9 @@ typedef void (*azure_fota_callback_t)(struct azure_fota_event *evt);
  *  @param evt_handler Callback function to receive events.
  *
  *  @retval 0 If successfully initialized.
- *	    Otherwise, a negative value is returned.
+ *  @retval -EINVAL If the event handler is NULL.
+ *  @return A negative error code from @ref fota_download_init() if the FOTA download library
+ *	    could not be initialized.
  */
 int azure_fota_init(azure_fota_callback_t evt_handler);
 
@@ -76,7 +79,9 @@ int azure_fota_init(azure_fota_callback_t evt_handler);
  *
  *  @retval 0 If no FOTA information found.
  *  @retval 1 If FOTA information was processed.
- *	    If an error occurs, a negative value is returned.
+ *  @retval -EINVAL If the library has not been initialized.
+ *  @return A negative error code from @ref fota_download_start() if the download could not be
+ *	    started.
  */
 int azure_fota_msg_process(const char *const buf, size_t size);
 
