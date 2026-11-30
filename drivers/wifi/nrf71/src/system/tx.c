@@ -294,6 +294,35 @@ static enum nrf_wifi_status update_pend_q_bmp(struct nrf_wifi_fmac_dev_ctx *fmac
 				       unsigned int ac,
 				       int peer_id)
 {
+	struct nrf_wifi_sys_fmac_dev_ctx *sys_dev_ctx = NULL;
+	struct nrf_wifi_fmac_vif_ctx *vif_ctx = NULL;
+	struct peers_info *peer = NULL;
+
+	if (!fmac_dev_ctx || peer_id < 0) {
+		return NRF_WIFI_STATUS_FAIL;
+	}
+
+	/* Group addressed frames are covered by the DTIM, not the per-client TIM */
+	if (peer_id >= MAX_PEERS) {
+		return NRF_WIFI_STATUS_SUCCESS;
+	}
+
+	sys_dev_ctx = wifi_dev_priv(fmac_dev_ctx);
+	peer = &sys_dev_ctx->tx_config.peers[peer_id];
+	vif_ctx = sys_dev_ctx->vif_ctx[peer->if_idx];
+
+	if (!vif_ctx || vif_ctx->if_type != NRF_WIFI_IFTYPE_AP) {
+		return NRF_WIFI_STATUS_SUCCESS;
+	}
+
+	if (sys_dlist_is_empty(&sys_dev_ctx->tx_config.pend_pkt_q[peer_id][ac])) {
+		peer->pend_q_bmp &= ~(1 << ac);
+	} else {
+		peer->pend_q_bmp |= (1 << ac);
+	}
+
+	nrf_wifi_fmac_peer_pend_bmp_set(peer_id, peer->pend_q_bmp);
+
 	return NRF_WIFI_STATUS_SUCCESS;
 }
 
