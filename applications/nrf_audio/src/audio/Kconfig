@@ -13,20 +13,29 @@ choice NRF_AUDIO_FRAME_DURATION
 	default NRF_AUDIO_FRAME_DURATION_10_MS
 	help
 	  LC3 supports frame duration of 7.5 and 10 ms.
-	  If USB is selected as audio source, we should
-	  have a frame duration of 10 ms since USB sends 1ms at a time.
+	  G.722 supports any frame duration that holds a whole number of
+	  octets, 15 ms is available when LC3 is not used.
+	  If USB is selected as audio source, we should have a frame
+	  duration of 10 ms since USB sends 1ms at a time.
 
 config NRF_AUDIO_FRAME_DURATION_7_5_MS
 	bool "7.5 ms"
 
 config NRF_AUDIO_FRAME_DURATION_10_MS
 	bool "10 ms"
+
+config NRF_AUDIO_FRAME_DURATION_15_MS
+	bool "15 ms"
+	depends on !NRF_AUDIO_SW_CODEC_LC3
+	help
+	  A frame duration of 15 ms is not supported by LC3.
 endchoice
 
 config NRF_AUDIO_FRAME_DURATION_US
 	int
 	default 7500 if NRF_AUDIO_FRAME_DURATION_7_5_MS
 	default 10000 if NRF_AUDIO_FRAME_DURATION_10_MS
+	default 15000 if NRF_AUDIO_FRAME_DURATION_15_MS
 	help
 	  Audio frame duration in µs.
 
@@ -55,8 +64,8 @@ choice NRF_AUDIO_SYSTEM_SAMPLE_RATE
 	default NRF_AUDIO_SAMPLE_RATE_24000_HZ if NRF_AUDIO_BAP_UNICAST_24_2_1
 	default NRF_AUDIO_SAMPLE_RATE_48000_HZ
 	help
-	  This configuration reflects the system sample rate, but the audio data may be resampled to
-	  another sample rate before encoding, and after decoding.
+	  This configuration reflects the system sample rate, but the audio data
+	  may be resampled to another sample rate before encoding, and after decoding.
 
 config NRF_AUDIO_SAMPLE_RATE_16000_HZ
 	bool "16 kHz"

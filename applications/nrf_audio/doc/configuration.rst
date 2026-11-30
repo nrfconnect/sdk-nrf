@@ -224,7 +224,7 @@ These settings affect the :ref:`nrf_audio_app_overview_architecture_sync_module`
 
 See :ref:`nrf_audio_app_config_audio_app_options` for the list of options to configure the following audio quality settings:
 
-* Frame duration (example: :option:`CONFIG_NRF_AUDIO_FRAME_DURATION_10_MS`)
+* Frame duration (example: :option:`CONFIG_NRF_AUDIO_FRAME_DURATION_10_MS`, or :option:`CONFIG_NRF_AUDIO_FRAME_DURATION_15_MS` when LC3 is not used)
 * Sample rates (example: :option:`CONFIG_NRF_AUDIO_SAMPLE_RATE_16000_HZ`)
 * Bit depth (example: :option:`CONFIG_NRF_AUDIO_BIT_DEPTH_16`)
 * Presentation delay (example: :option:`CONFIG_NRF_AUDIO_MIN_PRES_DLY_US`)
