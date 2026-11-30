@@ -21,12 +21,13 @@
 #define TEST_AREA_OFFSET DT_PROP_BY_IDX(DT_NODELABEL(TEST_AREA), reg, 0)
 #define TEST_AREA_SIZE	 DT_REG_SIZE(DT_NODELABEL(TEST_AREA))
 #define TEST_AREA_END	 (TEST_AREA_OFFSET + TEST_AREA_SIZE)
-#define TEST_AREA_DEVICE DEVICE_DT_GET(DT_MTD_FROM_FIXED_PARTITION(DT_NODELABEL(TEST_AREA)))
+#define TEST_AREA_MTD	 DT_MTD_FROM_FIXED_PARTITION(DT_NODELABEL(TEST_AREA))
+#define TEST_AREA_DEVICE DEVICE_DT_GET(TEST_AREA_MTD)
 #else
 #error "Unsupported configuration"
 #endif
 
-#define BUF_SIZE        512
+#define BUF_SIZE 512
 
 #if !defined(CONFIG_FLASH_HAS_EXPLICIT_ERASE) && !defined(CONFIG_FLASH_HAS_NO_EXPLICIT_ERASE)
 #error There is no flash device enabled or it is missing Kconfig options
@@ -60,9 +61,8 @@ void write_to_test_area(void)
 
 	gpio_pin_set_dt(&led, 1);
 	start = k_uptime_get();
-	for (uint32_t write_offset = TEST_AREA_OFFSET;
-		write_offset + BUF_SIZE < TEST_AREA_END;
-		write_offset += BUF_SIZE) {
+	for (uint32_t write_offset = TEST_AREA_OFFSET; write_offset + BUF_SIZE < TEST_AREA_END;
+	     write_offset += BUF_SIZE) {
 
 		rc = flash_write(flash_dev, write_offset, data, BUF_SIZE);
 		__ASSERT(rc == 0, "flash_write() failed (%d)", rc);
@@ -77,17 +77,15 @@ void read_and_verify_test_area(void)
 {
 	int rc;
 
-	for (uint32_t read_offset = TEST_AREA_OFFSET;
-		read_offset + BUF_SIZE < TEST_AREA_END;
-		read_offset += BUF_SIZE) {
+	for (uint32_t read_offset = TEST_AREA_OFFSET; read_offset + BUF_SIZE < TEST_AREA_END;
+	     read_offset += BUF_SIZE) {
 
 		rc = flash_read(flash_dev, read_offset, read_buf, BUF_SIZE);
 		__ASSERT(rc == 0, "flash_read() failed (%d)", rc);
 
 		for (uint32_t i = 0; i < BUF_SIZE; i++) {
-			__ASSERT(data[i] == read_buf[i],
-				"%u: data = %u while read_buf = %u",
-				i, data[i], read_buf[i]);
+			__ASSERT(data[i] == read_buf[i], "%u: data = %u while read_buf = %u", i,
+				 data[i], read_buf[i]);
 		}
 	}
 }
