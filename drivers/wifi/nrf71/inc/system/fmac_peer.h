@@ -30,4 +30,14 @@ void nrf_wifi_fmac_peer_remove(struct nrf_wifi_fmac_dev_ctx *fmac_ctx,
 void nrf_wifi_fmac_peers_flush(struct nrf_wifi_fmac_dev_ctx *fmac_ctx,
 			       unsigned char if_idx);
 
+/**
+ * @brief Publish the pending frames bitmap of a SoftAP client to the UMAC.
+ *
+ * @param peer_id Peer ID of the client.
+ * @param bmp Bitmap of access categories with frames buffered on the host.
+ *
+ * The UMAC uses this bitmap to set the TIM bit for a client in power save.
+ */
+void nrf_wifi_fmac_peer_pend_bmp_set(int peer_id, unsigned char bmp);
+
 #endif /* __FMAC_PEER_H__ */

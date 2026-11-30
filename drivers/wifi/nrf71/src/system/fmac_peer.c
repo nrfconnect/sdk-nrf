@@ -11,6 +11,7 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/sys/barrier.h>
 
 #include <common/fw_if/nrf71_wifi_ctrl.h>
 #include <common/mem_mgmt.h>
@@ -18,6 +19,60 @@
 #include <system/fmac_peer.h>
 
 LOG_MODULE_DECLARE(wifi_nrf, CONFIG_WIFI_NRF71_LOG_LEVEL);
+
+BUILD_ASSERT(MAX_PEERS <= NRF_WIFI_MAX_SAP_CLIENTS,
+	     "SoftAP pending frames bitmap has fewer slots than MAX_PEERS");
+
+/* The UMAC shares host_rpu_umac_if_info with the host and reads the
+ * per-client pending frames bitmap from it to build the TIM. Slot N
+ * belongs to peer ID N.
+ */
+static volatile struct sap_pend_frames_bitmap *sap_pend_slot_get(int peer_id)
+{
+	volatile struct host_rpu_umac_if_info *umac_if_info =
+		(volatile struct host_rpu_umac_if_info *)(uintptr_t)
+		NRF_WICR->IPCCONFIG.SPAREMBOXADDR;
+
+	if (!umac_if_info || peer_id < 0 || peer_id >= MAX_PEERS) {
+		return NULL;
+	}
+
+	return &umac_if_info->sap_bitmap[peer_id];
+}
+
+static void sap_pend_slot_set(int peer_id, const unsigned char *mac_addr)
+{
+	volatile struct sap_pend_frames_bitmap *slot = sap_pend_slot_get(peer_id);
+	int i;
+
+	if (!slot) {
+		return;
+	}
+
+	/* Never expose a new MAC address with a stale bitmap, or a stale MAC
+	 * address with a set bitmap.
+	 */
+	slot->pend_frames_bitmap = 0;
+	barrier_dmem_fence_full();
+
+	for (i = 0; i < NRF_WIFI_ETH_ADDR_LEN; i++) {
+		slot->mac_addr[i] = mac_addr ? mac_addr[i] : 0;
+	}
+
+	barrier_dmem_fence_full();
+}
+
+void nrf_wifi_fmac_peer_pend_bmp_set(int peer_id, unsigned char bmp)
+{
+	volatile struct sap_pend_frames_bitmap *slot = sap_pend_slot_get(peer_id);
+
+	if (!slot) {
+		return;
+	}
+
+	slot->pend_frames_bitmap = bmp;
+	barrier_dmem_fence_full();
+}
 
 int nrf_wifi_fmac_peer_get_id(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 			      const unsigned char *mac_addr)
@@ -84,6 +139,11 @@ int nrf_wifi_fmac_peer_add(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 			peer->is_legacy = is_legacy;
 			peer->qos_supported = qos_supported;
 			sys_dnode_init(&peer->wakeup_node);
+
+			if (vif_ctx->if_type == NRF_WIFI_IFTYPE_AP) {
+				sap_pend_slot_set(i, peer->ra_addr);
+			}
+
 			return i;
 		}
 	}
@@ -114,6 +174,10 @@ void nrf_wifi_fmac_peer_remove(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 	if (!peer || peer->peer_id == -1 || peer->peer_id >= MAX_PEERS ||
 	    peer->if_idx != if_idx) {
 		return;
+	}
+
+	if (vif_ctx->if_type == NRF_WIFI_IFTYPE_AP) {
+		sap_pend_slot_set(peer_id, NULL);
 	}
 
 	nrf_wifi_mem_set(peer,
