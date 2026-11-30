@@ -765,7 +765,6 @@ static struct bt_mesh_sensor *const ambient_light_sensor[] = {
 
 static struct bt_mesh_sensor *const presence_sensor_data[] = {
 	&presence_sensor,
-	&time_since_presence_detected,
 };
 
 static struct bt_mesh_sensor *const motion_sensor_data[] = {
@@ -780,6 +779,7 @@ static struct bt_mesh_sensor *const people_count_sensor_data[] = {
 static struct bt_mesh_sensor *const chip_temp_sensor[] = {
 	&chip_temp,
 	&rel_chip_temp_runtime,
+	&time_since_presence_detected,
 };
 
 static struct bt_mesh_sensor_srv ambient_light_sensor_srv =
