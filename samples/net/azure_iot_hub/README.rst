@@ -49,6 +49,13 @@ In a telemetry message, ``temperature`` is a value between ``25.0`` and ``25.9``
 The sample handles the `Azure IoT Hub direct method`_ with the name ``led``.
 If the device receives a direct method invocation with the name ``led`` and payload ``1`` or ``0``, LED 1 on the device is turned on or off, depending on the payload.
 
+Connection handling
+===================
+
+The sample connects to Azure IoT Hub when the Connection Manager reports that the network is ready.
+When the network is lost, the sample disconnects from Azure IoT Hub and stops sending telemetry messages.
+When the network becomes ready again, the sample reconnects to Azure IoT Hub and resumes sending telemetry messages.
+
 FOTA
 ====
 
@@ -274,10 +281,10 @@ When the sample runs, the device boots, and the sample displays the following ou
    <inf> azure_iot_hub_sample: Azure IoT Hub sample started
    <inf> azure_iot_hub_sample: Bringing network interface up and connecting to the network
    <inf> azure_iot_hub_sample: Device ID: my-device
-   <inf> azure_iot_hub_sample: Waiting for network...
-   <inf> azure_iot_hub_sample: Network ready
    <inf> azure_fota: Current firmware version: 0.0.1-dev
    <inf> azure_iot_hub_sample: Azure IoT Hub library initialized
+   <inf> azure_iot_hub_sample: Waiting for network...
+   <inf> azure_iot_hub_sample: Network ready
    <inf> azure_iot_hub_sample: AZURE_IOT_HUB_EVT_CONNECTING
    <inf> azure_iot_hub_sample: Connection request sent to IoT Hub
    <inf> azure_iot_hub_sample: AZURE_IOT_HUB_EVT_CONNECTED
