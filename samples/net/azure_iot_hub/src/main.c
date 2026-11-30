@@ -60,6 +60,10 @@ static K_SEM_DEFINE(recv_buf_sem, 1, 1);
 static atomic_t event_interval = EVENT_INTERVAL;
 
 static bool dps_was_successful;
+static bool dps_assigned;
+
+/* Given when the IoT Hub connection ends, to start a new connection */
+static K_SEM_DEFINE(disconnected_sem, 0, 1);
 
 /* A work queue is created to execute potentially blocking calls from.
  * This is done to avoid blocking for example the system work queue for extended
@@ -189,9 +193,12 @@ static void azure_event_handler(struct azure_iot_hub_evt *const evt)
 		LOG_INF("AZURE_IOT_HUB_EVT_CONNECTION_FAILED");
 		LOG_INF("Error code received from IoT Hub: %d",
 			evt->data.err);
+		k_sem_give(&disconnected_sem);
 		break;
 	case AZURE_IOT_HUB_EVT_DISCONNECTED:
 		LOG_INF("AZURE_IOT_HUB_EVT_DISCONNECTED");
+		(void)k_work_cancel_delayable(&send_event_work);
+		k_sem_give(&disconnected_sem);
 		break;
 	case AZURE_IOT_HUB_EVT_READY:
 		LOG_INF("AZURE_IOT_HUB_EVT_READY");
@@ -293,7 +300,11 @@ static void send_event(struct k_work *work)
 	LOG_INF("Sending event:%s", buf);
 
 	err = azure_iot_hub_send(&msg);
-	if (err) {
+	if (err == -ENOTCONN) {
+		/* Sending restarts on AZURE_IOT_HUB_EVT_READY */
+		LOG_INF("Not connected, event reporting paused");
+		return;
+	} else if (err) {
 		LOG_ERR("Failed to send event");
 		goto exit;
 	}
@@ -391,20 +402,14 @@ static void twin_report_work_fn(struct k_work *work)
 	LOG_INF("New telemetry interval has been applied: %d",  new_interval);
 }
 
-static void on_net_event_l4_disconnected(void)
-{
-	(void)azure_iot_hub_disconnect();
-}
-
-
-
 static void l4_event_handler(uint64_t event, struct net_if *iface, void *info,
 			     size_t info_length, void *user_data)
 {
 	switch (event) {
 	case NET_EVENT_L4_DNS_LOST:
 		LOG_INF("Network connectivity lost");
-		on_net_event_l4_disconnected();
+		(void)k_work_cancel_delayable(&send_event_work);
+		(void)azure_iot_hub_disconnect();
 		break;
 	default:
 		return;
@@ -545,22 +550,17 @@ static int iot_hub_connect(struct azure_iot_hub_config *cfg)
 {
 	int err;
 
-	if (IS_ENABLED(CONFIG_AZURE_IOT_HUB_DPS)) {
+	/* DPS replaces the device ID in cfg, so run it only until it succeeds */
+	if (IS_ENABLED(CONFIG_AZURE_IOT_HUB_DPS) && !dps_assigned) {
 		/* Using the device ID as DPS registration ID. */
 		err = dps_run(&cfg->hostname, &cfg->device_id);
 		if (err) {
 			LOG_ERR("Failed to run DPS, error: %d", err);
 			return err;
 		}
-	}
 
-	err = azure_iot_hub_init(azure_event_handler);
-	if (err) {
-		LOG_ERR("Azure IoT Hub could not be initialized, error: %d", err);
-		return err;
+		dps_assigned = true;
 	}
-
-	LOG_INF("Azure IoT Hub library initialized");
 
 	err = azure_iot_hub_connect(cfg);
 	if (err != 0) {
@@ -632,10 +632,21 @@ int main(void)
 	work_init();
 	cJSON_Init();
 
+	err = azure_iot_hub_init(azure_event_handler);
+	if (err) {
+		LOG_ERR("Azure IoT Hub could not be initialized, error: %d", err);
+		return err;
+	}
+
+	LOG_INF("Azure IoT Hub library initialized");
+
 	LOG_INF("Waiting for network...");
 	(void)conn_mgr_wait_ready(READY_MASK, NULL, K_FOREVER);
 	LOG_INF("Network ready");
 
+	/* After a connection is established, the Azure IoT Hub library generates
+	 * events, see azure_event_handler(). The loop connects again when it ends.
+	 */
 	while (true) {
 		/* At once the first time, then after the delay or a network change */
 		err = conn_mgr_wait_ready(READY_MASK, &last_seen,
@@ -647,20 +658,14 @@ int main(void)
 			return err;
 		}
 
+		k_sem_reset(&disconnected_sem);
+
 		if (iot_hub_connect(&cfg) == 0) {
-			break;
+			LOG_INF("Connection request sent to IoT Hub");
+			(void)k_sem_take(&disconnected_sem, K_FOREVER);
 		}
 
-		LOG_INF("Next connection retry in %d seconds",
+		LOG_INF("Next connection retry in %d seconds, or when the network changes",
 			CONFIG_SAMPLE_RECONNECT_DELAY_SECONDS);
 	}
-
-	LOG_INF("Connection request sent to IoT Hub");
-
-	/* After the connection to the IoT hub has been established, the
-	 * Azure IoT Hub library will generate events when data is received.
-	 * See azure_event_handler() for which actions will be taken on the
-	 * various events.
-	 */
-	return 0;
 }
