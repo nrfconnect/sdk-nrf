@@ -1,0 +1,13 @@
+common:
+  sysbuild: true
+  build_only: true
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+
+tests:
+  # BC-aware configuration for the compressed MCUboot update on nRF54LM20A. The board overlay pins the
+  # NCS v3.3.0 flash map in devicetree, so an NCS v3.3.0 MCUboot accepts and boots the update.
+  mcuboot.backward_compatibility.v3_3.compressed_update:
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20a/cpuapp

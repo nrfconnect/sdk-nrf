@@ -1,0 +1,18 @@
+common:
+  sysbuild: true
+  build_only: true
+  platform_allow:
+    - nrf54l15dk/nrf54l15/cpuapp
+  tags:
+    - mcuboot
+    - nsib
+    - kmu
+    - ci_tests_subsys_bootloader
+
+tests:
+  # Build the MCUboot second-stage update with the current NCS development toolchain. The devicetree
+  # pins the NCS v3.3.0 flash map; the stage keeps its 0x800-byte transport header so that the NCS
+  # v3.3.0 NSIB and MCUboot accept it, and is signed with the keys provisioned for that release.
+  mcuboot.backward_compatibility.v3_3.nsib_mcuboot_update.dts_layout:
+    extra_args:
+      - FILE_SUFFIX=dts_layout

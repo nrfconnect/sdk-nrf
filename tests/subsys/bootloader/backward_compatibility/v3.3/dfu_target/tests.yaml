@@ -1,0 +1,14 @@
+common:
+  sysbuild: true
+  build_only: true
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+
+tests:
+  # Current-dev dfu_target sample linked for the NCS 3.3.0 nRF54H20 flash map. The released sample is the initial:
+  # its MCUboot signs with the default ED25519 key and swaps using move. The map below pins the application slots
+  # and the helper partition (0xe092000) that the released sample reads the update image from.
+  mcuboot.backward_compatibility.v3_3.dfu_target:
+    platform_allow:
+      - nrf54h20dk/nrf54h20/cpuapp

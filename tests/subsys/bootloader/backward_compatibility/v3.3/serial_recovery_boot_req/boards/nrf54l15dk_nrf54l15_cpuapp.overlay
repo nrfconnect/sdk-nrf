@@ -1,0 +1,70 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* One flash map and one request area for the bootloader and the application, in every NCS release this builds in. */
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&cpuapp_rram {
+	partitions {
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x0 0xf000>;
+		};
+
+		slot0_partition: partition@20000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x20000 0xa0000>;
+		};
+
+		slot1_partition: partition@c0000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0xc0000 0xa0000>;
+		};
+
+		storage_partition: partition@160000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x160000 0x2000>;
+		};
+	};
+};
+
+/* Same retained area as the NCS 3.3.0 single_slot sample with FILE_SUFFIX=boot_req, at the end of the 256 kB RAM.
+ * The application RAM region ends below it in every release; main.c asserts that at build time.
+ */
+/ {
+	chosen {
+		nrf,bootloader-request = &boot_request;
+	};
+
+	cpuapp_sram@2003fff0 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x2003fff0 0x10>;
+		zephyr,memory-region = "RetainedMem";
+		status = "okay";
+
+		retainedmem {
+			compatible = "zephyr,retained-ram";
+			status = "okay";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			boot_request: boot_request@0 {
+				compatible = "zephyr,retention";
+				status = "okay";
+				reg = <0x0 0x10>;
+				prefix = [0b 01];
+				checksum = <4>;
+			};
+		};
+	};
+};

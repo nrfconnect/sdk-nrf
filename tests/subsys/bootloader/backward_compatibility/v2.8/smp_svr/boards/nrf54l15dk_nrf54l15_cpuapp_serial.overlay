@@ -19,6 +19,9 @@
 
 &cpuapp_rram {
 	partitions {
+		/delete-node/ partition@61000;
+		/delete-node/ partition@103000;
+
 		boot_partition: partition@0 {
 			compatible = "zephyr,mapped-partition";
 			label = "mcuboot";

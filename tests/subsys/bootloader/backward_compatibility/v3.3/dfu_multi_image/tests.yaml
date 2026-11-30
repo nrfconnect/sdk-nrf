@@ -1,0 +1,15 @@
+common:
+  sysbuild: true
+  build_only: true
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+
+tests:
+  # Current-dev dfu_multi_image sample linked for the NCS 3.3.0 nRF54H20 flash map. The released sample is the
+  # initial: its MCUboot signs with the default ED25519 key and swaps using move, so the dev application and
+  # radio images carry the same signature type and are routed to image 0 and image 1 of the released bootloader.
+  # The 3.3.0 slot map differs from the 3.2.0 one (see ../../v3.2/dfu_multi_image) and from the current sample.
+  mcuboot.backward_compatibility.v3_3.dfu_multi_image:
+    platform_allow:
+      - nrf54h20dk/nrf54h20/cpuapp

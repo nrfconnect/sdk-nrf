@@ -1,0 +1,16 @@
+common:
+  sysbuild: true
+  build_only: true
+  platform_allow:
+    - nrf54l15dk/nrf54l15/cpuapp
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+
+tests:
+  # MCUboot serial recovery entered through the bootloader request (CONFIG_NRF_BOOT_SERIAL_BOOT_REQ). The NCS 3.3.0
+  # sources have no sample scenario for it, so this recipe is the baseline. The application requests recovery
+  # when button 0 is pressed.
+  # The same project is built as the released initial, from a staged copy, and as the current-dev candidate. Its
+  # devicetree pins the flash map and the retained request area (0x2003fff0, prefix 0b01, CRC32) for both.
+  mcuboot.backward_compatibility.v3_3.serial_recovery_boot_req: {}
