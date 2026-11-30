@@ -354,7 +354,9 @@ ZTEST(suite_sample_rate_converter, test_init_valid_interpolate_16khz_16bit)
 /* Number of samples must be a define so the large array becomes a fixed size array that can be
  * initialized to all 0's
  */
-#define BYTES_PRODUCED_TOO_LARGE_FOR_INTERNAL_BUF_NUM_SAMPLES 300
+/* Twice this many samples exceed the internal output buffer (300 for the default block size) */
+#define BYTES_PRODUCED_TOO_LARGE_FOR_INTERNAL_BUF_NUM_SAMPLES \
+	(CONFIG_SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX / 2 + 60)
 ZTEST(suite_sample_rate_converter, test_invalid_bytes_produced_too_large_for_internal_buf_16bit)
 {
 	int ret;
@@ -380,6 +382,69 @@ ZTEST(suite_sample_rate_converter, test_invalid_bytes_produced_too_large_for_int
 	zassert_equal(ret, -EINVAL,
 		      "Sample rate conversion did not fail when the number of produced output "
 		      "samples is larger than the internal output buf");
+}
+
+/**
+ * @brief Check that consecutive frames of one size convert as one continuous stream.
+ *
+ * The test filter repeats each input sample three times. The converter starts with two zero
+ * samples in its input buffer, so the output is the input delayed by two samples. A sample that
+ * is lost or repeated between frames breaks the ramp.
+ */
+/* A sawtooth with a step much larger than the tolerance of the test filter */
+static int16_t ramp_value(size_t n)
+{
+	return (n % 300 + 1) * 100;
+}
+
+static void interpolate_3x_continuity_check(size_t samples_per_frame, size_t num_frames)
+{
+	static int16_t input[CONFIG_SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX];
+	static int16_t output[CONFIG_SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX * 3];
+	size_t output_written;
+	size_t out_idx = 0;
+
+	zassert_true(samples_per_frame <= CONFIG_SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX);
+
+	for (size_t frame = 0; frame < num_frames; frame++) {
+		for (size_t i = 0; i < samples_per_frame; i++) {
+			input[i] = ramp_value(frame * samples_per_frame + i);
+		}
+
+		zassert_ok(sample_rate_converter_process(
+			&conv_ctx, SAMPLE_RATE_FILTER_TEST, input,
+			samples_per_frame * sizeof(int16_t), 16000, output,
+			samples_per_frame * 3 * sizeof(int16_t), &output_written, 48000));
+		zassert_equal(output_written, samples_per_frame * 3 * sizeof(int16_t));
+
+		for (size_t i = 0; i < samples_per_frame * 3; i++, out_idx++) {
+			/* Output sample j holds input sample j / 3 - 2 */
+			int32_t input_idx = (int32_t)(out_idx / 3) - 2;
+			int16_t expected = (input_idx < 0) ? 0 : ramp_value(input_idx);
+
+			zassert_within(output[i], expected, 1,
+				      "Discontinuity in frame %zu, output sample %zu: %d, expected %d",
+				      frame, i, output[i], expected);
+		}
+	}
+}
+
+ZTEST(suite_sample_rate_converter, test_interpolate_3x_continuity_10ms_frames)
+{
+	interpolate_3x_continuity_check(160, 8);
+}
+
+/* 240 samples at 16 kHz become 720 at 48 kHz, which needs the 15 ms test scenario */
+#if CONFIG_SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX >= 720
+ZTEST(suite_sample_rate_converter, test_interpolate_3x_continuity_15ms_frames)
+{
+	interpolate_3x_continuity_check(240, 8);
+}
+#endif
+
+ZTEST(suite_sample_rate_converter, test_interpolate_3x_continuity_7_5ms_frames)
+{
+	interpolate_3x_continuity_check(120, 8);
 }
 
 ZTEST(suite_sample_rate_converter, test_valid_process_input_one_sample_interpolate)
@@ -780,7 +845,9 @@ ZTEST(suite_sample_rate_converter, test_init_valid_interpolate_16khz_32bit)
 /* Number of samples must be a define so the large array becomes a fixed size array that can be
  * initialized to all 0's
  */
-#define BYTES_PRODUCED_TOO_LARGE_FOR_INTERNAL_BUF_NUM_SAMPLES 300
+/* Twice this many samples exceed the internal output buffer (300 for the default block size) */
+#define BYTES_PRODUCED_TOO_LARGE_FOR_INTERNAL_BUF_NUM_SAMPLES \
+	(CONFIG_SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX / 2 + 60)
 ZTEST(suite_sample_rate_converter, test_invalid_bytes_produced_too_large_for_internal_buf_32bit)
 {
 	int ret;
@@ -1121,7 +1188,8 @@ ZTEST(suite_sample_rate_converter, test_invalid_process_input_not_multiple)
 /* Number of samples must be a define so the large array becomes a fixed size array that can be
  * initialized to all 0's
  */
-#define INPUT_ARRAY_TOO_LARGE_NUM_SAMPLES 500
+/* More samples than the block size (500 for the default block size) */
+#define INPUT_ARRAY_TOO_LARGE_NUM_SAMPLES (CONFIG_SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX + 20)
 ZTEST(suite_sample_rate_converter, test_invalid_process_input_array_too_large)
 {
 	int ret;

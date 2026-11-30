@@ -24,12 +24,17 @@
  *
  * This macro calculates the number of bytes in one audio frame based on the
  * configured I2S sample rate, number of channels, and bit depth. The frame
- * duration can be either 10 ms or 7.5 ms.
+ * duration can be 10 ms, 7.5 ms (with LC3) or 15 ms.
  */
 #if ((CONFIG_NRF_AUDIO_FRAME_DURATION_US == 7500) && CONFIG_NRF_AUDIO_SW_CODEC_LC3)
 
 #define FRAME_SIZE_BYTES                                                                           \
 	((CONFIG_NRF_AUDIO_I2S_LRCK_FREQ_HZ / 1000 * 15 / 2) * CONFIG_NRF_AUDIO_I2S_CH_NUM *       \
+	 CONFIG_NRF_AUDIO_BIT_DEPTH_OCTETS)
+#elif (CONFIG_NRF_AUDIO_FRAME_DURATION_US == 15000)
+
+#define FRAME_SIZE_BYTES                                                                           \
+	((CONFIG_NRF_AUDIO_I2S_LRCK_FREQ_HZ / 1000 * 15) * CONFIG_NRF_AUDIO_I2S_CH_NUM *           \
 	 CONFIG_NRF_AUDIO_BIT_DEPTH_OCTETS)
 #else
 #define FRAME_SIZE_BYTES                                                                           \

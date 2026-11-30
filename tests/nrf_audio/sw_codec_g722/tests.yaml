@@ -9,6 +9,13 @@ common:
   timeout: 60
 tests:
   nrf_audio.sw_codec_g722: {}
-  nrf_audio.sw_codec_g722.mono_duplication:
+  nrf_audio.sw_codec_g722.mono:
     extra_configs:
+      - CONFIG_NRF_AUDIO_MONO_TO_ALL_RECEIVERS=y
+  nrf_audio.sw_codec_g722.15ms:
+    extra_configs:
+      - CONFIG_NRF_AUDIO_FRAME_DURATION_15_MS=y
+  nrf_audio.sw_codec_g722.15ms.mono:
+    extra_configs:
+      - CONFIG_NRF_AUDIO_FRAME_DURATION_15_MS=y
       - CONFIG_NRF_AUDIO_MONO_TO_ALL_RECEIVERS=y

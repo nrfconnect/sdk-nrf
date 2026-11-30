@@ -10,6 +10,7 @@ menu "FIFO"
 
 config NRF_AUDIO_FIFO_FRAME_SPLIT_NUM
 	int "Number of blocks to make up one frame of audio data"
+	default 30 if NRF_AUDIO_FRAME_DURATION_15_MS
 	default 20
 	help
 	  Easy DMA in I2S requires two buffers to be filled before I2S
@@ -17,7 +18,7 @@ config NRF_AUDIO_FIFO_FRAME_SPLIT_NUM
 	  frame can be split into multiple blocks with this parameter. USB
 	  sends data in 1 ms blocks, so we need the split to match that.
 	  If we set frame size to 10 ms for USB, 20 is selected as
-	  NRF_AUDIO_FIFO_FRAME_SPLIT_NUM
+	  NRF_AUDIO_FIFO_FRAME_SPLIT_NUM. For a frame size of 15 ms, 30 is selected.
 
 config NRF_AUDIO_FIFO_TX_FRAME_COUNT
 	int "Max number of audio frames in TX slab"
