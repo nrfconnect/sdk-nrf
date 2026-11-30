@@ -180,10 +180,25 @@ void nrf_wifi_fmac_peer_remove(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 		sap_pend_slot_set(peer_id, NULL);
 	}
 
+	/* The TX path walks wakeup_client_q under tx_lock, which only exists
+	 * once TX is initialized.
+	 */
+	if (sys_dev_ctx->tx_config.tx_inited) {
+		k_mutex_lock(&sys_dev_ctx->tx_config.tx_lock, K_FOREVER);
+	}
+
+	if (sys_dnode_is_linked(&peer->wakeup_node)) {
+		sys_dlist_remove(&peer->wakeup_node);
+	}
+
 	nrf_wifi_mem_set(peer,
 			      0x0,
 			      sizeof(struct peers_info));
 	peer->peer_id = -1;
+
+	if (sys_dev_ctx->tx_config.tx_inited) {
+		k_mutex_unlock(&sys_dev_ctx->tx_config.tx_lock);
+	}
 }
 
 
