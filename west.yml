@@ -201,7 +201,7 @@ manifest:
           compare-by-default: false
     - name: find-my
       repo-path: sdk-find-my
-      revision: 600fb5f8da8703167f30e0abc1580f58b4ec357f
+      revision: 085e8c58f4a58136b13ec35b695e6a3fbdb48ee3
       groups:
         - find-my
     - name: azure-sdk-for-c
