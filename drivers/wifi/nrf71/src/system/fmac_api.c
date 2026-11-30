@@ -3913,7 +3913,9 @@ out:
 
 	return status;
 }
+#endif /* CONFIG_NRF71_UTIL */
 
+#if defined(CONFIG_NRF71_UTIL) || defined(CONFIG_NRF71_BCAST_TIM_IGNORE_AFTER_IP)
 enum nrf_wifi_status nrf_wifi_sys_fmac_set_bcast_rx(void *dev_ctx,
 						    bool enable)
 {
@@ -3959,7 +3961,7 @@ bool nrf_wifi_sys_fmac_get_bcast_rx(void *dev_ctx)
 	sys_dev_ctx = wifi_dev_priv(fmac_dev_ctx);
 	return !sys_dev_ctx->bcast_rx_disable;
 }
-#endif /* CONFIG_NRF71_UTIL */
+#endif /* CONFIG_NRF71_UTIL || CONFIG_NRF71_BCAST_TIM_IGNORE_AFTER_IP */
 
 
 #define MAX_BUFS_PER_CMD 32

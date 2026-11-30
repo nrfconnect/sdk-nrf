@@ -1173,7 +1173,10 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_umac_int_stats_get(
 enum nrf_wifi_status nrf_wifi_fmac_req_extended_sleep(void *fmac_dev_ctx,
 						      unsigned char if_idx,
 						      unsigned int duration_sec);
+#endif /* CONFIG_NRF71_UTIL */
 
+#if defined(CONFIG_NRF71_UTIL) || defined(CONFIG_NRF71_BCAST_TIM_IGNORE_AFTER_IP) || \
+	defined(__DOXYGEN__)
 /**
  * @brief Ignore or honor the broadcast TIM in power save.
  * @param fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.
@@ -1205,7 +1208,7 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_set_bcast_rx(void *fmac_dev_ctx,
  * @return true if broadcast/multicast frames are received.
  */
 bool nrf_wifi_sys_fmac_get_bcast_rx(void *fmac_dev_ctx);
-#endif /* CONFIG_NRF71_UTIL */
+#endif /* CONFIG_NRF71_UTIL || CONFIG_NRF71_BCAST_TIM_IGNORE_AFTER_IP */
 
 /**
  * @brief Send  Rx buffer details to firmware.

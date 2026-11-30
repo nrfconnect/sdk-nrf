@@ -391,6 +391,19 @@ config NRF71_RPU_EXTEND_TWT_SP
 	  Note that if a frame is sent after the SP starts, it will be queued, and this
 	  mechanism is not used.
 
+config NRF71_BCAST_TIM_IGNORE_AFTER_IP
+	bool "Ignore the broadcast TIM once an IPv4 address is assigned"
+	depends on NRF71_STA_MODE && NET_IPV4
+	help
+	  Once the Wi-Fi interface gets an IPv4 address (DHCP or static), tell
+	  the firmware to ignore the broadcast TIM in power save, so the device
+	  does not wake up for buffered broadcast/multicast. This is the same
+	  as "nrf71 util bcast_tim 0", applied automatically. The firmware
+	  honors the broadcast TIM again on disconnect, and the setting is
+	  applied again when the next address is assigned.
+	  Broadcast frames such as ARP requests from the AP are then only
+	  received while the device is awake for other traffic.
+
 endif # NRF_WIFI_LOW_POWER
 
 config WIFI_FIXED_MAC_ADDRESS
