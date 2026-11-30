@@ -298,7 +298,7 @@ typedef void (*azure_iot_hub_evt_handler_t)(struct azure_iot_hub_evt *evt);
 /** @brief Structure for Azure IoT Hub connection parameters. */
 struct azure_iot_hub_config {
 	/** Hostname to IoT Hub to connect to.
-	 *  If the buffer size is zero, the device ID provided by
+	 *  If the buffer size is zero, the hostname provided by
 	 *  @kconfig{CONFIG_AZURE_IOT_HUB_HOSTNAME} is used. If DPS is enabled and `use_dps` is
 	 *  set to true, the provided hostname is ignored.
 	 */
@@ -314,7 +314,7 @@ struct azure_iot_hub_config {
 	 *  If a hostname and device ID have already been obtained previously, the stored values
 	 *  will be used. To re-run DPS, the DPS information must be reset first.
 	 *  Note that using this option will use the device ID as DPS registration ID and the
-	 *  ID cope from @kconfig{CONFIG_AZURE_IOT_HUB_DPS_ID_SCOPE}.
+	 *  ID scope from @kconfig{CONFIG_AZURE_IOT_HUB_DPS_ID_SCOPE}.
 	 *  For more fine-grained control over DPS, use the azure_iot_hub_dps APIs directly instead.
 	 */
 	bool use_dps;
@@ -330,7 +330,7 @@ struct azure_iot_hub_config {
  *  @retval 0 If successful.
  *  @retval -EALREADY if the library has already been initialized and is in a state where it can
  *		      not be re-initialized.
- *  @retval -EINVAL in invalid argument was provided.
+ *  @retval -EINVAL if an invalid argument was provided.
  */
 int azure_iot_hub_init(azure_iot_hub_evt_handler_t event_handler);
 
