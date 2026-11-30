@@ -21,7 +21,7 @@ Complete the following steps:
          :end-before: os_table_end
 
 #. Install the latest version of |VSC| for your operating system from the `Visual Studio Code download page`_.
-#. Click the following button to install the latest version of |nRFVSC| and the latest stable |NCS| release (|release|):
+#. Click the following button to install the latest version of |nRFVSC| and the latest stable |NCS| release (|release_stable|):
 
    .. ncs-install-from-vscode::
 
@@ -158,16 +158,16 @@ Complete the following steps:
    #. Run the following command to install the SDK and the toolchain for the SDK version of your choice:
 
       .. nrfutil-command::
-         :values: version=|release|
+         :values: version=|release_stable|
          :example-toggle-off:
 
          nrfutil sdk-manager install <version>
 
-      With the example values, this command installs both the SDK code and the toolchain for the |NCS| |release|.
+      With the example values, this command installs both the SDK code and the toolchain for the |NCS| |release_stable|.
       |install_latest_version|
 
       .. note::
-         If you plan to work with a specific branch, use the command for installing the latest |NCS| release (|release|) to install the latest toolchain.
+         If you plan to work with a specific branch, use the command for installing the latest |NCS| release (|release_stable|) to install the latest toolchain.
          Then, you must use the ``west init`` command, described later in this procedure, to get the code of the desired branch.
          This is because the ``sdk-manager`` command only supports installing specific release versions.
 
@@ -197,7 +197,7 @@ Complete the following steps:
    #. Start the toolchain environment for your operating system using the following command pattern, with ``--ncs-version`` corresponding to the |NCS| version you have installed:
 
       .. nrfutil-command::
-         :values: version=|release|
+         :values: version=|release_stable|
          :example-toggle-off:
          :values-windows: shell_option=--terminal
          :values-linux: shell_option=--shell
@@ -210,8 +210,8 @@ Complete the following steps:
          You can also use other options instead of ``--ncs-version``.
 
    #. Determine the identifier of the revision of the |NCS| you want to work with.
-      See :ref:`dm_code_base` for information about the available revision identifiers.
-      |install_latest_version|
+      Use the same release that you installed in the previous steps.
+      If you need a different release tag or a branch, see :ref:`dm_code_base` for information about the available revision identifiers.
 
    #. Initialize west with the revision of the |NCS| that you want to check out, replacing the required parameters:
 
@@ -227,26 +227,30 @@ Complete the following steps:
          For this installation method, it should be the same as the *nRFConnectSDK_revision*.
 
       The command creates the *nRFConnectSDK_revision* subdirectory and checks out the given revision of the |NCS| inside it.
-      For example:
+      To check out the latest stable release, |release_stable|, enter the following command:
 
-      * **Specific release:** To check out the |release| release, enter the following command:
+      .. parsed-literal::
+         :class: highlight
 
-         .. parsed-literal::
-            :class: highlight
+         west init -m https\://github.com/nrfconnect/sdk-nrf --mr |release_stable| |release_stable|
 
-            west init -m https\://github.com/nrfconnect/sdk-nrf --mr |release| |release|
+      .. toggle:: Checking out a git tag or a branch
+         :custom-hints:
 
-      * **Git tag:** To check out the ``v2.8.0-rc1`` tag, enter the following command:
+         You can also check out another revision.
+         For example:
 
-         .. code-block:: console
+         * Git tag: To check out the ``v2.8.0-rc1`` tag, enter the following command:
 
-            west init -m https://github.com/nrfconnect/sdk-nrf --mr v2.8.0-rc1 v2.8.0-rc1
+            .. code-block:: console
 
-      * **Branch**: To check out the ``main`` branch that includes the latest state of development, enter the following command:
+               west init -m https://github.com/nrfconnect/sdk-nrf --mr v2.8.0-rc1 v2.8.0-rc1
 
-         .. code-block:: console
+         * Branch: To check out the ``main`` branch that includes the latest state of development, enter the following command:
 
-            west init -m https://github.com/nrfconnect/sdk-nrf --mr main main
+            .. code-block:: console
+
+               west init -m https://github.com/nrfconnect/sdk-nrf --mr main main
 
       This will clone the manifest repository `sdk-nrf`_ into :file:`nrf`.
 
@@ -548,12 +552,12 @@ To install the |NCS| system-wide, complete the following steps:
    The command initializes a west workspace in the :file:`ncs` directory and checks out the given revision of the |NCS| `sdk-nrf`_ in the :file:`nrf` subdirectory.
    For example:
 
-   * **Specific release:** To check out the |release| release, enter the following command:
+   * **Specific release:** To check out the latest stable release, |release_stable|, enter the following command:
 
       .. parsed-literal::
          :class: highlight
 
-         west init -m https\://github.com/nrfconnect/sdk-nrf --mr |release|
+         west init -m https\://github.com/nrfconnect/sdk-nrf --mr |release_stable|
 
    * **Git tag:** To check out the ``v2.8.0-rc1`` tag, enter the following command:
 
