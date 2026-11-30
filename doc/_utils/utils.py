@@ -4,11 +4,14 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
+import re
+import subprocess
 from os import PathLike
 from pathlib import Path
 
 from sphinx.application import Sphinx
 from sphinx.cmd.build import get_parser
+from versions import Versions
 from west.manifest import Manifest
 
 _NRF_BASE = Path(__file__).parents[2]
@@ -16,6 +19,12 @@ _NRF_BASE = Path(__file__).parents[2]
 
 MANIFEST = Manifest.from_file(_NRF_BASE / "west.yml")
 """Manifest instance"""
+
+_NRF_REPO_URL = "https://github.com/nrfconnect/sdk-nrf"
+"""Public URL of the sdk-nrf repository."""
+
+_PREVIEW_TAG_RE = re.compile(r"^v\d+\.\d+\.\d+-preview\d+$")
+"""sdk-nrf preview release tag, for example v3.5.0-preview5."""
 
 ALL_DOCSETS = {
     "nrf": ("nRF Connect SDK", "index", "manifest"),
@@ -98,6 +107,78 @@ def get_srcdir(docset: str) -> PathLike:
     """
 
     return get_builddir() / docset / "src"
+
+
+def _get_head_tags() -> list[str] | None:
+    """Obtain the ``v*`` tags of the sdk-nrf commit the documentation is built from.
+
+    Returns:
+        List of tags, or None if git or the repository is not available.
+    """
+
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(_NRF_BASE), "tag", "--points-at", "HEAD", "--list", "v*"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).split()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def get_latest_stable_release() -> str:
+    """Obtain the latest stable nRF Connect SDK release, as used by ``|release_stable|``.
+
+    Returns:
+        The latest patchlevel version listed in versions.json, without the ``v`` prefix.
+        Tags are ignored, so previews and release candidates are never returned.
+    """
+
+    latest = Versions.from_topdir().latest_stable()
+    assert latest, "No stable release version in versions.json"
+
+    return latest
+
+
+def get_latest_release() -> str:
+    """Obtain the latest nRF Connect SDK release, as used by the ``|release|`` substitutions.
+
+    Returns:
+        The preview tag at HEAD, otherwise the latest stable release, without the ``v`` prefix.
+    """
+
+    preview = next((t for t in _get_head_tags() or [] if _PREVIEW_TAG_RE.match(t)), None)
+    if preview:
+        return preview.removeprefix("v")
+
+    return get_latest_stable_release()
+
+
+def get_ncs_build_ref() -> str:
+    """Obtain the sdk-nrf reference the documentation is built from.
+
+    Returns:
+        The tag at HEAD, otherwise the ``main`` or release branch, as
+        reStructuredText.
+    """
+
+    version = Versions.from_topdir().latest()
+    assert version, "No version in versions.json"
+    tags = _get_head_tags()
+
+    if tags:
+        return f"v{version}" if f"v{version}" in tags else tags[0]
+    if Versions.is_placeholder(version):
+        branch = "``main`` branch"
+    elif tags is None:
+        return f"v{version}"
+    elif Versions.is_patchlevel(version):
+        branch = "``v{}.{}-branch``".format(*version.split(".")[:2])
+    else:
+        # for example "3.4-branch", which already names the branch
+        branch = f"``v{version.removesuffix('-branch')}-branch``"
+
+    return f"{branch} of `sdk-nrf <{_NRF_REPO_URL}>`__"
 
 
 def get_intersphinx_mapping(docset: str) -> tuple[str, str] | None:

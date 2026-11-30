@@ -160,11 +160,11 @@ Simply put, you can work with the following versions of the |NCS|:
    * - |NCS| version
      - Required identifier of the revision
      - Where to find the identifier
-   * - Specific release (recommended)
-     - Release tag (for example, |release_tt|)
+   * - Stable release
+     - Release tag (for example, |release_stable_tt|)
      - :ref:`Release_notes` of the release
    * - :ref:`Git tag <dm_revisions_git_tags>`
-     - Development tag (for example, ``v2.8.0-rc1``)
+     - Development tag (for example, ``v3.0.0-rc1``)
      - :ref:`Changelog <release_notes>` of the tag
    * - Branch
      - Branch name (for example, ``main``)

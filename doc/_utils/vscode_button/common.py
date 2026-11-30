@@ -4,7 +4,6 @@ Copyright (c) 2026 Nordic Semiconductor ASA
 SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 """
 
-import re
 from pathlib import Path
 
 from docutils import nodes
@@ -12,8 +11,6 @@ from sphinx.application import Sphinx
 from sphinx.config import Config
 from sphinx.environment import BuildEnvironment
 from versions import get_versions
-
-STABLE_VERSION_RE = re.compile(r"\d+\.\d+\.\d+(?:-(?!preview\d+|rc\d+|dev\d+).*)?$")
 
 BUTTON_CSS_PATH = Path(__file__).parent / "static"
 
@@ -28,7 +25,7 @@ def add_button_css(app: Sphinx, _: Config) -> None:
 
 
 def get_latest_stable_version(app: Sphinx) -> str | None:
-    return get_versions(app).normalized().patchlevel().matching(STABLE_VERSION_RE).latest()
+    return get_versions(app).latest_stable()
 
 
 def render_tooltip(text: str) -> nodes.Node:

@@ -101,6 +101,14 @@ class Versions:
             return fmt(self._versions[0])
         return None
 
+    def latest_stable(self) -> str | None:
+        """
+        @return Latest stable release, that is the latest ``X.Y.Z`` version, skipping the
+            placeholder and any ``-addition`` versions such as previews or release candidates,
+            or None if there is none
+        """
+        return self.normalized().patchlevel().latest()
+
     def vlatest(self) -> str | None:
         """
         @return Latest version formated with a ``v`` as in: ``v3.4.0``
