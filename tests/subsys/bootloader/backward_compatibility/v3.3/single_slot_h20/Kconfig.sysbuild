@@ -1,0 +1,4 @@
+config MCUBOOT_IMAGES_ROM_END_OFFSET_AUTO
+	default "single_slot_h20;fw_loader_ipc_radio" if MCUBOOT_SIGN_MERGED_BINARY && SUPPORT_NETCORE
+
+source "$(ZEPHYR_NRF_MODULE_DIR)/samples/dfu/single_slot/Kconfig.sysbuild"

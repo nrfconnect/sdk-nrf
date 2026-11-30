@@ -1,0 +1,7 @@
+#include "empty_net_core_nrf5340.overlay"
+
+/ {
+	chosen {
+		zephyr,code-partition = &b0n_partition;
+	};
+};

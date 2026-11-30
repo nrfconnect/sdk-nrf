@@ -1,0 +1,1 @@
+#include "../../../v3.2/smp_svr_mini_boot/boards/nrf54l15dk_nrf54l15_cpuapp.overlay"
