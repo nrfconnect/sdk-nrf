@@ -105,7 +105,7 @@ void test_basic_write_and_size(void)
 void test_write_more_than_flash_partition_size(void)
 {
 	int ret;
-	static uint8_t data[CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_PARTITION_SIZE + 400];
+	static uint8_t data[PARTITION_SIZE(modem_trace) + 400];
 	uint8_t read_buffer[1024];
 	size_t data_available;
 
@@ -123,11 +123,11 @@ void test_write_more_than_flash_partition_size(void)
 
 	data_available = trace_backend.data_size();
 	TEST_ASSERT_EQUAL(ret, data_available); /* Available should match what was written */
-	TEST_ASSERT_TRUE(data_available <= CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_PARTITION_SIZE);
+	TEST_ASSERT_TRUE(data_available <= PARTITION_SIZE(modem_trace));
 	/* Should retain at least 70% of partition size to be useful */
 	TEST_ASSERT_TRUE(
 		data_available >=
-		(CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_PARTITION_SIZE * 7) / 10);
+		(PARTITION_SIZE(modem_trace) * 7) / 10);
 
 	/* Verify we can actually read the data back */
 	ret = trace_backend.read(read_buffer, sizeof(read_buffer));

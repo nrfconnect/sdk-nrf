@@ -18,7 +18,6 @@ target_sources(app PRIVATE src/main.c)
 target_compile_definitions(app PRIVATE
         CONFIG_NRF_MODEM_LIB_TRACE_FLASH_SECTORS=16
         CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE=1024
-        CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_PARTITION_SIZE=0x10000
 )
 
 # Generate runner for the test

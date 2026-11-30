@@ -79,13 +79,11 @@ You can also increase heap and stack sizes when using the modem trace flash back
 * :kconfig:option:`CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE` = ``4096``
 * :kconfig:option:`CONFIG_NRF_MODEM_LIB_TRACE_STACK_SIZE` = ``4096``
 
-The modem trace flash backend has some additional configuration options:
+The modem trace flash backend also requires the :kconfig:option:`CONFIG_FCB` Kconfig option for the flash circular buffer used in the backend.
 
-* :kconfig:option:`CONFIG_FCB` - Required for the flash circular buffer used in the backend.
-* :kconfig:option:`CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_PARTITION_SIZE` - Defines the space to be used for the modem trace partition.
-  In order to improve the modem trace write performance, this partition is erased during system boot.
-  This might lead to a significant increase in the boot time on the nRF9160 DK.
-  The external flash size on the nRF9160 DK is 8 MB (equal to ``0x800000`` in HEX) and 32 MB on an nRF91x1 DK (equal to ``0x2000000`` in HEX).
+The backend stores the modem traces in the ``modem_trace`` devicetree partition, and the size of the partition defines the space used for the modem traces.
+To improve the modem trace write performance, the whole partition is erased during system boot.
+A large partition might therefore lead to a significant increase in the boot time.
 
 It is also recommended to enable high drive mode and high-performance mode in devicetree.
 High drive is to ensure that the communication with the flash device is reliable at high speed.

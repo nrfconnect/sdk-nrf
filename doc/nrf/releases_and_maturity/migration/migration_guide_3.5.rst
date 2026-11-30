@@ -323,6 +323,12 @@ This section describes the changes related to libraries.
                   zephyr,wifi = &mywifi;
           };
 
+   * :ref:`nrf_modem_lib_readme` library:
+
+     * The ``CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_PARTITION_SIZE`` Kconfig option has been removed, because the flash trace backend did not use it.
+       The size of the ``modem_trace`` devicetree partition defines the space used for the modem traces.
+       Remove the option from your project configuration and set the size of the ``modem_trace`` partition instead.
+
    * :ref:`trusted_storage_readme` library:
 
      * The library has been deprecated and will be removed in a future release.
