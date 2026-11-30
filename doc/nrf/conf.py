@@ -89,9 +89,15 @@ linkcheck_ignore = [
 
 linkcheck_anchors_ignore = [r"page="]
 
-rst_epilog = """
+_latest_release = utils.get_latest_release()
+
+rst_epilog = f"""
 .. include:: /links.txt
 .. include:: /shortcuts.txt
+.. |release| replace:: v{_latest_release}
+.. |release_tt| replace:: ``v{_latest_release}``
+.. |release_number_tt| replace:: ``{_latest_release}``
+.. |ncs_build_ref| replace:: {utils.get_ncs_build_ref()}
 """
 
 # Options for HTML output ------------------------------------------------------
