@@ -4,7 +4,6 @@ tests:
     platform_allow:
       - native_sim
       - nrf52840dk/nrf52840
-      - nrf9160dk/nrf9160
       - qemu_cortex_m3
     integration_platforms:
       - native_sim
