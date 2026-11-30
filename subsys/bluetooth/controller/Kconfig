@@ -832,7 +832,7 @@ config BT_CTLR_DECISION_BASED_ADV_FILTERING
 config BT_CTLR_SCAN_DECISION_INSTRUCTION_COUNT
 	int "Number of scan decision instructions"
 	depends on BT_CTLR_DECISION_BASED_ADV_FILTERING && BT_OBSERVER
-	range 8 32
+	range 8 14
 	default 8
 	help
 	  The number of scan decision instructions the controller will support.
