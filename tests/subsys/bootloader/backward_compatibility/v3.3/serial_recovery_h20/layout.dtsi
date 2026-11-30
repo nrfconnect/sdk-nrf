@@ -1,0 +1,52 @@
+/delete-node/ &cpuapp_boot_partition;
+/delete-node/ &cpuapp_slot0_partition;
+/delete-node/ &cpuapp_slot1_partition;
+
+&mram1x {
+	partitions {
+		cpuapp_boot_partition: boot_partition: partition@30000 {
+#ifdef BC_MAPPED_PARTITIONS
+			compatible = "zephyr,mapped-partition";
+#endif
+			label = "mcuboot";
+			reg = <0x30000 0x20000>;
+		};
+
+		cpuapp_slot0_partition: slot0_partition: partition@50000 {
+#ifdef BC_MAPPED_PARTITIONS
+			compatible = "zephyr,mapped-partition";
+#endif
+			label = "image-0";
+			reg = <0x50000 0x50000>;
+		};
+
+		cpuapp_slot1_partition: slot1_partition: partition@100000 {
+#ifdef BC_MAPPED_PARTITIONS
+			compatible = "zephyr,mapped-partition";
+#endif
+			label = "image-1";
+			reg = <0x100000 0x50000>;
+		};
+	};
+};
+
+/ {
+	bootchain {
+		b0_mcuboot {
+			compatible = "nordic,mcuboot";
+			uuid-vid-required;
+			uuid-cid-required;
+			partitions = <&cpuapp_boot_partition>;
+
+			images {
+				app {
+					compatible = "nordic,mcuboot-image";
+					image-index = <0>;
+					uuid-vid = "nordicsemi.com", "nordicsemi.com";
+					uuid-cid = "nRF54H20_sample_app", "nRF54H20_sample_app";
+					partitions = <&cpuapp_slot0_partition &cpuapp_slot1_partition>;
+				};
+			};
+		};
+	};
+};

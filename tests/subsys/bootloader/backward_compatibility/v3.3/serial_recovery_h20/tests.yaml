@@ -1,0 +1,12 @@
+common:
+  sysbuild: true
+  build_only: true
+  platform_allow:
+    - nrf54h20dk/nrf54h20/cpuapp
+    - nrf54h20dk@0.9.0/nrf54h20/cpuapp
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+
+tests:
+  mcuboot.backward_compatibility.v3_3.serial_recovery_h20: {}

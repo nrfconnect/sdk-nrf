@@ -1,0 +1,14 @@
+common:
+  sysbuild: true
+  build_only: true
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+
+tests:
+  # Current-dev dfu_target sample linked for the NCS 3.2.0 nRF54L15 flash map that the Partition Manager generated
+  # for the released sample (MCUboot 0xd800, slots 0xe000 and 0x80000, helper 0xf2000, each slot 0x72000). The
+  # released sample is the initial: its MCUboot signs with the default ED25519 key and swaps using move.
+  mcuboot.backward_compatibility.v3_2.dfu_target:
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
