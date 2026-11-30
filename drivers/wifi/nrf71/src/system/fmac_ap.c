@@ -56,8 +56,9 @@ enum nrf_wifi_status sap_client_ps_get_frames(struct nrf_wifi_fmac_dev_ctx *fmac
 	peer = &sys_dev_ctx->tx_config.peers[id];
 	peer->ps_token_count = config->num_frames;
 
-	sys_dnode_init(&peer->wakeup_node);
-	sys_dlist_append(&sys_dev_ctx->tx_config.wakeup_client_q, &peer->wakeup_node);
+	if (!sys_dnode_is_linked(&peer->wakeup_node)) {
+		sys_dlist_append(&sys_dev_ctx->tx_config.wakeup_client_q, &peer->wakeup_node);
+	}
 
 	for (ac = NRF_WIFI_FMAC_AC_VO; ac >= 0; --ac) {
 		desc = tx_desc_get(fmac_dev_ctx, ac);
@@ -115,8 +116,10 @@ enum nrf_wifi_status sap_client_update_pmmode(struct nrf_wifi_fmac_dev_ctx *fmac
 	peer->ps_state = config->sta_ps_state;
 
 	if (peer->ps_state == NRF_WIFI_CLIENT_ACTIVE) {
-		sys_dnode_init(&peer->wakeup_node);
-		sys_dlist_append(&sys_dev_ctx->tx_config.wakeup_client_q, &peer->wakeup_node);
+		if (!sys_dnode_is_linked(&peer->wakeup_node)) {
+			sys_dlist_append(&sys_dev_ctx->tx_config.wakeup_client_q,
+					 &peer->wakeup_node);
+		}
 
 		for (ac = NRF_WIFI_FMAC_AC_VO; ac >= 0; --ac) {
 			desc = tx_desc_get(fmac_dev_ctx, ac);
