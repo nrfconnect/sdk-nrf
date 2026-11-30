@@ -20,12 +20,16 @@ config MCUMGR_GRP_OS_BOOTLOADER_INFO_B0_ACTIVE_SLOT
 	  image slot number, and can be used to determine which update image should be loaded.
 
 config MCUMGR_GRP_OS_REBOOT_BT
-	bool
+	bool "Disable Bluetooth and MPSL before reboot"
 	default y
 	depends on MCUMGR_GRP_OS
 	depends on (BT || MPSL)
 	depends on SOC_SERIES_NRF54L
 	select MCUMGR_MGMT_NOTIFICATION_HOOKS
 	select MCUMGR_GRP_OS_RESET_HOOK
+	help
+	  The option allows to disable Bluetooth stack and release hardware
+	  resources reserved by MPSL a while before triggering the system
+	  reboot. The option is enabled by default.
 
 endmenu
