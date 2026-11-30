@@ -55,7 +55,7 @@ SDK and toolchain
 
    1. Open Toolchain Manager in nRF Connect for Desktop.
    #. Click :guilabel:`SETTINGS` in the navigation bar to specify where you want to install the |NCS|.
-   #. In :guilabel:`SDK ENVIRONMENTS`, click the :guilabel:`Install` button next to the |NCS| version |release|.
+   #. In :guilabel:`SDK ENVIRONMENTS`, click the :guilabel:`Install` button next to the |NCS| version v2.9.0-nRF54H20-1.
 
 nRF Util
 ++++++++
