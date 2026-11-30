@@ -389,8 +389,8 @@ void invalidate_public_key(uint32_t key_idx)
 		return;
 	}
 
-#if defined(CONFIG_NRFX_RRAMC) && !defined(CONFIG_SOC_FLASH_NRF_RRAM_UICR)
-	if (!rramc_configure() || !nrfx_rramc_word_writable_check(revoked_addr)) {
+#if defined(BL_BACKEND_XRAMC)
+	if (!xramc_configure() || !XRAMC_WORD_WRITABLE(revoked_addr)) {
 		return;
 	}
 #endif

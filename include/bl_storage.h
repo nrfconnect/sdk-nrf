@@ -27,9 +27,11 @@
 extern "C" {
 #endif
 
-#if (defined(CONFIG_NRFX_RRAMC) || defined(CONFIG_SOC_FLASH_NRF_RRAM_UICR)) && \
+#if (defined(CONFIG_NRFX_RRAMC) || defined(CONFIG_SOC_FLASH_NRF_RRAM_UICR) || \
+	defined(CONFIG_NRFX_MRAMC)) && \
 	DT_NODE_EXISTS(DT_NODELABEL(bl_storage)) && \
-	DT_NODE_HAS_COMPAT(DT_PARENT(DT_NODELABEL(bl_storage)), nordic_nrf_uicr)
+	(DT_NODE_HAS_COMPAT(DT_PARENT(DT_NODELABEL(bl_storage)), nordic_nrf_uicr) || \
+	 DT_NODE_HAS_COMPAT(DT_PARENT(DT_NODELABEL(bl_storage)), nordic_nrf71_uicr))
 #define BL_STORAGE_UICR_OTP_KEY_REVOCATION 1
 #define BL_STORAGE_UICR_OTP_KEY_NOT_REVOKED 0xFFFFFFFFU
 #endif
