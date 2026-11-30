@@ -178,10 +178,10 @@ enum azure_iot_hub_topic_type {
 
 /** Buffer to store data together with buffer size. */
 struct azure_iot_hub_buf {
-	/* Pointer to buffer. */
+	/** Pointer to buffer. */
 	char *ptr;
 
-	/* Size of buffer. */
+	/** Size of buffer. */
 	size_t size;
 };
 
@@ -208,10 +208,10 @@ struct azure_iot_hub_topic_data {
 	/** Topic name ptr and size. */
 	struct azure_iot_hub_buf name;
 
-	/* Array of property bags. */
+	/** Array of property bags. */
 	struct azure_iot_hub_property *properties;
 
-	/* Number of property bag elements in the properties array. */
+	/** Number of property bag elements in the properties array. */
 	size_t property_count;
 };
 
@@ -285,7 +285,7 @@ struct azure_iot_hub_evt {
 		bool persistent_session;
 		uint16_t message_id;
 	} data;
-	/* Associated topic, not relevant for all events. */
+	/** Associated topic, not relevant for all events. */
 	struct azure_iot_hub_topic_data topic;
 };
 
