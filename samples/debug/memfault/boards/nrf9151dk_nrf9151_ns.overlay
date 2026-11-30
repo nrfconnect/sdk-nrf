@@ -38,8 +38,8 @@
 		#size-cells = <1>;
 
 		modem_trace: partition@0 {
+			reg = <0x00000000 0x100000>;
 			label = "modem_trace";
-			reg = <0x00000000 0x400000>;
 		};
 	};
 };
@@ -54,14 +54,14 @@
 	partitions {
 		storage_partition: partition@f8000 {
 			compatible = "zephyr,mapped-partition";
-			label = "storage";
 			reg = <0x000f8000 0x00004000>;
+			label = "storage";
 		};
 
 		memfault_coredump_partition: partition@fc000 {
 			compatible = "zephyr,mapped-partition";
-			label = "memfault_coredump_partition";
 			reg = <0x000fc000 0x00004000>;
+			label = "memfault_coredump_partition";
 		};
 	};
 };

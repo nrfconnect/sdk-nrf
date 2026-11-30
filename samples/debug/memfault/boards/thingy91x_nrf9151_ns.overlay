@@ -31,15 +31,14 @@
 	};
 };
 
+/* Place the modem trace partition in the free external flash area. */
+/delete-node/ &external_flash_partition;
+
 &flash_ext {
 	partitions {
-		compatible = "fixed-partitions";
-		#address-cells = <1>;
-		#size-cells = <1>;
-
-		modem_trace: partition@0 {
+		modem_trace: partition@4d2000 {
+			reg = <0x004d2000 0xff000>;
 			label = "modem_trace";
-			reg = <0x00000000 0x400000>;
 		};
 	};
 };
@@ -56,29 +55,29 @@
 	partitions {
 		slot0_partition: partition@30000 {
 			compatible = "zephyr,mapped-partition";
-			label = "image-0";
 			reg = <0x00030000 0xcc000>;
 			ranges = <0x0 0x00030000 0xcc000>;
+			label = "image-0";
 			#address-cells = <1>;
 			#size-cells = <1>;
 
 			slot0_s_partition: partition@0 {
 				compatible = "zephyr,mapped-partition";
-				label = "image-0-secure";
 				reg = <0x00000000 0x8000>;
+				label = "image-0-secure";
 			};
 
 			slot0_ns_partition: partition@8000 {
 				compatible = "zephyr,mapped-partition";
-				label = "image-0-nonsecure";
 				reg = <0x00008000 0xc4000>;
+				label = "image-0-nonsecure";
 			};
 		};
 
 		memfault_coredump_partition: partition@fc000 {
 			compatible = "zephyr,mapped-partition";
-			label = "memfault_coredump_partition";
 			reg = <0x000fc000 0x00004000>;
+			label = "memfault_coredump_partition";
 		};
 	};
 };
