@@ -29,8 +29,15 @@ enum azure_iot_hub_dps_reg_status {
 	/** The DPS library has been initialized and the registration process can now be started. */
 	AZURE_IOT_HUB_DPS_REG_STATUS_NOT_STARTED,
 
+	/** The registration request has been sent and the DPS library is waiting for the
+	 *  assignment result.
+	 */
 	AZURE_IOT_HUB_DPS_REG_STATUS_ASSIGNING,
+
+	/** The device has been assigned to an IoT Hub. The hostname and device ID are available. */
 	AZURE_IOT_HUB_DPS_REG_STATUS_ASSIGNED,
+
+	/** The registration failed or timed out. */
 	AZURE_IOT_HUB_DPS_REG_STATUS_FAILED,
 };
 
