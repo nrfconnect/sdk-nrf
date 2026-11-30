@@ -38,8 +38,8 @@
 
 /* Enable UART1 at 1 megabaud for printing modem traces  */
 &uart1 {
-	status = "okay";
 	current-speed = <1000000>;
+	status = "okay";
 };
 
 / {
@@ -57,8 +57,8 @@
 		#size-cells = <1>;
 
 		modem_trace: partition@0 {
+			reg = <0x00000000 0x100000>;
 			label = "modem_trace";
-			reg = <0x00000000 0x400000>;
 		};
 	};
 };

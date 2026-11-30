@@ -42,11 +42,9 @@ In addition, it uses the :ref:`zephyr:uart_api` to send modem traces over UART1.
 Flash space
 ===========
 
-The sample uses 1 MB (out of 8 MB) of the external flash.
+The sample uses 1 MB of the external flash.
 This is sufficient for the modem traces that are handled by this sample.
 Since the external flash area is erased during startup, the size of the flash used affects the startup time.
-Erasing 1 MB takes approximately 8 seconds in high performance mode.
-Erasing the whole flash (8 MB) takes approximately 1 minute in high performance mode.
 
 User interface
 ***************
