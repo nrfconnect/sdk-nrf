@@ -403,6 +403,7 @@
 /include/bluetooth/fast_pair/             @nrfconnect/ncs-si-bluebagel @nrfconnect/ncs-si-xcake
 /include/bluetooth/fast_pair/fhn/         @nrfconnect/ncs-si-bluebagel
 /include/bl_*.h                           @nrfconnect/ncs-eris
+/include/bootloader/                      @nrfconnect/ncs-eris
 /include/dk_buttons_and_leds.h            @nrfconnect/ncs-co-drivers
 /include/dm.h                             @nrfconnect/ncs-blenders
 /include/esb.h                            @nrfconnect/ncs-si-xcake
