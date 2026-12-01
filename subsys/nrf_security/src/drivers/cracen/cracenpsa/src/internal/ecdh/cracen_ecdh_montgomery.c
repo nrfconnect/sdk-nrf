@@ -47,6 +47,7 @@ psa_status_t cracen_ecdh_montgmr_calc_secret(const struct sx_pk_ecurve *curve,
 		cracen_decode_u_coordinate_25519(pt.bytes);
 
 		sx_status = sx_x25519_ptmult(&req, &k, &pt, (struct sx_x25519_op *)output);
+		safe_memzero(k.bytes, sizeof(k.bytes));
 		if (sx_status != SX_OK) {
 			goto exit;
 		}
@@ -60,6 +61,7 @@ psa_status_t cracen_ecdh_montgmr_calc_secret(const struct sx_pk_ecurve *curve,
 		/* 448 % 8 = 0, so there is no need to decode pt coordinate. */
 		sx_status = sx_x448_ptmult(&req, &k, (struct sx_x448_op *)publ_key,
 					   (struct sx_x448_op *)output);
+		safe_memzero(k.bytes, sizeof(k.bytes));
 		if (sx_status != SX_OK) {
 			goto exit;
 		}
