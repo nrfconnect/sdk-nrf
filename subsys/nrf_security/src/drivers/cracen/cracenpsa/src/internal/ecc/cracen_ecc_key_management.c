@@ -395,7 +395,6 @@ psa_status_t cracen_import_ecc_public_key(const psa_key_attributes_t *attributes
 {
 	size_t key_bits_attr = psa_get_key_bits(attributes);
 	psa_ecc_family_t curve = PSA_KEY_TYPE_ECC_GET_FAMILY(psa_get_key_type(attributes));
-	psa_algorithm_t key_alg = psa_get_key_algorithm(attributes);
 	psa_status_t psa_status;
 
 	uint8_t local_key_buffer[PSA_KEY_EXPORT_ECC_PUBLIC_KEY_MAX_SIZE(
@@ -417,8 +416,8 @@ psa_status_t cracen_import_ecc_public_key(const psa_key_attributes_t *attributes
 	switch (curve) {
 	case PSA_ECC_FAMILY_BRAINPOOL_P_R1:
 	case PSA_ECC_FAMILY_SECP_R1:
-		psa_status = cracen_check_wstr_pub_key_data(key_alg, curve, key_bits_attr,
-						     local_key_buffer, data_length);
+		psa_status = cracen_check_wstr_pub_key_data(curve, key_bits_attr,
+							    local_key_buffer, data_length);
 		if (psa_status != PSA_SUCCESS) {
 			return psa_status;
 		}
