@@ -10,6 +10,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/logging/log_ctrl.h>
 #include <zephyr/net/conn_mgr_connectivity.h>
+#include <zephyr/net/conn_mgr_monitor.h>
 #include <net/aws_iot.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,6 +25,9 @@ LOG_MODULE_REGISTER(aws_iot_sample, CONFIG_AWS_IOT_SAMPLE_LOG_LEVEL);
 /* Macros used to subscribe to specific Zephyr NET management events. */
 #define L4_EVENT_MASK (NET_EVENT_L4_DNS_READY | NET_EVENT_L4_DNS_LOST)
 #define CONN_LAYER_EVENT_MASK (NET_EVENT_CONN_IF_FATAL_ERROR)
+
+/* Readiness required to connect: an IP address and a DNS server. */
+#define READY_MASK (CONN_MGR_READY_IP_ANY | CONN_MGR_READY_DNS)
 
 #define MODEM_FIRMWARE_VERSION_SIZE_MAX 50
 
@@ -42,12 +46,13 @@ static char hw_id[HW_ID_LEN];
 
 /* Forward declarations. */
 static void shadow_update_work_fn(struct k_work *work);
-static void connect_work_fn(struct k_work *work);
 static void aws_iot_event_handler(const struct aws_iot_evt *const evt);
 
 /* Work items used to control some aspects of the sample. */
 static K_WORK_DELAYABLE_DEFINE(shadow_update_work, shadow_update_work_fn);
-static K_WORK_DELAYABLE_DEFINE(connect_work, connect_work_fn);
+
+/* Given when the connection to AWS IoT is lost. */
+static K_SEM_DEFINE(disconnected_sem, 0, 1);
 
 /* Static functions */
 
@@ -153,35 +158,10 @@ static void shadow_update_work_fn(struct k_work *work)
 				K_SECONDS(CONFIG_AWS_IOT_SAMPLE_PUBLICATION_INTERVAL_SECONDS));
 }
 
-static void connect_work_fn(struct k_work *work)
-{
-	int err;
-	const struct aws_iot_config config = {
-		.client_id = hw_id,
-	};
-
-	LOG_INF("Connecting to AWS IoT");
-
-	err = aws_iot_connect(&config);
-	if (err == -EAGAIN) {
-		LOG_INF("Connection attempt timed out, "
-			"Next connection retry in %d seconds",
-			CONFIG_AWS_IOT_SAMPLE_CONNECTION_RETRY_TIMEOUT_SECONDS);
-
-		(void)k_work_reschedule(&connect_work,
-				K_SECONDS(CONFIG_AWS_IOT_SAMPLE_CONNECTION_RETRY_TIMEOUT_SECONDS));
-	} else if (err) {
-		LOG_ERR("aws_iot_connect, error: %d", err);
-		FATAL_ERROR();
-	}
-}
-
 /* Functions that are executed on specific connection-related events. */
 
 static void on_aws_iot_evt_connected(const struct aws_iot_evt *const evt)
 {
-	(void)k_work_cancel_delayable(&connect_work);
-
 	/* If persistent session is enabled, the AWS IoT library will not subscribe to any topics.
 	 * Topics from the last session will be used.
 	 */
@@ -199,19 +179,12 @@ static void on_aws_iot_evt_connected(const struct aws_iot_evt *const evt)
 	(void)k_work_reschedule(&shadow_update_work, K_NO_WAIT);
 }
 
-static void on_aws_iot_evt_disconnected(void)
-{
-	(void)k_work_cancel_delayable(&shadow_update_work);
-	(void)k_work_reschedule(&connect_work, K_SECONDS(5));
-}
-
 static void on_aws_iot_evt_fota_done(const struct aws_iot_evt *const evt)
 {
 	int err;
 
 	/* Tear down MQTT connection. */
 	(void)aws_iot_disconnect();
-	(void)k_work_cancel_delayable(&connect_work);
 
 	/* If modem FOTA has been carried out, the modem needs to be reinitialized.
 	 * This is carried out by bringing the network interface down/up.
@@ -250,18 +223,6 @@ static void on_aws_iot_evt_fota_done(const struct aws_iot_evt *const evt)
 	}
 }
 
-static void on_net_event_l4_connected(void)
-{
-	(void)k_work_reschedule(&connect_work, K_SECONDS(5));
-}
-
-static void on_net_event_l4_disconnected(void)
-{
-	(void)aws_iot_disconnect();
-	(void)k_work_cancel_delayable(&connect_work);
-	(void)k_work_cancel_delayable(&shadow_update_work);
-}
-
 /* Event handlers */
 
 static void aws_iot_event_handler(const struct aws_iot_evt *const evt)
@@ -276,7 +237,8 @@ static void aws_iot_event_handler(const struct aws_iot_evt *const evt)
 		break;
 	case AWS_IOT_EVT_DISCONNECTED:
 		LOG_INF("AWS_IOT_EVT_DISCONNECTED");
-		on_aws_iot_evt_disconnected();
+		(void)k_work_cancel_delayable(&shadow_update_work);
+		k_sem_give(&disconnected_sem);
 		break;
 	case AWS_IOT_EVT_DATA_RECEIVED:
 		LOG_INF("AWS_IOT_EVT_DATA_RECEIVED");
@@ -327,11 +289,11 @@ static void l4_event_handler(uint64_t event, struct net_if *iface, void *info,
 	switch (event) {
 	case NET_EVENT_L4_DNS_READY:
 		LOG_INF("Network connectivity established");
-		on_net_event_l4_connected();
 		break;
 	case NET_EVENT_L4_DNS_LOST:
 		LOG_INF("Network connectivity lost");
-		on_net_event_l4_disconnected();
+		(void)aws_iot_disconnect();
+		(void)k_work_cancel_delayable(&shadow_update_work);
 		break;
 	default:
 		/* Don't care */
@@ -359,6 +321,10 @@ int main(void)
 	LOG_INF("The AWS IoT sample started, version: %s", CONFIG_AWS_IOT_SAMPLE_APP_VERSION);
 
 	int err;
+	uint32_t last_seen = 0;
+	const struct aws_iot_config config = {
+		.client_id = hw_id,
+	};
 
 	/* Connecting to the configured connectivity layer.
 	 * Wi-Fi or LTE depending on the board that the sample was built for.
@@ -398,5 +364,37 @@ int main(void)
 		return err;
 	}
 
-	return 0;
+	LOG_INF("Waiting for network...");
+
+	while (true) {
+		/* At once the first time, then after the delay or a network change */
+		err = conn_mgr_wait_ready(READY_MASK, &last_seen,
+				K_SECONDS(CONFIG_AWS_IOT_SAMPLE_CONNECTION_RETRY_TIMEOUT_SECONDS));
+		if (err == -EAGAIN) {
+			LOG_INF("Still waiting for network...");
+			continue;
+		} else if (err) {
+			LOG_ERR("conn_mgr_wait_ready, error: %d", err);
+			FATAL_ERROR();
+			return err;
+		}
+
+		LOG_INF("Connecting to AWS IoT");
+
+		/* Drop a disconnect reported by an earlier failed attempt */
+		k_sem_reset(&disconnected_sem);
+
+		err = aws_iot_connect(&config);
+		if (err) {
+			LOG_ERR("aws_iot_connect, error: %d", err);
+			LOG_INF("Next connection retry in %d seconds",
+				CONFIG_AWS_IOT_SAMPLE_CONNECTION_RETRY_TIMEOUT_SECONDS);
+			continue;
+		}
+
+		/* Connect again when the connection is lost */
+		(void)k_sem_take(&disconnected_sem, K_FOREVER);
+
+		LOG_INF("Disconnected from AWS IoT, waiting for network...");
+	}
 }
