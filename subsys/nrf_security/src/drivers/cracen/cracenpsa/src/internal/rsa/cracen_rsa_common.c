@@ -253,6 +253,12 @@ int cracen_signature_get_rsa_key(struct cracen_rsa_key *rsa, bool extract_pubkey
 	if (ret) {
 		return ret;
 	}
+
+	/* A valid public exponent is odd and at least 3 */
+	if (exponent->sz == 0 || (exponent->bytes[exponent->sz - 1] & 1) == 0 ||
+	    (exponent->sz == 1 && exponent->bytes[0] < 3)) {
+		return SX_ERR_INVALID_ARG;
+	}
 	if (extract_pubkey) {
 		if (!is_key_pair && parser_ptr != end) {
 			return SX_ERR_INVALID_KEYREF;
