@@ -1157,7 +1157,8 @@ static uint32_t spec_key_idx_to_crypto(uint32_t spec_key_idx)
 }
 
 static int wifi_import_key_to_crypto(unsigned int suite, const unsigned char *key, size_t key_len,
-				     const unsigned char *addr, int key_idx, uint32_t db_id)
+				     const unsigned char *addr, int key_idx, uint32_t db_id,
+				     bool own_group_key)
 {
 	wifi_kmu_key_type_t type;
 	uint32_t spec_key_index;
@@ -1175,7 +1176,9 @@ static int wifi_import_key_to_crypto(unsigned int suite, const unsigned char *ke
 	}
 
 	/* Determine key type based on cipher suite and address */
-	if (is_mic_cipher_suite(suite)) {
+	if (own_group_key) {
+		type = is_mic_cipher_suite(suite) ? VIF_MIC : VIF_ENC;
+	} else if (is_mic_cipher_suite(suite)) {
 		type = is_broadcast ? PEER_BCST_MIC : PEER_UCST_MIC;
 	} else {
 		type = is_broadcast ? PEER_BCST_ENC : PEER_UCST_ENC;
@@ -1287,7 +1290,13 @@ int nrf_wifi_wpa_supp_set_key(void *if_priv, const unsigned char *ifname, enum w
 			goto out;
 		}
 #ifdef CONFIG_NRF_WIFI_USE_KMU
-		ret = wifi_import_key_to_crypto(suite, key, key_len, addr, key_idx, 0);
+		bool own_group_key = (!addr || is_broadcast_ether_addr(addr)) &&
+				     (vif_ctx_zep->if_type == NRF_WIFI_IFTYPE_AP ||
+				      vif_ctx_zep->if_type == NRF_WIFI_IFTYPE_P2P_GO);
+
+		ret = wifi_import_key_to_crypto(suite, key, key_len, addr, key_idx,
+						own_group_key ? vif_ctx_zep->vif_idx : 0,
+						own_group_key);
 		if (ret) {
 			LOG_ERR("%s: Failed to import key to crypto: %d", __func__, ret);
 			goto out;
