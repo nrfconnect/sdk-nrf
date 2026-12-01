@@ -161,6 +161,32 @@ static psa_status_t import_key_for_kmu(const psa_key_attributes_t *attributes, c
 	return status;
 }
 
+/* Run the same checks on the key data as an import to local storage does. */
+static psa_status_t check_kmu_key_data(const psa_key_attributes_t *attributes,
+				       const uint8_t *data, size_t data_length)
+{
+	psa_key_type_t key_type = psa_get_key_type(attributes);
+	uint8_t key[PSA_KEY_EXPORT_ECC_PUBLIC_KEY_MAX_SIZE(PSA_VENDOR_ECC_MAX_CURVE_BITS)];
+	size_t key_length;
+	size_t key_bits;
+	psa_status_t status = PSA_SUCCESS;
+
+	if (IS_ENABLED(PSA_NEED_CRACEN_KEY_TYPE_ECC_KEY_PAIR_IMPORT) &&
+	    PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type)) {
+		status = cracen_import_ecc_private_key(attributes, data, data_length, key,
+						       sizeof(key), &key_length, &key_bits);
+	} else if (IS_ENABLED(PSA_NEED_CRACEN_KEY_TYPE_ECC_PUBLIC_KEY) &&
+		   PSA_KEY_TYPE_IS_ECC_PUBLIC_KEY(key_type)) {
+		status = cracen_import_ecc_public_key(attributes, data, data_length, key,
+						      sizeof(key), &key_length, &key_bits);
+	} else {
+		/* For compliance */
+	}
+
+	safe_memzero(key, sizeof(key));
+	return status;
+}
+
 psa_status_t cracen_import_key(const psa_key_attributes_t *attributes, const uint8_t *data,
 			       size_t data_length, uint8_t *key_buffer, size_t key_buffer_size,
 			       size_t *key_buffer_length, size_t *key_bits)
@@ -182,6 +208,8 @@ psa_status_t cracen_import_key(const psa_key_attributes_t *attributes, const uin
 
 	if (IS_ENABLED(PSA_NEED_CRACEN_KMU_KEY_IMPORT) &&
 	    location == PSA_KEY_LOCATION_CRACEN_KMU) {
+		/* Up to a secp384r1 public key, the push area plus the point format byte */
+		uint8_t kmu_key_data[CRACEN_KMU_PUSH_AREA_SIZE + 1];
 		psa_status_t status;
 
 		/* Only the canonical ID can open the key again, see cracen_kmu_get_key_slot(). */
@@ -208,8 +236,24 @@ psa_status_t cracen_import_key(const psa_key_attributes_t *attributes, const uin
 		if (!cracen_kmu_key_user_allowed(attributes)) {
 			return PSA_ERROR_NOT_PERMITTED;
 		}
-		return import_key_for_kmu(attributes, data, data_length, key_buffer,
-					  key_buffer_size, key_buffer_length, key_bits);
+
+		/* The caller can modify data while the key is imported. Copy it once, so that the
+		 * key data that is checked is the key data that is provisioned.
+		 */
+		if (data_length > sizeof(kmu_key_data)) {
+			return PSA_ERROR_INVALID_ARGUMENT;
+		}
+		memcpy(kmu_key_data, data, data_length);
+
+		status = check_kmu_key_data(attributes, kmu_key_data, data_length);
+		if (status == PSA_SUCCESS) {
+			status = import_key_for_kmu(attributes, kmu_key_data, data_length,
+						    key_buffer, key_buffer_size,
+						    key_buffer_length, key_bits);
+		}
+
+		safe_memzero(kmu_key_data, sizeof(kmu_key_data));
+		return status;
 	}
 
 	if (location != PSA_KEY_LOCATION_LOCAL_STORAGE) {
