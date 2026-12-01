@@ -532,6 +532,14 @@ static bool can_sign(const psa_key_attributes_t *key_attr)
 	return (psa_get_key_usage_flags(key_attr) & PSA_KEY_USAGE_SIGN_MESSAGE) ||
 	       (psa_get_key_usage_flags(key_attr) & PSA_KEY_USAGE_SIGN_HASH);
 }
+
+/* The metadata does not store whether an ECC key is a key pair. A key that can sign is loaded
+ * as a key pair, and any other key as a public key.
+ */
+static bool key_pair_matches_usage(const psa_key_attributes_t *key_attr)
+{
+	return can_sign(key_attr) == PSA_KEY_TYPE_IS_ECC_KEY_PAIR(psa_get_key_type(key_attr));
+}
 #endif
 
 #if defined(PSA_NEED_CRACEN_ECDH)
@@ -1169,8 +1177,7 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 		if (PSA_KEY_TYPE_ECC_GET_FAMILY(key_type) != PSA_ECC_FAMILY_TWISTED_EDWARDS) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
-		/* Don't support private keys that are only used for verify */
-		if (!can_sign(key_attr) && PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type)) {
+		if (!key_pair_matches_usage(key_attr)) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 		metadata->algorithm = METADATA_ALG_ED25519PH;
@@ -1182,9 +1189,7 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 		    PSA_ECC_FAMILY_TWISTED_EDWARDS) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
-		/* Don't support private keys that are only used for verify */
-		if (!can_sign(key_attr) &&
-		    PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type)) {
+		if (!key_pair_matches_usage(key_attr)) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 		metadata->algorithm = METADATA_ALG_ED25519;
@@ -1199,9 +1204,7 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 
-		/* Don't support private keys that are only used for verify */
-		if (!can_sign(key_attr) &&
-		    PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type)) {
+		if (!key_pair_matches_usage(key_attr)) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 		metadata->algorithm = METADATA_ALG_ECDSA;
@@ -1217,7 +1220,8 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 #endif /* PSA_NEED_CRACEN_HMAC */
 #ifdef PSA_NEED_CRACEN_ECDH
 	case PSA_ALG_ECDH:
-		if (!can_derive(key_attr) ||
+		/* An ECDH key is always loaded as a key pair. */
+		if (!can_derive(key_attr) || !PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type) ||
 		    (PSA_KEY_TYPE_ECC_GET_FAMILY(key_type) != PSA_ECC_FAMILY_SECP_R1 &&
 		     PSA_KEY_TYPE_ECC_GET_FAMILY(key_type) != PSA_ECC_FAMILY_MONTGOMERY)) {
 			return PSA_ERROR_NOT_SUPPORTED;
