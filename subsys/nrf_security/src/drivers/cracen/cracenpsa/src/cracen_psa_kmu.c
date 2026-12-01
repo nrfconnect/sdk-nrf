@@ -1571,10 +1571,11 @@ psa_status_t cracen_kmu_block(const psa_key_attributes_t *key_attr)
 		return psa_status;
 	}
 
-#if defined(NRF_KMU_HAS_PUSH_BLOCK)
-	kmu_status = nrfx_kmu_key_slots_push_block(slot_id, slot_count);
-#elif defined(NRF_KMU_HAS_BLOCK)
+/* BLOCK also blocks revoking the slots, PUSHBLOCK only pushing them */
+#if NRF_KMU_HAS_BLOCK
 	kmu_status = nrfx_kmu_key_slots_block(slot_id, slot_count);
+#elif NRF_KMU_HAS_PUSH_BLOCK
+	kmu_status = nrfx_kmu_key_slots_push_block(slot_id, slot_count);
 #else
 #error "KMU block functionality is missing"
 #endif
