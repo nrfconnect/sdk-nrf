@@ -157,6 +157,8 @@ static psa_status_t ctr_drbg_update(uint8_t *data)
 
 		if (sx_status != SX_OK) {
 			sx_hw_release(NULL);
+			safe_memset(temp, CRACEN_ENTROPY_AND_NONCE_SIZE, 0,
+				    CRACEN_ENTROPY_AND_NONCE_SIZE);
 			return silex_statuscodes_to_psa(sx_status);
 		}
 		temp_length += SX_BLKCIPHER_AES_BLK_SZ;
@@ -171,6 +173,7 @@ static psa_status_t ctr_drbg_update(uint8_t *data)
 
 	memcpy(prng.key, temp, sizeof(prng.key));
 	memcpy(prng.V, temp + sizeof(prng.key), sizeof(prng.V));
+	safe_memset(temp, CRACEN_ENTROPY_AND_NONCE_SIZE, 0, CRACEN_ENTROPY_AND_NONCE_SIZE);
 
 	return PSA_SUCCESS;
 }
@@ -206,13 +209,13 @@ psa_status_t cracen_init_random(cracen_prng_context_t *context)
 		goto exit;
 	}
 
-	/* Erase the entropy seed from memory after usage to protect against leakage. */
-	safe_memset(entropy, sizeof(entropy), 0, CRACEN_PRNG_ENTROPY_SIZE + CRACEN_PRNG_NONCE_SIZE);
-
 	prng.reseed_counter = 1;
 	prng.initialized = CRACEN_PRNG_INITIALIZED;
 
 exit:
+	/* Erase the entropy seed from memory after usage to protect against leakage. */
+	safe_memset(entropy, sizeof(entropy), 0, CRACEN_PRNG_ENTROPY_SIZE + CRACEN_PRNG_NONCE_SIZE);
+
 	nrf_security_mutex_unlock(cracen_prng_trng_mutex);
 
 	return silex_statuscodes_to_psa(sx_err);
@@ -227,13 +230,14 @@ static psa_status_t cracen_reseed(void)
 	int sx_err = trng_get_entropy(entropy, sizeof(entropy));
 
 	if (sx_err) {
+		safe_memset(entropy, sizeof(entropy), 0, sizeof(entropy));
 		return PSA_ERROR_HARDWARE_FAILURE;
 	}
 	status = ctr_drbg_update(entropy);
+	safe_memset(entropy, sizeof(entropy), 0, CRACEN_PRNG_ENTROPY_SIZE + CRACEN_PRNG_NONCE_SIZE);
 	if (status != PSA_SUCCESS) {
 		return status;
 	}
-	safe_memset(entropy, sizeof(entropy), 0, CRACEN_PRNG_ENTROPY_SIZE + CRACEN_PRNG_NONCE_SIZE);
 	prng.reseed_counter = 0;
 	return PSA_SUCCESS;
 }
@@ -300,6 +304,7 @@ psa_status_t cracen_get_random(cracen_prng_context_t *context, uint8_t *output, 
 		for (size_t i = 0; i < cur_len; i++) {
 			output[i] = temp[i];
 		}
+		safe_memset(temp, SX_BLKCIPHER_AES_BLK_SZ, 0, SX_BLKCIPHER_AES_BLK_SZ);
 
 		len_left -= cur_len;
 		output += cur_len;
