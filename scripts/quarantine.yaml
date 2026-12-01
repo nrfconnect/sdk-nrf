@@ -125,3 +125,9 @@
   platforms:
     - nrf54l15dk/nrf54l15/cpuapp
   comment: "region RAM overflowed by 720 bytes after the Zephyr v4.5 upmerge"
+
+- scenarios:
+    - sample.debug.ppi_trace
+  platforms:
+    - nrf21540dk/nrf52840
+  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-42820"
