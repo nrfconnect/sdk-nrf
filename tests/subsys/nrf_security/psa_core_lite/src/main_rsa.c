@@ -223,6 +223,45 @@ static void test_rsa_pkcs1v15_3072_verify_hash(void)
 			     rsa_pkcs1v15_3072_signature, sizeof(rsa_pkcs1v15_3072_signature));
 }
 
+/* Verify the RSA PSS 2048 signature with a key that has the given policy */
+static void test_rsa_key_policy_verify_hash(psa_algorithm_t key_alg, psa_key_usage_t usage,
+					    psa_status_t expected, const char *label)
+{
+	psa_key_attributes_t attributes = {0};
+	mbedtls_svc_key_id_t key_id = MBEDTLS_SVC_KEY_ID_INIT;
+	psa_status_t err;
+
+	init_rsa_key(&attributes, PSA_KEY_TYPE_RSA_PUBLIC_KEY, key_alg, usage,
+		     RSA_2048_KEY_BIT_SIZE);
+	err = psa_import_key(&attributes, rsa_pss_2048_pubkey, sizeof(rsa_pss_2048_pubkey),
+			     &key_id);
+	zassert_equal(err, PSA_SUCCESS, "Failed to import key for '%s'. Err: %d", label, err);
+
+	err = psa_verify_hash(key_id, PSA_ALG_RSA_PSS(PSA_ALG_SHA_256), rsa_pss_2048_hash,
+			      sizeof(rsa_pss_2048_hash), rsa_pss_2048_signature,
+			      sizeof(rsa_pss_2048_signature));
+	zassert_equal(err, expected, "Unexpected verify result for '%s'. Err: %d", label, err);
+
+	err = psa_destroy_key(key_id);
+	zassert_equal(err, PSA_SUCCESS, "Failed to destroy key for '%s'. Err: %d", label, err);
+}
+
+/**
+ * @brief Function to test that the key policy is enforced
+ */
+static void test_rsa_key_policy(void)
+{
+	test_rsa_key_policy_verify_hash(PSA_ALG_RSA_PKCS1V15_SIGN(PSA_ALG_SHA_256),
+					PSA_KEY_USAGE_VERIFY_HASH, PSA_ERROR_NOT_PERMITTED,
+					"Algorithm outside the key policy");
+	test_rsa_key_policy_verify_hash(PSA_ALG_RSA_PSS(PSA_ALG_SHA_256),
+					PSA_KEY_USAGE_VERIFY_MESSAGE, PSA_ERROR_NOT_PERMITTED,
+					"Usage outside the key policy");
+	test_rsa_key_policy_verify_hash(PSA_ALG_RSA_PSS(PSA_ALG_ANY_HASH),
+					PSA_KEY_USAGE_VERIFY_HASH, PSA_SUCCESS,
+					"Key policy with any hash");
+}
+
 void test_verify_rsa(void)
 {
 	bool ran_verify = false;
@@ -256,6 +295,12 @@ void test_verify_rsa(void)
 		test_rsa_pkcs1v15_3072_verify_message();
 		test_rsa_pkcs1v15_3072_verify_hash();
 		ran_verify = true;
+	}
+
+	/* Key policy, with the RSA PSS 2048 vectors */
+	if (IS_ENABLED_ALL(PSA_WANT_ALG_RSA_PSS, PSA_WANT_ALG_RSA_PKCS1V15_SIGN,
+			   PSA_WANT_RSA_KEY_SIZE_2048, PSA_WANT_ALG_SHA_256)) {
+		test_rsa_key_policy();
 	}
 
 	zassert_true(ran_verify, "Did not run RSA signature verify, check configs!");
