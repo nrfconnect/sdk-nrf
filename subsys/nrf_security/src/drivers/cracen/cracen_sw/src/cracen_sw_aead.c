@@ -461,6 +461,11 @@ static psa_status_t hw_setup(cracen_aead_operation_t *operation, enum cipher_ope
 			     const psa_key_attributes_t *attributes, const uint8_t *key_buffer,
 			     size_t key_buffer_size, psa_algorithm_t alg)
 {
+	if (psa_get_key_type(attributes) !=
+	    alg_to_key_type(PSA_ALG_AEAD_WITH_DEFAULT_LENGTH_TAG(alg))) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
+
 	if (key_buffer_size > sizeof(operation->key_buffer)) {
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
