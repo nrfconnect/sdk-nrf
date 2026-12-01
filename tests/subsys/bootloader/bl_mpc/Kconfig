@@ -1,0 +1,37 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+mainmenu "BL MPC tests"
+
+choice TEST_BL_MPC_SCENARIO
+	prompt "BL MPC test scenario"
+	default TEST_BL_MPC_FAULT
+
+config TEST_BL_MPC_FAULT
+	bool "Test that access to a protected region faults"
+	select BL_MPC
+
+config TEST_BL_MPC_LOCKED_CONFLICT
+	bool "Test a pre-locked conflicting override"
+	select BL_MPC
+
+config TEST_BL_MPC_PRESET_BLOCKING
+	bool "Test a preset access-blocking override"
+	select BL_MPC
+
+config TEST_BL_MPC_FAKE
+	bool "Test against a fake MPC backend"
+
+config TEST_BL_MPC_HW_REGS
+	bool "Test the nRF MPC backend against fake MPC registers"
+
+endchoice
+
+config TEST_BL_MPC_HOST_SOC
+	string "SoC whose MPC00 override layout host builds use"
+	depends on TEST_BL_MPC_FAKE || TEST_BL_MPC_HW_REGS
+
+source "Kconfig.zephyr"

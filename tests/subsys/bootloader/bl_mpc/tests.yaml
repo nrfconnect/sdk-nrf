@@ -1,0 +1,112 @@
+tests:
+  bootloader.bl_mpc.unit.large_layout:
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim
+    extra_configs:
+      - CONFIG_TEST_BL_MPC_FAKE=y
+      - CONFIG_TEST_BL_MPC_HOST_SOC="NRF54LM20B_XXAA"
+    tags:
+      - bl_mpc
+      - unittest
+      - ci_tests_subsys_bootloader
+
+  bootloader.bl_mpc.unit.small_layout:
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim
+    extra_configs:
+      - CONFIG_TEST_BL_MPC_FAKE=y
+      - CONFIG_TEST_BL_MPC_HOST_SOC="NRF54L15_XXAA"
+    tags:
+      - bl_mpc
+      - unittest
+      - ci_tests_subsys_bootloader
+
+  bootloader.bl_mpc.hw_regs.large_layout:
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim
+    extra_configs:
+      - CONFIG_TEST_BL_MPC_HW_REGS=y
+      - CONFIG_TEST_BL_MPC_HOST_SOC="NRF54LM20B_XXAA"
+    tags:
+      - bl_mpc
+      - unittest
+      - ci_tests_subsys_bootloader
+
+  bootloader.bl_mpc.hw_regs.small_layout:
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+    integration_platforms:
+      - native_sim
+    extra_configs:
+      - CONFIG_TEST_BL_MPC_HW_REGS=y
+      - CONFIG_TEST_BL_MPC_HOST_SOC="NRF54L15_XXAA"
+    tags:
+      - bl_mpc
+      - unittest
+      - ci_tests_subsys_bootloader
+
+  bootloader.bl_mpc.hardware:
+    platform_allow:
+      - nrf54l15dk/nrf54l05/cpuapp
+      - nrf54l15dk/nrf54l10/cpuapp
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    extra_configs:
+      - CONFIG_ZTEST_FATAL_HOOK=y
+    ignore_faults: true
+    tags:
+      - bl_mpc
+      - ignore_faults
+      - ci_tests_subsys_bootloader
+
+  bootloader.bl_mpc.hardware_locked_conflict:
+    platform_allow:
+      - nrf54l15dk/nrf54l05/cpuapp
+      - nrf54l15dk/nrf54l10/cpuapp
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    extra_configs:
+      - CONFIG_TEST_BL_MPC_LOCKED_CONFLICT=y
+    tags:
+      - bl_mpc
+      - ci_tests_subsys_bootloader
+
+  bootloader.bl_mpc.hardware_preset_blocking:
+    platform_allow:
+      - nrf54l15dk/nrf54l05/cpuapp
+      - nrf54l15dk/nrf54l10/cpuapp
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    extra_configs:
+      - CONFIG_TEST_BL_MPC_PRESET_BLOCKING=y
+    tags:
+      - bl_mpc
+      - ci_tests_subsys_bootloader
