@@ -6,7 +6,6 @@ SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 
 import argparse
 import sys
-from datetime import datetime
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -27,19 +26,11 @@ def create_loc(tag: Tag, url: str) -> Tag:
     return loc
 
 
-def create_lastmod(tag: Tag) -> Tag:
-    lastmod = tag.new_tag("lastmod")
-
-    lastmod.string = datetime.now().strftime("%Y-%m-%d")
-    return lastmod
-
-
 def create_sitemap(tag: Tag, url: str) -> Tag:
     sitemap = tag.new_tag("sitemap")
     tag.append(sitemap)
 
     sitemap.append(create_loc(sitemap, url))
-    sitemap.append(create_lastmod(sitemap))
 
     return sitemap
 
