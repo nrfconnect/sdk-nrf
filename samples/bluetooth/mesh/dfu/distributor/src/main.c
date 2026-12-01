@@ -117,6 +117,12 @@ static void bt_ready(int err)
 		return;
 	}
 
+	err = dk_buttons_init(NULL);
+	if (err) {
+		printk("Initializing buttons failed (err %d)\n", err);
+		return;
+	}
+
 	err = bt_mesh_init(bt_mesh_dk_prov_init(), &comp);
 	if (err) {
 		printk("Initializing mesh failed (err %d)\n", err);
