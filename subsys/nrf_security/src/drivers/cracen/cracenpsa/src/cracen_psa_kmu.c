@@ -692,6 +692,11 @@ psa_status_t cracen_kmu_destroy_key(const psa_key_attributes_t *attributes)
 			return psa_status;
 		}
 
+		/* The probe push below must not write past the push area. */
+		if (slot_count * CRACEN_KMU_SLOT_KEY_SIZE > CRACEN_KMU_PUSH_AREA_SIZE) {
+			return PSA_ERROR_DATA_INVALID;
+		}
+
 		/* If the slot we attempt to destroy is blocked we will get a hardware failure, and
 		 * there is no way in hardware to distinguish between an actual failure and the slot
 		 * being blocked. Therefore we attempt to push the key here to verify if the key is
