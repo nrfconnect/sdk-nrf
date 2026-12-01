@@ -1398,6 +1398,22 @@ psa_status_t cracen_kmu_provision(const psa_key_attributes_t *key_attr, int slot
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
+	/* Several key sizes use the same number of slots, so check the length against the key
+	 * bits. SECP R1 public keys had their CBR byte removed above.
+	 */
+	if (metadata.key_usage_scheme != CRACEN_KMU_KEY_USAGE_SCHEME_SEED) {
+		psa_key_type_t key_type = psa_get_key_type(key_attr);
+		size_t expected_size = PSA_BITS_TO_BYTES(psa_get_key_bits(key_attr));
+
+		if (PSA_KEY_TYPE_IS_ECC_PUBLIC_KEY(key_type) &&
+		    PSA_KEY_TYPE_ECC_GET_FAMILY(key_type) == PSA_ECC_FAMILY_SECP_R1) {
+			expected_size *= 2;
+		}
+		if (key_buffer_size != expected_size) {
+			return PSA_ERROR_INVALID_ARGUMENT;
+		}
+	}
+
 #ifdef PSA_NEED_CRACEN_KMU_ENCRYPTED_KEYS
 	if (metadata.key_usage_scheme == CRACEN_KMU_KEY_USAGE_SCHEME_ENCRYPTED) {
 		/* Copy key material to workbuffer, zero-pad key and align to key slot size. */
