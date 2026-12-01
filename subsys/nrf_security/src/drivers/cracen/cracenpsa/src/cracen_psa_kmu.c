@@ -681,6 +681,7 @@ psa_status_t cracen_kmu_destroy_key(const psa_key_attributes_t *attributes)
 	if (location == PSA_KEY_LOCATION_CRACEN_KMU) {
 		psa_status_t psa_status;
 		unsigned int slot_id, slot_count;
+		kmu_metadata metadata;
 
 		/* A volatile key is never in the KMU. The PSA core destroys the shared secret of a
 		 * key agreement with a KMU key here, with key ID 0, which is not KMU slot 0.
@@ -693,7 +694,20 @@ psa_status_t cracen_kmu_destroy_key(const psa_key_attributes_t *attributes)
 			return PSA_ERROR_NOT_PERMITTED;
 		}
 
-		psa_status = get_kmu_slot_id_and_count(attributes, &slot_id, &slot_count);
+		psa_status = get_kmu_slot_id_and_metadata(psa_get_key_id(attributes), &slot_id,
+							  &metadata);
+		if (psa_status != PSA_SUCCESS) {
+			return psa_status;
+		}
+
+		/* The caller's persistence can differ from the stored policy. Revoking a locked
+		 * slot fails and leaves the provisioning marker set.
+		 */
+		if (metadata.rpolicy == NRFX_KMU_RPOLICY_LOCKED) {
+			return PSA_ERROR_NOT_PERMITTED;
+		}
+
+		psa_status = get_kmu_slot_count(metadata, attributes, &slot_count);
 		if (psa_status != PSA_SUCCESS) {
 			return psa_status;
 		}
