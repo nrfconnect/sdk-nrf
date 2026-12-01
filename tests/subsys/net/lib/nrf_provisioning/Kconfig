@@ -20,6 +20,36 @@ menuconfig NRF_PROVISIONING_CODEC
 	help
 	  Redefinition to disable modemlib requirement from the tests as we want to mock it.
 
+if NRF_PROVISIONING_COAP
+
+# Defaults for the mocked CoAP client, as COAP_CLIENT stays disabled.
+
+config COAP_CLIENT_MESSAGE_HEADER_SIZE
+	default 48
+
+config COAP_CLIENT_MESSAGE_SIZE
+	default 512
+
+config COAP_CLIENT_STACK_SIZE
+	default 1024
+
+config COAP_CLIENT_MAX_REQUESTS
+	default 2
+
+config COAP_CLIENT_DEDUP_CACHE_SIZE
+	default 8
+
+config COAP_CLIENT_BLOCK_SIZE
+	default 256
+
+config COAP_CLIENT_MAX_PATH_LENGTH
+	default 96
+
+config COAP_CLIENT_MAX_EXTRA_OPTIONS
+	default 2
+
+endif # NRF_PROVISIONING_COAP
+
 menu "Zephyr Kernel"
 source "Kconfig.zephyr"
 endmenu
