@@ -284,6 +284,7 @@ int cracen_ed448_create_pubkey(const uint8_t *priv_key, uint8_t *pub_key)
 	sx_pk_release_req(&req);
 
 	if (status != SX_OK) {
+		safe_memzero(digest, SX_ED448_DGST_SZ);
 		return status;
 	}
 
