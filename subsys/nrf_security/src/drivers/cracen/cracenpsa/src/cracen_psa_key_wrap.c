@@ -10,6 +10,7 @@
 #include <psa/crypto.h>
 #include <psa/crypto_extra.h>
 
+#include <cracen_psa_key_management.h>
 #include <internal/key_wrap/cracen_key_wrap_kw.h>
 #include <internal/key_wrap/cracen_key_wrap_kwp.h>
 
@@ -83,6 +84,23 @@ psa_status_t cracen_unwrap_key(const psa_key_attributes_t *attributes,
 			*bits = 448;
 		} else {
 			/* For compliance */
+		}
+	}
+
+	if (status == PSA_SUCCESS) {
+		size_t unwrapped_length = *key_length;
+		size_t unwrapped_bits = *bits;
+
+		/* Run the checks of an import of the same key, in place on the unwrapped key */
+		status = cracen_import_key(attributes, key, unwrapped_length, key, key_size,
+					   key_length, bits);
+
+		/* The PSA core imports unstructured keys, cracen_import_key() does not */
+		if (status == PSA_ERROR_NOT_SUPPORTED &&
+		    PSA_KEY_TYPE_IS_UNSTRUCTURED(psa_get_key_type(attributes))) {
+			*key_length = unwrapped_length;
+			*bits = unwrapped_bits;
+			status = PSA_SUCCESS;
 		}
 	}
 

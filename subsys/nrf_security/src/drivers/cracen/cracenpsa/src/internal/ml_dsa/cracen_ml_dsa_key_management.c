@@ -82,7 +82,7 @@ psa_status_t cracen_import_ml_dsa_public_key(const psa_key_attributes_t *attribu
 		return status;
 	}
 
-	memcpy(key_buffer, data, data_length);
+	memmove(key_buffer, data, data_length);
 	*key_bits = bits;
 	*key_buffer_length = data_length;
 
@@ -124,7 +124,7 @@ psa_status_t cracen_import_ml_dsa_key_pair(const psa_key_attributes_t *attribute
 		return PSA_ERROR_BUFFER_TOO_SMALL;
 	}
 
-	memcpy(key_buffer, data, data_length);
+	memmove(key_buffer, data, data_length);
 	*key_bits = bits;
 	*key_buffer_length = data_length;
 
