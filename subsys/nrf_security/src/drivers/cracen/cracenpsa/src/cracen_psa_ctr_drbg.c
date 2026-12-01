@@ -22,14 +22,9 @@
 #include <nrf_security_mutexes.h>
 #include <string.h>
 
-#ifdef CONFIG_CRACEN_HW_VERSION_LITE
-#define MAX_BITS_PER_REQUEST (1 << 16) /* Cracen Lite only supports 2^16 ctr size */
-/* Cracen Lite only supports 2^16 ctr size so will need to reseed before it overflows */
-#define RESEED_INTERVAL ((uint64_t)1 << 16)
-#else
+/* V is incremented in software, so the 2^16 counter limit of CRACEN Lite does not apply */
 #define MAX_BITS_PER_REQUEST (1 << 19) /* NIST.SP.800-90Ar1:Table 3 */
 #define RESEED_INTERVAL ((uint64_t)1 << 48) /* 2^48 as per NIST spec */
-#endif
 
 /** @brief Magic number to signal that PRNG context is initialized */
 #define CRACEN_PRNG_INITIALIZED (0xA5B4A5B4)
