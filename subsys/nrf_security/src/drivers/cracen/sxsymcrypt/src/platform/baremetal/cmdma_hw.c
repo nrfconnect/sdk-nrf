@@ -37,11 +37,11 @@
  *   2. cracen_mutex_symmetric
  *   3. cracen_prng_trng_mutex
  *
- * cracen_prng_pool_mutex and cracen_mutex are never held while another mutex is taken.
+ * cracen_init_mutex is taken before all of them. cracen_prng_pool_mutex and cracen_mutex are
+ * never held while another mutex is taken.
  *
- * The symmetric mutex is held while a key is prepared, and preparing an encrypted KMU key
- * runs AES operations that draw masks from the PRNG. The PRNG therefore takes the symmetric
- * mutex before its own.
+ * The PRNG runs AES and can be called while this mutex is held, so it takes this mutex
+ * before its own.
  */
 NRF_SECURITY_MUTEX_DEFINE(cracen_mutex_symmetric);
 
