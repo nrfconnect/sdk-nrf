@@ -1,0 +1,12 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Switch the tested PWM instance (the test_pwm label from the board overlay) to the
+ * center-aligned counter mode.
+ */
+&test_pwm {
+	center-aligned;
+};

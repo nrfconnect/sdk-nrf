@@ -1,0 +1,29 @@
+common:
+  tags:
+    - drivers
+    - pwm
+    - ci_tests_drivers_pwm
+  depends_on: pwm
+  harness: ztest
+  harness_config:
+    fixture: gpio_loopback
+  timeout: 30
+  platform_allow:
+    - nrf54h20dk/nrf54h20/cpuapp
+    - nrf54l15dk/nrf54l15/cpuapp
+    - nrf54lm20dk/nrf54lm20a/cpuapp
+    - nrf54lm20dk/nrf54lm20b/cpuapp
+    - nrf54ls05dk/nrf54ls05a/cpuapp
+    - nrf54ls05dk/nrf54ls05b/cpuapp
+    - nrf7120dk/nrf7120/cpuapp
+    - nrf7120dk/nrf7120e/cpuapp
+  integration_platforms:
+    - nrf54l15dk/nrf54l15/cpuapp
+tests:
+  drivers.pwm.event_period.edge_aligned: {}
+  drivers.pwm.event_period.edge_aligned.no_glitch_duty_100_disabled:
+    extra_configs:
+      - CONFIG_PWM_NRFX_NO_GLITCH_DUTY_100=n
+  drivers.pwm.event_period.center_aligned:
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE="center_aligned.overlay"
