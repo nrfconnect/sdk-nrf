@@ -20,6 +20,7 @@
 #include <cracen_psa.h>
 #include <cracen_psa_ctr_drbg.h>
 #include <cracen_psa_primitives.h>
+#include <nrf_security_mem_helpers.h>
 #include <stdio.h>
 
 #define WORKMEM_SIZE (PSA_BITS_TO_BYTES(PSA_MAX_RSA_KEY_BITS) * 2)
@@ -576,10 +577,11 @@ int cracen_rsa_generate_privkey(sx_pk_req *req, uint8_t *pubexp, size_t pubexpsz
 		    sx_status == SX_ERR_RSA_PQ_RANGE_CHECK_FAIL) {
 			rsagenpq.attempts++;
 			if (rsagenpq.attempts >= 5 * (primefactorsz << 3)) {
-				return SX_ERR_TOO_MANY_ATTEMPTS;
+				sx_status = SX_ERR_TOO_MANY_ATTEMPTS;
+				goto exit;
 			}
 		} else if (sx_status != SX_OK) {
-			return sx_status;
+			goto exit;
 		} else {
 			/* For compliance */
 		}
@@ -595,10 +597,11 @@ int cracen_rsa_generate_privkey(sx_pk_req *req, uint8_t *pubexp, size_t pubexpsz
 		    sx_status == SX_ERR_RSA_PQ_RANGE_CHECK_FAIL) {
 			rsagenpq.attempts++;
 			if (rsagenpq.attempts >= 5 * (primefactorsz << 3)) {
-				return SX_ERR_TOO_MANY_ATTEMPTS;
+				sx_status = SX_ERR_TOO_MANY_ATTEMPTS;
+				goto exit;
 			}
 		} else if (sx_status != SX_OK) {
-			return sx_status;
+			goto exit;
 		} else {
 			/* For compliance */
 		}
@@ -613,7 +616,7 @@ int cracen_rsa_generate_privkey(sx_pk_req *req, uint8_t *pubexp, size_t pubexpsz
 
 		sx_status = sx_pk_list_gfp_inslots(req, sizes, (struct sx_pk_slot *)&inputs);
 		if (sx_status != SX_OK) {
-			return sx_status;
+			goto exit;
 		}
 
 		sx_wrpkmem(inputs.p.addr, wmem, primefactorsz);
@@ -623,7 +626,7 @@ int cracen_rsa_generate_privkey(sx_pk_req *req, uint8_t *pubexp, size_t pubexpsz
 		sx_pk_run(req);
 		sx_status = sx_pk_wait(req);
 		if (sx_status != SX_OK) {
-			return sx_status;
+			goto exit;
 		}
 	}
 
@@ -638,5 +641,7 @@ int cracen_rsa_generate_privkey(sx_pk_req *req, uint8_t *pubexp, size_t pubexpsz
 		sx_status = rsagenpriv_finish(req, privkey, keysz);
 	}
 
+exit:
+	safe_memzero(workmem, sizeof(workmem));
 	return sx_status;
 }
