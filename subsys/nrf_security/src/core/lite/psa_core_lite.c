@@ -524,6 +524,10 @@ psa_status_t psa_import_key(const psa_key_attributes_t *attributes,
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
+	if (data_length > sizeof(key_slot->key)) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
+
 	status = psa_core_lite_get_key_slot(key, &key_slot);
 	if (status != PSA_SUCCESS) {
 		clear_all_volatile_keys();
@@ -860,6 +864,10 @@ psa_status_t psa_key_derivation_output_key(const psa_key_attributes_t *attribute
 			return PSA_ERROR_INVALID_ARGUMENT;
 		}
 	} else {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
+
+	if (key_bytes > sizeof(key_slot->key)) {
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
