@@ -149,6 +149,10 @@ psa_status_t cracen_cipher_encrypt(const psa_key_attributes_t *attributes,
 	*output_length = 0;
 	cracen_cipher_operation_t operation = {0};
 
+	if (!is_alg_supported(alg, attributes)) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
+
 	if (IS_ENABLED(PSA_NEED_CRACEN_ECB_NO_PADDING_AES) && alg == PSA_ALG_ECB_NO_PADDING &&
 	    input_length == 0) {
 		return PSA_SUCCESS;
@@ -259,6 +263,10 @@ psa_status_t cracen_cipher_decrypt(const psa_key_attributes_t *attributes,
 	/* 16 for the AES block modes, 13 for CCM*, 12 for ChaCha20, 0 for ECB. */
 	const size_t iv_size = PSA_CIPHER_IV_LENGTH(psa_get_key_type(attributes), alg);
 	*output_length = 0;
+
+	if (!is_alg_supported(alg, attributes)) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
 
 	if (input_length < iv_size) {
 		return PSA_ERROR_INVALID_ARGUMENT;

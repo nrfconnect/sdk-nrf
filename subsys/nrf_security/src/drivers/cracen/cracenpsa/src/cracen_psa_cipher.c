@@ -195,6 +195,10 @@ psa_status_t cracen_cipher_encrypt(const psa_key_attributes_t *attributes,
 	cracen_cipher_operation_t operation = {0};
 	*output_length = 0;
 
+	if (!is_alg_supported(alg, attributes)) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
+
 	if (IS_ENABLED(PSA_NEED_CRACEN_ECB_NO_PADDING_AES) && alg == PSA_ALG_ECB_NO_PADDING &&
 	    input_length == 0) {
 		return PSA_SUCCESS;
@@ -279,6 +283,10 @@ psa_status_t cracen_cipher_decrypt(const psa_key_attributes_t *attributes,
 	/* 16 for the AES block modes, 13 for CCM*, 12 for ChaCha20, 0 for ECB. */
 	const size_t iv_size = PSA_CIPHER_IV_LENGTH(psa_get_key_type(attributes), alg);
 	*output_length = 0;
+
+	if (!is_alg_supported(alg, attributes)) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
 
 	if (input_length < iv_size) {
 		return PSA_ERROR_INVALID_ARGUMENT;
@@ -421,6 +429,9 @@ psa_status_t cracen_cipher_encrypt_setup(cracen_cipher_operation_t *operation,
 #if defined(PSA_NEED_CRACEN_CTR_SIZE_WORKAROUNDS) && defined(PSA_NEED_CRACEN_CTR_AES)
 	/* Route AES_CTR to software implementation due to 16-bit counter limitation */
 	if (alg == PSA_ALG_CTR) {
+		if (!is_alg_supported(alg, attributes)) {
+			return PSA_ERROR_NOT_SUPPORTED;
+		}
 		return cracen_sw_aes_ctr_setup(operation, attributes, key_buffer, key_buffer_size,
 					       alg);
 	}
@@ -438,6 +449,9 @@ psa_status_t cracen_cipher_decrypt_setup(cracen_cipher_operation_t *operation,
 #if defined(PSA_NEED_CRACEN_CTR_SIZE_WORKAROUNDS) && defined(PSA_NEED_CRACEN_CTR_AES)
 	/* Route AES_CTR to software implementation due to 16-bit counter limitation */
 	if (alg == PSA_ALG_CTR) {
+		if (!is_alg_supported(alg, attributes)) {
+			return PSA_ERROR_NOT_SUPPORTED;
+		}
 		return cracen_sw_aes_ctr_setup(operation, attributes, key_buffer, key_buffer_size,
 					       alg);
 	}
