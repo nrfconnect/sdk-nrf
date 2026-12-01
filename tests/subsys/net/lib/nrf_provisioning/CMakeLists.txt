@@ -39,16 +39,6 @@ if(CONFIG_SETTINGS_CUSTOM)
 elseif(CONFIG_NRF_PROVISIONING_COAP)
   test_runner_generate(src/coap.c)
   list(APPEND app_sources src/coap.c)
-  list (APPEND options
-    -DCONFIG_COAP_CLIENT_MESSAGE_HEADER_SIZE=48
-    -DCONFIG_COAP_CLIENT_MESSAGE_SIZE=512
-    -DCONFIG_COAP_CLIENT_STACK_SIZE=1024
-    -DCONFIG_MODEM_INFO_BUFFER_SIZE=128
-    -DCONFIG_COAP_CLIENT_MAX_REQUESTS=2
-    -DCONFIG_COAP_CLIENT_BLOCK_SIZE=256
-    -DCONFIG_COAP_CLIENT_MAX_PATH_LENGTH=96
-    -DCONFIG_COAP_CLIENT_MAX_EXTRA_OPTIONS=2
-  )
   cmock_handle(${ZEPHYR_BASE}/include/zephyr/net/coap_client.h)
   cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/subsys/net/lib/nrf_provisioning/include/nrf_provisioning_jwt.h)
   cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/subsys/net/lib/nrf_provisioning/include/nrf_provisioning_internal.h)
