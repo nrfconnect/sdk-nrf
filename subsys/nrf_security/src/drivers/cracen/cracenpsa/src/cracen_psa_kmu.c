@@ -169,24 +169,27 @@ static psa_status_t get_encryption_key(const uint8_t *context, uint8_t *key)
 
 	psa_status = cracen_key_derivation_setup(&op, NULL, PSA_ALG_SP800_108_COUNTER_CMAC);
 	if (psa_status != PSA_SUCCESS) {
-		return psa_status;
+		goto exit;
 	}
 	psa_status = cracen_key_derivation_input_key(&op, PSA_KEY_DERIVATION_INPUT_SECRET,
 						     &mkek_attr, NULL, 0);
 	if (psa_status != PSA_SUCCESS) {
-		return psa_status;
+		goto exit;
 	}
 	psa_status =
 		cracen_key_derivation_input_bytes(&op, PSA_KEY_DERIVATION_INPUT_LABEL, "KMU", 3);
 	if (psa_status != PSA_SUCCESS) {
-		return psa_status;
+		goto exit;
 	}
 	psa_status = cracen_key_derivation_input_bytes(&op, PSA_KEY_DERIVATION_INPUT_CONTEXT,
 						       context, CRACEN_KMU_SLOT_KEY_SIZE);
 	if (psa_status != PSA_SUCCESS) {
-		return psa_status;
+		goto exit;
 	}
 	psa_status = cracen_key_derivation_output_bytes(&op, key, 32);
+
+exit:
+	cracen_key_derivation_abort(&op);
 	return psa_status;
 }
 
@@ -220,6 +223,7 @@ static psa_status_t cracen_kmu_encrypt(const uint8_t *key, size_t key_length,
 
 	psa_status = get_encryption_key(nonce, key_buffer);
 	if (psa_status != PSA_SUCCESS) {
+		safe_memzero(key_buffer, sizeof(key_buffer));
 		return psa_status;
 	}
 
@@ -227,6 +231,7 @@ static psa_status_t cracen_kmu_encrypt(const uint8_t *key, size_t key_length,
 					 12, (const uint8_t *)metadata, sizeof(*metadata), key,
 					 key_length, encrypted_buffer, encrypted_buffer_size,
 					 encrypted_buffer_length);
+	safe_memzero(key_buffer, sizeof(key_buffer));
 
 	if (psa_status == PSA_SUCCESS) {
 		*encrypted_buffer_length += CRACEN_KMU_SLOT_KEY_SIZE;
@@ -247,16 +252,20 @@ static psa_status_t cracen_kmu_decrypt(kmu_metadata *metadata, size_t number_of_
 	psa_status_t psa_status = get_encryption_key(kmu_push_area, key_buffer);
 
 	if (psa_status != PSA_SUCCESS) {
+		safe_memzero(key_buffer, sizeof(key_buffer));
 		return psa_status;
 	}
 
 	size_t outlen = 0;
 
-	return cracen_aead_decrypt(&attr, key_buffer, sizeof(key_buffer), PSA_ALG_GCM,
-				   kmu_push_area, 12, (const uint8_t *)metadata, sizeof(*metadata),
-				   kmu_push_area + CRACEN_KMU_SLOT_KEY_SIZE,
-				   (number_of_slots - 1) * CRACEN_KMU_SLOT_KEY_SIZE, kmu_push_area,
-				   sizeof(kmu_push_area), &outlen);
+	psa_status = cracen_aead_decrypt(&attr, key_buffer, sizeof(key_buffer), PSA_ALG_GCM,
+					 kmu_push_area, 12, (const uint8_t *)metadata,
+					 sizeof(*metadata),
+					 kmu_push_area + CRACEN_KMU_SLOT_KEY_SIZE,
+					 (number_of_slots - 1) * CRACEN_KMU_SLOT_KEY_SIZE,
+					 kmu_push_area, sizeof(kmu_push_area), &outlen);
+	safe_memzero(key_buffer, sizeof(key_buffer));
+	return psa_status;
 }
 
 #endif /* PSA_NEED_CRACEN_KMU_ENCRYPTED_KEYS */
@@ -1382,6 +1391,7 @@ psa_status_t cracen_kmu_provision(const psa_key_attributes_t *key_attr, int slot
 						sizeof(encrypted_workmem), &key_buffer_size);
 
 		if (psa_status != PSA_SUCCESS) {
+			safe_memzero(encrypted_workmem, sizeof(encrypted_workmem));
 			return psa_status;
 		}
 		key_buffer = encrypted_workmem;
