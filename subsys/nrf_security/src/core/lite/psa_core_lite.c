@@ -36,9 +36,91 @@ psa_status_t cracen_kmu_get_builtin_key(psa_drv_slot_number_t slot_number,
 	size_t key_buffer_size, size_t *key_buffer_length);
 #endif
 
+/* Whether the MAC length of alg is compatible with a MAC policy of the same base algorithm,
+ * as in the full PSA core.
+ */
+static bool mac_policy_permits_length(psa_key_type_t key_type, psa_algorithm_t policy_alg,
+				      psa_algorithm_t alg)
+{
+	/* The MAC length does not depend on the key size for the supported algorithms. */
+	size_t requested_length = PSA_MAC_LENGTH(key_type, 0, alg);
+	size_t default_length = PSA_MAC_LENGTH(key_type, 0, PSA_ALG_FULL_LENGTH_MAC(alg));
+
+	if (PSA_MAC_TRUNCATED_LENGTH(policy_alg) == 0) {
+		return requested_length == default_length;
+	}
+
+	if (PSA_MAC_TRUNCATED_LENGTH(alg) == 0 &&
+	    PSA_MAC_TRUNCATED_LENGTH(policy_alg) == default_length) {
+		return true;
+	}
+
+	/* A policy with PSA_ALG_MAC_AT_LEAST_THIS_LENGTH_FLAG permits every longer MAC. */
+	if ((policy_alg & PSA_ALG_MAC_AT_LEAST_THIS_LENGTH_FLAG) != 0) {
+		return PSA_MAC_TRUNCATED_LENGTH(policy_alg) <= requested_length;
+	}
+
+	return false;
+}
+
+/* Whether a key whose policy names policy_alg can be used with alg. */
+static bool key_policy_permits_alg(psa_key_type_t key_type, psa_algorithm_t policy_alg,
+				   psa_algorithm_t alg)
+{
+	if (alg == policy_alg) {
+		return true;
+	}
+
+	if (PSA_ALG_IS_HASH_AND_SIGN(alg) && PSA_ALG_IS_HASH_AND_SIGN(policy_alg)) {
+		psa_algorithm_t policy_hash = PSA_ALG_SIGN_GET_HASH(policy_alg);
+		bool same_hash = policy_hash == PSA_ALG_ANY_HASH ||
+				 policy_hash == PSA_ALG_SIGN_GET_HASH(alg);
+
+		/* A policy with PSA_ALG_ANY_HASH permits the algorithm with every hash. */
+		if (same_hash && (policy_alg & ~PSA_ALG_HASH_MASK) == (alg & ~PSA_ALG_HASH_MASK)) {
+			return true;
+		}
+
+		/* ECDSA and deterministic ECDSA signatures are verified in the same way. */
+		if (same_hash && PSA_ALG_IS_ECDSA(alg) && PSA_ALG_IS_ECDSA(policy_alg)) {
+			return true;
+		}
+	}
+
+	if (PSA_ALG_IS_MAC(policy_alg) && PSA_ALG_IS_MAC(alg) &&
+	    PSA_ALG_FULL_LENGTH_MAC(policy_alg) == PSA_ALG_FULL_LENGTH_MAC(alg)) {
+		return mac_policy_permits_length(key_type, policy_alg, alg);
+	}
+
+	/* A raw key agreement policy also permits the key agreement followed by a KDF. */
+	if (PSA_ALG_IS_RAW_KEY_AGREEMENT(policy_alg) && PSA_ALG_IS_KEY_AGREEMENT(alg)) {
+		return PSA_ALG_KEY_AGREEMENT_GET_BASE(alg) == policy_alg;
+	}
+
+	return false;
+}
+
+/* A subset of the key policy check of the full PSA core */
+static psa_status_t check_key_policy(const psa_key_attributes_t *attributes,
+				     psa_key_usage_t usage, psa_algorithm_t alg)
+{
+	if ((psa_get_key_usage_flags(attributes) & usage) != usage) {
+		return PSA_ERROR_NOT_PERMITTED;
+	}
+
+	if (!key_policy_permits_alg(psa_get_key_type(attributes), psa_get_key_algorithm(attributes),
+				    alg)) {
+		return PSA_ERROR_NOT_PERMITTED;
+	}
+
+	return PSA_SUCCESS;
+}
+
+/* Get a copy of the key and check that its policy permits usage and alg. */
 static psa_status_t get_key_buffer(mbedtls_svc_key_id_t key_id,
 				   psa_core_lite_key_slot_t *key_slot,
-				   size_t key_buffer_size)
+				   size_t key_buffer_size,
+				   psa_key_usage_t usage, psa_algorithm_t alg)
 {
 	psa_status_t status;
 
@@ -54,7 +136,7 @@ static psa_status_t get_key_buffer(mbedtls_svc_key_id_t key_id,
 
 		memcpy(key_slot, temp_slot, sizeof(psa_core_lite_key_slot_t));
 
-		return PSA_SUCCESS;
+		return check_key_policy(&key_slot->key_attributes, usage, alg);
 	}
 #endif /* CONFIG_PSA_CORE_LITE_HAS_VOLATILE_KEY_STORAGE */
 
@@ -70,9 +152,14 @@ static psa_status_t get_key_buffer(mbedtls_svc_key_id_t key_id,
 	 *  buffer size can be larger than KMU push area size for public keys,
 	 *  so using it for private keys leads to PSA_ERROR_BUFFER_TOO_SMALL error.
 	 */
-	return cracen_kmu_get_builtin_key(slot_number, &key_slot->key_attributes,
-					  key_slot->key, key_buffer_size,
-					  &key_slot->key_size);
+	status = cracen_kmu_get_builtin_key(slot_number, &key_slot->key_attributes,
+					    key_slot->key, key_buffer_size,
+					    &key_slot->key_size);
+	if (status != PSA_SUCCESS) {
+		return status;
+	}
+
+	return check_key_policy(&key_slot->key_attributes, usage, alg);
 #endif /* PSA_NEED_CRACEN_KMU_DRIVER */
 
 	return PSA_ERROR_DOES_NOT_EXIST;
@@ -111,7 +198,8 @@ psa_status_t psa_verify_hash(
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
-	status = get_key_buffer(key_id, &pub_key_slot, CONFIG_PSA_CORE_LITE_PUB_KEY_MAX_SIZE);
+	status = get_key_buffer(key_id, &pub_key_slot, CONFIG_PSA_CORE_LITE_PUB_KEY_MAX_SIZE,
+				PSA_KEY_USAGE_VERIFY_HASH, alg);
 	if (status != PSA_SUCCESS) {
 		return status;
 	}
@@ -157,7 +245,8 @@ psa_status_t psa_verify_message(
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
-	status = get_key_buffer(key_id, &pub_key_slot, CONFIG_PSA_CORE_LITE_PUB_KEY_MAX_SIZE);
+	status = get_key_buffer(key_id, &pub_key_slot, CONFIG_PSA_CORE_LITE_PUB_KEY_MAX_SIZE,
+				PSA_KEY_USAGE_VERIFY_MESSAGE, alg);
 	if (status != PSA_SUCCESS) {
 		return status;
 	}
@@ -250,14 +339,22 @@ psa_status_t psa_hash_compute(
 
 static psa_status_t get_enc_key(mbedtls_svc_key_id_t key_id,
 				     psa_algorithm_t alg,
+				     psa_key_usage_t usage,
 				     psa_core_lite_key_slot_t **key_slot)
 {
+	psa_status_t status;
+
 	if (!VERIFY_ALG_CTR(alg) ||
 	    !psa_core_lite_key_id_is_volatile(key_id)) {
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
-	return psa_core_lite_get_key_slot(&key_id, key_slot);
+	status = psa_core_lite_get_key_slot(&key_id, key_slot);
+	if (status != PSA_SUCCESS) {
+		return status;
+	}
+
+	return check_key_policy(&(*key_slot)->key_attributes, usage, alg);
 }
 
 psa_status_t psa_cipher_encrypt_setup(
@@ -270,7 +367,7 @@ psa_status_t psa_cipher_encrypt_setup(
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
-	status = get_enc_key(key, alg, &key_slot);
+	status = get_enc_key(key, alg, PSA_KEY_USAGE_ENCRYPT, &key_slot);
 	if (status != PSA_SUCCESS) {
 		clear_all_volatile_keys();
 		return status;
@@ -298,7 +395,7 @@ psa_status_t psa_cipher_decrypt_setup(
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
-	status = get_enc_key(key, alg, &key_slot);
+	status = get_enc_key(key, alg, PSA_KEY_USAGE_DECRYPT, &key_slot);
 	if (status != PSA_SUCCESS) {
 		clear_all_volatile_keys();
 		return status;
@@ -417,7 +514,8 @@ psa_status_t psa_asymmetric_decrypt(
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
-	status = get_key_buffer(key_id, &key_slot, CONFIG_PSA_CORE_LITE_PRIV_KEY_MAX_SIZE);
+	status = get_key_buffer(key_id, &key_slot, CONFIG_PSA_CORE_LITE_PRIV_KEY_MAX_SIZE,
+				PSA_KEY_USAGE_DECRYPT, alg);
 	if (status != PSA_SUCCESS) {
 		safe_memzero(&key_slot, sizeof(key_slot));
 		clear_all_volatile_keys();
@@ -621,7 +719,7 @@ psa_status_t psa_unwrap_key(const psa_key_attributes_t *attributes,
 	*key = MBEDTLS_SVC_KEY_ID_INIT;
 
 	status = get_key_buffer(wrapping_key, &wrapping_key_slot,
-			     CONFIG_PSA_CORE_LITE_AES_KEY_MAX_SIZE);
+				CONFIG_PSA_CORE_LITE_AES_KEY_MAX_SIZE, PSA_KEY_USAGE_UNWRAP, alg);
 	if (status != PSA_SUCCESS) {
 		safe_memzero(&wrapping_key_slot, sizeof(wrapping_key_slot));
 		return status;
@@ -776,7 +874,8 @@ psa_status_t psa_key_derivation_key_agreement(psa_key_derivation_operation_t *op
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
-	status = get_key_buffer(private_key, &key_slot, CONFIG_PSA_CORE_LITE_PRIV_KEY_MAX_SIZE);
+	status = get_key_buffer(private_key, &key_slot, CONFIG_PSA_CORE_LITE_PRIV_KEY_MAX_SIZE,
+				PSA_KEY_USAGE_DERIVE, operation->MBEDTLS_PRIVATE(alg));
 	if (status != PSA_SUCCESS) {
 		safe_memzero(&key_slot, sizeof(key_slot));
 		clear_all_volatile_keys();
@@ -929,14 +1028,22 @@ psa_status_t psa_key_derivation_abort(psa_key_derivation_operation_t *operation)
 
 static inline psa_status_t get_mac_key(mbedtls_svc_key_id_t key_id,
 				       psa_algorithm_t alg,
+				       psa_key_usage_t usage,
 				       psa_core_lite_key_slot_t **key_slot)
 {
+	psa_status_t status;
+
 	if (!VERIFY_ALG_HMAC(alg) ||
 	    !psa_core_lite_key_id_is_volatile(key_id)) {
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
-	return psa_core_lite_get_key_slot(&key_id, key_slot);
+	status = psa_core_lite_get_key_slot(&key_id, key_slot);
+	if (status != PSA_SUCCESS) {
+		return status;
+	}
+
+	return check_key_policy(&(*key_slot)->key_attributes, usage, alg);
 }
 
 psa_status_t psa_mac_verify(mbedtls_svc_key_id_t key,
@@ -958,7 +1065,7 @@ psa_status_t psa_mac_verify(mbedtls_svc_key_id_t key,
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
-	status = get_mac_key(key, alg, &key_slot);
+	status = get_mac_key(key, alg, PSA_KEY_USAGE_VERIFY_MESSAGE, &key_slot);
 	if (status != PSA_SUCCESS) {
 		goto error;
 	}
