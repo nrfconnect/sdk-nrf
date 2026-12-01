@@ -219,12 +219,17 @@ int cracen_ecdsa_sign_digest(const struct cracen_ecc_priv_key *privkey,
 	const uint8_t *curve_n;
 	const size_t workmem_requirement = digest_length + opsz;
 	struct cracen_signature internal_signature = {0};
-	uint8_t workmem[workmem_requirement];
 
 	/* Checking against the hash algorithm with the largest digest we support */
 	if (digest_length > SX_HASH_DIGESTSZ_SHA2_512) {
 		return SX_ERR_TOO_BIG;
 	}
+
+	/* workmem is a VLA on the stack, sized from digest_length. Declare it only after the
+	 * check above has bounded digest_length: declaring it earlier lets a caller-supplied
+	 * digest length size the stack allocation and overflow the stack.
+	 */
+	uint8_t workmem[workmem_requirement];
 
 	memcpy(workmem, digest, digest_length);
 	curve_n = sx_pk_curve_order(curve);
