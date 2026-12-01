@@ -527,13 +527,27 @@ psa_status_t cracen_cipher_update(cracen_cipher_operation_t *operation, const ui
 	psa_status_t psa_status = PSA_ERROR_CORRUPTION_DETECTED;
 	bool is_stream = PSA_ALG_IS_STREAM_CIPHER(operation->alg);
 	size_t buffered_input = is_stream ? 0 : operation->unprocessed_input_bytes;
+	size_t required_output = input_length + buffered_input;
 	*output_length = 0;
 
 	if (input_length == 0) {
 		return PSA_SUCCESS;
 	}
 
-	if (output == NULL || output_size < input_length + buffered_input) {
+	/* Block modes output whole blocks only, and CBC-PKCS7 decrypt keeps the last one */
+	if (!is_stream) {
+		bool keeps_last_block = IS_ENABLED(PSA_NEED_CRACEN_CBC_PKCS7_AES) &&
+					operation->alg == PSA_ALG_CBC_PKCS7 &&
+					operation->dir == CRACEN_DECRYPT &&
+					(required_output % operation->blk_size) == 0;
+
+		required_output -= required_output % operation->blk_size;
+		if (keeps_last_block) {
+			required_output -= operation->blk_size;
+		}
+	}
+
+	if ((output == NULL && required_output != 0) || output_size < required_output) {
 		return PSA_ERROR_BUFFER_TOO_SMALL;
 	}
 
