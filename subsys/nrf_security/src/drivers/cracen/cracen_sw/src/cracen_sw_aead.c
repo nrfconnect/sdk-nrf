@@ -537,6 +537,12 @@ psa_status_t cracen_aead_encrypt(const psa_key_attributes_t *attributes, const u
 			goto exit;
 		}
 
+		/* Check before anything is fed, so that no key is left prepared */
+		if (ciphertext_size - plaintext_length < operation.tag_size) {
+			status = PSA_ERROR_BUFFER_TOO_SMALL;
+			goto exit;
+		}
+
 		status = hw_set_lengths(&operation, additional_data_length, plaintext_length);
 		if (status != PSA_SUCCESS) {
 			goto exit;
