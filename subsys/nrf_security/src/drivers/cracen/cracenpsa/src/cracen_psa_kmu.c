@@ -1635,6 +1635,12 @@ psa_status_t cracen_kmu_get_builtin_key(psa_drv_slot_number_t slot_number,
 		return psa_status;
 	}
 
+	/* The cleanup may have revoked this key, so read its metadata again. */
+	psa_status = read_primary_slot_metadata(slot_number, &metadata);
+	if (psa_status != PSA_SUCCESS) {
+		return psa_status;
+	}
+
 	if (!attributes) {
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
