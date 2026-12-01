@@ -983,14 +983,16 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 	int kmu_slot;
 	psa_algorithm_t key_algorithm;
 	psa_key_type_t key_type;
+	uint32_t key_usage_scheme;
 
 	memset(metadata, 0, sizeof(*metadata));
 	metadata->metadata_version = 0;
 
-	metadata->key_usage_scheme = CRACEN_PSA_GET_KEY_USAGE_SCHEME(
+	/* Validate the 4-bit scheme before it is stored in the 2-bit field. */
+	key_usage_scheme = CRACEN_PSA_GET_KEY_USAGE_SCHEME(
 		MBEDTLS_SVC_KEY_ID_GET_KEY_ID(psa_get_key_id(key_attr)));
 
-	switch (metadata->key_usage_scheme) {
+	switch (key_usage_scheme) {
 	case CRACEN_KMU_KEY_USAGE_SCHEME_PROTECTED:
 #if !defined(CONFIG_CRACEN_KMU_PROTECTED_RAM)
 		return PSA_ERROR_NOT_SUPPORTED;
@@ -1002,6 +1004,8 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 	default:
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
+
+	metadata->key_usage_scheme = key_usage_scheme;
 
 #if defined(CONFIG_CRACEN_KMU_PROTECTED_RAM)
 	if (metadata->key_usage_scheme == CRACEN_KMU_KEY_USAGE_SCHEME_PROTECTED) {
