@@ -333,6 +333,8 @@ static int cracen_kmu_key_slots_revoke(uint32_t slot_id, uint32_t num_slots)
 
 #if defined(CONFIG_CRACEN_PROVISION_PROT_RAM_INV_SLOTS_ON_INIT) ||                                 \
 	defined(CONFIG_CRACEN_PROVISION_PROT_RAM_INV_SLOTS_WITH_IMPORT)
+static psa_status_t clean_up_unfinished_provisioning(void);
+
 psa_status_t cracen_provision_prot_ram_inv_slots(void)
 {
 	uint8_t rng_buffer[2 * CRACEN_KMU_SLOT_KEY_SIZE];
@@ -340,6 +342,14 @@ psa_status_t cracen_provision_prot_ram_inv_slots(void)
 	psa_key_attributes_t key_attributes = PSA_KEY_ATTRIBUTES_INIT;
 	psa_status_t psa_status;
 	int kmu_slot;
+
+	/* An interrupted provisioning can leave only one of the slots written, which the
+	 * empty check below does not catch.
+	 */
+	psa_status = clean_up_unfinished_provisioning();
+	if (psa_status != PSA_SUCCESS) {
+		return psa_status;
+	}
 
 	if (nrfx_kmu_key_slots_empty_check(PROTECTED_RAM_INVALIDATION_DATA_SLOT1,
 					   PROTECTED_RAM_INVALIDATION_DATA_SLOTS_COUNT,
