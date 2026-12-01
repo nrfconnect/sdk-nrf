@@ -18,6 +18,7 @@
 #include <cracen/common.h>
 #include <internal/ecc/cracen_ecc_helpers.h>
 #include <cracen/cracen_kmu.h>
+#include <cracen_psa_builtin_key_policy.h>
 
 #include <nrfx.h>
 #include <nrfx_kmu.h>
@@ -710,6 +711,11 @@ psa_status_t cracen_kmu_destroy_key(const psa_key_attributes_t *attributes)
 		psa_status = get_kmu_slot_count(metadata, attributes, &slot_count);
 		if (psa_status != PSA_SUCCESS) {
 			return psa_status;
+		}
+
+		/* The slots that are revoked are the stored ones, so check those. */
+		if (!cracen_kmu_slots_user_allowed(attributes, slot_id, slot_count)) {
+			return PSA_ERROR_NOT_PERMITTED;
 		}
 
 		/* The probe push below must not write past the push area. */

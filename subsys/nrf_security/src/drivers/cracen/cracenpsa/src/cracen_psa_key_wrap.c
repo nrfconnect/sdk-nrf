@@ -47,6 +47,14 @@ psa_status_t cracen_unwrap_key(const psa_key_attributes_t *attributes,
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
 
+	/* Unwrapping does not provision KMU slots, and it does not apply the KMU key policy.
+	 * A key created here with the KMU location would name slots that it does not own.
+	 */
+	if (PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes)) ==
+	    PSA_KEY_LOCATION_CRACEN_KMU) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
+
 	if (IS_ENABLED(PSA_NEED_CRACEN_AES_KW) && alg == PSA_ALG_KW) {
 		status = cracen_key_wrap_kw_unwrap(wrapping_key_attributes, wrapping_key_data,
 						   wrapping_key_size, data, data_length, key,
