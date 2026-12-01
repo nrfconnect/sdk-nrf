@@ -71,7 +71,9 @@
  */
 static cracen_prng_context_t prng;
 
-/* This mutex protects access to the TRNG and to the PRNG context as well. */
+/* This mutex protects access to the TRNG and to the PRNG context as well. It comes after
+ * cracen_mutex_symmetric in the lock order.
+ */
 NRF_SECURITY_MUTEX_DEFINE(cracen_prng_trng_mutex);
 
 /*
@@ -133,20 +135,17 @@ static int trng_get_entropy(uint8_t *dst, size_t num_trng_bytes)
 /**
  *  Implementation of the CTR_DRBG_Update process as described in NIST.SP.800-90Ar1
  *  with ctr_len equal to blocklen.
+ *
+ *  The caller holds the symmetric hardware.
  */
 static psa_status_t ctr_drbg_update(uint8_t *data)
 {
-	int sx_status;
+	int sx_status = SX_OK;
 
 	ALIGN_ON_STACK(uint8_t, temp, CRACEN_ENTROPY_AND_NONCE_SIZE, CRACEN_STACK_BUF_ALIGN);
 
 	size_t temp_length = 0;
 	_Static_assert(CRACEN_ENTROPY_AND_NONCE_SIZE % SX_BLKCIPHER_AES_BLK_SZ == 0, "");
-
-	sx_status = sx_hw_reserve(NULL, SX_HW_RESERVE_DEFAULT);
-	if (sx_status != SX_OK) {
-		return silex_statuscodes_to_psa(sx_status);
-	}
 
 	while (temp_length < CRACEN_ENTROPY_AND_NONCE_SIZE) {
 		cracen_be_add(prng.V, SX_BLKCIPHER_AES_BLK_SZ, 1);
@@ -156,26 +155,24 @@ static psa_status_t ctr_drbg_update(uint8_t *data)
 						    SX_BLKCIPHER_AES_BLK_SZ);
 
 		if (sx_status != SX_OK) {
-			sx_hw_release(NULL);
-			safe_memset(temp, CRACEN_ENTROPY_AND_NONCE_SIZE, 0,
-				    CRACEN_ENTROPY_AND_NONCE_SIZE);
-			return silex_statuscodes_to_psa(sx_status);
+			break;
 		}
 		temp_length += SX_BLKCIPHER_AES_BLK_SZ;
 		prng.reseed_counter++;
 	}
 
-	sx_hw_release(NULL);
+	if (sx_status == SX_OK) {
+		if (data) {
+			cracen_xorbytes(temp, data, CRACEN_ENTROPY_AND_NONCE_SIZE);
+		}
 
-	if (data) {
-		cracen_xorbytes(temp, data, CRACEN_ENTROPY_AND_NONCE_SIZE);
+		memcpy(prng.key, temp, sizeof(prng.key));
+		memcpy(prng.V, temp + sizeof(prng.key), sizeof(prng.V));
 	}
 
-	memcpy(prng.key, temp, sizeof(prng.key));
-	memcpy(prng.V, temp + sizeof(prng.key), sizeof(prng.V));
 	safe_memset(temp, CRACEN_ENTROPY_AND_NONCE_SIZE, 0, CRACEN_ENTROPY_AND_NONCE_SIZE);
 
-	return PSA_SUCCESS;
+	return silex_statuscodes_to_psa(sx_status);
 }
 
 /* Instantiation of CTR_DRBG without derivation function. */
@@ -190,6 +187,12 @@ psa_status_t cracen_init_random(cracen_prng_context_t *context)
 
 	if (prng.initialized == CRACEN_PRNG_INITIALIZED) {
 		return PSA_SUCCESS;
+	}
+
+	/* ctr_drbg_update needs the symmetric hardware, which comes first in the lock order. */
+	sx_err = sx_hw_reserve(NULL, SX_HW_RESERVE_DEFAULT);
+	if (sx_err != SX_OK) {
+		return silex_statuscodes_to_psa(sx_err);
 	}
 
 	nrf_security_mutex_lock(cracen_prng_trng_mutex);
@@ -221,6 +224,7 @@ exit:
 		safe_memset(&prng, sizeof(prng), 0, sizeof(prng));
 	}
 	nrf_security_mutex_unlock(cracen_prng_trng_mutex);
+	sx_hw_release(NULL);
 
 	return silex_statuscodes_to_psa(sx_err);
 }
@@ -262,6 +266,12 @@ psa_status_t cracen_get_random(cracen_prng_context_t *context, uint8_t *output, 
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
+	/* The symmetric hardware comes before the PRNG mutex in the lock order. */
+	sx_status = sx_hw_reserve(NULL, SX_HW_RESERVE_DEFAULT);
+	if (sx_status != SX_OK) {
+		return silex_statuscodes_to_psa(sx_status);
+	}
+
 	nrf_security_mutex_lock(cracen_prng_trng_mutex);
 
 	if (prng.reseed_counter == 0) {
@@ -271,23 +281,15 @@ psa_status_t cracen_get_random(cracen_prng_context_t *context, uint8_t *output, 
 		 */
 		psa_status = cracen_init_random(context);
 		if (psa_status != PSA_SUCCESS) {
-			nrf_security_mutex_unlock(cracen_prng_trng_mutex);
-			return psa_status;
+			goto exit;
 		}
 	}
 
 	if (prng.reseed_counter + number_of_blocks >= RESEED_INTERVAL) {
 		psa_status = cracen_reseed();
 		if (psa_status != PSA_SUCCESS) {
-			nrf_security_mutex_unlock(cracen_prng_trng_mutex);
-			return psa_status;
+			goto exit;
 		}
-	}
-
-	sx_status = sx_hw_reserve(NULL, SX_HW_RESERVE_DEFAULT);
-	if (sx_status != SX_OK) {
-		nrf_security_mutex_unlock(cracen_prng_trng_mutex);
-		return silex_statuscodes_to_psa(sx_status);
 	}
 
 	while (len_left > 0) {
@@ -300,9 +302,8 @@ psa_status_t cracen_get_random(cracen_prng_context_t *context, uint8_t *output, 
 						    sizeof(prng.V), temp, SX_BLKCIPHER_AES_BLK_SZ);
 
 		if (sx_status != SX_OK) {
-			sx_hw_release(NULL);
-			nrf_security_mutex_unlock(cracen_prng_trng_mutex);
-			return silex_statuscodes_to_psa(sx_status);
+			psa_status = silex_statuscodes_to_psa(sx_status);
+			goto exit;
 		}
 
 		for (size_t i = 0; i < cur_len; i++) {
@@ -315,10 +316,11 @@ psa_status_t cracen_get_random(cracen_prng_context_t *context, uint8_t *output, 
 		prng.reseed_counter++;
 	}
 
-	sx_hw_release(NULL);
-
 	psa_status = ctr_drbg_update(NULL);
+
+exit:
 	nrf_security_mutex_unlock(cracen_prng_trng_mutex);
+	sx_hw_release(NULL);
 	return psa_status;
 }
 

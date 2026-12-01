@@ -30,6 +30,19 @@
  */
 #define CMDMA_INTMASK_EN ((1 << 2) | (1 << 5) | (1 << 4))
 
+/* Lock order of the CRACEN driver. A thread that holds one of these mutexes may only take
+ * the ones listed after it:
+ *
+ *   1. cracen_mutex_asymmetric
+ *   2. cracen_mutex_symmetric
+ *   3. cracen_prng_trng_mutex
+ *
+ * cracen_prng_pool_mutex and cracen_mutex are never held while another mutex is taken.
+ *
+ * The symmetric mutex is held while a key is prepared, and preparing an encrypted KMU key
+ * runs AES operations that draw masks from the PRNG. The PRNG therefore takes the symmetric
+ * mutex before its own.
+ */
 NRF_SECURITY_MUTEX_DEFINE(cracen_mutex_symmetric);
 
 static void sx_hw_enable_interrupts(void)
