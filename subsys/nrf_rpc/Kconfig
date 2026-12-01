@@ -188,6 +188,21 @@ config NRF_RPC_SERIALIZE_API
 	help
 	  API for serialization and deserialization of several major CBOR types.
 
+if NRF_RPC_SERIALIZE_API
+
+config NRF_RPC_SCRATCHPAD_MAX_SIZE
+	int "Maximum RPC decode scratchpad size"
+	default NRF_RPC_UART_MAX_PACKET_SIZE if NRF_RPC_UART_TRANSPORT
+	default 2048
+	range 64 65535
+	help
+	  Maximum size in bytes that a remote peer may declare for the RPC
+	  decode scratchpad. Values above this limit are rejected when
+	  decoding. Must be large enough for the largest Bluetooth RPC
+	  scratchpad used in the build (see CONFIG_BT_RPC_GATT_BUFFER_SIZE).
+
+endif # NRF_RPC_SERIALIZE_API
+
 config NRF_RPC_CALLBACK_PROXY
 	bool "Proxy functionality for remote callbacks"
 	default y

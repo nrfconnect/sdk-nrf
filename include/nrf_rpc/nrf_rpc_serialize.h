@@ -36,11 +36,14 @@ extern "C" {
  *  @param[in] _ctx CBOR decoding context. One unsigned integer will be decoded
  *                    from this value that contains scratchpad buffer size.
  */
-#define NRF_RPC_SCRATCHPAD_DECLARE(_scratchpad, _ctx)                                              \
-	(_scratchpad)->ctx = _ctx;                                                                 \
-	uint32_t _scratchpad_size = nrf_rpc_decode_uint(_ctx);                                     \
-	uint32_t _scratchpad_data[NRF_RPC_SCRATCHPAD_ALIGN(_scratchpad_size) / sizeof(uint32_t)];  \
-	net_buf_simple_init_with_data(&(_scratchpad)->buf, _scratchpad_data, _scratchpad_size);    \
+#define NRF_RPC_SCRATCHPAD_DECLARE(_scratchpad, _ctx)                                            \
+	(_scratchpad)->ctx = _ctx;                                                               \
+	uint32_t _scratchpad_size = nrf_rpc_scratchpad_decode_size(_ctx);                        \
+	uint32_t _scratchpad_data_word_cnt = (_scratchpad_size == 0) ? 1U :                      \
+		(NRF_RPC_SCRATCHPAD_ALIGN(_scratchpad_size) / sizeof(uint32_t));                 \
+	uint32_t _scratchpad_data[_scratchpad_data_word_cnt];                                    \
+	net_buf_simple_init_with_data(&(_scratchpad)->buf,                                       \
+				      (uint8_t *)_scratchpad_data, _scratchpad_size);            \
 	net_buf_simple_reset(&(_scratchpad)->buf)
 
 /** @brief Scratchpad structure. */
@@ -62,8 +65,27 @@ struct nrf_rpc_scratchpad {
  */
 static inline void *nrf_rpc_scratchpad_add(struct nrf_rpc_scratchpad *scratchpad, size_t size)
 {
-	return net_buf_simple_add(&scratchpad->buf, NRF_RPC_SCRATCHPAD_ALIGN(size));
+	size_t aligned_size = NRF_RPC_SCRATCHPAD_ALIGN(size);
+
+	/* net_buf_simple_add() only bounds growth when CONFIG_NET_BUF_HARDENING is set. */
+	if (net_buf_simple_tailroom(&scratchpad->buf) < aligned_size) {
+		return NULL;
+	}
+
+	return net_buf_simple_add(&scratchpad->buf, aligned_size);
 }
+
+/** @brief Decode the peer scratchpad size and validate it.
+ *
+ * Decodes an unsigned integer from @p ctx and rejects oversized or invalid
+ * values. On failure the decoder context is marked invalid and 0 is returned.
+ *
+ * @param[in,out] ctx CBOR decoding context.
+ *
+ * @retval Non-zero scratchpad size in bytes.
+ * @retval 0 Scratchpad is not used or the declared size is invalid.
+ */
+uint32_t nrf_rpc_scratchpad_decode_size(struct nrf_rpc_cbor_ctx *ctx);
 
 /** @brief Encode a null value.
  *
