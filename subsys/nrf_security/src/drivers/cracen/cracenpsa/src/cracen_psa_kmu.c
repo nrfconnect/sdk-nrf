@@ -682,6 +682,13 @@ psa_status_t cracen_kmu_destroy_key(const psa_key_attributes_t *attributes)
 		psa_status_t psa_status;
 		unsigned int slot_id, slot_count;
 
+		/* A volatile key is never in the KMU. The PSA core destroys the shared secret of a
+		 * key agreement with a KMU key here, with key ID 0, which is not KMU slot 0.
+		 */
+		if (persistence == PSA_KEY_PERSISTENCE_VOLATILE) {
+			return PSA_SUCCESS;
+		}
+
 		if (persistence == CRACEN_KEY_PERSISTENCE_READ_ONLY) {
 			return PSA_ERROR_NOT_PERMITTED;
 		}
