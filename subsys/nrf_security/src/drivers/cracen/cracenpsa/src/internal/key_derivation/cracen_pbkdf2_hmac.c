@@ -204,6 +204,10 @@ psa_status_t cracen_pbkdf2_hmac_input_bytes(cracen_key_derivation_operation_t *o
 				return status;
 			}
 		} else {
+			/* A hash that is not enabled can have a block larger than the buffer */
+			if (data_length > sizeof(operation->pbkdf2.password)) {
+				return PSA_ERROR_NOT_SUPPORTED;
+			}
 			memcpy(operation->pbkdf2.password, data, data_length);
 			operation->pbkdf2.password_length = data_length;
 		}
