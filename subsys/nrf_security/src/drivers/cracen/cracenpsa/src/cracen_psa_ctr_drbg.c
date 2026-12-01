@@ -216,6 +216,10 @@ exit:
 	/* Erase the entropy seed from memory after usage to protect against leakage. */
 	safe_memset(entropy, sizeof(entropy), 0, CRACEN_PRNG_ENTROPY_SIZE + CRACEN_PRNG_NONCE_SIZE);
 
+	if (sx_err != SX_OK) {
+		/* Clear the partly updated state so the next request instantiates again */
+		safe_memset(&prng, sizeof(prng), 0, sizeof(prng));
+	}
 	nrf_security_mutex_unlock(cracen_prng_trng_mutex);
 
 	return silex_statuscodes_to_psa(sx_err);
