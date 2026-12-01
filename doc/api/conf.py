@@ -46,6 +46,7 @@ external_content_contents = [
 # Options for sphinx_sitemap ---------------------------------------------------
 
 sitemap_url_scheme = "{link}"
+sitemap_excludes = ["404.html"]
 
 
 def setup(app):
