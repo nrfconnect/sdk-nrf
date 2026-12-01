@@ -5,6 +5,7 @@
  */
 
 #include <string.h>
+#include <zephyr/kernel.h>
 #include <nrf_rpc/nrf_rpc_cbkproxy.h>
 #include <nrf_rpc/nrf_rpc_serialize.h>
 
@@ -17,6 +18,18 @@ static inline bool is_decoder_invalid(const struct nrf_rpc_cbor_ctx *ctx)
 void nrf_rpc_decoder_invalid(struct nrf_rpc_cbor_ctx *ctx, int err)
 {
 	zcbor_error(ctx->zs, err);
+}
+
+uint32_t nrf_rpc_scratchpad_decode_size(struct nrf_rpc_cbor_ctx *ctx)
+{
+	uint32_t size = nrf_rpc_decode_uint(ctx);
+
+	if (size > CONFIG_NRF_RPC_SCRATCHPAD_MAX_SIZE) {
+		nrf_rpc_decoder_invalid(ctx, ZCBOR_ERR_UNKNOWN);
+		return 0;
+	}
+
+	return size;
 }
 
 static inline bool is_encoder_invalid(const struct nrf_rpc_cbor_ctx *ctx)
