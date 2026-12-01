@@ -525,8 +525,7 @@ static psa_status_t get_kmu_slot_id_and_metadata(mbedtls_svc_key_id_t key_id,
 
 #if	defined(PSA_NEED_CRACEN_PURE_EDDSA_TWISTED_EDWARDS) || \
 	defined(PSA_NEED_CRACEN_ED25519PH)		    || \
-	defined(PSA_NEED_CRACEN_ECDSA)			    || \
-	defined(PSA_NEED_CRACEN_HMAC)
+	defined(PSA_NEED_CRACEN_ECDSA)
 static bool can_sign(const psa_key_attributes_t *key_attr)
 {
 	return (psa_get_key_usage_flags(key_attr) & PSA_KEY_USAGE_SIGN_MESSAGE) ||
@@ -1179,7 +1178,7 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 #endif /* PSA_NEED_CRACEN_ECDSA */
 #ifdef PSA_NEED_CRACEN_HMAC
 	case PSA_ALG_HMAC(PSA_ALG_SHA_256):
-		if (!can_sign(key_attr) && PSA_ALG_IS_HMAC(key_type)) {
+		if (key_type != PSA_KEY_TYPE_HMAC) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 		metadata->algorithm = METADATA_ALG_HMAC;
