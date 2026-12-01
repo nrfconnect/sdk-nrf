@@ -727,6 +727,7 @@ static psa_status_t cracen_wpa3_sae_calc_keys(cracen_wpa3_sae_operation_t *op)
 release_hw:
 	sx_pk_release_req(&req);
 	if (status != PSA_SUCCESS) {
+		cracen_mac_abort(&op->mac_op);
 		goto exit;
 	}
 
@@ -739,24 +740,24 @@ release_hw:
 				  ctx, CRACEN_P256_KEY_SIZE, 1, 512,
 				  op->kck, CRACEN_P256_KEY_SIZE);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	status = sha256_prf_block(op, keyseed, length, (const uint8_t *)label, strlen(label),
 				  ctx, CRACEN_P256_KEY_SIZE, 2, 512,
 				  op->pmk, CRACEN_P256_KEY_SIZE);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	/* pmkid = first 16 bytes (128 bits) of context */
 	memcpy(op->pmkid, ctx, CRACEN_WPA3_SAE_PMKID_SIZE);
 
 	op->keys_set = 1;
-	return PSA_SUCCESS;
 
 exit:
-	cracen_mac_abort(&op->mac_op);
+	safe_memzero(k, sizeof(k));
+	safe_memzero(keyseed, sizeof(keyseed));
 	return status;
 }
 
