@@ -36,6 +36,37 @@ config BT_MESH_DK_LEGACY_UUID_GEN
 	  Use legacy generation of UUID. For most platforms this will generate UUIDs
 	  with trailing zeros.
 
+menuconfig BT_MESH_DK_PROV_RESET_BUTTON
+	bool "Node reset by holding a button"
+	depends on DK_LIBRARY_DYNAMIC_BUTTON_HANDLERS
+	help
+	  Allow Bluetooth Mesh node to be reset by holding a button
+	  on the development kit for BT_MESH_DK_PROV_RESET_BUTTON_HOLD_MS
+	  milliseconds. The application must call dk_buttons_init() before
+	  bt_mesh_dk_prov_init().
+
+if BT_MESH_DK_PROV_RESET_BUTTON
+
+config BT_MESH_DK_PROV_RESET_BUTTON_INDEX
+	int "Reset button index"
+	default 0 if BOARD_NRF54L15TAG
+	default 2
+	range 0 3
+	help
+	  Index of the reset button in the button list of the board, counting
+	  from 0 (sw0 is 0, sw3 is 3). The default is sw2, as it has the fewest
+	  collisions in Bluetooth Mesh samples.
+
+config BT_MESH_DK_PROV_RESET_BUTTON_HOLD_MS
+	int "Reset button hold time in milliseconds"
+	default 10000
+	range 1000 60000
+	help
+	  Time in milliseconds the reset button must be held before the node
+	  is reset.
+
+endif # BT_MESH_DK_PROV_RESET_BUTTON
+
 config BT_MESH_DK_PROV_PB_GATT_DISCONNECT
 	bool "Force disconnect after PB-GATT provisioning"
 	depends on BT_MESH_PB_GATT
