@@ -43,6 +43,9 @@ Board support
 * Added support for the :zephyr:board:`nrf93m1dk`, including a Zephyr cellular modem driver for the nRF93M1 Cat-1 bis LTE module.
   The board uses the nRF93M1 module with the nRF54L15 as the host MCU.
 
+* Updated the devicetree flash partition layout on the ``nrf54lm20dongle/nrf54lm20b/cpuapp`` board target.
+  The firmware loader partition (``slot1_partition``) size increased to 164 KB at the cost of shrinking the application partition (``slot0_partition``) to 1784 KB, which now starts at ``0x2f000`` instead of ``0x23000``.
+
 Build and configuration system
 ==============================
 
