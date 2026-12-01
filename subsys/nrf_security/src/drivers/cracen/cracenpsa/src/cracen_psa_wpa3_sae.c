@@ -991,6 +991,11 @@ psa_status_t cracen_wpa3_sae_input(cracen_wpa3_sae_operation_t *operation,
 		if (status != PSA_SUCCESS) {
 			return status;
 		}
+
+		/* Reject our own commit reflected back (IEEE 802.11 12.4.5.4) */
+		if (memcmp(input, operation->commit, CRACEN_WPA3_SAE_COMMIT_SIZE) == 0) {
+			return PSA_ERROR_INVALID_ARGUMENT;
+		}
 		memcpy(operation->peer_commit, input, CRACEN_WPA3_SAE_COMMIT_SIZE);
 		break;
 	case PSA_PAKE_STEP_SALT:
