@@ -1676,6 +1676,10 @@ psa_status_t cracen_kmu_get_builtin_key(psa_drv_slot_number_t slot_number,
 		if (psa_status != PSA_SUCCESS) {
 			return psa_status;
 		}
+		/* Also keeps slot_count within the 3-bit number_of_slots field. */
+		if (slot_count * CRACEN_KMU_SLOT_KEY_SIZE > CRACEN_KMU_PUSH_AREA_SIZE) {
+			return PSA_ERROR_NOT_SUPPORTED;
+		}
 		key->number_of_slots = slot_count;
 
 		key->slot_id = slot_number;
