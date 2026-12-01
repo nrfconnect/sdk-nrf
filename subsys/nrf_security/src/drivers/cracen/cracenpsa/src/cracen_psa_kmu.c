@@ -1486,6 +1486,15 @@ psa_status_t cracen_kmu_get_key_slot(mbedtls_svc_key_id_t key_id, psa_key_lifeti
 		return psa_status;
 	}
 
+	/* The PSA core keeps a loaded key under the ID it was opened with, so a second ID for the
+	 * same slot would stay usable after the key is destroyed. Only accept the canonical ID
+	 * for the stored usage scheme and slot.
+	 */
+	if (MBEDTLS_SVC_KEY_ID_GET_KEY_ID(key_id) !=
+	    PSA_KEY_ID_FROM_CRACEN_KMU_SLOT(metadata.key_usage_scheme, slot_id)) {
+		return PSA_ERROR_DOES_NOT_EXIST;
+	}
+
 	switch (metadata.rpolicy) {
 	case NRFX_KMU_RPOLICY_ROTATING:
 		persistence = PSA_KEY_PERSISTENCE_DEFAULT;

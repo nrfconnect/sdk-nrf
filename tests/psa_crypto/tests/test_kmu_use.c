@@ -105,3 +105,32 @@ ZTEST(test_suite_ikg, test_kmu_2_use)
 {
 	kmu_use();
 }
+
+/* The slot holds a RAW key, so every other ID that maps to the same slot must be rejected. */
+ZTEST(test_suite_ikg, test_kmu_3_alias_ids)
+{
+	const psa_key_id_t alias_ids[] = {
+		PSA_KEY_ID_FROM_CRACEN_KMU_SLOT(CRACEN_KMU_KEY_USAGE_SCHEME_PROTECTED,
+						KMU_SLOT_NUM),
+		PSA_KEY_ID_FROM_CRACEN_KMU_SLOT(CRACEN_KMU_KEY_USAGE_SCHEME_SEED, KMU_SLOT_NUM),
+		PSA_KEY_ID_FROM_CRACEN_KMU_SLOT(CRACEN_KMU_KEY_USAGE_SCHEME_ENCRYPTED,
+						KMU_SLOT_NUM),
+		PSA_KEY_ID_FROM_CRACEN_KMU_SLOT(0xf, KMU_SLOT_NUM),
+		PSA_KEY_ID_FROM_CRACEN_KMU_SLOT(CRACEN_KMU_KEY_USAGE_SCHEME_RAW, KMU_SLOT_NUM) |
+			0x100,
+	};
+	psa_key_attributes_t attr = PSA_KEY_ATTRIBUTES_INIT;
+
+	zassert_equal(psa_get_key_attributes(PSA_KEY_ID_FROM_CRACEN_KMU_SLOT(
+						     CRACEN_KMU_KEY_USAGE_SCHEME_RAW, KMU_SLOT_NUM),
+					     &attr),
+		      PSA_SUCCESS, "the canonical key ID must open the key");
+	psa_reset_key_attributes(&attr);
+
+	for (size_t i = 0; i < ARRAY_SIZE(alias_ids); i++) {
+		zassert_equal(psa_get_key_attributes(alias_ids[i], &attr),
+			      PSA_ERROR_INVALID_HANDLE, "key ID 0x%08x must not open the key",
+			      alias_ids[i]);
+		psa_reset_key_attributes(&attr);
+	}
+}

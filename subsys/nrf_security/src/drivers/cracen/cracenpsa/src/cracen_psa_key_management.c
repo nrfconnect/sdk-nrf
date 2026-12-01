@@ -184,6 +184,12 @@ psa_status_t cracen_import_key(const psa_key_attributes_t *attributes, const uin
 	    location == PSA_KEY_LOCATION_CRACEN_KMU) {
 		psa_status_t status;
 
+		/* Only the canonical ID can open the key again, see cracen_kmu_get_key_slot(). */
+		if (!CRACEN_PSA_KMU_KEY_ID_IS_CANONICAL(
+			    MBEDTLS_SVC_KEY_ID_GET_KEY_ID(psa_get_key_id(attributes)))) {
+			return PSA_ERROR_INVALID_ARGUMENT;
+		}
+
 #ifdef CONFIG_CRACEN_PROVISION_PROT_RAM_INV_SLOTS_WITH_IMPORT
 		int slot_id = CRACEN_PSA_GET_KMU_SLOT(
 			MBEDTLS_SVC_KEY_ID_GET_KEY_ID(psa_get_key_id(attributes)));
