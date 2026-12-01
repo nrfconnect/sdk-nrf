@@ -1,0 +1,20 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/*
+ * Test requires jumper between:
+ *  - PWM20 OUT[0] at P1.10 <-> GPIO input at P1.11
+ *
+ * PWM20 OUT[0] uses the board default pinctrl (P1.10, LED1).
+ */
+
+#include "../nrf54l_nrf71_common.dtsi"
+
+/ {
+	zephyr,user {
+		test-loopback-gpios = <&gpio1 11 GPIO_ACTIVE_HIGH>;
+	};
+};

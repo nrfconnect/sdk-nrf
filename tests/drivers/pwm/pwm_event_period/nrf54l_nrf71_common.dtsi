@@ -1,0 +1,24 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/ {
+	aliases {
+		test-timer-period-counter = &timer10;
+		test-timer-edge-counter = &timer20;
+	};
+};
+
+&timer10 {
+	status = "reserved";
+};
+
+&timer20 {
+	status = "reserved";
+};
+
+test_pwm: &pwm20 {
+	status = "okay";
+};
