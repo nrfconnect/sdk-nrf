@@ -129,6 +129,7 @@ static psa_status_t initialize_gcm_h(cracen_aead_operation_t *operation,
 		gcm_ext_gen_table(h, gcm_ctx->h_table);
 		gcm_ctx->ghash_initialized = true;
 	}
+	safe_memzero(h, sizeof(h));
 	return status;
 }
 
