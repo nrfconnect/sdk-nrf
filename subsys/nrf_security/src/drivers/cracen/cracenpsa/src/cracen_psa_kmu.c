@@ -472,6 +472,7 @@ int cracen_kmu_clean_key(const uint8_t *user_data)
 
 	if (key->key_usage_scheme == CRACEN_KMU_KEY_USAGE_SCHEME_PROTECTED) {
 		if (cracen_push_prot_ram_inv_slots() != PSA_SUCCESS) {
+			safe_memzero(kmu_push_area, sizeof(kmu_push_area));
 			return SX_ERR_UNKNOWN_ERROR;
 		}
 	}
@@ -701,6 +702,8 @@ psa_status_t cracen_kmu_destroy_key(const psa_key_attributes_t *attributes)
 		 */
 		nrf_security_mutex_lock(cracen_mutex_symmetric);
 		if (nrfx_kmu_key_slots_push(slot_id, slot_count) != 0) {
+			/* The push can fail part-way and leave the first slots in the push area. */
+			safe_memzero(kmu_push_area, sizeof(kmu_push_area));
 			psa_status = PSA_ERROR_NOT_PERMITTED;
 		} else {
 			/* Clean the key data from the push area and protected ram to ensure it's
@@ -1577,8 +1580,9 @@ static psa_status_t push_kmu_key_to_ram(uint8_t *key_buffer, size_t key_buffer_s
 	psa_status = silex_statuscodes_to_psa(cracen_kmu_prepare_key(key_buffer));
 	if (psa_status == PSA_SUCCESS) {
 		memcpy(key_buffer, kmu_push_area, key_buffer_size);
-		safe_memzero(kmu_push_area, sizeof(kmu_push_area));
 	}
+	/* A failed push or decryption can leave key bytes in the push area. */
+	safe_memzero(kmu_push_area, sizeof(kmu_push_area));
 	nrf_security_mutex_unlock(cracen_mutex_symmetric);
 
 	return psa_status;
