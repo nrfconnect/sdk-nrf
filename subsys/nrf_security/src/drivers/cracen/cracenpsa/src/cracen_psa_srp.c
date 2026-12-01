@@ -581,6 +581,15 @@ static psa_status_t cracen_srp_calculate_shared_key(cracen_srp_operation_t *oper
 	return status;
 }
 
+/* Hash a big-endian number without its leading zero bytes, as RFC 2945 and Oberon do */
+static psa_status_t cracen_srp_hash_update_stripped(cracen_hash_operation_t *hash_op,
+						    const uint8_t *data, size_t data_length)
+{
+	size_t leading_zeros = constant_count(data, data_length, 0x00, MATCH_EQUAL);
+
+	return cracen_hash_update(hash_op, data + leading_zeros, data_length - leading_zeros);
+}
+
 static psa_status_t cracen_srp_get_client_confirm(cracen_srp_operation_t *operation,
 						  uint8_t *output, const size_t output_size,
 						  size_t *output_length)
@@ -632,13 +641,13 @@ static psa_status_t cracen_srp_get_client_confirm(cracen_srp_operation_t *operat
 	}
 
 	/* A | */
-	status = cracen_hash_update(&hash_op, operation->A, sizeof(operation->A));
+	status = cracen_srp_hash_update_stripped(&hash_op, operation->A, sizeof(operation->A));
 	if (status != PSA_SUCCESS) {
 		goto exit;
 	}
 
 	/* B | */
-	status = cracen_hash_update(&hash_op, operation->B, sizeof(operation->B));
+	status = cracen_srp_hash_update_stripped(&hash_op, operation->B, sizeof(operation->B));
 	if (status != PSA_SUCCESS) {
 		goto exit;
 	}
@@ -673,7 +682,7 @@ static psa_status_t cracen_srp_get_server_confirm(cracen_srp_operation_t *operat
 		goto exit;
 	}
 
-	status = cracen_hash_update(&hash_op, operation->A, sizeof(operation->A));
+	status = cracen_srp_hash_update_stripped(&hash_op, operation->A, sizeof(operation->A));
 	if (status != PSA_SUCCESS) {
 		goto exit;
 	}
