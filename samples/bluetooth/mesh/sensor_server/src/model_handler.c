@@ -1097,7 +1097,7 @@ const struct bt_mesh_comp *model_handler_init(void)
 	dk_button_handler_add(&button_handler);
 
 	if (IS_ENABLED(CONFIG_BT_SETTINGS)) {
-		if (!settings_subsys_init()) {
+		if (settings_subsys_init()) {
 			printf("Failed to initialize setting subsystem");
 		}
 		settings_register(&temp_range_conf);
