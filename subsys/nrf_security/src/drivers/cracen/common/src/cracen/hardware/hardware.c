@@ -27,6 +27,7 @@
 static int users;
 
 NRF_SECURITY_MUTEX_DEFINE(cracen_mutex);
+NRF_SECURITY_MUTEX_DEFINE(cracen_init_mutex);
 
 LOG_MODULE_REGISTER(cracen, CONFIG_CRACEN_LOG_LEVEL);
 
@@ -137,8 +138,11 @@ int cracen_init(void)
 
 	static uint32_t cracen_initialized = CRACEN_NOT_INITIALIZED;
 
+	nrf_security_mutex_lock(cracen_init_mutex);
+
 	if (cracen_initialized == CRACEN_INITIALIZED) {
 		/* cracen_init has already succeeded */
+		nrf_security_mutex_unlock(cracen_init_mutex);
 		return 0;
 	}
 
@@ -196,6 +200,8 @@ exit:
 	if (status == PSA_SUCCESS) {
 		cracen_initialized = CRACEN_INITIALIZED;
 	}
+
+	nrf_security_mutex_unlock(cracen_init_mutex);
 
 	return status;
 }
