@@ -72,8 +72,7 @@
   comment: "https://nordicsemi.atlassian.net/browse/NCSDK-41443"
 
 - scenarios:
-    - drivers.timer.lfclk_accuracy
-    - drivers.timer.lfclk_accuracy.lfrc_nrf54l
+    - drivers.timer.lfclk_accuracy.*
   platforms:
     - nrf7120dk/nrf7120/cpuapp
     - nrf7120dk/nrf7120/cpuapp/ns
