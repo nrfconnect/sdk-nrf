@@ -1381,6 +1381,9 @@ psa_status_t cracen_kmu_provision(const psa_key_attributes_t *key_attr, int slot
 			 * but the first byte is CBR and compressed points are not supported
 			 * so the first byte is removed here and appended when retrieved
 			 */
+			if (key_buffer[0] != CRACEN_ECC_PUBKEY_UNCOMPRESSED) {
+				return PSA_ERROR_INVALID_ARGUMENT;
+			}
 			key_buffer++;
 			key_buffer_size--;
 		} else if (key_buffer_size != CRACEN_KMU_128_BIT_KEY_SIZE &&
