@@ -1502,6 +1502,7 @@ psa_status_t cracen_kmu_provision(const psa_key_attributes_t *key_attr, int slot
 			/* We've already verified that this slot empty, so it should not fail. */
 			psa_status = PSA_ERROR_HARDWARE_FAILURE;
 
+			safe_memzero(&key_slot_data, sizeof(nrfx_kmu_key_slot_data_t));
 			clean_up_unfinished_provisioning();
 			break;
 		}
