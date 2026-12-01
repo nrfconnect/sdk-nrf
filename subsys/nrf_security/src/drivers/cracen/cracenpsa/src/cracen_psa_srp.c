@@ -83,9 +83,11 @@ static psa_status_t set_password_key(cracen_srp_operation_t *operation,
 	switch (password_length) {
 	case CRACEN_SRP_HASH_LENGTH:
 		memcpy(operation->x, password, CRACEN_SRP_HASH_LENGTH);
+		operation->password_is_x = true;
 		break;
 	case CRACEN_SRP_FIELD_SIZE:
 		memcpy(operation->v, password, CRACEN_SRP_FIELD_SIZE);
+		operation->password_is_x = false;
 		break;
 	default:
 		return PSA_ERROR_INVALID_ARGUMENT;
@@ -145,13 +147,24 @@ psa_status_t cracen_srp_set_role(cracen_srp_operation_t *operation, const psa_pa
 		/* For the server role the Oberon implementation supports setting
 		 * the x value instead of v. Add this for compatibility between implementations.
 		 */
-		if (constant_memcmp_is_zero(operation->v, CRACEN_SRP_FIELD_SIZE)) {
-			status = calculate_v_from_k(operation->x, CRACEN_SRP_HASH_LENGTH,
-						    operation->v, CRACEN_SRP_FIELD_SIZE);
+		if (operation->password_is_x) {
+			uint8_t x[CRACEN_SRP_HASH_LENGTH];
+
+			/* x and v share storage, so x is copied out before v is written. */
+			memcpy(x, operation->x, sizeof(x));
+			status = calculate_v_from_k(x, sizeof(x), operation->v,
+						    CRACEN_SRP_FIELD_SIZE);
+			safe_memzero(x, sizeof(x));
 			if (status != PSA_SUCCESS) {
 				return status;
 			}
+			operation->password_is_x = false;
 		}
+	} else if (operation->password_is_x) {
+		/* The client role uses x */
+	} else {
+		/* The client role needs x, not the verifier */
+		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
 	operation->role = role;

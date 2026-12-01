@@ -652,6 +652,7 @@ struct cracen_srp_operation {
 		uint8_t x[CRACEN_SRP_HASH_LENGTH];
 		uint8_t v[CRACEN_SRP_FIELD_SIZE]; /* v = g^x mod N. */
 	};
+	bool password_is_x; /* The password key holds x, not v. */
 	uint8_t ab[32]; /* Random a for client, b for server. */
 	uint8_t A[CRACEN_SRP_FIELD_SIZE]; /* (v + g^b) mod N. */
 	uint8_t B[CRACEN_SRP_FIELD_SIZE]; /* g^a mod N. */
