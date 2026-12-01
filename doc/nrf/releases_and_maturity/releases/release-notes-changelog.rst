@@ -991,6 +991,8 @@ Networking samples
       The :file:`wifi.conf` file now sets the :kconfig:option:`CONFIG_NET_MAX_CONN` Kconfig option to ``8``.
     * An issue where a FOTA job with a presigned Amazon S3 URL failed in Wi-Fi builds, because the URL was longer than the downloader allowed.
       The board configuration files for the nRF7002 DK and nRF7120 DK now set the :kconfig:option:`CONFIG_DOWNLOADER_MAX_FILENAME_SIZE` Kconfig option to ``2048``.
+    * An issue where the sample rebooted when it failed to connect to AWS IoT, for example, when the broker host name could not be resolved.
+      The sample now tries again when the network becomes ready with another IP family or after the interval set by the :option:`CONFIG_AWS_IOT_SAMPLE_CONNECTION_RETRY_TIMEOUT_SECONDS` Kconfig option.
 
 * :ref:`download_sample` sample:
 
