@@ -861,7 +861,8 @@ MQTT_HELPER_STATIC void mqtt_helper_poll_loop(void)
 			 * otherwise, connection was closed due to NAT timeout.
 			 */
 			if (ret && (ret != -EAGAIN)) {
-				LOG_ERR("Cloud MQTT keepalive ping failed: %d", ret);
+				/* Reported to the application through MQTT_EVT_DISCONNECT */
+				LOG_DBG("Cloud MQTT keepalive ping failed: %d", ret);
 				break;
 			}
 			continue;
@@ -870,7 +871,8 @@ MQTT_HELPER_STATIC void mqtt_helper_poll_loop(void)
 		if ((fds[0].revents & ZSOCK_POLLIN) == ZSOCK_POLLIN) {
 			ret = mqtt_input(&mqtt_client);
 			if (ret) {
-				LOG_ERR("Cloud MQTT input error: %d", ret);
+				/* Reported to the application through MQTT_EVT_DISCONNECT */
+				LOG_DBG("Cloud MQTT input error: %d", ret);
 				break;
 			}
 
