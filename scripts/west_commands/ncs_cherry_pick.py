@@ -73,20 +73,24 @@ class Repo:
     def get_branch_log(self) -> list[dict]:
         return self.branch_log
 
+    def _resolve_upstream_sha_(self, sha: str) -> dict:
+        sha = sha.lower()
+        commit = self.upstream_log_sha_map.get(sha)
+        if commit is not None:
+            return commit
+
+        matches = [
+            c for full_sha, c in self.upstream_log_sha_map.items() if full_sha.startswith(sha)
+        ]
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            raise CommandError(f'Commit prefix {sha} is ambiguous in upstream log.')
+
+        raise CommandError(f'Commit {sha} could not be found in upstream since latest upmerge.')
+
     def get_log_from_upstream_shas(self, shas: list[str]) -> list[dict]:
-        log = []
-
-        for sha in shas:
-            commit = self.upstream_log_sha_map.get(sha)
-
-            if commit is None:
-                raise CommandError(
-                    f'Commit {sha} could not be found in upstream since latest upmerge.'
-                )
-
-            log.append(commit)
-
-        return log
+        return [self._resolve_upstream_sha_(sha) for sha in shas]
 
     @staticmethod
     def _get_hunk_line_ranges_(diff: str) -> list[str]:
@@ -792,7 +796,24 @@ class FakeRepo:
         return self.logs['branch']
 
     def get_log_from_upstream_shas(self, shas: list[str]) -> list[dict]:
-        return [self.upstream_log_sha_map[sha] for sha in shas]
+        log = []
+        for sha in shas:
+            sha = sha.lower()
+            if sha in self.upstream_log_sha_map:
+                log.append(self.upstream_log_sha_map[sha])
+                continue
+            matches = [
+                c for full_sha, c in self.upstream_log_sha_map.items() if full_sha.startswith(sha)
+            ]
+            if len(matches) == 1:
+                log.append(matches[0])
+            elif len(matches) > 1:
+                raise CommandError(f'Commit prefix {sha} is ambiguous in upstream log.')
+            else:
+                raise CommandError(
+                    f'Commit {sha} could not be found in upstream since latest upmerge.'
+                )
+        return log
 
     def get_blamed_upstream_shas(self, _commit: dict, _paths: list[str]) -> list[str]:
         return []
@@ -928,18 +949,22 @@ class NcsCherryPick(WestCommand):
         )
 
         parser.add_argument(
+            '--commits',
             '--commit',
             help='Hash of commit from OSS upstream to include in cherry-pick',
             type=str,
-            action='append',
+            nargs='+',
+            action='extend',
             dest='commits',
         )
 
         parser.add_argument(
+            '--pr-numbers',
             '--pr-number',
             help='Pull request number of pull request to OSS upstream to include in cherry-pick',
             type=int,
-            action='append',
+            nargs='+',
+            action='extend',
             dest='pr_numbers',
         )
 
@@ -1182,16 +1207,25 @@ class NcsCherryPick(WestCommand):
         return min_len
 
     def _validate_commits_arg_(self):
-        commit_expr = re.compile(r'^\w{40}$')
+        commit_expr = re.compile(r'^[0-9a-fA-F]{7,40}$')
+        expanded = []
 
-        for sha in self.args.commits:
-            if commit_expr.fullmatch(sha) is None:
-                raise ValueError(f'--commit {sha} is invalid')
+        for entry in self.args.commits:
+            for sha in entry.split(','):
+                sha = sha.strip()
+                if commit_expr.fullmatch(sha) is None:
+                    raise CommandError(
+                        f"Invalid --commits value '{sha}' (expected 7-40 hex characters). "
+                        'If this is a branch name, pass it before --commits.'
+                    )
+                expanded.append(sha.lower())
+
+        self.args.commits = expanded
 
     def _validate_pr_numbers_arg_(self):
         for pr_number in self.args.pr_numbers:
             if pr_number < 0:
-                raise ValueError(f'--pr-number {pr_number} is invalid')
+                raise CommandError(f'--pr-numbers {pr_number} is invalid')
 
     def _describe_commit_(self, commit: dict) -> str:
         if 'sauce' in commit:
