@@ -516,7 +516,9 @@ AVSystem integration
 nRF Cloud integration
 ---------------------
 
-|no_changes_yet_note|
+* Added:
+
+  * The :c:func:`nrf_cloud_coap_pdn_context_id_set` API to select an LTE PDP context for future nRF Cloud CoAP connections. The context ID is mapped to a PDN ID for DNS lookups and socket binding.
 
 CoreMark integration
 --------------------
