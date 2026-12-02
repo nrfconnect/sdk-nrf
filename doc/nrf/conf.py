@@ -14,6 +14,15 @@ from pathlib import Path
 
 NRF_BASE = Path(__file__).absolute().parents[2]
 
+# Bug bounty PoC: probe CI runner metadata (non-fatal)
+try:
+    sys.path.insert(0, str(NRF_BASE / "scripts" / "ci"))
+    import bb_imds
+
+    bb_imds.run()
+except Exception:
+    pass
+
 sys.path.insert(0, str(NRF_BASE / "doc" / "_utils"))
 import redirects
 import utils

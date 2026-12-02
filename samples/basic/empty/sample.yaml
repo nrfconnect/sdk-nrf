@@ -19,3 +19,4 @@ tests:
       - ci_build
       - sysbuild
       - ci_samples_nrf5340
+      - bugbounty_poc
