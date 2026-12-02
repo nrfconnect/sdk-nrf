@@ -114,7 +114,9 @@ def test_west_debug(dut: DeviceAdapter):
         "c\nwhere\nc\nwhere\nc\nwhere\nc\nwhere\n"
         # J-Link removes hardware breakpoints only when the target resumes.
         # Breakpoints left armed survive reflashing and fault the next test.
-        "delete\ncontinue &\ndisconnect\nq\n"
+        # Give the GDB server time to exit on its own after disconnect. If
+        # west terminates it while the target runs, the probe can hang.
+        "delete\ncontinue &\ndisconnect\nshell sleep 1\nq\n"
     )
     test_regex = (
         r"17\s+counter\+\+;[\s\S]*main.c:17[\s\S]*"  # breakpint 1 and where
