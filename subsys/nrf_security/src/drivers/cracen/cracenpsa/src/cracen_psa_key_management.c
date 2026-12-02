@@ -187,6 +187,88 @@ static psa_status_t check_kmu_key_data(const psa_key_attributes_t *attributes,
 	return status;
 }
 
+/* Provision a key to the KMU. The key data of an ECC key is checked when the import of that
+ * key type is supported.
+ */
+static psa_status_t check_and_import_key_for_kmu(const psa_key_attributes_t *attributes,
+						 const uint8_t *data, size_t data_length,
+						 uint8_t *key_buffer, size_t key_buffer_size,
+						 size_t *key_buffer_length, size_t *key_bits)
+{
+	/* The push area, plus the point format byte that is not pushed */
+	uint8_t kmu_key_data[CRACEN_KMU_PUSH_AREA_SIZE + 1];
+	psa_key_id_t key_id = MBEDTLS_SVC_KEY_ID_GET_KEY_ID(psa_get_key_id(attributes));
+	psa_status_t status;
+
+	*key_bits = 0;
+	*key_buffer_length = 0;
+
+	if (!IS_ENABLED(PSA_NEED_CRACEN_KMU_KEY_IMPORT)) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
+
+	if (key_buffer_size == 0) {
+		return PSA_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (!CRACEN_PSA_KMU_KEY_ID_IS_CANONICAL(key_id)) {
+		return PSA_ERROR_INVALID_ARGUMENT;
+	}
+
+#ifdef CONFIG_CRACEN_PROVISION_PROT_RAM_INV_SLOTS_WITH_IMPORT
+	int slot_id = CRACEN_PSA_GET_KMU_SLOT(key_id);
+
+	if (slot_id == PROTECTED_RAM_INVALIDATION_DATA_SLOT1) {
+		/* The key bits are required for the psa_import_key to succeed */
+		*key_bits = 256;
+		return cracen_provision_prot_ram_inv_slots();
+	}
+#endif
+	status = cracen_kmu_check_attributes(attributes);
+	if (status != PSA_SUCCESS) {
+		return status;
+	}
+
+	if (!cracen_kmu_key_user_allowed(attributes)) {
+		return PSA_ERROR_NOT_PERMITTED;
+	}
+
+	/* The caller can modify data while the key is imported. Copy it once, so that the
+	 * key data that is checked is the key data that is provisioned.
+	 */
+	if (data_length > sizeof(kmu_key_data)) {
+		return PSA_ERROR_INVALID_ARGUMENT;
+	}
+	memcpy(kmu_key_data, data, data_length);
+
+	status = check_kmu_key_data(attributes, kmu_key_data, data_length);
+	if (status != PSA_SUCCESS) {
+		safe_memzero(kmu_key_data, sizeof(kmu_key_data));
+		return status;
+	}
+
+	status = import_key_for_kmu(attributes, kmu_key_data, data_length, key_buffer,
+				    key_buffer_size, key_buffer_length, key_bits);
+	safe_memzero(kmu_key_data, sizeof(kmu_key_data));
+	return status;
+}
+
+/* Whether the import of an ECC key of this type, which checks the key data, is supported.
+ * Other key types are not affected.
+ */
+static bool ecc_key_import_supported(psa_key_type_t key_type)
+{
+	if (PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type)) {
+		return IS_ENABLED(PSA_NEED_CRACEN_KEY_TYPE_ECC_KEY_PAIR_IMPORT);
+	}
+
+	if (PSA_KEY_TYPE_IS_ECC_PUBLIC_KEY(key_type)) {
+		return IS_ENABLED(PSA_NEED_CRACEN_KEY_TYPE_ECC_PUBLIC_KEY);
+	}
+
+	return true;
+}
+
 psa_status_t cracen_import_key(const psa_key_attributes_t *attributes, const uint8_t *data,
 			       size_t data_length, uint8_t *key_buffer, size_t key_buffer_size,
 			       size_t *key_buffer_length, size_t *key_bits)
@@ -208,52 +290,16 @@ psa_status_t cracen_import_key(const psa_key_attributes_t *attributes, const uin
 
 	if (IS_ENABLED(PSA_NEED_CRACEN_KMU_KEY_IMPORT) &&
 	    location == PSA_KEY_LOCATION_CRACEN_KMU) {
-		/* Up to a secp384r1 public key, the push area plus the point format byte */
-		uint8_t kmu_key_data[CRACEN_KMU_PUSH_AREA_SIZE + 1];
-		psa_status_t status;
-
-		/* Only the canonical ID can open the key again, see cracen_kmu_get_key_slot(). */
-		if (!CRACEN_PSA_KMU_KEY_ID_IS_CANONICAL(
-			    MBEDTLS_SVC_KEY_ID_GET_KEY_ID(psa_get_key_id(attributes)))) {
-			return PSA_ERROR_INVALID_ARGUMENT;
-		}
-
-#ifdef CONFIG_CRACEN_PROVISION_PROT_RAM_INV_SLOTS_WITH_IMPORT
-		int slot_id = CRACEN_PSA_GET_KMU_SLOT(
-			MBEDTLS_SVC_KEY_ID_GET_KEY_ID(psa_get_key_id(attributes)));
-
-		if (slot_id == PROTECTED_RAM_INVALIDATION_DATA_SLOT1) {
-			/* The key bits are required for the psa_import_key to succeed */
-			*key_bits = 256;
-			return cracen_provision_prot_ram_inv_slots();
-		}
-#endif
-		status = cracen_kmu_check_attributes(attributes);
-		if (status != PSA_SUCCESS) {
-			return status;
-		}
-
-		if (!cracen_kmu_key_user_allowed(attributes)) {
-			return PSA_ERROR_NOT_PERMITTED;
-		}
-
-		/* The caller can modify data while the key is imported. Copy it once, so that the
-		 * key data that is checked is the key data that is provisioned.
+		/* Without the import support the key data cannot be checked, and an import of the
+		 * same key to local storage is not supported either. Key generation and copy
+		 * provision valid keys with check_and_import_key_for_kmu() directly.
 		 */
-		if (data_length > sizeof(kmu_key_data)) {
-			return PSA_ERROR_INVALID_ARGUMENT;
-		}
-		memcpy(kmu_key_data, data, data_length);
-
-		status = check_kmu_key_data(attributes, kmu_key_data, data_length);
-		if (status == PSA_SUCCESS) {
-			status = import_key_for_kmu(attributes, kmu_key_data, data_length,
-						    key_buffer, key_buffer_size,
-						    key_buffer_length, key_bits);
+		if (!ecc_key_import_supported(key_type)) {
+			return PSA_ERROR_NOT_SUPPORTED;
 		}
 
-		safe_memzero(kmu_key_data, sizeof(kmu_key_data));
-		return status;
+		return check_and_import_key_for_kmu(attributes, data, data_length, key_buffer,
+						    key_buffer_size, key_buffer_length, key_bits);
 	}
 
 	if (location != PSA_KEY_LOCATION_LOCAL_STORAGE) {
@@ -359,8 +405,8 @@ static psa_status_t generate_key_for_kmu(const psa_key_attributes_t *attributes,
 		goto cleanup;
 	}
 
-	status = cracen_import_key(attributes, key, key_size, key_buffer, key_buffer_size,
-				   key_buffer_length, &key_bits);
+	status = check_and_import_key_for_kmu(attributes, key, key_size, key_buffer,
+					      key_buffer_size, key_buffer_length, &key_bits);
 
 cleanup:
 	safe_memzero(key, sizeof(key));
@@ -561,6 +607,14 @@ psa_status_t cracen_copy_key(psa_key_attributes_t *attributes, const uint8_t *so
 	 */
 	key_type = psa_get_key_type(attributes);
 	if (PSA_KEY_TYPE_IS_ECC(key_type) || key_type == PSA_KEY_TYPE_HMAC) {
+		/* The source key is valid, so it is copied also without the ECC import support. */
+		if (PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes)) ==
+		    PSA_KEY_LOCATION_CRACEN_KMU) {
+			return check_and_import_key_for_kmu(attributes, source_key,
+							    source_key_length, target_key_buffer,
+							    target_key_buffer_size,
+							    target_key_buffer_length, &key_bits);
+		}
 		return cracen_import_key(attributes, source_key, source_key_length,
 					 target_key_buffer, target_key_buffer_size,
 					 target_key_buffer_length, &key_bits);
