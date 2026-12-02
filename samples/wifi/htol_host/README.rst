@@ -41,8 +41,11 @@ Prerequisites
 One-time patch programming
 **************************
 
-Build **htol** (or any build with ``CONFIG_WIFI_NRF71_PATCH=y``) only to
-**obtain** ``lmac.hex`` and ``umac.hex``, or use files from your release bundle.
+Use Intel HEX from nrfxlib (same revision as ``west.yml``):
+
+``<nrfxlib>/nrf71_wifi/hex/0.1.0/secure/lmac.hex`` and ``umac.hex``
+
+(or build **htol** with ``CONFIG_WIFI_NRF71_PATCH=y`` to regenerate them).
 
 Example with **nrfutil** 8.x (serial from ``nrfutil device list``):
 

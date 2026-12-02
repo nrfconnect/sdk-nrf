@@ -155,7 +155,7 @@ manifest:
       remote: udaynordic
       repo-path: sdk-nrfxlib
       path: nrfxlib
-      revision: ad2cc1323bf5d09c1c4767b84dc2a58f7cb6d0ce
+      revision: a4e72412486a3fbe6092fdbbe56deb657c5c88c4
     # TF-M UMAC in wifi_setup (70a55d2cf): cherry-pick on modules/tee/tf-m/trusted-firmware-m
     # when building *_cpuapp_ns until that commit is on sdk-trusted-firmware-m main.
     - name: trusted-firmware-m
