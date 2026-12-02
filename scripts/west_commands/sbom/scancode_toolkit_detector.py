@@ -14,10 +14,9 @@ import json
 import os
 import re
 import shutil
-from contextlib import suppress
+from itertools import chain
 from pathlib import Path
-from tempfile import NamedTemporaryFile
-from time import sleep
+from tempfile import TemporaryDirectory
 
 from args import args
 from common import SbomException, command_execute
@@ -26,7 +25,7 @@ from license_utils import is_spdx_license
 from west import log
 
 SCANCODE_DEFAULT_PARALLEL_WORKERS = 4
-SCANCODE_RUN_RETRIES = 2
+SCANCODE_BATCH_SIZE = 500
 
 
 def _scancode_env() -> dict:
@@ -90,43 +89,48 @@ def get_scancode_workers() -> int:
     return min(cpu_count, SCANCODE_DEFAULT_PARALLEL_WORKERS)
 
 
-def run_scancode(file: FileInfo) -> 'dict|None':
-    '''Execute scancode and get license identifier from its results.'''
-    last_error = ''
-    for attempt in range(SCANCODE_RUN_RETRIES + 1):
-        with NamedTemporaryFile(mode='w+', delete=False) as output_file:
-            output_path = output_file.name
+def run_scancode(files: 'tuple[FileInfo, ...]') -> 'list[dict|None]':
+    '''Scan batch of files with one scancode process. Return a result for each file, None on failure.'''
+    results = [None] * len(files)
+    with TemporaryDirectory() as temp_dir:
+        input_dir = Path(temp_dir, 'input')
+        output_path = Path(temp_dir, 'output.json')
+        for index, file in enumerate(files):
+            # Keep the end of a long name, with its extension, so that the prefix fits in the
+            # 255 bytes allowed for one path component.
+            # Characters that cannot be encoded are dropped.
+            name = file.file_path.name.encode(errors='ignore')[-200:].decode(errors='ignore')
+            copy = input_dir / str(index) / f'ncs-sbom-{name}'
+            copy.parent.mkdir(parents=True)
+            try:
+                shutil.copyfile(file.file_path, copy)
+            except OSError:
+                # Remove a partial copy, so that it is not scanned. The file is skipped.
+                shutil.rmtree(copy.parent, ignore_errors=True)
+        command_execute(args.scancode, '-cl',
+                        '--json', output_path,
+                        '--license-text',
+                        '--license-score', '100',
+                        '--license-text-diagnostics',
+                        '--quiet',
+                        '--processes', '0',
+                        input_dir,
+                        allow_stderr=True,
+                        return_error_code=True,
+                        env=SCANCODE_ENV)
+        # ---batch failed begin---
         try:
-            _, return_code = command_execute(args.scancode, '-cl',
-                                             '--json', output_path,
-                                             '--license-text',
-                                             '--license-score', '100',
-                                             '--license-text-diagnostics',
-                                             '--quiet',
-                                             '--processes', '1',
-                                             file.file_path,
-                                             allow_stderr=True,
-                                             return_error_code=True,
-                                             env=SCANCODE_ENV)
-            if return_code == 0:
-                try:
-                    with open(output_path, encoding='utf-8') as fd:
-                        return json.load(fd)
-                except Exception as ex:
-                    last_error = f'Invalid JSON output: {ex}'
-            else:
-                last_error = f'Exit code {return_code}'
-        except Exception as ex:
-            last_error = str(ex)
-        finally:
-            with suppress(OSError):
-                os.unlink(output_path)
-        if attempt < SCANCODE_RUN_RETRIES:
-            log.wrn(f'ScanCode failed for "{file.file_path}" ({last_error}); '
-                    f'retrying ({attempt + 1}/{SCANCODE_RUN_RETRIES}).')
-            sleep(0.2 * (attempt + 1))
-    log.wrn(f'ScanCode failed for "{file.file_path}" and will be skipped ({last_error}).')
-    return None
+            entries = json.loads(output_path.read_text(encoding='utf-8'))['files']
+        except (OSError, ValueError, KeyError):
+            # No valid output means that scancode crashed so no file of the batch has a result.
+            log.wrn(f'ScanCode produced no usable output for a batch of {len(files)} files '
+                    f'(first: "{files[0].file_path}"). The whole batch will be skipped.')
+            return results
+        # ---batch failed end---
+        for entry in entries:
+            if entry['type'] == 'file' and not entry['scan_errors']:
+                results[int(Path(entry['path']).parent.name)] = {'files': [entry]}
+    return results
 
 
 def apply_scancode_result(data: Data, file: FileInfo, result: dict):
@@ -210,20 +214,15 @@ def detect(data: Data, optional: bool):
         check_scancode()
 
     workers = get_scancode_workers()
+    batches = [filtered[start:start + SCANCODE_BATCH_SIZE]
+               for start in range(0, len(filtered), SCANCODE_BATCH_SIZE)]
     skipped_files: list[FileInfo] = []
-    if len(filtered) >= 2 and workers > 1:
-        log.dbg(f'Starting {workers} parallel threads for scancode-toolkit detector')
-        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
-            decoded = executor.map(run_scancode, filtered, chunksize=1)
-            for result, file in zip(decoded, filtered, strict=False):
-                if result is None:
-                    skipped_files.append(file)
-                    continue
-                apply_scancode_result(data, file, result)
-    else:
-        for file in filtered:
-            result = run_scancode(file)
+    log.dbg(f'Starting {workers} parallel threads for scancode-toolkit detector')
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+        results = chain.from_iterable(executor.map(run_scancode, batches))
+        for result, file in zip(results, filtered, strict=True):
             if result is None:
+                log.wrn(f'ScanCode failed for "{file.file_path}" and will be skipped.')
                 skipped_files.append(file)
                 continue
             apply_scancode_result(data, file, result)
