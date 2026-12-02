@@ -307,8 +307,11 @@ static void cb_on_connack(enum mqtt_conn_return_code return_code, bool session_p
 	}
 }
 
+static int disconnect_count;
+
 static void cb_on_disconnect(int result)
 {
+	disconnect_count++;
 	k_sem_give(&disconnect_sem);
 }
 
@@ -824,12 +827,71 @@ void test_mqtt_helper_disconnect_when_connected(void)
 
 void test_mqtt_helper_disconnect_when_connected_mqtt_api_error(void)
 {
+	disconnect_count = 0;
 	__cmock_mqtt_disconnect_ExpectAndReturn(&mqtt_client, NULL, -1);
 
 	mqtt_state = MQTT_STATE_CONNECTED;
 
 	TEST_ASSERT_EQUAL(-1, mqtt_helper_disconnect());
 	TEST_ASSERT_EQUAL(MQTT_STATE_DISCONNECTED, mqtt_state_get());
+	TEST_ASSERT_EQUAL(1, disconnect_count);
+}
+
+/* The connection is already closed, e.g. on interface down. on_disconnect must be called once,
+ * from the pending MQTT_EVT_DISCONNECT and not from mqtt_helper_disconnect().
+ */
+void test_mqtt_helper_disconnect_when_connected_enotconn(void)
+{
+	disconnect_count = 0;
+	__cmock_mqtt_disconnect_ExpectAndReturn(&mqtt_client, NULL, -ENOTCONN);
+
+	mqtt_state = MQTT_STATE_CONNECTED;
+
+	TEST_ASSERT_EQUAL(0, mqtt_helper_disconnect());
+	TEST_ASSERT_EQUAL(MQTT_STATE_DISCONNECTED, mqtt_state_get());
+	TEST_ASSERT_EQUAL(0, disconnect_count);
+
+	send_mqtt_event(MQTT_EVT_DISCONNECT, 0);
+
+	TEST_ASSERT_EQUAL(1, disconnect_count);
+	TEST_ASSERT_EQUAL(MQTT_STATE_DISCONNECTED, mqtt_state_get());
+}
+
+static int write_err;
+
+/* Like the Zephyr MQTT library, report MQTT_EVT_DISCONNECT before returning the write error. */
+static int mqtt_disconnect_write_err_stub(struct mqtt_client *client,
+					  const struct mqtt_disconnect_param *param, int num_calls)
+{
+	send_mqtt_event(MQTT_EVT_DISCONNECT, 0);
+
+	return write_err;
+}
+
+/* The disconnect request cannot be sent because the network is down or the connection was
+ * aborted. on_disconnect must be called once, from MQTT_EVT_DISCONNECT.
+ */
+static void disconnect_write_failed(int err)
+{
+	disconnect_count = 0;
+	write_err = err;
+	__cmock_mqtt_disconnect_Stub(mqtt_disconnect_write_err_stub);
+
+	mqtt_state = MQTT_STATE_CONNECTED;
+
+	TEST_ASSERT_EQUAL(0, mqtt_helper_disconnect());
+	TEST_ASSERT_EQUAL(MQTT_STATE_DISCONNECTED, mqtt_state_get());
+	TEST_ASSERT_EQUAL(1, disconnect_count);
+}
+
+void test_mqtt_helper_disconnect_when_connected_econnaborted(void)
+{
+	disconnect_write_failed(-ECONNABORTED);
+}
+
+void test_mqtt_helper_disconnect_when_connected_enetdown(void)
+{
+	disconnect_write_failed(-ENETDOWN);
 }
 
 void test_mqtt_helper_disconnect_when_disconnected(void)
