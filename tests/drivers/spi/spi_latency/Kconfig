@@ -35,6 +35,7 @@ config TEST_SPI_LATENCY_LONG_XFER_OVERHEAD_US
 
 config TEST_SPI_LATENCY_BASE_OVERHEAD_US
 	int "Base overhead time for SPI latency measurement"
+	default 235 if SPI_RTIO && (SOC_NRF9251_CPUPPR || SOC_NRF54H20_CPUPPR)
 	default 170 if SPI_RTIO
 	default 140 if SOC_NRF9251_CPUPPR || SOC_NRF54H20_CPUPPR
 	default 77 if SOC_SERIES_NRF52
