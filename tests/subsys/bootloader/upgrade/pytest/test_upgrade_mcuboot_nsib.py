@@ -56,6 +56,7 @@ def test_upgrade_of_mcuboot_with_nsib(dut: DeviceAdapter, shell: Shell, mcumgr: 
         firmware_version=3,
         netcore_name=tm.build_params.net_core_name,
     )
+    assert s1_image.exists(), f"Required artifact {s1_image} does not exist"
 
     tm.run_upgrade(s1_image, confirm=True)
 
@@ -95,6 +96,7 @@ def test_sw_downgrade_prevention_of_mcuboot_with_nsib(
         firmware_version=1,
         netcore_name=tm.build_params.net_core_name,
     )
+    assert s1_image.exists(), f"Required artifact {s1_image} does not exist"
 
     tm.run_upgrade(s1_image, confirm=True)
 
