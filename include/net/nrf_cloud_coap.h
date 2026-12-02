@@ -130,6 +130,21 @@ struct nrf_cloud_coap_location_request {
 int nrf_cloud_coap_init(void);
 
 /**
+ * @brief Set the PDN ID for future nRF Cloud CoAP socket connections.
+ *
+ * Set this before connecting to nRF Cloud. The client must not have an open socket.
+ * The selected PDN is used for both DNS lookups and socket connections.
+ * A PDN ID of 0 selects the default PDN.
+ *
+ * @param pdn_id PDN ID to bind the CoAP socket to.
+ *
+ * @return 0 on success.
+ * @retval -EBUSY A CoAP socket is open.
+ * @retval -ENOTSUP A non-default PDN was requested without nRF modem support.
+ */
+int nrf_cloud_coap_pdn_id_set(uint8_t pdn_id);
+
+/**
  * @brief Connect to and obtain authorization to access the nRF Cloud CoAP server.
  * The full DTLS handshake is performed, and on success, a connection ID (CID) is
  * obtained. The CID allows the connection to be paused with @ref nrf_cloud_coap_pause and resumed
