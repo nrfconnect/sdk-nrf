@@ -122,14 +122,22 @@ Developing with nRF54L Series
 Developing with nRF54H Series
 =============================
 
-* Updated the :ref:`ug_nrf54h20_ironside_se_snapshot` page with the following information:
+* Updated:
 
-  * Support for the snapshot services only on nRF54H20B devices.
-  * Instructions for configuring snapshot in one-time programmable (OTP) memory.
-  * The list of predefined snapshot regions.
+  * The :ref:`ug_nrf54h20_ironside_se_snapshot` page with the following information:
 
-* Updated the nRF54H20 IronSide SE binaries to v23.8.3+36.
-  For the list of changes, see the :ref:`abi_compatibility_ise_changelog`.
+    * Support for the snapshot services only on nRF54H20B devices.
+    * Instructions for configuring snapshot in one-time programmable (OTP) memory.
+    * The list of predefined snapshot regions.
+
+  * The nRF54H20 IronSide SE binaries to v23.8.3+36.
+    For the list of changes, see the :ref:`abi_compatibility_ise_changelog`.
+
+* Fixed an issue where the output of a PSA Crypto call through IronSide SE could be partly overwritten with stale data from the D-cache.
+  This happened when an output buffer shared a D-cache line with a variable that the application wrote during the call.
+  Output buffers that do not start and end on a D-cache line boundary are now copied through the bounce buffer heap (:kconfig:option:`CONFIG_PSA_SSF_CRYPTO_CLIENT_OUT_HEAP_SIZE`).
+  An output buffer that does not fit in the heap is used in place as before and a warning is logged.
+  Align such output buffers to :kconfig:option:`CONFIG_DCACHE_LINE_SIZE` and make their size a multiple of it.
 
 Developing with nRF53 Series
 ============================

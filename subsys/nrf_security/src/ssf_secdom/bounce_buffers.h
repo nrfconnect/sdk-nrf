@@ -9,20 +9,20 @@
 
 #include <nrfx.h>
 
-#define CACHE_DATA_UNIT_SIZE (DCACHEDATA_DATAWIDTH * 4)
-
 #ifdef CONFIG_PSA_SSF_CRYPTO_CLIENT_OUT_BOUNCE_BUFFERS
 
 /**
  * @brief Prepare an out buffer in case the original buffer is not aligned
  *
- * If the original buffer is not aligned, a new buffer is allocated and the data is copied to it.
- * This is needed to achieve DCache DataUnit alignment.
+ * If the original buffer does not start and end on a D-cache line boundary, a new buffer is
+ * allocated and the data is copied to it. The new buffer occupies whole D-cache lines, so no local
+ * write can share a line with it. If the heap has no room for it, a word-aligned original buffer
+ * is used in place, and any other buffer is bounced through a word-aligned allocation.
  *
  * @param original_buffer Original buffer
  * @param size Size of the buffer
- * @return void* NULL if the buffer could not be allocated, original_buffer if it was aligned, else
- * a new buffer from the heap
+ * @return void* NULL if the buffer could not be allocated, original_buffer if it is used in place,
+ * else a new buffer from the heap
  *
  */
 void *bounce_buffers_prepare(void *original_buffer, size_t size);

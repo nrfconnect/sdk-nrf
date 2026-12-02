@@ -9,31 +9,60 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/cache.h>
+#include <zephyr/logging/log.h>
 
 #include "bounce_buffers.h"
 
-/* k_heap_alloc allocated memory is aligned on a multiple of pointer sizes. The HW's DataUnit size
- * must match this Zephyr behaviour.
+LOG_MODULE_REGISTER(psa_ssf_crypto_client, CONFIG_PSA_SSF_CRYPTO_CLIENT_LOG_LEVEL);
+
+/* The remote writes out buffers to RAM directly. A local store to a D-cache line that holds part
+ * of an out buffer can leave out buffer data dirty in the cache: on a miss, the nRF54H20 D-cache
+ * allocates an 8-byte sector and marks the whole sector dirty. The flush after the call then writes
+ * that stale data over what the remote wrote. An out buffer is therefore only cache-safe when it
+ * occupies whole D-cache lines.
  */
-BUILD_ASSERT(CACHE_DATA_UNIT_SIZE == sizeof(uintptr_t));
+#define OUT_BUFFER_ALIGNMENT CONFIG_DCACHE_LINE_SIZE
+
+/* Before bouncing was extended to whole D-cache lines, any word-aligned out buffer was used in
+ * place. Such a buffer is still used in place when its bounce buffer does not fit in the heap, so
+ * that no call fails that used to succeed.
+ */
+#define LEGACY_OUT_BUFFER_ALIGNMENT sizeof(uintptr_t)
 
 static K_HEAP_DEFINE(out_buffer_heap,
-		     ROUND_UP(CONFIG_PSA_SSF_CRYPTO_CLIENT_OUT_HEAP_SIZE, CACHE_DATA_UNIT_SIZE));
+		     ROUND_UP(CONFIG_PSA_SSF_CRYPTO_CLIENT_OUT_HEAP_SIZE, OUT_BUFFER_ALIGNMENT));
+
+static bool is_buffer_aligned(const void *buffer, size_t size, size_t alignment)
+{
+	return IS_ALIGNED(buffer, alignment) && IS_ALIGNED(size, alignment);
+}
 
 void *bounce_buffers_prepare(void *original_buffer, size_t size)
 {
-	void *out_buffer = NULL;
+	void *out_buffer;
 
-	if (((IS_ALIGNED(original_buffer, CACHE_DATA_UNIT_SIZE)) &&
-		(IS_ALIGNED(size, CACHE_DATA_UNIT_SIZE))) ||
-	    (size == 0)) {
-		out_buffer = original_buffer;
-	} else {
+	if (size == 0 || is_buffer_aligned(original_buffer, size, OUT_BUFFER_ALIGNMENT)) {
+		return original_buffer;
+	}
+
+	out_buffer = k_heap_aligned_alloc(&out_buffer_heap, OUT_BUFFER_ALIGNMENT,
+					  ROUND_UP(size, OUT_BUFFER_ALIGNMENT), K_NO_WAIT);
+	if (out_buffer == NULL) {
+		if (is_buffer_aligned(original_buffer, size, LEGACY_OUT_BUFFER_ALIGNMENT)) {
+			LOG_WRN_ONCE("Out buffer %p (%zu bytes) is not D-cache line aligned "
+				     "and does not fit in the bounce buffer heap; using it in "
+				     "place",
+				     original_buffer, size);
+			return original_buffer;
+		}
+
 		out_buffer = k_heap_alloc(&out_buffer_heap, size, K_NO_WAIT);
-		if (out_buffer != NULL) {
-			memcpy(out_buffer, original_buffer, size);
+		if (out_buffer == NULL) {
+			return NULL;
 		}
 	}
+
+	memcpy(out_buffer, original_buffer, size);
 
 	return out_buffer;
 }
