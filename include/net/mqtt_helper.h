@@ -121,6 +121,9 @@ int mqtt_helper_connect(struct mqtt_helper_conn_params *conn_params);
 
 /** @brief Disconnect from the MQTT broker.
  *
+ *  If the connection closed while the library was connected, for example because the network
+ *  interface went down, the function returns 0.
+ *
  *  @retval 0 if successful.
  *  @retval -EOPNOTSUPP if operation is not supported in the current state.
  *  @return Otherwise a negative error code.
