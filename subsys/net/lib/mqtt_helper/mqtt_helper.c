@@ -723,14 +723,23 @@ int mqtt_helper_disconnect(void)
 	mqtt_state_set(MQTT_STATE_DISCONNECTING);
 
 	err = mqtt_disconnect(&mqtt_client, NULL);
-	if (err) {
-		/* Treat the sitation as an ungraceful disconnect */
-		LOG_ERR("Failed to send disconnection request, treating as disconnected");
-		mqtt_state_set(MQTT_STATE_DISCONNECTED);
+	if (!err) {
+		return 0;
+	}
 
-		if (current_cfg.cb.on_disconnect) {
-			current_cfg.cb.on_disconnect(err);
-		}
+	/* A failed write already sent MQTT_EVT_DISCONNECT, and -ENOTCONN means it is pending */
+	if (mqtt_state_verify(MQTT_STATE_DISCONNECTED) || err == -ENOTCONN) {
+		LOG_DBG("Connection already closed (%d)", err);
+		mqtt_state_set(MQTT_STATE_DISCONNECTED);
+		return 0;
+	}
+
+	/* Treat the sitation as an ungraceful disconnect */
+	LOG_ERR("Failed to send disconnection request (%d), treating as disconnected", err);
+	mqtt_state_set(MQTT_STATE_DISCONNECTED);
+
+	if (current_cfg.cb.on_disconnect) {
+		current_cfg.cb.on_disconnect(err);
 	}
 
 	return err;

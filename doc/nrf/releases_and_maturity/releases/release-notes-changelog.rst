@@ -1641,6 +1641,7 @@ Libraries for networking
     * An issue where the library did not read a received message from the socket when the message was larger than the value of the :kconfig:option:`CONFIG_MQTT_HELPER_PAYLOAD_BUFFER_LEN` Kconfig option.
       The next read from the MQTT connection failed.
       The library now drops the payload of such a message, keeps the connection and reports the :c:enumerator:`MQTT_HELPER_ERROR_MSG_SIZE` error.
+    * An issue where the library logged errors and could call the ``on_disconnect`` callback twice when the network interface went down during an open MQTT connection.
 
 * :ref:`lib_downloader` library:
 
