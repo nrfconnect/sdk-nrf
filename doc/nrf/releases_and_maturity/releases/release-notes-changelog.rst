@@ -51,6 +51,10 @@ Bootloaders and DFU
 
   * The :ref:`ug_fw_update_test_confirm` documentation page that describes the upload-test-confirm DFU scheme.
 
+* Fixed:
+
+  * MCUboot low and medium FIH profiles failing to compile because of incorrectly used FIH types.
+
 Developing with nRF91 Series
 ============================
 
