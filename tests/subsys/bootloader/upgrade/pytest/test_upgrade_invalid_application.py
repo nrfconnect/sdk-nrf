@@ -112,9 +112,14 @@ def test_s0_corrupted_fw_info_magic_fallback_to_s1(dut: DeviceAdapter, tmp_path:
         dut, extra_args="-- -DCONFIG_FW_INFO_FIRMWARE_VERSION=2", suffix="_v2"
     )
 
+    s1_image = build_dir / f"signed_by_b0_{app_name}_s1_variant.hex"
+    assert s1_image.exists(), f"Required artifact {s1_image} does not exist"
+    signed_v2_hex = build_dir / f"signed_by_b0_{app_name}.hex"
+    assert signed_v2_hex.exists(), f"Required artifact {signed_v2_hex} does not exist"
+
     # Program v2 into s1; NSIB should prefer it over v1 in s0.
     flash_with_nrfutil(
-        build_dir / f"signed_by_b0_{app_name}_s1_variant.hex",
+        s1_image,
         dut.device_config.id,
         erase_mode="ERASE_RANGES_TOUCHED_BY_FIRMWARE",
     )
@@ -124,7 +129,6 @@ def test_s0_corrupted_fw_info_magic_fallback_to_s1(dut: DeviceAdapter, tmp_path:
     pytest.LineMatcher(lines).fnmatch_lines(["*Attempting to boot slot 1*", "*Firmware version 2*"])
 
     # Program v2 into s0 as well; with equal versions NSIB boots s0.
-    signed_v2_hex = build_dir / f"signed_by_b0_{app_name}.hex"
     flash_with_nrfutil(
         signed_v2_hex, dut.device_config.id, erase_mode="ERASE_RANGES_TOUCHED_BY_FIRMWARE"
     )

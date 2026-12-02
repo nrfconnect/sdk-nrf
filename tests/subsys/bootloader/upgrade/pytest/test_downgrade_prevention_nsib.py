@@ -40,6 +40,7 @@ def test_b0_firmware_version_blocks_downgrade(dut: DeviceAdapter, shell: Shell, 
         sign_version=tm.get_current_sign_version(),
         firmware_version=downgraded_firmware_version,
     )
+    assert s1_image.exists(), f"Required artifact {s1_image} does not exist"
 
     tm.run_upgrade(s1_image, confirm=True)
     tm.verify_after_reset(
@@ -75,6 +76,7 @@ def test_b0_monotonic_counters_limit_number_of_upgrades(
     _, _, s1_image = get_required_images_to_update(
         dut, sign_version=tm.get_current_sign_version(), firmware_version=current_firmware_version
     )
+    assert s1_image.exists(), f"Required artifact {s1_image} does not exist"
 
     logger.info(f"Upgrade from S1 slot, firmware version: {current_firmware_version}")
     tm.run_upgrade(s1_image, confirm=True)
@@ -93,6 +95,7 @@ def test_b0_monotonic_counters_limit_number_of_upgrades(
         dut, sign_version=tm.get_current_sign_version(), firmware_version=current_firmware_version
     )
     s0_image = s1_image.parent / "signed_by_mcuboot_and_b0_mcuboot.bin"
+    assert s0_image.exists(), f"Required artifact {s0_image} does not exist"
 
     logger.info(f"Upgrade from S0 slot, firmware version: {current_firmware_version}")
     tm.run_upgrade(s0_image, confirm=True)
