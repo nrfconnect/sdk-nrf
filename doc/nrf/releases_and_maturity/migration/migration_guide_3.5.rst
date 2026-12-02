@@ -253,6 +253,18 @@ This section describes the changes related to security.
        If a key does not meet the requirements, provision a key with the correct policy to another KMU slot that the bootloader uses before you update the bootloader.
        The policy of a provisioned key cannot be changed.
 
+   * KMU keys used through the CRACEN driver, with both the full PSA core and PSA core lite:
+
+     * A KMU key can now only be used through its canonical key ID.
+       The ``PSA_KEY_ID_FROM_CRACEN_KMU_SLOT()`` macro builds this key ID from the usage scheme that the key was provisioned with and the KMU slot.
+       Bits 8 to 11 of the key ID are reserved and must be zero.
+       Using a KMU key with a key ID that has another usage scheme or a reserved bit set returns an error.
+       The error is ``PSA_ERROR_INVALID_HANDLE`` with the full PSA core, and ``PSA_ERROR_DOES_NOT_EXIST`` with PSA core lite.
+       With the full PSA core, importing a key to the KMU with a key ID that is not of that form returns ``PSA_ERROR_INVALID_ARGUMENT``.
+       An example is a key ID with a reserved bit set.
+       Before you update an application or a bootloader on devices in the field, check the key IDs that it uses for KMU keys.
+       Make sure that it uses the canonical key ID of each KMU key, with the usage scheme and the slot that the key was provisioned with.
+
 Samples and applications
 ========================
 
