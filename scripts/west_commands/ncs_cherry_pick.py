@@ -55,7 +55,7 @@ class Repo:
         self.upstream_log = self._parse_commit_range_(self.merge_base_sha, self.upstream_head_sha)
         self.upstream_log_sha_map = {commit['sha']: commit for commit in self.upstream_log}
         self.downstream_log = self._parse_commit_range_(
-            self.merge_base_sha, self.downstream_head_sha
+            self.merge_base_sha, self.downstream_head_sha, ancestry_path=True
         )
         self.branch_log = self._get_branch_log_()
 
@@ -219,7 +219,11 @@ class Repo:
         result = subprocess.run(args, capture_output=True, cwd=self.cwd)
 
         if result.returncode != 0:
-            raise Exception(' '.join(args))
+            stderr = result.stderr.decode().strip()
+            msg = ' '.join(args)
+            if stderr:
+                msg = f'{msg}: {stderr}'
+            raise RuntimeError(msg)
 
         return result.stdout.decode()
 
@@ -321,10 +325,14 @@ class Repo:
 
         return commits
 
-    def _parse_commit_range_(self, from_ref: str, to_ref: str) -> list[dict]:
-        output = self._run_cmd_(
-            'git', 'log', '--format=%x00%H%x00%s%x00%ct%x00%b', '--numstat', f'{from_ref}..{to_ref}'
-        )
+    def _parse_commit_range_(
+        self, from_ref: str, to_ref: str, ancestry_path: bool = False
+    ) -> list[dict]:
+        args = ['log', '--format=%x00%H%x00%s%x00%ct%x00%b', '--numstat']
+        if ancestry_path:
+            args += ['--ancestry-path', '--no-merges']
+        args.append(f'{from_ref}..{to_ref}')
+        output = self._run_cmd_('git', *args)
         return self._parse_log_output_(output)
 
 
@@ -993,6 +1001,15 @@ class NcsCherryPick(WestCommand):
             self.fromlist_log, self.fromtree_log, self.upstream_log
         )
 
+        # Deduplicate fromtrees in case a commit was provided via multiple sources.
+        seen_shas = set()
+        deduped_fromtree_log = []
+        for c in self.fromtree_log:
+            if c['sha'] not in seen_shas:
+                seen_shas.add(c['sha'])
+                deduped_fromtree_log.append(c)
+        self.fromtree_log = deduped_fromtree_log
+
         # Ensure fromtrees are sorted as they can be provided in any order.
         self._sort_commit_log_(self.fromtree_log)
 
@@ -1087,7 +1104,7 @@ class NcsCherryPick(WestCommand):
                 self.wrn(msg)
 
             for commit in reversed(
-                [commit for commit in self.revert_log if commit['sauce'] == 'nrf noup']
+                [commit for commit in self.revert_log if commit.get('sauce') == 'nrf noup']
             ):
                 self.inf(f'pick {commit["sha"][:20]} # [{commit["sauce"]}] {commit["subject"]}')
 
@@ -1177,7 +1194,9 @@ class NcsCherryPick(WestCommand):
     def _sort_commit_log_(self, commit_log: list[dict], reverse: bool = False):
         commit_log.sort(key=lambda c: c['order'], reverse=reverse)
 
-    def _resolve_revert_conflict_(self, commit: dict, unmerged_paths: list[str]):
+    def _resolve_revert_conflict_(
+        self, commit: dict, unmerged_paths: list[str], is_revert: bool = True
+    ):
         # Get all downstream commits which touch the unmerged paths and are not
         # already being reverted
         revert_shas = [c['sha'] for c in self.revert_log]
@@ -1192,19 +1211,16 @@ class NcsCherryPick(WestCommand):
                 touching_shas.append(c['sha'])
                 touching_commits.append(c)
 
-        # Only revert touching commits which are newer than the conflicting commit since it
-        # can't conflict with a commit merged before it. Touching commits and conflicting
-        # commit are both from the same branch so we can compare the merge dates. Note that
-        # commits from PRs are on top of upstream so they are always older than any touching
-        # commit.
-        if 'pr-number' not in commit:
+        # Only filter by order when resolving a conflict from reverting a downstream commit,
+        # since both commits come from downstream_log.
+        if is_revert:
             touching_commits = [c for c in touching_commits if c['order'] < commit['order']]
 
         assert touching_commits, 'Failed to resolve revert conflict'
 
         # Revert the touching commit closest to HEAD, starting with noup commits
         self._sort_commit_log_(touching_commits)
-        touching_noup_commits = [c for c in touching_commits if c['sauce'] == 'nrf noup']
+        touching_noup_commits = [c for c in touching_commits if c.get('sauce') == 'nrf noup']
         revert_commit = touching_noup_commits[0] if touching_noup_commits else touching_commits[0]
 
         # Add the commit to the revert list and sort it
@@ -1212,10 +1228,11 @@ class NcsCherryPick(WestCommand):
         self._sort_commit_log_(self.revert_log)
 
         # If the reverted commit is a fromtree, cherry pick it back in the correct order
-        if revert_commit['sauce'] == 'nrf fromtree':
+        if revert_commit.get('sauce') == 'nrf fromtree':
             reapply_commit = self.repo.get_log_from_upstream_shas([revert_commit['from']])[0]
-            self.fromtree_log.append(reapply_commit)
-            self._sort_commit_log_(self.fromtree_log)
+            if not any(c['sha'] == reapply_commit['sha'] for c in self.fromtree_log):
+                self.fromtree_log.append(reapply_commit)
+                self._sort_commit_log_(self.fromtree_log)
 
     def _resolve_empty_cherry_pick_conflict_(self, commit: dict):
         # The commit being cherry picked has been uncleanly cherry picked to downstream
@@ -1225,7 +1242,7 @@ class NcsCherryPick(WestCommand):
         touching_shas = []
         touching_commits = []
         for file in commit['files']:
-            cs = self.downstream_file_index[file['file']]
+            cs = self.downstream_file_index.get(file['file'], [])
             for c in cs:
                 if c['sha'] in touching_shas or c['sha'] in revert_shas:
                     continue
@@ -1268,7 +1285,7 @@ class NcsCherryPick(WestCommand):
         if not touching_commits:
             # No missing commits from upstream, we need to revert a conflicting
             # downstream commit
-            self._resolve_revert_conflict_(commit, unmerged_paths)
+            self._resolve_revert_conflict_(commit, unmerged_paths, is_revert=False)
             return
 
         self._sort_commit_log_(touching_commits, reverse=True)
