@@ -130,6 +130,24 @@ struct nrf_cloud_coap_location_request {
 int nrf_cloud_coap_init(void);
 
 /**
+ * @brief Select the LTE PDP context for future nRF Cloud CoAP connections.
+ *
+ * Set before connecting. The context ID maps to the PDN ID used by DNS and
+ * socket binding. Context ID 0 selects the default context.
+ * The function fails if the internal CoAP client already has an open socket.
+ *
+ * @param pdn_context_id LTE PDP context ID, such as the ID returned by
+ *                       @ref lte_lc_pdn_ctx_create.
+ *
+ * @return 0 on success.
+ * @retval -EBUSY The CoAP socket is open.
+ * @retval -ENOTSUP A non-default context was requested without nRF modem and
+ *         LTE LC PDN support.
+ * @retval <0 The LTE LC API failed to map the context ID to a PDN ID.
+ */
+int nrf_cloud_coap_pdn_context_id_set(uint8_t pdn_context_id);
+
+/**
  * @brief Connect to and obtain authorization to access the nRF Cloud CoAP server.
  * The full DTLS handshake is performed, and on success, a connection ID (CID) is
  * obtained. The CID allows the connection to be paused with @ref nrf_cloud_coap_pause and resumed
