@@ -229,6 +229,29 @@ class TestNcsCherryPick(unittest.TestCase):
 
         return dropped
 
+    def test_blamed_conflict_skips_unrelated_file_commits(self):
+        cmd = ncs_cherry_pick.NcsCherryPick()
+        repo = ncs_cherry_pick.FakeRepo()
+        # Blame only 0004 on file b, skipping the older unrelated commit 0001 on file b.
+        repo.get_blamed_upstream_shas = lambda commit, paths: [
+            '0004000000000000000000000000000000000000'
+        ]
+        cmd.repo = repo
+        cmd.upstream_log = repo.get_upstream_log()
+        cmd.downstream_log = repo.get_downstream_log()
+        cmd.upstream_file_index = cmd._build_file_index_(cmd.upstream_log)
+        cmd.downstream_file_index = cmd._build_file_index_(cmd.downstream_log)
+        cmd.fromtree_log = []
+        cmd.revert_log = []
+
+        pr_commit = repo.get_upstream_pr_log(1)[1]
+        cmd._resolve_cherry_pick_conflict_(pr_commit, ['b'])
+
+        self.assertEqual(
+            [c['sha'] for c in cmd.fromtree_log],
+            ['0004000000000000000000000000000000000000'],
+        )
+
     def test_revert_conflict_handles_untagged_commit_and_deduplicates_fromtree(self):
         cmd = ncs_cherry_pick.NcsCherryPick()
         repo = ncs_cherry_pick.FakeRepo()

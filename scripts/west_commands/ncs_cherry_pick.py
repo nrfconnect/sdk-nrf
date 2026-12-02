@@ -88,6 +88,57 @@ class Repo:
 
         return log
 
+    @staticmethod
+    def _get_hunk_line_ranges_(diff: str) -> list[str]:
+        hunk_expr = re.compile(r'^@@ -(\d+)(?:,(\d+))? \+', re.MULTILINE)
+        line_ranges = []
+        for start_s, count_s in hunk_expr.findall(diff):
+            start = int(start_s)
+            count = int(count_s) if count_s else 1
+            if start == 0 and count == 0:
+                continue
+            end = start + max(count, 1) - 1
+            line_ranges.append(f'-L{start},{end}')
+        return line_ranges
+
+    def _get_blamed_shas_for_path_(self, sha: str, path: str) -> set[str]:
+        try:
+            diff = self._run_cmd_('git', 'diff', '--no-color', '-U3', f'{sha}^', sha, '--', path)
+        except RuntimeError:
+            return set()
+
+        line_ranges = self._get_hunk_line_ranges_(diff)
+        if not line_ranges:
+            return set()
+
+        try:
+            out = self._run_cmd_(
+                'git',
+                'blame',
+                '--porcelain',
+                f'{self.merge_base_sha}..{sha}^',
+                *line_ranges,
+                '--',
+                path,
+            )
+        except RuntimeError:
+            return set()
+
+        sha_expr = re.compile(r'^([0-9a-f]{40}) ')
+        matches = (sha_expr.match(line) for line in out.splitlines())
+        return {
+            match.group(1)
+            for match in matches
+            if match and match.group(1) in self.upstream_log_sha_map
+        }
+
+    def get_blamed_upstream_shas(self, commit: dict, paths: list[str]) -> list[str]:
+        sha = commit['sha']
+        blamed: set[str] = set()
+        for path in paths:
+            blamed.update(self._get_blamed_shas_for_path_(sha, path))
+        return list(blamed)
+
     def get_upstream_pr_log(self, pr_number: int) -> list[dict]:
         pr_head_sha = self._get_remote_head_sha_(self.upstream_url, f'pull/{pr_number}/head')
         pr_base_sha = self._get_merge_base_(self.upstream_head_sha, pr_head_sha)
@@ -743,6 +794,9 @@ class FakeRepo:
     def get_log_from_upstream_shas(self, shas: list[str]) -> list[dict]:
         return [self.upstream_log_sha_map[sha] for sha in shas]
 
+    def get_blamed_upstream_shas(self, _commit: dict, _paths: list[str]) -> list[str]:
+        return []
+
     def get_upstream_pr_log(self, pr_number: int) -> list[dict]:
         return self.logs[f'upstream_pr_{pr_number}']
 
@@ -1257,9 +1311,28 @@ class NcsCherryPick(WestCommand):
         self._sort_commit_log_(self.revert_log)
 
     def _resolve_cherry_pick_conflict_(self, commit: dict, unmerged_paths: list[str]):
-        # Get all upstream commits which touch the unmerged paths and are not already
-        # being cherry picked
-        fromtree_shas = [c['sha'] for c in self.fromtree_log]
+        fromtree_shas = {c['sha'] for c in self.fromtree_log}
+
+        # Prefer commits that directly modified the conflicting hunk context lines,
+        # avoiding unrelated earlier commits that happened to touch the same file.
+        blamed_shas = self.repo.get_blamed_upstream_shas(commit, unmerged_paths)
+        blamed_commits = []
+        if blamed_shas:
+            blamed_commits = [
+                c
+                for c in self.repo.get_log_from_upstream_shas(blamed_shas)
+                if c['sha'] not in fromtree_shas
+                and not commit_is_in_log(c, self.downstream_log)
+                and ('pr-number' in commit or c['order'] > commit['order'])
+            ]
+
+        if blamed_commits:
+            self.fromtree_log.extend(blamed_commits)
+            self._sort_commit_log_(self.fromtree_log)
+            return
+
+        # Fall back to file-level history when line-level blame finds no candidates
+        # (for example, deletion-only conflicts or newly added files).
         touching_shas = []
         touching_commits = []
         for p in unmerged_paths:
