@@ -9,3 +9,8 @@ endif()
 if(SB_CONFIG_FLPRCORE_TESTAPP)
   add_overlay_dts(bootup_time enable_flpr.overlay)
 endif()
+
+if(SB_CONFIG_BOOTLOADER_MCUBOOT AND BOARD_QUALIFIERS MATCHES "nrf7120/cpuapp/ns$")
+  add_overlay_dts(bootup_time ${CMAKE_CURRENT_LIST_DIR}/nrf7120_ns_mcuboot.overlay)
+  add_overlay_dts(mcuboot ${CMAKE_CURRENT_LIST_DIR}/nrf7120_ns_mcuboot_bootloader.overlay)
+endif()
