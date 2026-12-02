@@ -29,6 +29,15 @@ def commit_is_in_log(commit: dict, commit_log: list[dict]) -> bool:
     return find_commit_in_log(commit, commit_log) is not None
 
 
+def get_current_branch(cwd: str) -> str | None:
+    result = subprocess.run(
+        ['git', 'symbolic-ref', '--short', '-q', 'HEAD'], capture_output=True, cwd=cwd
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout.decode().strip() or None
+
+
 class Repo:
     def __init__(
         self,
@@ -930,7 +939,19 @@ class NcsCherryPick(WestCommand):
 
         parser.add_argument(
             'branch',
+            nargs='?',
+            default=None,
             help='Name to use for the local branch which will store the cherry-picked commits',
+            type=str,
+        )
+
+        parser.add_argument(
+            '-b',
+            '--branch',
+            dest='branch_opt',
+            metavar='BRANCH',
+            default=None,
+            help='Local branch to create or update (alternative to the positional branch argument)',
             type=str,
         )
 
@@ -1010,6 +1031,7 @@ class NcsCherryPick(WestCommand):
         self.pr_numbers = []
 
         project = self.manifest.get_projects([args.project])[0]
+        branch = self._resolve_branch_arg_(project)
 
         self.inf(f'Initializing {project.name} repository')
         if self.args.test:
@@ -1019,7 +1041,7 @@ class NcsCherryPick(WestCommand):
                 self.upstream_urls[project.name],
                 project.url,
                 project.abspath,
-                args.branch,
+                branch,
                 args.upstream_branch,
                 args.downstream_branch,
             )
@@ -1043,6 +1065,7 @@ class NcsCherryPick(WestCommand):
             # allows for incrementally building up a cherry pick or rebasing a completed
             # cherry pick.
             self.branch_log = self.repo.get_branch_log()
+            self._validate_branch_log_(branch, self.branch_log)
         else:
             self.branch_log = []
 
@@ -1206,6 +1229,49 @@ class NcsCherryPick(WestCommand):
 
         return min_len
 
+    def _resolve_branch_arg_(self, project: Any) -> str:
+        if self.args.branch and self.args.branch_opt:
+            raise CommandError(
+                'Specify the target branch either positionally or with -b/--branch, not both.'
+            )
+
+        branch = self.args.branch or self.args.branch_opt
+        explicit = branch is not None
+
+        if not explicit:
+            if self.args.test:
+                branch = 'testbranch'
+            else:
+                branch = get_current_branch(project.abspath)
+                if not branch:
+                    raise CommandError(
+                        f'The {project.name} repository at {project.abspath} is on a detached '
+                        'HEAD. Check out a topic branch or pass a branch name.'
+                    )
+
+        protected = {self.args.downstream_branch, 'main', 'master'}
+        if branch in protected:
+            raise CommandError(
+                f"Refusing to use branch '{branch}' because it is a base branch. "
+                'Check out a topic branch or pass a different branch name.'
+            )
+
+        return branch
+
+    def _validate_branch_log_(self, branch: str, branch_log: list[dict]) -> None:
+        managed_sauces = {'nrf fromtree', 'nrf fromlist', 'nrf noup'}
+        unmanaged = [
+            c for c in branch_log if c.get('sauce') not in managed_sauces and 'reverts' not in c
+        ]
+        if unmanaged:
+            preview = ', '.join(f'{c["sha"][:12]} {c["subject"]}' for c in unmanaged[:3])
+            suffix = f' (and {len(unmanaged) - 3} more)' if len(unmanaged) > 3 else ''
+            raise CommandError(
+                f"Branch '{branch}' contains commits not managed by ncs-cherry-pick: "
+                f'{preview}{suffix}. Switch to a suitable branch or pass -p/--pristine to '
+                'discard them.'
+            )
+
     def _validate_commits_arg_(self):
         commit_expr = re.compile(r'^[0-9a-fA-F]{7,40}$')
         expanded = []
@@ -1216,7 +1282,7 @@ class NcsCherryPick(WestCommand):
                 if commit_expr.fullmatch(sha) is None:
                     raise CommandError(
                         f"Invalid --commits value '{sha}' (expected 7-40 hex characters). "
-                        'If this is a branch name, pass it before --commits.'
+                        'If this is a branch name, pass it before --commits or with -b/--branch.'
                     )
                 expanded.append(sha.lower())
 

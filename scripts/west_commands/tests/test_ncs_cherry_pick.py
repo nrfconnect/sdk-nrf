@@ -4,7 +4,11 @@
 import importlib.util
 import subprocess
 import unittest
+from argparse import Namespace
 from pathlib import Path
+from unittest import mock
+
+from west.commands import CommandError
 
 
 def _load_ncs_cherry_pick():
@@ -181,13 +185,12 @@ fake_repo_tests = [
         ],
     ],
     [
-        # Space-separated abbreviated --commits arguments.
+        # Space-separated abbreviated --commits arguments without an explicit branch.
         [
             'west',
             'ncs-cherry-pick',
             '--test',
             '-p',
-            'testbranch',
             '--commits',
             '00030000',
             '00020000',
@@ -202,16 +205,17 @@ fake_repo_tests = [
         ],
     ],
     [
-        # Space-separated --pr-numbers arguments.
+        # Space-separated --pr-numbers arguments with -b/--branch.
         [
             'west',
             'ncs-cherry-pick',
             '--test',
             '-p',
-            'testbranch',
             '--pr-numbers',
             '1',
             '2',
+            '-b',
+            'testbranch',
         ],
         [
             'revert 0101000000000000 # modify a more downstream',
@@ -355,6 +359,39 @@ class TestNcsCherryPick(unittest.TestCase):
         # Reverting the downstream fromtree must not duplicate 0002 in fromtree_log.
         cmd._resolve_revert_conflict_(upstream_commit, ['a'], is_revert=False)
         self.assertEqual([c['sha'] for c in cmd.fromtree_log], [upstream_commit['sha']])
+
+    def test_branch_suitability_checks(self):
+        cmd = ncs_cherry_pick.NcsCherryPick()
+        project = Namespace(name='zephyr', abspath='/workspace/zephyr')
+
+        # Detached HEAD is rejected when branch is omitted.
+        cmd.args = Namespace(branch=None, branch_opt=None, downstream_branch='main', test=False)
+        with (
+            mock.patch.object(ncs_cherry_pick, 'get_current_branch', return_value=None),
+            self.assertRaises(CommandError),
+        ):
+            cmd._resolve_branch_arg_(project)
+
+        # Protected base branch is rejected.
+        with (
+            mock.patch.object(ncs_cherry_pick, 'get_current_branch', return_value='main'),
+            self.assertRaises(CommandError),
+        ):
+            cmd._resolve_branch_arg_(project)
+
+        # Topic branch is accepted when branch is omitted.
+        with mock.patch.object(ncs_cherry_pick, 'get_current_branch', return_value='my-topic'):
+            self.assertEqual(cmd._resolve_branch_arg_(project), 'my-topic')
+
+        # Unmanaged commits on branch fail validation without --pristine.
+        unmanaged_log = [
+            {
+                'sha': '0999000000000000000000000000000000000000',
+                'subject': 'local untagged work',
+            }
+        ]
+        with self.assertRaises(CommandError):
+            cmd._validate_branch_log_('my-topic', unmanaged_log)
 
 
 if __name__ == '__main__':
