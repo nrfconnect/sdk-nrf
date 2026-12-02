@@ -5161,6 +5161,21 @@ Crypto
 
 The issues in this section are related to :ref:`nrfxlib:crypto`.
 
+.. rst-class:: v3-4-2 v3-4-1 v3-4-0 v3-3-5 v3-3-4 v3-3-3 v3-3-2 v3-3-1 v3-3-0 v3-2-6 v3-2-5 v3-2-4 v3-2-3 v3-2-2 v3-2-1 v3-2-0 v3-1-1 v3-1-0 v3-0-2 v3-0-1 v3-0-0 v2-9-0-nRF54H20-1 v2-9-3 v2-9-2 v2-9-1 v2-9-0 v2-8-0 v2-7-0 v2-6-6 v2-6-5 v2-6-4 v2-6-3 v2-6-2 v2-6-1 v2-6-0
+
+NCSDK-42853: The CRACEN driver opens a KMU key under several key IDs, and a destroyed key can stay usable
+  The CRACEN driver takes the KMU slot from the lowest 8 bits of a KMU key ID.
+  The driver ignores the key usage scheme and the reserved bits.
+  Every KMU slot can therefore be opened under several key IDs.
+  The PSA core keeps a separate copy of the key for each key ID that it has opened.
+  If an ECC or HMAC key is opened under one key ID and destroyed under another, the key remains usable under the first key ID.
+  The key stays usable until the device is reset.
+
+  **Affected platforms:** nRF54L Series
+
+  **Workaround:** Always access a KMU key with the key ID that :c:macro:`PSA_KEY_ID_FROM_CRACEN_KMU_SLOT` builds from the key usage scheme the key was provisioned with.
+  Reset the device after destroying a KMU key that might also have been opened under another key ID.
+
 .. rst-class:: v3-1-1 v3-1-0 v3-0-2 v3-0-1 v3-0-0 v2-9-0-nRF54H20-1 v2-9-3 v2-9-2 v2-9-1 v2-9-0 v2-8-0 v2-7-0 v2-6-6 v2-6-5 v2-6-4 v2-6-3 v2-6-2 v2-6-1 v2-6-0
 
 NCSDK-35975: The CRACEN driver outputs wrong results for PBKDF2 using HMAC
