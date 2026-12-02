@@ -8,20 +8,30 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/net/socket_ncs.h>
 
 #include "nrf_cloud_dns.h"
 
 LOG_MODULE_REGISTER(nrf_cloud_dns, CONFIG_NRF_CLOUD_LOG_LEVEL);
 
-static int nrf_cloud_try_addresses(const char *const host_name, uint16_t port,
+static int nrf_cloud_try_addresses(const char *const host_name, uint16_t port, uint8_t pdn_id,
 				   struct zsock_addrinfo *hints,
-				   nrf_cloud_connect_host_cb connect_cb)
+				   nrf_cloud_connect_host_cb connect_cb, void *user_data)
 {
 	int err = 0;
 	struct zsock_addrinfo *info;
 	struct zsock_addrinfo *result;
+	struct zsock_addrinfo dns_hints = *hints;
+	char pdnserv[sizeof("255")];
+	const char *service = NULL;
 
-	err = zsock_getaddrinfo(host_name, NULL, hints, &info);
+	if (pdn_id != 0) {
+		dns_hints.ai_flags |= AI_PDNSERV;
+		snprintk(pdnserv, sizeof(pdnserv), "%u", pdn_id);
+		service = pdnserv;
+	}
+
+	err = zsock_getaddrinfo(host_name, service, &dns_hints, &info);
 	if (err) {
 		LOG_DBG("getaddrinfo for %s, port: %d failed: %d, errno: %d", host_name, port, err,
 			errno);
@@ -56,7 +66,7 @@ static int nrf_cloud_try_addresses(const char *const host_name, uint16_t port,
 		/* The try_socket callback will attempt to create a socket, and either return that,
 		 * or a negative error code.
 		 */
-		int sock = connect_cb(sa);
+		int sock = connect_cb(sa, user_data);
 
 		if (sock < 0) {
 			LOG_DBG("Failed to connect to IP address %s. Error: %d", ip, sock);
@@ -74,8 +84,9 @@ static int nrf_cloud_try_addresses(const char *const host_name, uint16_t port,
 	return -ECONNREFUSED;
 }
 
-int nrf_cloud_connect_host(const char *hostname, uint16_t port, struct zsock_addrinfo *hints,
-			   nrf_cloud_connect_host_cb connect_cb)
+int nrf_cloud_connect_host(const char *hostname, uint16_t port, uint8_t pdn_id,
+			   struct zsock_addrinfo *hints,
+			   nrf_cloud_connect_host_cb connect_cb, void *user_data)
 {
 	int sock;
 
@@ -96,7 +107,7 @@ int nrf_cloud_connect_host(const char *hostname, uint16_t port, struct zsock_add
 	static_addr.sin_family = AF_INET;
 	static_addr.sin_port = htons(static_port);
 
-	sock = connect_cb((struct sockaddr *)&static_addr);
+	sock = connect_cb((struct sockaddr *)&static_addr, user_data);
 
 	if (sock >= 0) {
 		goto out;
@@ -117,7 +128,7 @@ int nrf_cloud_connect_host(const char *hostname, uint16_t port, struct zsock_add
 	LOG_DBG("Trying IPv6 addresses for %s", hostname);
 
 	hints->ai_family = AF_INET6;
-	sock = nrf_cloud_try_addresses(hostname, port, hints, connect_cb);
+	sock = nrf_cloud_try_addresses(hostname, port, pdn_id, hints, connect_cb, user_data);
 
 	if (sock >= 0) {
 		goto out;
@@ -129,7 +140,7 @@ int nrf_cloud_connect_host(const char *hostname, uint16_t port, struct zsock_add
 	LOG_DBG("Trying IPv4 addresses for %s", hostname);
 
 	hints->ai_family = AF_INET;
-	sock = nrf_cloud_try_addresses(hostname, port, hints, connect_cb);
+	sock = nrf_cloud_try_addresses(hostname, port, pdn_id, hints, connect_cb, user_data);
 
 	if (sock >= 0) {
 		goto out;

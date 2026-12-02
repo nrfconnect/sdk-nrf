@@ -20,8 +20,10 @@ extern "C" {
 
 /** @brief Callback called for every address tried by nrf_cloud_connect_host.
  * Should return either a valid socket, or a negative error code.
+ * @param addr Address to connect to.
+ * @param user_data Context passed to nrf_cloud_connect_host.
  */
-typedef int (*nrf_cloud_connect_host_cb)(struct sockaddr *const addr);
+typedef int (*nrf_cloud_connect_host_cb)(struct sockaddr *const addr, void *user_data);
 
 /**
  * @brief Repeatedly use getaddrinfo to try first IPv6, then IPv4 addresses for a given hostname.
@@ -48,15 +50,19 @@ typedef int (*nrf_cloud_connect_host_cb)(struct sockaddr *const addr);
  *
  * @param host_name The nRF Cloud hostname to attempt to connect to.
  * @param port The port to attempt to connect to.
+ * @param pdn_id PDN used for DNS lookup. Nonzero PDNs bypass default-PDN address readiness
+ *		 filtering, but still respect the configured address families.
  * @param hints Additional hints to pass to getaddrinfo.
  *		The ai_family property will be overwritten.
  * @param connect_cb A callback which, when provided with an IP address, should attempt to connect
  *		     to it, and return either a negative error code on failure, or the nonnegative
  *		     socket ID of the successful connection.
+ * @param user_data User data passed to connect_cb.
  * @return int Either a negative error code on failure, or a nonnegative socket ID on success.
  */
-int nrf_cloud_connect_host(const char *host_name, uint16_t port, struct zsock_addrinfo *hints,
-			   nrf_cloud_connect_host_cb connect_cb);
+int nrf_cloud_connect_host(const char *host_name, uint16_t port, uint8_t pdn_id,
+			   struct zsock_addrinfo *hints,
+			   nrf_cloud_connect_host_cb connect_cb, void *user_data);
 
 /** @endcond */
 
