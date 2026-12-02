@@ -73,23 +73,22 @@ static psa_status_t calculate_v_from_k(const uint8_t *k, size_t k_size, uint8_t 
 	return silex_statuscodes_to_psa(sx_status);
 }
 
-static psa_status_t set_password_key(cracen_srp_operation_t *operation,
+static psa_status_t set_password_key(cracen_srp_operation_t *operation, psa_key_type_t key_type,
 					 const uint8_t *password, const size_t password_length)
 {
 	/* We don't know the role of the operation yet, since the set_role function
 	 * happens after the setup function. So here we need to distinguish the input
-	 * based on its length.
+	 * based on its key type: a key pair holds x and a public key holds the verifier v.
+	 * The length must match the key type, as only a public key import checks v.
 	 */
-	switch (password_length) {
-	case CRACEN_SRP_HASH_LENGTH:
+	if (PSA_KEY_TYPE_IS_KEY_PAIR(key_type) && password_length == CRACEN_SRP_HASH_LENGTH) {
 		memcpy(operation->x, password, CRACEN_SRP_HASH_LENGTH);
 		operation->password_is_x = true;
-		break;
-	case CRACEN_SRP_FIELD_SIZE:
+	} else if (PSA_KEY_TYPE_IS_PUBLIC_KEY(key_type) &&
+		   password_length == CRACEN_SRP_FIELD_SIZE) {
 		memcpy(operation->v, password, CRACEN_SRP_FIELD_SIZE);
 		operation->password_is_x = false;
-		break;
-	default:
+	} else {
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
@@ -113,7 +112,8 @@ psa_status_t cracen_srp_setup(cracen_srp_operation_t *operation,
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
-	return set_password_key(operation, password, password_length);
+	return set_password_key(operation, psa_get_key_type(attributes), password,
+				password_length);
 }
 
 psa_status_t cracen_srp_set_user(cracen_srp_operation_t *operation, const uint8_t *user_id,
