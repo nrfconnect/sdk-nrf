@@ -1,9 +1,21 @@
 # Copyright (c) 2026 Nordic Semiconductor ASA
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 
+import importlib.util
 import subprocess
 import unittest
 from pathlib import Path
+
+
+def _load_ncs_cherry_pick():
+    path = Path(__file__).parents[1] / 'ncs_cherry_pick.py'
+    spec = importlib.util.spec_from_file_location('ncs_cherry_pick', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+ncs_cherry_pick = _load_ncs_cherry_pick()
 
 
 def find_west_workspace() -> str | None:
@@ -171,8 +183,8 @@ fake_repo_tests = [
 ]
 
 
-@unittest.skipUnless(find_west_workspace() is not None, 'Not in west workspace')
 class TestNcsCherryPick(unittest.TestCase):
+    @unittest.skipUnless(find_west_workspace() is not None, 'Not in west workspace')
     def test_fake_repo(self):
         cwd = find_west_workspace()
 
@@ -216,6 +228,43 @@ class TestNcsCherryPick(unittest.TestCase):
                 keep = True
 
         return dropped
+
+    def test_revert_conflict_handles_untagged_commit_and_deduplicates_fromtree(self):
+        cmd = ncs_cherry_pick.NcsCherryPick()
+        repo = ncs_cherry_pick.FakeRepo()
+        cmd.repo = repo
+        cmd.upstream_log = repo.get_upstream_log()
+        untagged_revert = {
+            'sha': '0199000000000000000000000000000000000000',
+            'subject': 'Revert "[nrf fromtree] modify a"',
+            'files': [{'file': 'a', 'lines': 15}],
+            'order': 0,
+            'date': 99999,
+        }
+        downstream_fromtree = {
+            'sha': '0198000000000000000000000000000000000000',
+            'subject': 'modify a',
+            'sauce': 'nrf fromtree',
+            'from': '0002000000000000000000000000000000000000',
+            'files': [{'file': 'a', 'lines': 10}],
+            'order': 1,
+            'date': 99990,
+        }
+        cmd.downstream_log = [untagged_revert, downstream_fromtree]
+        cmd.downstream_file_index = cmd._build_file_index_(cmd.downstream_log)
+        upstream_commit = repo.get_log_from_upstream_shas(
+            ['0002000000000000000000000000000000000000']
+        )[0]
+        cmd.fromtree_log = [upstream_commit]
+        cmd.revert_log = []
+
+        # Resolving against an upstream commit must not raise KeyError on the untagged commit.
+        cmd._resolve_revert_conflict_(upstream_commit, ['a'], is_revert=False)
+        self.assertEqual([c['sha'] for c in cmd.revert_log], [untagged_revert['sha']])
+
+        # Reverting the downstream fromtree must not duplicate 0002 in fromtree_log.
+        cmd._resolve_revert_conflict_(upstream_commit, ['a'], is_revert=False)
+        self.assertEqual([c['sha'] for c in cmd.fromtree_log], [upstream_commit['sha']])
 
 
 if __name__ == '__main__':
