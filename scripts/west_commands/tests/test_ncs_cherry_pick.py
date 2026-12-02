@@ -180,6 +180,73 @@ fake_repo_tests = [
             'pick 01040000000000000000 # [nrf noup] file e touched only by downstream',
         ],
     ],
+    [
+        # Space-separated abbreviated --commits arguments.
+        [
+            'west',
+            'ncs-cherry-pick',
+            '--test',
+            '-p',
+            'testbranch',
+            '--commits',
+            '00030000',
+            '00020000',
+        ],
+        [
+            'revert 0101000000000000 # modify a more downstream',
+            'pick 0002000000000000 # modify a',
+            'pick 0003000000000000 # create c',
+        ],
+        [
+            'pick 01010000000000000000 # [nrf noup] modify a more downstream',
+        ],
+    ],
+    [
+        # Space-separated --pr-numbers arguments.
+        [
+            'west',
+            'ncs-cherry-pick',
+            '--test',
+            '-p',
+            'testbranch',
+            '--pr-numbers',
+            '1',
+            '2',
+        ],
+        [
+            'revert 0101000000000000 # modify a more downstream',
+            'pick 0001000000000000 # modify b',
+            'pick 0002000000000000 # modify a',
+            'pick 0003000000000000 # create c',
+            'pick 0004000000000000 # modify a more and add to b',
+            'pick 0300000000000000 # modify c',
+            'pick 0200000000000000 # modify a and b more',
+            'pick 0201000000000000 # modify a and b more more',
+        ],
+        [
+            'pick 01010000000000000000 # [nrf noup] modify a more downstream',
+        ],
+    ],
+    [
+        # Abbreviated and comma-separated --commit arguments.
+        [
+            'west',
+            'ncs-cherry-pick',
+            '--test',
+            '-p',
+            'testbranch',
+            '--commit',
+            '00030000,00020000',
+        ],
+        [
+            'revert 0101000000000000 # modify a more downstream',
+            'pick 0002000000000000 # modify a',
+            'pick 0003000000000000 # create c',
+        ],
+        [
+            'pick 01010000000000000000 # [nrf noup] modify a more downstream',
+        ],
+    ],
 ]
 
 
