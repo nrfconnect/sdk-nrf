@@ -39,7 +39,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--commit',
@@ -59,7 +59,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--pr-number',
@@ -83,7 +83,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--pr-number',
@@ -111,7 +111,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--pr-number',
@@ -128,7 +128,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--commit',
@@ -151,7 +151,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             'testbranch',
         ],
         [
@@ -170,7 +170,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--pr-number',
@@ -189,7 +189,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             '--commits',
             '00030000',
@@ -209,7 +209,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             '--pr-numbers',
             '1',
@@ -236,7 +236,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--commit',
@@ -365,7 +365,9 @@ class TestNcsCherryPick(unittest.TestCase):
         project = Namespace(name='zephyr', abspath='/workspace/zephyr')
 
         # Detached HEAD is rejected when branch is omitted.
-        cmd.args = Namespace(branch=None, branch_opt=None, downstream_branch='main', test=False)
+        cmd.args = Namespace(
+            branch=None, branch_opt=None, downstream_branch='main', fake_repo=False
+        )
         with (
             mock.patch.object(ncs_cherry_pick, 'get_current_branch', return_value=None),
             self.assertRaises(CommandError),

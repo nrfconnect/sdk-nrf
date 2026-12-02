@@ -3,7 +3,7 @@
 
 import re
 import subprocess
-from argparse import ArgumentParser, Namespace
+from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from typing import Any
 
 from west.commands import CommandError, WestCommand
@@ -935,13 +935,43 @@ class NcsCherryPick(WestCommand):
         }
 
     def do_add_parser(self, parser_adder: Any) -> ArgumentParser:
-        parser = parser_adder.add_parser(self.name, help=self.help, description=self.description)
+        epilog = (
+            'examples:\n'
+            '  Cherry-pick an upstream pull request onto the current branch:\n'
+            '    west ncs-cherry-pick --pr-numbers 123456\n\n'
+            '  Cherry-pick multiple merged upstream commits onto the current branch:\n'
+            '    west ncs-cherry-pick --commits <sha1> <sha2> <sha3>\n\n'
+            '  Combine an upstream pull request with merged upstream commits:\n'
+            '    west ncs-cherry-pick --pr-numbers 123456 --commits <sha1> <sha2>\n\n'
+            '  Target a specific local branch (positional before options, or with -b/--branch):\n'
+            '    west ncs-cherry-pick my-branch --pr-numbers 123456\n'
+            '    west ncs-cherry-pick --commits <sha1> <sha2> -b my-branch\n\n'
+            '  Rebase/update the current cherry-pick branch onto latest downstream main:\n'
+            '    west ncs-cherry-pick\n\n'
+            '  Discard commits on the current branch and cherry-pick from scratch:\n'
+            '    west ncs-cherry-pick -p --pr-numbers 123456\n'
+        )
+        parser = parser_adder.add_parser(
+            self.name,
+            help=self.help,
+            description=(
+                'Cherry-pick commits and pull requests from an OSS upstream onto a local '
+                'branch based on the downstream branch, automatically resolving missing '
+                'upstream prerequisites and conflicting downstream commits.'
+            ),
+            epilog=epilog,
+            formatter_class=RawDescriptionHelpFormatter,
+        )
 
         parser.add_argument(
             'branch',
             nargs='?',
             default=None,
-            help='Name to use for the local branch which will store the cherry-picked commits',
+            help=(
+                'Local branch to create or update (defaults to the current checked-out '
+                'branch). Existing cherry-picked commits are preserved and rebased unless '
+                '-p/--pristine is set.'
+            ),
             type=str,
         )
 
@@ -957,14 +987,14 @@ class NcsCherryPick(WestCommand):
 
         parser.add_argument(
             '--upstream-branch',
-            help='Name of the upstream branch to cherry pick from',
+            help='Upstream branch to cherry-pick from (default: main)',
             type=str,
             default='main',
         )
 
         parser.add_argument(
             '--downstream-branch',
-            help='Name of the downstream branch to cherry pick onto',
+            help='Downstream branch to cherry-pick onto (default: main)',
             type=str,
             default='main',
         )
@@ -972,7 +1002,11 @@ class NcsCherryPick(WestCommand):
         parser.add_argument(
             '--commits',
             '--commit',
-            help='Hash of commit from OSS upstream to include in cherry-pick',
+            metavar='SHA',
+            help=(
+                'Merged upstream commit hash(es) (7-40 hex chars) to include as [nrf fromtree]. '
+                'Accepts space-separated hashes, comma-separated hashes, or repeated flags.'
+            ),
             type=str,
             nargs='+',
             action='extend',
@@ -982,7 +1016,11 @@ class NcsCherryPick(WestCommand):
         parser.add_argument(
             '--pr-numbers',
             '--pr-number',
-            help='Pull request number of pull request to OSS upstream to include in cherry-pick',
+            metavar='PR',
+            help=(
+                'Upstream pull request number(s) to include as [nrf fromlist]. '
+                'Accepts space-separated numbers or repeated flags.'
+            ),
             type=int,
             nargs='+',
             action='extend',
@@ -991,7 +1029,7 @@ class NcsCherryPick(WestCommand):
 
         parser.add_argument(
             '--project',
-            help='OSS project name as defined in the west manifest (zephyr, mcuboot, ...)',
+            help='OSS project name as defined in the west manifest (default: zephyr)',
             type=str,
             default='zephyr',
             choices=[k for k in self.upstream_urls],
@@ -1000,18 +1038,22 @@ class NcsCherryPick(WestCommand):
         parser.add_argument(
             '-p',
             '--pristine',
-            help='Delete existing branch dropping all commits',
+            help='Delete existing local branch and drop its commits before cherry-picking',
             action='store_true',
         )
 
         parser.add_argument(
             '--limit',
-            help='Artifically limit the number of commits on the cherry pick branch',
+            help='Maximum number of commits allowed in the cherry-pick plan (default: 60)',
             default=60,
             type=int,
         )
 
-        parser.add_argument('--test', help='Use fake local repo for testing', action='store_true')
+        parser.add_argument(
+            '--fake-repo',
+            help='Use built-in fake repository for unit tests',
+            action='store_true',
+        )
 
         return parser
 
@@ -1034,7 +1076,7 @@ class NcsCherryPick(WestCommand):
         branch = self._resolve_branch_arg_(project)
 
         self.inf(f'Initializing {project.name} repository')
-        if self.args.test:
+        if self.args.fake_repo:
             self.repo = FakeRepo()
         else:
             self.repo = Repo(
@@ -1200,7 +1242,7 @@ class NcsCherryPick(WestCommand):
         if self.revert_log:
             msg = 'The following commits must be cherry picked manually'
             self.inf('')
-            if self.args.test:
+            if self.args.fake_repo:
                 self.inf(msg)
             else:
                 self.wrn(msg)
@@ -1239,7 +1281,7 @@ class NcsCherryPick(WestCommand):
         explicit = branch is not None
 
         if not explicit:
-            if self.args.test:
+            if self.args.fake_repo:
                 branch = 'testbranch'
             else:
                 branch = get_current_branch(project.abspath)
