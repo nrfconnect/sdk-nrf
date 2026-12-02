@@ -1,0 +1,12 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* No nrf7120_wifi_patch dtsi: LMAC/UMAC are flashed separately; WICR from htol_wicr_data.h. */
+
+/* Zephyr Wi-Fi driver is out of scope for this sample. */
+&wifi {
+	status = "disabled";
+};

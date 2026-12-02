@@ -1,0 +1,58 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+source "Kconfig.zephyr"
+
+menu "nRF71 HTOL host-only test sample"
+
+config HTOL_STATUS_POLL_INTERVAL_S
+	int "HTOL status log interval (seconds)"
+	default 5
+	help
+	  How often to read HTOL_STATUS_MEM_BASE and print test stats.
+
+config HTOL_TEST_START_DELAY_MS
+	int "Delay before programming the HTOL command block (ms)"
+	default 500
+	help
+	  Time to wait after LMAC/UMAC start before writing the command mailbox.
+
+config HTOL_TEST_CHANNEL
+	int "Primary Wi-Fi channel"
+	default 6
+	help
+	  Channel number written to the HTOL command block (offset 0x00).
+
+config HTOL_TEST_OPERATING_BAND
+	int "Operating band (0 = 2.4 GHz, 1 = 5 GHz, 2 = 6 GHz)"
+	default 0
+	range 0 2
+
+config HTOL_TEST_TX_PERIOD_MS
+	int "TX period before RX (milliseconds)"
+	default 5000
+	help
+	  Written to the HTOL command block at offset 0x08 (64-bit). Example:
+	  600000 for a 10-minute TX phase before switching to RX. A very large
+	  value keeps the firmware in TX for the whole test.
+
+config HTOL_TEST_RX_TIME_MS
+	int "RX time before TX (milliseconds)"
+	default 5000
+	help
+	  Written to the HTOL command block at offset 0x10 (64-bit). Example:
+	  600000 for a 10-minute RX phase. A very large value keeps the firmware
+	  in RX until the period ends.
+
+config HTOL_TEST_TX_GAIN_DBM
+	int "Transmit gain (dBm)"
+	default 20
+
+config HTOL_TEST_KICK_VALUE
+	int "Kick field value (written last at offset 0x3C)"
+	default 1
+
+endmenu

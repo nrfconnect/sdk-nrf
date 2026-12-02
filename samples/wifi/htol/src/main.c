@@ -32,6 +32,8 @@ int main(void)
 		return err;
 	}
 
+	htol_wicr_log();
+
 	if (CONFIG_HTOL_TEST_START_DELAY_MS > 0) {
 		k_sleep(K_MSEC(CONFIG_HTOL_TEST_START_DELAY_MS));
 	}

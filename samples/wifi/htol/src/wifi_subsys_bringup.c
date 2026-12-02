@@ -5,6 +5,7 @@
  */
 
 #include <errno.h>
+#include <stddef.h>
 
 #include <zephyr/autoconf.h>
 #include <zephyr/devicetree.h>
@@ -18,7 +19,13 @@
 #include <soc.h>
 #include <wicr_setup.h>
 
+#include "htol_test_mem.h"
+
 LOG_MODULE_DECLARE(htol, CONFIG_LOG_DEFAULT_LEVEL);
+
+#ifndef ARRAY_SIZE
+#define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
+#endif
 
 /* WIFISYS RPUSYS — same as nrf/drivers/wifi/nrf71/src/system/wifi_pm.c */
 #define WIFICORE_RPUSYS_BASE            0x48080000UL
@@ -119,4 +126,60 @@ int htol_wifi_subsys_bringup(void)
 #endif
 
 	return err;
+}
+
+#if defined(NRF_APPLICATION) && DT_NODE_HAS_STATUS(DT_NODELABEL(wicr), okay)
+
+struct wicr_dump_field {
+	uint16_t offset;
+	const char *name;
+};
+
+static const struct wicr_dump_field wicr_dump_fields[] = {
+	{0x000, "FIRMWARE.LMACINITPC"},
+	{0x004, "FIRMWARE.UMACINITPC"},
+	{0x008, "FIRMWARE.LMACROMPATCHADDR"},
+	{0x00C, "FIRMWARE.UMACROMPATCHADDR"},
+	{0x080, "IPCCONFIG.COMMANDMBOXADDR"},
+	{0x084, "IPCCONFIG.COMMANDMBOXSIZE"},
+	{0x088, "IPCCONFIG.EVENTMBOXADDR"},
+	{0x08C, "IPCCONFIG.EVENTMBOXSIZE"},
+	{0x090, "IPCCONFIG.SPAREMBOXADDR"},
+	{0x094, "IPCCONFIG.SPAREMBOXSIZE"},
+	{0x100, "VTFDATA"},
+#if DT_NODE_HAS_PROP(DT_NODELABEL(wicr), data_rfparams)
+	{0x104, "RFPARAMSDATAADDR"},
+	{0x108, "RFPARAMSDATASIZE"},
+#endif
+};
+
+static uint32_t wicr_read_word(uintptr_t base, uint16_t offset)
+{
+	return sys_read32(base + offset);
+}
+
+#endif /* NRF_APPLICATION && wicr */
+
+void htol_wicr_log(void)
+{
+#if defined(NRF_APPLICATION) && defined(NRF_WICR) && DT_NODE_HAS_STATUS(DT_NODELABEL(wicr), okay)
+	const uintptr_t wicr_base = DT_REG_ADDR(DT_NODELABEL(wicr));
+	const uintptr_t wicr_periph = (uintptr_t)NRF_WICR;
+
+	LOG_INF("WICR dump: DT base=0x%08x NRF_WICR=0x%08x",
+		(uint32_t)wicr_base, (uint32_t)wicr_periph);
+
+	for (size_t i = 0; i < ARRAY_SIZE(wicr_dump_fields); i++) {
+		const struct wicr_dump_field *f = &wicr_dump_fields[i];
+		const uint32_t addr = (uint32_t)(wicr_base + f->offset);
+		const uint32_t data = wicr_read_word(wicr_base, f->offset);
+
+		LOG_INF("WICR 0x%08x [%s] = 0x%08x", addr, f->name, data);
+	}
+
+	LOG_INF("HTOL host mailboxes: cmd=0x%08x status=0x%08x",
+		HTOL_CMD_MEM_BASE, HTOL_STATUS_MEM_BASE);
+#else
+	LOG_WRN("WICR dump unavailable on this build target");
+#endif
 }

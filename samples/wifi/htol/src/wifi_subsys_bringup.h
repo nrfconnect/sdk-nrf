@@ -19,4 +19,7 @@
  */
 int htol_wifi_subsys_bringup(void);
 
+/** Log WICR firmware, IPC mailbox, and data fields (after bring-up). */
+void htol_wicr_log(void);
+
 #endif /* WIFI_SUBSYS_BRINGUP_H__ */
