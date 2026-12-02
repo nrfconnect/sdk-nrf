@@ -10,6 +10,7 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/pm/device.h>
+#include <zephyr/pm/device_runtime.h>
 
 #include <nrf71_idle_power.h>
 
@@ -105,6 +106,15 @@ static void run_console_action(enum pm_device_action action)
 	int ret;
 
 	if (!idle_power_console || !device_is_ready(idle_power_console)) {
+		return;
+	}
+
+	/* With device runtime PM enabled, the driver suspends the console itself
+	 * once it is idle. Forcing a suspend on top of its reference counting
+	 * breaks the driver state: the nrfx UARTE driver then waits forever for
+	 * RXTO and the CPU never goes idle.
+	 */
+	if (pm_device_runtime_is_enabled(idle_power_console)) {
 		return;
 	}
 
