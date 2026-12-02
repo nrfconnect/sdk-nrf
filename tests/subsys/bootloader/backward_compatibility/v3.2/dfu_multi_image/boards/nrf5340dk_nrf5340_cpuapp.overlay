@@ -1,0 +1,14 @@
+/ {
+	aliases {
+		dfu-multi-image-helper = &dfu_multi_image_helper_partition;
+	};
+};
+
+&flash0 {
+	partitions {
+		dfu_multi_image_helper_partition: partition@b8000 {
+			label = "helper";
+			reg = <0xb8000 DT_SIZE_K(288)>;
+		};
+	};
+};

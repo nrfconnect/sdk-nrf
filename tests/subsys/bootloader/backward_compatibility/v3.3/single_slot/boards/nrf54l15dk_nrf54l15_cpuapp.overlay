@@ -1,0 +1,53 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Flash map of the NCS v3.3.0 single_slot sample, which the released MCUboot was built for.
+ * The partitions are described for the current devicetree, where they are mapped partitions.
+ * Current NCS uses a smaller application slot and a larger firmware loader slot, which the released
+ * MCUboot would not accept.
+ */
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&cpuapp_rram {
+	reg = <0x0 DT_SIZE_K(1524)>;
+
+	partitions {
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x0 DT_SIZE_K(24)>;
+		};
+
+		slot0_partition: partition@6000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x6000 DT_SIZE_K(1368)>;
+		};
+
+		slot1_partition: partition@15c000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0x15c000 DT_SIZE_K(116)>;
+		};
+
+		storage_partition: partition@179000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x179000 DT_SIZE_K(16)>;
+		};
+	};
+};
+
+&spi00 {
+	status = "disabled";
+};
+
+&mx25r64 {
+	status = "disabled";
+};

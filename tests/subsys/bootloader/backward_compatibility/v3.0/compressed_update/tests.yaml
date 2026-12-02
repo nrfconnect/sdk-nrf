@@ -1,0 +1,15 @@
+common:
+  sysbuild: true
+  build_only: true
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+
+tests:
+  # BC-aware configuration for the compressed MCUboot update on nRF54L15 and nRF5340. The board overlays
+  # pin the NCS v3.0.0 Partition Manager flash map in devicetree, and prj.conf matches the image header
+  # to the NCS v3.0.0 decompression, so an NCS v3.0.0 MCUboot accepts and boots the update.
+  mcuboot.backward_compatibility.v3_0.compressed_update:
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp
+      - nrf54l15dk/nrf54l15/cpuapp

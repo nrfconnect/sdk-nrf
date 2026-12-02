@@ -1,0 +1,24 @@
+common:
+  sysbuild: true
+  build_only: true
+  platform_allow:
+    - nrf54h20dk/nrf54h20/cpuapp
+    - nrf54h20dk@0.9.0/nrf54h20/cpuapp
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+
+tests:
+  mcuboot.backward_compatibility.v3_3.single_slot_h20: {}
+  mcuboot.backward_compatibility.v3_3.single_slot_h20.fw_loader_update:
+    extra_args:
+      - SB_CONFIG_FIRMWARE_LOADER_UPDATE=y
+      - installer_CONFIG_REBOOT=y
+  mcuboot.backward_compatibility.v3_3.single_slot_h20.fw_loader_update.boot_req:
+    extra_args:
+      - FILE_SUFFIX=boot_req
+      - SB_CONFIG_FIRMWARE_LOADER_UPDATE=y
+      - installer_CONFIG_INSTALLER_FW_LOADER_ENTRANCE_BOOT_REQ=y
+      - installer_CONFIG_NRF_MCUBOOT_BOOT_REQUEST=y
+      - installer_CONFIG_IMG_MANAGER=y
+      - installer_CONFIG_REBOOT=y

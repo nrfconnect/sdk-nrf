@@ -1,0 +1,7 @@
+#include "layout.dtsi"
+
+/ {
+	chosen {
+		zephyr,code-partition = &cpurad_slot0_partition;
+	};
+};

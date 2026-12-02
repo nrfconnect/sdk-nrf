@@ -1,0 +1,18 @@
+common:
+  sysbuild: true
+  build_only: true
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+  platform_allow:
+    - nrf54h20dk/nrf54h20/cpuapp
+tests:
+  mcuboot.backward_compatibility.v3_3.smp_svr_mini_boot:
+    extra_args:
+      - FILE_SUFFIX=direct_xip
+      - SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP=y
+  mcuboot.backward_compatibility.v3_3.smp_svr_mini_boot.swap_move:
+    extra_args:
+      - SB_CONFIG_MCUBOOT_MODE_SWAP_USING_MOVE=y
+    extra_configs:
+      - CONFIG_MCUMGR_GRP_IMG_ALLOW_CONFIRM_NON_ACTIVE_IMAGE_ANY=y

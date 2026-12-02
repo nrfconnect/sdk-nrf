@@ -1,0 +1,58 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/*
+ * Flash map of the NCS 3.3.0 dfu_target sample on the nRF54H20 DK: the application slots of the released board
+ * map, with the radio slot 0 reused as the helper partition because the sample does not run the radio core.
+ */
+
+/delete-node/ &cpuapp_boot_partition;
+/delete-node/ &cpuapp_slot0_partition;
+/delete-node/ &cpuapp_slot1_partition;
+/delete-node/ &cpurad_slot0_partition;
+
+/ {
+	aliases {
+		dfu-target-helper = &dfu_target_helper_partition;
+	};
+};
+
+&mram1x {
+	partitions {
+		cpuapp_boot_partition: partition@30000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x30000 DT_SIZE_K(64)>;
+		};
+
+		cpuapp_slot0_partition: partition@40000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x40000 DT_SIZE_K(328)>;
+		};
+
+		dfu_target_helper_partition: partition@92000 {
+			compatible = "zephyr,mapped-partition";
+			label = "helper";
+			reg = <0x92000 DT_SIZE_K(328)>;
+		};
+
+		cpuapp_slot1_partition: partition@100000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x100000 DT_SIZE_K(328)>;
+		};
+	};
+};
+
+boot_partition: &cpuapp_boot_partition {
+	label = "mcuboot";
+};
+
+slot0_partition: &cpuapp_slot0_partition {
+	label = "image-0";
+};
+
+slot1_partition: &cpuapp_slot1_partition {
+	label = "image-1";
+};

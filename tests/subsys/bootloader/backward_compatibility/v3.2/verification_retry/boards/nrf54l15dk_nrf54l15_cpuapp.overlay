@@ -1,0 +1,32 @@
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&cpuapp_rram {
+	partitions {
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x0 0x20000>;
+		};
+
+		slot0_partition: partition@20000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x20000 0xa0000>;
+		};
+
+		slot1_partition: partition@c0000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0xc0000 0xa0000>;
+		};
+
+		storage_partition: partition@160000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x160000 0x2000>;
+		};
+	};
+};

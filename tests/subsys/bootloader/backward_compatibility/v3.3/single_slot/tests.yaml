@@ -1,0 +1,54 @@
+common:
+  sysbuild: true
+  build_only: true
+  platform_allow:
+    - nrf54l15dk/nrf54l15/cpuapp
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+
+tests:
+  # BC-aware configurations of the single_slot sample on nRF54L15. The devicetree pins the flash map
+  # of the NCS v3.3.0 sample (application 0x6000 + 0x156000, firmware loader 0x15c000 + 0x1d000,
+  # storage 0x179000 + 0x4000), which the released MCUboot was built for. Current NCS uses a smaller
+  # application slot and a larger firmware loader slot.
+  # The released MCUboot stays on the device, so only the application, the firmware loader and the
+  # installer of these builds have to be accepted by it.
+  # The released MCUboot pin reset entrance (BOOT_FIRMWARE_LOADER_PIN_RESET) is not a scenario here: its
+  # initial is the released sample.dfu.single_slot with that symbol added by the test-sdk-dfu release
+  # recipe, and the scenario below is the candidate for it as well.
+
+  # Application and firmware loader, for the initial that has no installer.
+  mcuboot.backward_compatibility.v3_3.single_slot: {}
+
+  # Installer and firmware loader update, entering the loader by erasing the application.
+  mcuboot.backward_compatibility.v3_3.single_slot.fw_loader_update:
+    extra_args:
+      - SB_CONFIG_FIRMWARE_LOADER_UPDATE=y
+      - installer_CONFIG_REBOOT=y
+
+  # The installer requests the loader through the retained boot mode.
+  mcuboot.backward_compatibility.v3_3.single_slot.fw_loader_update.boot_mode:
+    extra_args:
+      - SB_CONFIG_FIRMWARE_LOADER_UPDATE=y
+      - installer_CONFIG_INSTALLER_FW_LOADER_ENTRANCE_BOOT_MODE=y
+      - installer_CONFIG_RETAINED_MEM=y
+      - installer_CONFIG_RETENTION=y
+      - installer_CONFIG_RETENTION_BOOT_MODE=y
+      - installer_CONFIG_REBOOT=y
+      - mcuboot_CONFIG_RETAINED_MEM=y
+      - mcuboot_CONFIG_RETENTION=y
+      - mcuboot_CONFIG_RETENTION_BOOT_MODE=y
+      - mcuboot_CONFIG_BOOT_FIRMWARE_LOADER_BOOT_MODE=y
+
+  # The installer requests the loader through the bootloader request structure.
+  mcuboot.backward_compatibility.v3_3.single_slot.fw_loader_update.boot_req:
+    extra_args:
+      - SB_CONFIG_FIRMWARE_LOADER_UPDATE=y
+      - FILE_SUFFIX=boot_req
+      - installer_CONFIG_INSTALLER_FW_LOADER_ENTRANCE_BOOT_REQ=y
+      - installer_CONFIG_RETAINED_MEM=y
+      - installer_CONFIG_RETENTION=y
+      - installer_CONFIG_NRF_MCUBOOT_BOOT_REQUEST=y
+      - installer_CONFIG_IMG_MANAGER=y
+      - installer_CONFIG_REBOOT=y

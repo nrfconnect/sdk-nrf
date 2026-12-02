@@ -1,0 +1,3 @@
+#include "nrf54h20dk_nrf54h20_memory_map_direct_xip.dtsi"
+
+secondary_app_partition: &cpurad_slot1_partition {};
