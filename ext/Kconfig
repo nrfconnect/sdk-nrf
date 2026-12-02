@@ -6,7 +6,9 @@
 
 menu "External libraries"
 
-rsource "iperf3/Kconfig"
+# zephyr-keep-sorted-start
 rsource "curl/Kconfig"
+rsource "iperf3/Kconfig"
+# zephyr-keep-sorted-stop
 
 endmenu

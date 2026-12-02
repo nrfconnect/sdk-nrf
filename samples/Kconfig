@@ -28,4 +28,6 @@ config NCS_MCUBOOT_IN_BUILD
 
 endmenu
 
+# zephyr-keep-sorted-start
 rsource "common/Kconfig"
+# zephyr-keep-sorted-stop
