@@ -22,3 +22,7 @@
 	 */
 	reg = <0x60 (DT_SIZE_K(187) - 0x60)>;
 };
+
+&reset {
+	status = "okay";
+};
