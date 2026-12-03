@@ -16,7 +16,7 @@ Requirements
 
 The sample supports the following development kit:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 .. _fw_loader_minimal_build_run:
 

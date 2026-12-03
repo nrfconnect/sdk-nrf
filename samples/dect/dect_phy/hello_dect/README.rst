@@ -14,7 +14,7 @@ Requirements
 
 The sample supports the following development kit, and requires at least two kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 .. note::
 

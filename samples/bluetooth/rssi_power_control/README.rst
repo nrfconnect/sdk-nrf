@@ -15,7 +15,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 You must use two compatible development kits to run this sample, one running the version for the central device (:file:`rssi_power_control/central`) and one running the version for the peripheral device (:file:`rssi_power_control/peripheral`).
 

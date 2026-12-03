@@ -11,7 +11,7 @@ Requirements
 
 The sample supports the following development kit:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 
 Overview

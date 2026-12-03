@@ -10,7 +10,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 Conducting tests using the sample also requires a testing device, like another development kit running the same sample, set into DUT mode.
 For more information, see :ref:`802154_phy_test_testing`.

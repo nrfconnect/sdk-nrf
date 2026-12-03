@@ -16,7 +16,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 You need two of the development kits (default nRF54L15 DK as RPC client and nRF9151 DK as RPC server), jumper wires for the RPC UART (see :ref:`dect_rpc_client_uart_wiring_nrf54l15`), and (for over-the-air DECT) DECT NR+ modem firmware and antennas on the server kit.
 

@@ -10,7 +10,7 @@ Requirements
 
 The following development kits are supported:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 The :ref:`lib_hw_unique_key` library is required to generate and store the prerequisite Master Key Encryption Key (MKEK) into KMU.
 

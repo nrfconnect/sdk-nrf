@@ -46,7 +46,7 @@ Requirements
 
 The sample supports the following device:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 The sample also requires a USB host that can communicate with CDC ACM devices, such as a Windows or Linux PC or a Mac.
 

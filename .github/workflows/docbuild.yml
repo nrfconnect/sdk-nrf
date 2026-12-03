@@ -10,7 +10,7 @@ on:
       - '.github/workflows/docbuild.yml'
       - '**.rst'
       - '**/Kconfig'
-      - '**/sample.yaml'
+      - '**/tests.yaml'
       - 'doc/**'
       - 'applications/**'
       - 'include/**'

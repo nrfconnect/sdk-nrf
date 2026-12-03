@@ -10,7 +10,7 @@ Requirements
 
 The sample supports any one of the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 .. note::
    For the nRF5340 DK, this sample is only supported on the network core (``nrf5340dk/nrf5340/cpunet``), and the :ref:`nrf5340_empty_app_core` sample must be programmed to the application core.

@@ -17,7 +17,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 You can use any two of the development kits listed above and mix different development kits.
 
