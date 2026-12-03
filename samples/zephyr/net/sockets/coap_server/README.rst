@@ -111,7 +111,7 @@ For example:
    # nRF7002 DK, IPv6
    west build -b nrf7002dk/nrf5340/cpuapp -S wifi-ipv6
 
-Alternatively, build against the predefined test case in the :ncs-file:`sample.yaml` file:
+Alternatively, build against the predefined test case in the :ncs-file:`tests.yaml` file:
 
 .. code-block:: console
 

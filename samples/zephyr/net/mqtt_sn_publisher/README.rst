@@ -80,7 +80,7 @@ For example:
    # nRF7120 DK
    west build -b nrf7120dk/nrf7120/cpuapp -S wifi-ipv4
 
-Alternatively, build against the predefined test case in the :file:`sample.yaml` file:
+Alternatively, build against the predefined test case in the :file:`tests.yaml` file:
 
 .. code-block:: console
 
