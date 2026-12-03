@@ -31,15 +31,13 @@
 			label = "image-0";
 		};
 
-		/* Gap from 88000 to 88800 (2 kB) */
-
-		slot1_partition: partition@88800 {
+		slot1_partition: partition@88000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x88800 DT_SIZE_K(480)>;
+			reg = <0x88000 DT_SIZE_K(480)>;
 			label = "image-1";
 		};
 
-		/* Gap from 100800 to 1f8000 (990 kB) */
+		/* Gap from 100000 to 1f8000 (992 kB) */
 
 		storage_partition: partition@1f8000 {
 			compatible = "zephyr,mapped-partition";
@@ -133,3 +131,5 @@
 		};
 	};
 };
+
+#include "nrf54lm20_cpuapp_ram_load_boot_request.dtsi"
