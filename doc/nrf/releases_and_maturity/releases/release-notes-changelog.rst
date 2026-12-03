@@ -64,10 +64,6 @@ Bootloaders and DFU
   * The ``IMAGE_TLV_INSTALLER_IMAGE`` (``0xA0``) TLV to identify firmware loader installer images.
   * The :ref:`ug_fw_update_test_confirm` documentation page that describes the upload-test-confirm DFU scheme.
 
-* Updated MCUboot to feed the watchdog more aggressively during the following time-consuming operations, to prevent a watchdog timeout:
-
-  * Full slot erase procedures.
-  * Swap-move algorithm in the move sectors up loop and in the sectors swap loop.
 * Updated:
 
   * MCUboot to feed the watchdog more aggressively during the following time-consuming operations, to prevent a watchdog timeout:
@@ -88,6 +84,7 @@ Bootloaders and DFU
     As a result, MCUboot could reject the secondary slot image unexpectedly.
   * Potential out-of-bounds access in application's SMP by validating image and slot indexes before use, returning safe fallback values for invalid inputs.
   * MCUboot low and medium FIH profiles failing to compile because of incorrectly used FIH types.
+  * An issue where the signing script failed when an updatable MCUboot image was encrypted with AES-256, because the ``--rom-fixed`` and ``--load-addr`` flags were used together in the :file:`imgtool.py` call.
 
 * Removed support for Device Firmware Update (DFU) of the nRF70 Series firmware patch, together with the ``SB_CONFIG_DFU_MULTI_IMAGE_PACKAGE_WIFI_FW_PATCH``, ``SB_CONFIG_DFU_ZIP_WIFI_FW_PATCH``, and ``CONFIG_NRF_WIFI_FW_PATCH_DFU`` Kconfig options.
   See the :ref:`migration_3.5` page for details.
@@ -1939,6 +1936,9 @@ The following list summarizes both the main changes inherited from upstream MCUb
   * A bus fault in the custom type-length-value (TLV) validation hook when MCUboot runs in single-slot mode on the nRF54H20 SoC.
   * An issue where MCUboot did not validate image header size, image size, and protected TLV size against the boundaries of the flash partition that holds the installed image.
   * An issue where MCUboot serial recovery with progressive erase (:kconfig:option:`CONFIG_BOOT_ERASE_PROGRESSIVELY`) could erase the last image sector of a large upload when the image extended into the slot trailer area in external flash (for example, on the nRF54H20 SoC).
+  * An issue where MCUboot attempted to set up an encryption key during a swap when the image was invalid or could not be encrypted, such as an nRF Secure Immutable Bootloader (NSIB) S0/S1 image.
+  * An issue with image dependency parsing on the nRF5340 SoC.
+  * An issue with image decompression compatibility between projects that use the devicetree partition setup and earlier projects that use the Partition Manager setup.
 
 * Restored the :kconfig:option:`CONFIG_BOOT_ECDSA_NRF_OBERON` Kconfig option (for the Crypto implementation support), which was marked as deprecated in the previous release.
 
