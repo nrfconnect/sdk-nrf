@@ -39,6 +39,12 @@
   comment: "Overflow"
 
 - scenarios:
+    - nrf.extended.drivers.uart.async_api
+  platforms:
+    - nrf9251dk@0.1.0/nrf9251/cpuppr
+  comment: "Overflow"
+
+- scenarios:
     - nrf.extended.drivers.counter.basic_api
     - nrf.extended.drivers.uart.uart_elementary_dual.pm
   platforms:
@@ -131,3 +137,28 @@
   platforms:
     - nrf21540dk/nrf52840
   comment: "https://nordicsemi.atlassian.net/browse/NCSDK-42820"
+
+- scenarios:
+    - benchmarks.early_system_off.lfrc
+  platforms:
+    - nrf7120dk/nrf7120/cpuapp
+    - nrf7120dk/nrf7120/cpuapp/ns
+    - nrf7120dk/nrf7120e/cpuapp
+  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-42885"
+
+- scenarios:
+    - drivers.timer.grtc_timer_lfrc.nrf54l.legacy
+  platforms:
+    - nrf7120dk/nrf7120/cpuapp
+    - nrf7120dk/nrf7120/cpuapp/ns
+    - nrf7120dk/nrf7120e/cpuapp
+  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-42888"
+
+- scenarios:
+    - drivers.spi.spim_rtio_loopback.mode0
+    - drivers.spi.spim_rtio_loopback.mode1
+    - drivers.spi.spim_rtio_loopback.mode2
+    - drivers.spi.spim_rtio_loopback.mode3
+  platforms:
+    - nrf5340dk/nrf5340/cpuapp
+  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-42887"

@@ -594,6 +594,18 @@
   comment: "region RAM overflowed"
 
 - scenarios:
+    - kernel.mutex.scalable
+    - libraries.heap_stats_log
+    - libraries.heap_stats_log.no_caller
+    - libraries.heap_stats_log.no_runtime_stats
+    - libraries.heap_stats_log.no_thread_name
+    - libraries.heap_stats_log.random_canary
+    - net.tls_credentials.protected_storage.secure_storage.parse_crt
+  platforms:
+    - nrf5340dk/nrf5340/cpunet
+  comment: "region RAM overflowed"
+
+- scenarios:
     - sample.pmci.mctp.uart_endpoint
     - sample.pmci.mctp.uart_host
   platforms:
@@ -665,6 +677,7 @@
     - net.conn_mgr.dns
     - net.conn_mgr.dns.direct
     - net.shell
+    - net.shell.http_client
     - net.socket.get_addr_info
     - net.socket.get_addr_info.prefer_ipv4
     - net.socket.get_addr_info.timeout
@@ -672,12 +685,14 @@
     - sample.net.dns_resolve.llmnr
     - sample.net.dns_resolve.mdns
     - sample.net.ftp_client
+    - sample.net.ftp_client.no_compat_namespacing
     - sample.net.pkt_filter
     - sample.net.pkt_filter_priorities
     - sample.net.sockets.dumb_http_server_mt
     - sample.net.sockets.echo_server.usbd_cdc_ncm
     - sample.net.sockets.http_client
     - sample.net.sockets.http_client.tls
+    - sample.net.stats
     - sample.net.telnet
     - sample.net.virtual
   platforms:
@@ -751,3 +766,10 @@
   platforms:
     - native_sim/native
   comment: "native_sim Wi-Fi build fails, libnl-3.0/libnl-genl-3.0 not found"
+
+- scenarios:
+    - drivers.net.wifi.build.sr_coex
+    - sample.net.wifi.nrf7002ek
+  platforms:
+    - nrf5340dk/nrf5340/cpuapp
+  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-42886"
