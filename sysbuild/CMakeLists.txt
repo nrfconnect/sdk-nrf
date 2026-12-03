@@ -326,6 +326,14 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
       if(SB_CONFIG_BOOT_IMG_HASH_ALG_SHA512)
         set_config_bool(${image} CONFIG_MCUBOOT_BOOTLOADER_USES_SHA512 y)
       endif()
+
+      if(SB_CONFIG_NCS_MCUBOOT_BL_MPC)
+        set_config_bool(${image} CONFIG_RETAINED_MEM y)
+        set_config_bool(${image} CONFIG_RETENTION y)
+        set_config_bool(${image} CONFIG_CRC y)
+        set_config_bool(${image} CONFIG_NRF_MCUBOOT_BOOT_REQUEST y)
+        set_config_bool(${image} CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION y)
+      endif()
     endforeach()
 
     if(SB_CONFIG_MCUBOOT_MODE_FIRMWARE_UPDATER)
@@ -776,6 +784,18 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
     endif()
   endif()
 
+  if(SB_CONFIG_BOOTLOADER_MCUBOOT)
+    set_config_bool(mcuboot CONFIG_NCS_MCUBOOT_BL_MPC "${SB_CONFIG_NCS_MCUBOOT_BL_MPC}")
+
+    if(SB_CONFIG_NCS_MCUBOOT_BL_MPC)
+      set_config_bool(mcuboot CONFIG_RETAINED_MEM y)
+      set_config_bool(mcuboot CONFIG_RETENTION y)
+      set_config_bool(mcuboot CONFIG_CRC y)
+      set_config_bool(mcuboot CONFIG_NRF_MCUBOOT_BOOT_REQUEST y)
+      set_config_bool(mcuboot CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION y)
+    endif()
+  endif()
+
   if(SB_CONFIG_SECURE_BOOT_NETCORE)
     if(NOT SB_CONFIG_NETCORE_NONE)
       set_config_bool(${SB_CONFIG_NETCORE_IMAGE_NAME} CONFIG_SECURE_BOOT y)
@@ -1059,6 +1079,29 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
 
   if(SB_CONFIG_SECURE_BOOT_BOOTCONF_LOCK_WRITES OR SB_CONFIG_MCUBOOT_BOOTCONF_LOCK_WRITES)
     include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/bootconf.cmake)
+  endif()
+
+  if(SB_CONFIG_NCS_MCUBOOT_BL_MPC)
+    UpdateableImage_Get(updateable_images ALL)
+
+    # An application without boot requests would fault when confirming an image.
+    foreach(image ${updateable_images})
+      # sysbuild_get() keeps the previous value if the image does not have the symbol.
+      set(bootutil_lib)
+      set(boot_request_retention)
+
+      sysbuild_get(bootutil_lib IMAGE ${image} VAR CONFIG_MCUBOOT_BOOTUTIL_LIB KCONFIG)
+      sysbuild_get(boot_request_retention IMAGE ${image}
+        VAR CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION KCONFIG
+      )
+
+      if(bootutil_lib AND NOT boot_request_retention)
+        message(WARNING "SB_CONFIG_NCS_MCUBOOT_BL_MPC requires boot requests with the retention "
+          "backend in image ${image}, otherwise confirming an image fails: add the "
+          "nrf,bootloader-request zephyr,retention node"
+        )
+      endif()
+    endforeach()
   endif()
 
   if(SB_CONFIG_MCUBOOT_SIGN_MERGED_BINARY AND SB_CONFIG_SOC_NRF54H20)
