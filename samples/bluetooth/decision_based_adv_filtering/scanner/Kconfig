@@ -1,0 +1,30 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+menu "Decision-Based Advertising Filtering scanner sample [EXPERIMENTAL]"
+
+config SAMPLE_DBAF_KEY
+	string "Shared demonstration key (32 hex characters)"
+	default "00112233445566778899aabbccddeeff"
+	help
+	  16-octet key encoded as 32 hexadecimal characters, used to resolve
+	  the Resolvable Tag in decision PDUs. Both the advertiser and the
+	  scanner must be built with the same value.
+
+	  This is a fixed demonstration key for evaluating the sample and is
+	  not a secure key provisioning mechanism.
+
+config SAMPLE_DBAF_NEARBY_RSSI_MIN
+	int "Minimum RSSI for nearby filter (dBm)"
+	default -55
+	range -127 20
+	help
+	  Minimum received signal strength in dBm accepted by the nearby
+	  device instruction group.
+
+endmenu
+
+source "Kconfig.zephyr"

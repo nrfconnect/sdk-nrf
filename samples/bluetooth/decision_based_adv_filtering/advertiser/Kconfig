@@ -1,0 +1,22 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+menu "Decision-Based Advertising Filtering advertiser sample [EXPERIMENTAL]"
+
+config SAMPLE_DBAF_KEY
+	string "Shared demonstration key (32 hex characters)"
+	default "00112233445566778899aabbccddeeff"
+	help
+	  16-octet key encoded as 32 hexadecimal characters, used to generate
+	  the Resolvable Tag in decision PDUs. Both the advertiser and the
+	  scanner must be built with the same value.
+
+	  This is a fixed demonstration key for evaluating the sample and is
+	  not a secure key provisioning mechanism.
+
+endmenu
+
+source "Kconfig.zephyr"
