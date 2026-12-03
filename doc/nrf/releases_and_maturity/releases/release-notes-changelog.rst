@@ -81,9 +81,11 @@ Bootloaders and DFU
     * Image hash calculation procedure in the hash calculation loop.
 
   * The default crypto backend for ECDSA-P256 on the nRF54L Series from TinyCrypt to nRF Security.
+  * MCUboot to clear the retention boot request area at boot if its prefix or checksum is invalid, for example after power-on.
 
 * Fixed:
 
+  * An issue where MCUboot and the application could not clear the boot request area of the flash backend on the nRF54L Series, because the RRAM driver erases only whole 4 KB pages.
   * MCUboot build failure with image encryption when the ECDSA P-256 signature was enabled on devices based on SoCs with the CryptoCell 310 peripheral, such as the nRF52840 SoC and the nRF9160 SiP.
     These configurations now use PSA Crypto instead of the CC310 backend, which supports only signature verification.
   * MCUboot serial recovery issue on the nRF5340 SoC where the direct upload of the network core image failed when MCUboot was configured for single-slot mode (``CONFIG_SINGLE_APPLICATION_SLOT``).
