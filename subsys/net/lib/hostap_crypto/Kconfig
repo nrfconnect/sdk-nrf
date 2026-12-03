@@ -14,9 +14,8 @@ config HOSTAP_CRYPTO_ALT_PSA
 	bool "PSA crypto support for Wi-Fi using nRF Security"
 	default y
 	select PSA_CRYPTO
-	# HostAP mbedtls alt still uses legacy MPI/cipher symbols from TF-PSA-Crypto.
-	select MBEDTLS_DECLARE_PRIVATE_IDENTIFIERS
-	select MBEDTLS_BIGNUM_C
+	select MBEDTLS_DECLARE_PRIVATE_IDENTIFIERS if HOSTAP_CRYPTO_LEGACY_MATH
+	select MBEDTLS_BIGNUM_C if HOSTAP_CRYPTO_LEGACY_MATH
 	select MBEDTLS_PK_C
 	select MBEDTLS_PK_PARSE_C
 	select MBEDTLS_PK_WRITE_C
@@ -68,6 +67,20 @@ config HOSTAP_CRYPTO_ALT_PSA
 	  HostAP mbedtls alt glue. This is the single backend for all Wi-Fi
 	  modes: WPA2/WPA3 personal, and with the enterprise and WPS/P2P
 	  options it also covers EAP and WPS/P2P.
+
+config HOSTAP_CRYPTO_LEGACY_MATH
+	bool
+	depends on HOSTAP_CRYPTO_ALT_PSA
+	default y if WIFI_NM_WPA_SUPPLICANT_WPA3 || WIFI_NM_WPA_SUPPLICANT_WPS || \
+		WIFI_NM_WPA_SUPPLICANT_P2P || WIFI_NM_WPA_SUPPLICANT_DPP || \
+		WIFI_NM_WPA_SUPPLICANT_OWE || WIFI_NM_WPA_SUPPLICANT_CRYPTO_ENTERPRISE || \
+		WIFI_NM_HOSTAPD_CRYPTO_ENTERPRISE
+	help
+	  The HostAP mbedtls alt glue implements bignum, EC, ECDH and DH on top
+	  of the legacy TF-PSA-Crypto MPI/ECP API. Only internal SAE, WPS, P2P,
+	  DPP, OWE and EAP link that code, so pull in the deprecated legacy
+	  crypto options only for them.
+
 if WIFI_NM_WPA_SUPPLICANT_CRYPTO_ENTERPRISE
 
 config HOSTAP_CRYPTO_ENTERPRISE
