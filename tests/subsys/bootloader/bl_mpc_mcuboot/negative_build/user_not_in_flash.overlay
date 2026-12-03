@@ -1,0 +1,40 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "../dts/user_parts_layout.dtsi"
+
+/* A partition of another memory is not covered by MPC00. */
+&{/soc} {
+	fake_nvm: flash@30000000 {
+		compatible = "soc-nv-flash";
+		reg = <0x30000000 0x10000>;
+		erase-block-size = <4096>;
+		write-block-size = <4>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		fake_partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			fake_part: partition@0 {
+				reg = <0x0 0x1000>;
+			};
+		};
+	};
+};
+
+/ {
+	chosen {
+		nordic,mpc-partitions = &mpc_partitions;
+	};
+
+	mpc_partitions: mpc-partitions {
+		compatible = "nordic,mpc-partitions";
+		rw-partitions = <&fake_part>;
+	};
+};

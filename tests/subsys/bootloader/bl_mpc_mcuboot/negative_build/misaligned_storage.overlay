@@ -1,0 +1,10 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* End of the storage partition is not aligned to 4 KB. */
+&storage_partition {
+	reg = <0x1f4000 0x7100>;
+};

@@ -1,0 +1,17 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "../boards/nrf54lm20dk_nrf54lm20b_cpuapp.overlay"
+
+/* A MCUboot overlay of the test replaces the default one, so select the code partition. */
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};
+
+/* Without the UICR node, only the FICR is covered. */
+/delete-node/ &uicr;
