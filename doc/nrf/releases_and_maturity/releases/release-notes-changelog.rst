@@ -80,6 +80,7 @@ Bootloaders and DFU
     * Image hash calculation procedure in the hash calculation loop.
 
   * The default crypto backend for ECDSA-P256 on the nRF54L Series from TinyCrypt to nRF Security.
+  * MCUboot to clear the retention boot request area at boot if its prefix or checksum is invalid, for example after power-on.
 
 * Fixed:
 
