@@ -1,0 +1,8 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "nrf54lc10dk_nrf54lc10a_cpuapp.overlay"
+#include "../dts/nrf54lc10a_cpuapp_boot_request.dtsi"

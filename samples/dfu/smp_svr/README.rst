@@ -166,6 +166,26 @@ The following table describes the available configurations.
      - UART
      - RAM load
      - KMU-based signature (Ed25519)
+   * - sample.dfu.smp_svr.bl_mpc
+     - UART
+     - Swap
+     - MPC protection
+   * - sample.dfu.smp_svr.bl_mpc.direct_xip
+     - UART
+     - Direct-XIP
+     - MPC protection
+   * - sample.dfu.smp_svr.bl_mpc.direct_xip_revert
+     - UART
+     - Direct-XIP
+     - MPC protection
+   * - sample.dfu.smp_svr.ram_load.bl_mpc
+     - UART
+     - RAM load
+     - MPC protection
+
+The ``bl_mpc`` configurations enable MPC protection of the MCUboot slots.
+After the first boot, you must run ``nrfutil device recover`` before you can reprogram the device.
+See :ref:`ug_bootloader_nrf54l_memory_protection_mpc` for details.
 
 Building and running
 ********************
