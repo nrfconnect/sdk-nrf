@@ -36,12 +36,12 @@ To support the MCUboot updates, the sample uses a two-stage boot chain:
 Both stages use the same encryption and signature machinery.
 Images are signed with ED25519 and encrypted for transport with X25519/AES as described in :ref:`mcuboot_wrapper` (Encrypted images).
 
-The various sample build configurations are defined in the :file:`sample.yaml` file.
+The various sample build configurations are defined in the :file:`tests.yaml` file.
 The following table describes the available configurations.
 
 .. note::
    Not all configuration and board combinations are supported.
-   Refer to the :file:`sample.yaml` file for the list of supported boards for each configuration.
+   Refer to the :file:`tests.yaml` file for the list of supported boards for each configuration.
 
 .. list-table::
    :widths: auto
@@ -82,7 +82,7 @@ Building and running
 The steps described build the basic configuration with the UART transport and MCUboot using load address to determine the update candidate.
 Other build configurations are available for different boards, MCUboot modes, signature types, and optional features.
 
-When building a ``<configuration_name>`` configuration from the :file:`sample.yaml` file, you can use the following command:
+When building a ``<configuration_name>`` configuration from the :file:`tests.yaml` file, you can use the following command:
 
 .. code-block:: console
 
