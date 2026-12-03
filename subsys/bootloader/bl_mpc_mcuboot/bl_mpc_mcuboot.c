@@ -1,0 +1,343 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include <errno.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <zephyr/devicetree.h>
+#include <zephyr/devicetree/partitions.h>
+#include <zephyr/sys/__assert.h>
+#include <zephyr/sys/util.h>
+#include <bootloader/bl_mpc.h>
+#include <bootloader/bl_mpc_mcuboot.h>
+
+#include "bl_mpc_mcuboot_info.h"
+#include "mcuboot_config/mcuboot_config.h"
+#include "bootutil/bootutil_log.h"
+#include "bootutil/bootutil_public.h"
+
+#if defined(MCUBOOT_SINGLE_APPLICATION_SLOT) || \
+	defined(MCUBOOT_SINGLE_APPLICATION_SLOT_RAM_LOAD) || defined(MCUBOOT_FIRMWARE_LOADER)
+#error "bl_mpc_mcuboot: MCUboot mode not supported"
+#endif
+
+#if defined(MCUBOOT_IS_SECOND_STAGE)
+#error "bl_mpc_mcuboot: second-stage MCUboot not supported"
+#endif
+
+#if defined(CONFIG_BASE_BOARD_IS_NON_SECURE)
+#error "bl_mpc_mcuboot: TF-M (non-secure board targets) not supported"
+#endif
+
+/* The application confirms the booted image with a boot request, because its slot is read-only. */
+#if !defined(CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION)
+#error "bl_mpc_mcuboot requires boot requests with the retention backend"
+#else
+/* Without a prefix and a checksum, MCUboot cannot detect an invalid area after power-on. */
+BUILD_ASSERT(DT_NODE_HAS_PROP(DT_CHOSEN(nrf_bootloader_request), prefix) &&
+		     DT_PROP(DT_CHOSEN(nrf_bootloader_request), checksum) != 0,
+	     "bl_mpc_mcuboot requires a prefix and a checksum in the nrf,bootloader-request node");
+#endif
+
+/* The retention backend cannot clear a request that has a backup area. */
+#if defined(CONFIG_NRF_MCUBOOT_BOOT_REQUEST_PREFERENCE_KEEP)
+#error "bl_mpc_mcuboot does not support nrf,bootloader-request-backup with the retention backend"
+#endif
+
+BOOT_LOG_MODULE_DECLARE(mcuboot);
+
+/* MPC00 covers only partitions of the memory-mapped zephyr,flash memory. */
+#define PART_IN_FLASH(node)                                                                        \
+	COND_CODE_1(DT_NODE_EXISTS(DT_MEM_FROM_PARTITION(node)),                                   \
+		    (IS_EQ(DT_DEP_ORD(DT_MEM_FROM_PARTITION(node)),                               \
+			   DT_DEP_ORD(DT_CHOSEN(zephyr_flash)))),                                  \
+		    (0))
+/* A disabled partition is not in the flash map, so it is not covered either. */
+#define PART_COVERED(label)                                                                        \
+	COND_CODE_1(DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(label)),                                  \
+		    (PART_IN_FLASH(DT_NODELABEL(label))), (0))
+#define PART_START(label)                                                                          \
+	COND_CODE_1(PART_COVERED(label), (DT_PARTITION_ADDR(DT_NODELABEL(label))), (0))
+#define PART_END(label)                                                                            \
+	COND_CODE_1(PART_COVERED(label),                                                           \
+		    ((DT_PARTITION_ADDR(DT_NODELABEL(label)) + DT_REG_SIZE(DT_NODELABEL(label)))), \
+		    (0))
+#define RANGE_ALIGNED(start, end) ((((start) | (end)) % BL_MPC_REGION_GRANULARITY) == 0)
+#define PART_ALIGNED(label)       RANGE_ALIGNED(PART_START(label), PART_END(label))
+#define PART_RANGE(label) {.start = PART_START(label), .end = PART_END(label)}
+
+#define SLOTS_PARENT DT_PARENT(DT_NODELABEL(slot0_partition))
+
+/* Each image has one region per slot. */
+#define REGIONS_PER_IMAGE BOOT_SLOT_COUNT
+/* Upper bound before merging, which sizes the region array. The number of regions after merging
+ * is checked against BL_MPC_REGION_COUNT_MAX at run time.
+ */
+#define REGION_COUNT_MAX                                                                           \
+	(REGIONS_PER_IMAGE * MCUBOOT_IMAGE_NUMBER + PART_COVERED(storage_partition) + 1)
+
+#if defined(MCUBOOT_RAM_LOAD)
+#define CODE_PERM BL_MPC_PERM_R
+#else
+#define CODE_PERM BL_MPC_PERM_RX
+#endif
+
+/* Boot requests store entries for two images. */
+BUILD_ASSERT(MCUBOOT_IMAGE_NUMBER <= 2, "bl_mpc_mcuboot supports up to 2 images");
+BUILD_ASSERT(PART_COVERED(slot0_partition) &&
+		     (MCUBOOT_IMAGE_NUMBER < 2 || PART_COVERED(slot2_partition)),
+	     "The primary slots must be in the internal flash");
+#if defined(MCUBOOT_DIRECT_XIP) || defined(MCUBOOT_RAM_LOAD)
+BUILD_ASSERT(PART_COVERED(slot1_partition) &&
+		     (MCUBOOT_IMAGE_NUMBER < 2 || PART_COVERED(slot3_partition)),
+	     "The secondary slots must be in the internal flash in Direct-XIP and RAM-load modes");
+#endif
+BUILD_ASSERT(PART_ALIGNED(slot0_partition) && PART_ALIGNED(slot1_partition) &&
+		     PART_ALIGNED(slot2_partition) && PART_ALIGNED(slot3_partition) &&
+		     PART_ALIGNED(storage_partition),
+	     "MPC-covered partitions must be aligned to BL_MPC_REGION_GRANULARITY");
+BUILD_ASSERT(RANGE_ALIGNED(BL_MPC_MCUBOOT_INFO_START, BL_MPC_MCUBOOT_INFO_END),
+	     "FICR, UICR and SICR must be aligned to BL_MPC_REGION_GRANULARITY");
+
+struct part_range {
+	uint32_t start;
+	uint32_t end;
+};
+
+/* An empty range marks a partition not covered by MPC00. */
+static const struct part_range slots[MCUBOOT_IMAGE_NUMBER][BOOT_SLOT_COUNT] = {
+	{PART_RANGE(slot0_partition), PART_RANGE(slot1_partition)},
+#if MCUBOOT_IMAGE_NUMBER > 1
+	{PART_RANGE(slot2_partition), PART_RANGE(slot3_partition)},
+#endif
+};
+
+static const struct part_range storage = PART_RANGE(storage_partition);
+
+/* Every enabled partition of the zephyr,flash memory: the partitions node of the slots, and
+ * mapped partitions defined elsewhere in the devicetree. Memory between two read-write regions
+ * is only added to them if it is not part of any of these, so the MCUboot partition and other
+ * partitions (for example code that must stay executable) are never touched.
+ */
+#define PART_RANGE_OF(node) {.start = DT_PARTITION_ADDR(node),                                     \
+			     .end = DT_PARTITION_ADDR(node) + DT_REG_SIZE(node)},
+#define FLASH_PART_RANGE_OF(node) COND_CODE_1(PART_IN_FLASH(node), (PART_RANGE_OF(node)), ())
+static const struct part_range all_parts[] = {
+	DT_FOREACH_CHILD_STATUS_OKAY(SLOTS_PARENT, PART_RANGE_OF)
+	DT_FOREACH_STATUS_OKAY(zephyr_mapped_partition, FLASH_PART_RANGE_OF)
+};
+
+/* FICR, UICR and SICR that are in the devicetree, read-only after boot. Empty if none, or if
+ * they are not contiguous.
+ */
+static const struct part_range info = {
+	.start = BL_MPC_MCUBOOT_INFO_START,
+	.end = BL_MPC_MCUBOOT_INFO_END,
+};
+
+static int region_add(struct bl_mpc_region *regions, size_t *count, uint32_t start,
+		      uint32_t end, uint32_t permissions)
+{
+	if (start >= end) {
+		return 0;
+	}
+
+	if (!RANGE_ALIGNED(start, end)) {
+		BOOT_LOG_ERR("MPC region 0x%08x-0x%08x not aligned to 0x%lx", start, end,
+			     BL_MPC_REGION_GRANULARITY);
+		return -EINVAL;
+	}
+
+	__ASSERT_NO_MSG(*count < REGION_COUNT_MAX);
+	regions[*count] = (struct bl_mpc_region){
+		.start = start,
+		.end = end,
+		.permissions = permissions,
+	};
+	(*count)++;
+
+	return 0;
+}
+
+static int regions_build(const enum boot_slot *active_slots, struct bl_mpc_region *regions,
+			 size_t *count)
+{
+	int rc;
+
+	*count = 0;
+
+	for (size_t image = 0; image < MCUBOOT_IMAGE_NUMBER; image++) {
+		if (active_slots[image] >= BOOT_SLOT_COUNT) {
+			return -ENOENT;
+		}
+
+		for (size_t slot = 0; slot < BOOT_SLOT_COUNT; slot++) {
+			const struct part_range *part = &slots[image][slot];
+
+			rc = region_add(regions, count, part->start, part->end,
+					slot == active_slots[image] ? CODE_PERM : BL_MPC_PERM_RW);
+			if (rc) {
+				return rc;
+			}
+		}
+	}
+
+	rc = region_add(regions, count, storage.start, storage.end, BL_MPC_PERM_RW);
+	if (rc) {
+		return rc;
+	}
+
+	/* The FICR, UICR and SICR must not be changed after boot. One region covers all of them. */
+	return region_add(regions, count, info.start, info.end, BL_MPC_PERM_R);
+}
+
+static bool gap_is_free(uint32_t start, uint32_t end)
+{
+	for (size_t i = 0; i < ARRAY_SIZE(all_parts); i++) {
+		if (all_parts[i].start < end && start < all_parts[i].end) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+static int regions_merge(struct bl_mpc_region *regions, size_t *count)
+{
+	size_t last = 0;
+
+	if (*count == 0) {
+		return 0;
+	}
+
+	for (size_t i = 1; i < *count; i++) {
+		struct bl_mpc_region region = regions[i];
+		size_t j = i;
+
+		for (; j > 0 && regions[j - 1].start > region.start; j--) {
+			regions[j] = regions[j - 1];
+		}
+		regions[j] = region;
+	}
+
+	for (size_t i = 1; i < *count; i++) {
+		if (regions[last].end > regions[i].start) {
+			BOOT_LOG_ERR("MPC regions 0x%08x-0x%08x and 0x%08x-0x%08x overlap",
+				     regions[last].start, regions[last].end, regions[i].start,
+				     regions[i].end);
+			return -EINVAL;
+		}
+
+		/* Contiguous regions with equal permissions become one region. Memory that no
+		 * partition uses between two read-write regions is also made read-write, which
+		 * saves an override and removes execute access from it.
+		 */
+		if (regions[last].permissions == regions[i].permissions &&
+		    (regions[last].end == regions[i].start ||
+		     (regions[i].permissions == BL_MPC_PERM_RW &&
+		      gap_is_free(regions[last].end, regions[i].start)))) {
+			regions[last].end = regions[i].end;
+		} else {
+			regions[++last] = regions[i];
+		}
+	}
+
+	*count = last + 1;
+	return 0;
+}
+
+static int regions_get(const enum boot_slot *active_slots, struct bl_mpc_region *regions,
+		       size_t *count)
+{
+	int rc;
+
+	rc = regions_build(active_slots, regions, count);
+	if (rc) {
+		return rc;
+	}
+
+	rc = regions_merge(regions, count);
+	if (rc) {
+		return rc;
+	}
+
+	if (*count > BL_MPC_REGION_COUNT_MAX) {
+		BOOT_LOG_ERR("%zu MPC regions needed, SoC supports %d", *count,
+			     BL_MPC_REGION_COUNT_MAX);
+		return -ENOSPC;
+	}
+
+	return 0;
+}
+
+#if defined(MCUBOOT_DIRECT_XIP) || defined(MCUBOOT_RAM_LOAD)
+/* MCUboot can boot either slot of each image. Every combination must fit, otherwise a layout
+ * that boots from slot 0 stops booting after an update selects slot 1.
+ */
+static int slot_combinations_check(void)
+{
+	for (uint32_t combination = 0; combination < BIT(MCUBOOT_IMAGE_NUMBER); combination++) {
+		enum boot_slot slots_booted[MCUBOOT_IMAGE_NUMBER];
+		struct bl_mpc_region regions[REGION_COUNT_MAX];
+		size_t count;
+		int rc;
+
+		for (size_t image = 0; image < MCUBOOT_IMAGE_NUMBER; image++) {
+			slots_booted[image] = (combination & BIT(image)) ? BOOT_SLOT_SECONDARY
+									 : BOOT_SLOT_PRIMARY;
+		}
+
+		rc = regions_get(slots_booted, regions, &count);
+		if (rc) {
+			for (size_t image = 0; image < MCUBOOT_IMAGE_NUMBER; image++) {
+				BOOT_LOG_ERR("MPC regions fail with image %zu booted from slot %u",
+					     image, (unsigned int)slots_booted[image]);
+			}
+			return rc;
+		}
+	}
+
+	return 0;
+}
+#else
+static int slot_combinations_check(void)
+{
+	return 0;
+}
+#endif
+
+int bl_mpc_mcuboot_protect(const enum boot_slot *active_slots, size_t image_count)
+{
+	struct bl_mpc_region regions[REGION_COUNT_MAX];
+	size_t count;
+	int rc;
+
+	if (active_slots == NULL || image_count != MCUBOOT_IMAGE_NUMBER) {
+		BOOT_LOG_ERR("Booted slots not given for %d images", MCUBOOT_IMAGE_NUMBER);
+		return -EINVAL;
+	}
+
+	rc = slot_combinations_check();
+	if (rc) {
+		return rc;
+	}
+
+	rc = regions_get(active_slots, regions, &count);
+	if (rc) {
+		return rc;
+	}
+
+	rc = bl_mpc_protect_and_lock(regions, count);
+	if (rc) {
+		BOOT_LOG_ERR("Locking the MPC regions failed (err: %d)", rc);
+		return rc;
+	}
+
+	BOOT_LOG_INF("MPC regions locked: %zu", count);
+
+	return 0;
+}
