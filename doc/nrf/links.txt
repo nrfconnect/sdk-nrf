@@ -986,6 +986,7 @@
 .. _`Managing keys`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/mcuboot/imgtool.html#managing-keys
 
 .. _`known issues page on the main branch`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html
+.. _`known issues for nRF Connect SDK v3.4.3`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-4-3
 .. _`known issues for nRF Connect SDK v3.4.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-4-2
 .. _`known issues for nRF Connect SDK v3.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-4-1
 .. _`known issues for nRF Connect SDK v3.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-4-0
@@ -1055,6 +1056,7 @@
 .. _`known issues for nRF Connect SDK v1.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-4-1
 .. _`known issues for nRF Connect SDK v1.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-4-0
 
+.. _`Repositories and revisions for v3.4.3`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.3/nrf/releases_and_maturity/repository_revisions.html
 .. _`Repositories and revisions for v3.4.2`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.2/nrf/releases_and_maturity/repository_revisions.html
 .. _`Repositories and revisions for v3.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.1/nrf/releases_and_maturity/repository_revisions.html
 .. _`Repositories and revisions for v3.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.0/nrf/releases_and_maturity/repository_revisions.html
@@ -1113,6 +1115,7 @@
 .. _`Repositories and revisions for v1.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.1/nrf/introduction.html#repositories-and-revisions
 .. _`Repositories and revisions`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.0/nrf/introduction.html#repositories-and-revisions
 
+.. _`Modem library changelog for v3.4.3`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.3/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
 .. _`Modem library changelog for v3.4.2`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.2/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
 .. _`Modem library changelog for v3.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.1/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
 .. _`Modem library changelog for v3.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.0/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
@@ -1170,6 +1173,7 @@
 .. _`Modem library changelog for v1.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.1/nrfxlib/nrf_modem/doc/CHANGELOG.html
 .. _`Modem library changelog for v1.9.0`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.0/nrfxlib/nrf_modem/doc/CHANGELOG.html
 
+.. _`LwM2M carrier library changelog for v3.4.3`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.3/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
 .. _`LwM2M carrier library changelog for v3.4.2`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
 .. _`LwM2M carrier library changelog for v3.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
 .. _`LwM2M carrier library changelog for v3.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.4.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
@@ -1293,6 +1297,10 @@
 
 .. ### Source: files.nordicsemi.com
 
+.. _`Twister test report for nRF Connect SDK v3.4.3`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.4.3/test-report/twister_test_results_report.html?isNativeBrowsing=true
+.. _`Hardware test report for nRF Connect SDK v3.4.3`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.4.3/test-report/common_ncs_test_results_report.html?isNativeBrowsing=true
+.. _`SBOM files for nRF Connect SDK v3.4.3`: https://eu.files.nordicsemi.com/ui/native/NCS/external/release/v3.4.3/sbom-v3.4.3.zip
+.. _`SBOM public key for nRF Connect SDK`: https://github.com/nrfconnect/sdk-nrf/blob/main/scripts/west_commands/sbom/sbom-key.pub
 .. _`Twister test report for nRF Connect SDK v3.4.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.4.0/test-report/twister_test_results_report.html?isNativeBrowsing=true
 .. _`Hardware test report for nRF Connect SDK v3.4.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.4.0/test-report/common_ncs_test_results_report.html?isNativeBrowsing=true
 .. _`Twister test report for nRF Connect SDK v3.3.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.3.0/test-report/twister_test_results_report.html?isNativeBrowsing=true
@@ -1372,7 +1380,7 @@
 .. _`nRF Device Manager mobile app for Android`: https://play.google.com/store/apps/details?id=no.nordicsemi.android.nrfconnectdevicemanager
 
 .. _`nRF Mesh mobile app for iOS`: https://apps.apple.com/us/app/nrf-mesh/id1380726771
-.. _`nRF Mesh mobile app for Android`: https://play.google.com/store/apps/details?id=no.nordicsemi.android.nrfmeshprovisioner
+.. _`nRF Mesh mobile app for Android`: https://play.google.com/store/apps/details?id=no.nordicsemi.android.nrfmesh
 
 .. _`nRF Memfault for Android`: https://play.google.com/store/apps/details?id=no.nordicsemi.memfault&hl=en&gl=ES
 .. _`nRF Memfault for iOS`: https://apps.apple.com/no/app/nrf-memfault/id1641119282?platform=iphone
