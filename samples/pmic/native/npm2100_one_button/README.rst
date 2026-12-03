@@ -11,7 +11,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 The sample also requires an nPM2100 Evaluation Kit (EK) that you need to connect to the
 development kit as described in `Wiring`_.

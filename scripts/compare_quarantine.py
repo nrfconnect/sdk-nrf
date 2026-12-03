@@ -28,14 +28,8 @@ ALL_SCENARIOS_TOKEN = "__ALL_SCENARIOS__"
 FIND_MY = "find_my"
 
 SCENARIO_YAML_GLOBS = [
-    "**/samples/**/*/sample.yaml",
-    "**/samples/**/*/testcase.yaml",
     "**/samples/**/*/tests.yaml",
-    "**/applications/**/*/sample.yaml",
-    "**/applications/**/*/testcase.yaml",
     "**/applications/**/*/tests.yaml",
-    "**/tests/**/*/testcase.yaml",
-    "**/tests/**/*/sample.yaml",
     "**/tests/**/*/tests.yaml",
 ]
 

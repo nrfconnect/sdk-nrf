@@ -46,7 +46,7 @@ Requirements
 
 The following development kits are supported:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 The sample requires :ref:`lib_hw_unique_key`.
 On nRF5340 and nRF91x Series devices, it also requires :ref:`lib_identity_key`.

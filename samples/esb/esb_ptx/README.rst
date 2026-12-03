@@ -10,7 +10,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 Additionally, if you want to test the Enhanced ShockBurst Receiver functionality, you need to build and run the :ref:`esb_prx` sample.
 You can use any two of the development kits listed above and mix different development kits.

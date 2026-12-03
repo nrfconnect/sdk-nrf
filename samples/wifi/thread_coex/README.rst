@@ -10,7 +10,7 @@ Requirements
 
 The sample supports the following development kit:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 Running test cases for this sample requires additional software, such as the Wi-Fi **iPerf** application.
 Use iPerf version 2.0.5.

@@ -25,7 +25,7 @@ Requirements
 
 The sample supports the following development kits for testing the network status:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 To test the sample, you need at least one development kit.
 You can use additional development kits programmed with the Co-processor sample for testing network joining.

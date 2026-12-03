@@ -352,7 +352,7 @@ When choosing between single-core and dual-core architectures (using either the 
 * A single-core solution (radio core only) can reduce IPC overhead (~0.15 mA at 1 kHz).
 * The larger local RAM on the radio core (compared to the application core) allows more code to run off the MRAM.
 * Always load an empty image on the unused core to free global resources allocated to this core by the System Controller on initialization.
-  You can refer to ``benchmarks.multicore.idle.nrf54h20dk_cpuapp_cpurad.s2ram`` contained in the :file:`sdk-nrf/tests/benchmarks/multicore/idle/testcase.yaml` test file.
+  You can refer to ``benchmarks.multicore.idle.nrf54h20dk_cpuapp_cpurad.s2ram`` contained in the :file:`sdk-nrf/tests/benchmarks/multicore/idle/tests.yaml` test file.
   To create an empty image, use the following code:
 
   .. code-block:: c

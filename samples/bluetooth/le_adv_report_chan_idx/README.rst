@@ -14,7 +14,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 You need one development kit that runs this scanner sample and a nearby device that sends legacy advertising PDUs.
 Any standard advertiser sample from Zephyr or the |NCS| works as the advertiser.

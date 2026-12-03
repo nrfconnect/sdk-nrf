@@ -11,7 +11,7 @@ Requirements
 
 This sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 .. include:: /includes/tfm.txt
 
