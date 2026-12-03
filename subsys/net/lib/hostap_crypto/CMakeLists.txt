@@ -16,8 +16,8 @@ set(WIFI_NM_WPA_SUPPLICANT_BASE ${HOSTAP_BASE}/wpa_supplicant)
 set(HOSTAP_SRC_BASE ${HOSTAP_BASE}/src)
 set(WIFI_NM_HOSTAPD_BASE ${HOSTAP_BASE}/hostapd)
 # Same layout as Zephyr MBEDTLS_REMOVED_MODULES_PATH (modules/mbedtls/legacy_support.cmake);
-# TF-PSA / Oberon drop DES from the core tree; hostap still needs mbedtls/des.h and des.c for
-# crypto_mbedtls_alt.c (e.g. des_encrypt) even without Enterprise.
+# TF-PSA / Oberon drop DES and DHM from the core tree, hostap still needs them for
+# des_encrypt() (Enterprise) and the DH groups (WPS, EAP).
 set(MBEDTLS_REMOVED_MODULES_PATH "${HOSTAP_BASE}/port/mbedtls/removed")
 
 set(CMAKE_EXE_LINKER_FLAGS "--specs=nosys.specs -lnosys")
@@ -38,8 +38,6 @@ if(DEFINED CONFIG_HOSTAP_CRYPTO_ALT_PSA)
   )
 
   zephyr_library_sources(
-    ${MBEDTLS_REMOVED_MODULES_PATH}/des.c
-    ${MBEDTLS_REMOVED_MODULES_PATH}/dhm.c
     ${HOSTAP_SRC_BASE}/crypto/aes-wrap.c
     ${HOSTAP_SRC_BASE}/crypto/aes-unwrap.c
     ${HOSTAP_SRC_BASE}/crypto/aes-internal-dec.c
@@ -80,9 +78,16 @@ if(DEFINED CONFIG_HOSTAP_CRYPTO_ALT_PSA)
     )
   endif()
 
-  zephyr_library_compile_definitions(
-    MBEDTLS_DES_C
-    MBEDTLS_DHM_C
-  )
+  if(CONFIG_HOSTAP_CRYPTO_LEGACY_MATH)
+    zephyr_library_sources(
+      ${MBEDTLS_REMOVED_MODULES_PATH}/des.c
+      ${MBEDTLS_REMOVED_MODULES_PATH}/dhm.c
+    )
+    zephyr_library_compile_definitions(
+      MBEDTLS_DES_C
+      MBEDTLS_DHM_C
+    )
+  endif()
+
   zephyr_include_directories(${ZEPHYR_MBEDTLS_MODULE_DIR}/include)
 endif()
