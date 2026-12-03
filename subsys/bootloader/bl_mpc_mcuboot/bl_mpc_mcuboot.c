@@ -19,8 +19,15 @@
 #include "bootutil/bootutil_log.h"
 #include "bootutil/bootutil_public.h"
 
-#if defined(MCUBOOT_SINGLE_APPLICATION_SLOT) || \
-	defined(MCUBOOT_SINGLE_APPLICATION_SLOT_RAM_LOAD) || defined(MCUBOOT_FIRMWARE_LOADER)
+#if defined(MCUBOOT_SINGLE_APPLICATION_SLOT)
+#define SINGLE_SLOT 1
+#define SLOT_COUNT  1
+#else
+#define SINGLE_SLOT 0
+#define SLOT_COUNT  BOOT_SLOT_COUNT
+#endif
+
+#if defined(MCUBOOT_FIRMWARE_LOADER) || defined(MCUBOOT_SINGLE_APPLICATION_SLOT_RAM_LOAD)
 #error "bl_mpc_mcuboot: MCUboot mode not supported"
 #endif
 
@@ -104,7 +111,7 @@ BOOT_LOG_MODULE_DECLARE(mcuboot);
 #define IN_SLOTS_PARENT(node) IS_EQ(DT_DEP_ORD(DT_PARENT(node)), DT_DEP_ORD(SLOTS_PARENT))
 
 /* Each image has one region per slot. */
-#define REGIONS_PER_IMAGE BOOT_SLOT_COUNT
+#define REGIONS_PER_IMAGE SLOT_COUNT
 /* Upper bound before merging, which sizes the region array. The number of regions after merging
  * is checked against BL_MPC_REGION_COUNT_MAX at run time.
  */
@@ -120,6 +127,14 @@ BOOT_LOG_MODULE_DECLARE(mcuboot);
 
 /* Boot requests store entries for two images. */
 BUILD_ASSERT(MCUBOOT_IMAGE_NUMBER <= 2, "bl_mpc_mcuboot supports up to 2 images");
+#if SINGLE_SLOT
+BUILD_ASSERT(MCUBOOT_IMAGE_NUMBER == 1,
+	     "bl_mpc_mcuboot supports one image in the single-slot mode");
+BUILD_ASSERT(PART_COVERED(slot0_partition),
+	     "slot0_partition must exist and be in the internal flash in the single-slot mode");
+BUILD_ASSERT(PART_ALIGNED(slot0_partition) && PART_ALIGNED(storage_partition),
+	     "MPC-covered partitions must be aligned to BL_MPC_REGION_GRANULARITY");
+#else
 BUILD_ASSERT(PART_COVERED(slot0_partition) &&
 		     (MCUBOOT_IMAGE_NUMBER < 2 || PART_COVERED(slot2_partition)),
 	     "The primary slots must be in the internal flash");
@@ -132,14 +147,21 @@ BUILD_ASSERT(PART_ALIGNED(slot0_partition) && PART_ALIGNED(slot1_partition) &&
 		     PART_ALIGNED(slot2_partition) && PART_ALIGNED(slot3_partition) &&
 		     PART_ALIGNED(storage_partition),
 	     "MPC-covered partitions must be aligned to BL_MPC_REGION_GRANULARITY");
+#endif
 BUILD_ASSERT(RANGE_ALIGNED(BL_MPC_MCUBOOT_INFO_START, BL_MPC_MCUBOOT_INFO_END),
 	     "FICR, UICR and SICR must be aligned to BL_MPC_REGION_GRANULARITY");
 
 #define OVERLAPS_LABEL(label, s, e) RANGES_OVERLAP(s, e, PART_START(label), PART_END(label))
-#define OVERLAPS_RESERVED(s, e)                                                                    \
+#if SINGLE_SLOT
+/* Slot 1 is not covered in the single-slot mode, so it is not reserved. */
+#define OVERLAPS_SLOTS(s, e) OVERLAPS_LABEL(slot0_partition, s, e)
+#else
+#define OVERLAPS_SLOTS(s, e)                                                                       \
 	(OVERLAPS_LABEL(slot0_partition, s, e) || OVERLAPS_LABEL(slot1_partition, s, e) ||         \
-	 OVERLAPS_LABEL(slot2_partition, s, e) || OVERLAPS_LABEL(slot3_partition, s, e) ||         \
-	 OVERLAPS_LABEL(boot_partition, s, e) ||                                                   \
+	 OVERLAPS_LABEL(slot2_partition, s, e) || OVERLAPS_LABEL(slot3_partition, s, e))
+#endif
+#define OVERLAPS_RESERVED(s, e)                                                                    \
+	(OVERLAPS_SLOTS(s, e) || OVERLAPS_LABEL(boot_partition, s, e) ||                           \
 	 RANGES_OVERLAP(s, e, BL_MPC_MCUBOOT_INFO_START, BL_MPC_MCUBOOT_INFO_END))
 BUILD_ASSERT(!OVERLAPS_RESERVED(PART_START(storage_partition), PART_END(storage_partition)),
 	     "storage_partition overlaps a slot, MCUboot, FICR, UICR or SICR");
@@ -175,10 +197,14 @@ struct part_range {
 };
 
 /* An empty range marks a partition not covered by MPC00. */
-static const struct part_range slots[MCUBOOT_IMAGE_NUMBER][BOOT_SLOT_COUNT] = {
+static const struct part_range slots[MCUBOOT_IMAGE_NUMBER][SLOT_COUNT] = {
+#if SINGLE_SLOT
+	{PART_RANGE(slot0_partition)},
+#else
 	{PART_RANGE(slot0_partition), PART_RANGE(slot1_partition)},
 #if MCUBOOT_IMAGE_NUMBER > 1
 	{PART_RANGE(slot2_partition), PART_RANGE(slot3_partition)},
+#endif
 #endif
 };
 
@@ -250,11 +276,11 @@ static int regions_build(const enum boot_slot *active_slots, struct bl_mpc_regio
 	*count = 0;
 
 	for (size_t image = 0; image < MCUBOOT_IMAGE_NUMBER; image++) {
-		if (active_slots[image] >= BOOT_SLOT_COUNT) {
+		if (active_slots[image] >= SLOT_COUNT) {
 			return -ENOENT;
 		}
 
-		for (size_t slot = 0; slot < BOOT_SLOT_COUNT; slot++) {
+		for (size_t slot = 0; slot < SLOT_COUNT; slot++) {
 			const struct part_range *part = &slots[image][slot];
 
 			rc = region_add(regions, count, part->start, part->end,

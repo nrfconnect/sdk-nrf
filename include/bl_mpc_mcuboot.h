@@ -40,7 +40,13 @@
  *
  * Up to two images are supported, because boot requests store entries for two images.
  *
- * Not supported: single-slot, firmware-loader and second-stage MCUboot, and TF-M.
+ * Single-slot mode (MCUBOOT_SINGLE_APPLICATION_SLOT, one image): slot 0 is always the booted
+ * slot and is covered as one read-execute region. Confirming the image writes a boot request,
+ * not the slot. The slot can only be updated through MCUboot, for example with serial recovery
+ * or USB DFU, before the lock. Slot 1, if the devicetree has it, is not covered and keeps full
+ * access. It can be listed in rw-partitions.
+ *
+ * Not supported: firmware-loader, single-slot RAM-load and second-stage MCUboot, and TF-M.
  */
 
 #ifndef BL_MPC_MCUBOOT_H_

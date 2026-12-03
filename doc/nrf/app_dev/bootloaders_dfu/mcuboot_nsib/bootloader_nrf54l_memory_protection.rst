@@ -202,7 +202,7 @@ The build fails in the following cases:
 * The ``nrf,bootloader-request`` node has no ``prefix`` or no ``checksum``.
 * MCUboot has the ``nrf,bootloader-request-backup`` property.
 * MCUboot has more than two images, because boot requests store entries for two images.
-* MCUboot is in the single-slot or firmware loader mode, or is a second-stage MCUboot (:kconfig:option:`SB_CONFIG_SECURE_BOOT_APPCORE`).
+* MCUboot is in the firmware loader mode or in the single-slot RAM-load mode, or is a second-stage MCUboot (:kconfig:option:`SB_CONFIG_SECURE_BOOT_APPCORE`).
 * The board target is non-secure (``/ns``), because TF-M configures the MPC itself.
 
 MCUboot calls the ``bl_mpc_mcuboot_protect()`` function, declared in the :file:`bl_mpc_mcuboot.h` header file, directly before hand-off, with the booted slot of each image.
@@ -264,6 +264,19 @@ To keep them equal, define them in one :file:`.dtsi` file and include it in the 
 the application overlay includes the file, and the MCUboot overlay in the :file:`images/mcuboot` directory of the configuration includes the same file.
 In an application that uses sysbuild, put the MCUboot overlay in the :file:`sysbuild/mcuboot/boards` directory of the application, or pass it with the ``mcuboot_EXTRA_DTC_OVERLAY_FILE`` variable.
 If your MCUboot overlay replaces the default one, it must also select the MCUboot partition with the ``zephyr,code-partition`` property of ``/chosen``.
+
+Single-slot mode
+----------------
+
+The single-slot mode (``CONFIG_SINGLE_APPLICATION_SLOT``) is supported for one image.
+The build fails with more than one image, or if ``slot0_partition`` does not exist or is not aligned to 4 KB.
+In this mode, the booted slot is always ``slot0_partition``, and ``slot1_partition``, if the devicetree has it, is not covered and keeps full access (read, write, and execute).
+You can list it in ``rw-partitions``.
+The whole ``slot0_partition`` partition is one read-execute region.
+The other regions are the same as in the other modes.
+
+Confirming the image, for example with ``boot_write_img_confirmed()``, writes a boot request instead of the slot, as in the other modes, so it does not fault.
+You can update slot 0 only through MCUboot, for example with serial recovery or USB DFU, before MCUboot locks the regions.
 
 .. _ug_bootloader_nrf54l_memory_protection_application:
 .. rst-class:: numbered-step

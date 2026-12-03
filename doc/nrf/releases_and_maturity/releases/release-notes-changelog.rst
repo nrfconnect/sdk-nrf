@@ -67,6 +67,7 @@ Bootloaders and DFU
     It requires a ``zephyr,retention`` boot request node in retained RAM in the devicetrees of MCUboot and of the application.
     A pending boot request is lost on power loss.
     Partitions listed in a ``nordic,mpc-partitions`` devicetree node are also protected.
+    The single-slot mode (without RAM load) is supported.
 
 * Updated MCUboot to feed the watchdog more aggressively during the following time-consuming operations, to prevent a watchdog timeout:
 
