@@ -49,6 +49,10 @@ Bootloaders and DFU
 
 |no_changes_yet_note|
 
+* Fixed:
+
+  * MCUboot low and medium FIH profiles failing to compile because of incorrectly used FIH types.
+
 Developing with nRF91 Series
 ============================
 
