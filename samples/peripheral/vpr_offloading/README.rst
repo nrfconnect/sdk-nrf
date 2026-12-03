@@ -89,7 +89,7 @@ Configuration
 
 Sample can be configured with or without offloading.
 
-The sample supports the following configurations defined in the :file:`sample.yaml` file:
+The sample supports the following configurations defined in the :file:`tests.yaml` file:
 
 .. list-table::
    :header-rows: 1
