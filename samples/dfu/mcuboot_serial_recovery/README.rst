@@ -176,7 +176,7 @@ Limitations
 ***********
 
 * This sample supports UART on the nRF54L15 DK only.
-  The sample does not support USB CDC ACM serial recovery.
+* This sample supports USB CDC ACM serial recovery on the nRF54LM20 Dongle board only.
 * The sample has one updateable image pair.
   Multicore and network-core recovery are not supported.
 * Image number 2 is the only non-default direct-upload target provided by this partition layout.
