@@ -166,6 +166,22 @@ The following table describes the available configurations.
      - UART
      - RAM load
      - KMU-based signature (Ed25519)
+   * - sample.dfu.smp_svr.bl_mpc
+     - UART
+     - Swap
+     - MPC protection (requires ``nrfutil device recover`` before flashing)
+   * - sample.dfu.smp_svr.bl_mpc.direct_xip
+     - UART
+     - Direct-XIP
+     - MPC protection (requires ``nrfutil device recover`` before flashing)
+   * - sample.dfu.smp_svr.bl_mpc.direct_xip_revert
+     - UART
+     - Direct-XIP
+     - MPC protection (requires ``nrfutil device recover`` before flashing)
+   * - sample.dfu.smp_svr.ram_load.bl_mpc
+     - UART
+     - RAM load
+     - MPC protection (requires ``nrfutil device recover`` before flashing)
 
 Building and running
 ********************
