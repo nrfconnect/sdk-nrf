@@ -12,7 +12,8 @@ tests:
       fixture: pca63565
     extra_args:
       - SHIELD=pca63565
-      - SB_CONFIG_VPR_LAUNCHER=y
+      # Redundant: VPR_LAUNCHER defaults to y for VPR targets and is unavailable on cpuapp.
+      # - SB_CONFIG_VPR_LAUNCHER=y
       - vpr_launcher_DTC_OVERLAY_FILE="${ZEPHYR_NRF_MODULE_DIR}/boards/shields/pca63565/boards/nrf54l_vpr_launcher.overlay"
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
@@ -32,7 +33,8 @@ tests:
       fixture: pca63565
     extra_args:
       - SHIELD=pca63565
-      - SB_CONFIG_VPR_LAUNCHER=y
+      # Redundant: VPR_LAUNCHER defaults to y for VPR targets and is unavailable on cpuapp.
+      # - SB_CONFIG_VPR_LAUNCHER=y
       - vpr_launcher_DTC_OVERLAY_FILE="${ZEPHYR_NRF_MODULE_DIR}/boards/shields/pca63565/boards/nrf54l_vpr_launcher.overlay"
       - CONFIG_TEST_I2C_SPEED=2
     platform_allow:
@@ -86,7 +88,8 @@ tests:
       fixture: pca63566
     extra_args:
       - i2c_bme688_SHIELD=pca63566
-      - SB_CONFIG_VPR_LAUNCHER=y
+      # Redundant: VPR_LAUNCHER defaults to y for VPR targets and is unavailable on cpuapp.
+      # - SB_CONFIG_VPR_LAUNCHER=y
       - vpr_launcher_SHIELD=pca63566_fwd
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
@@ -100,7 +103,8 @@ tests:
       fixture: pca63566
     extra_args:
       - i2c_bme688_SHIELD=pca63566
-      - SB_CONFIG_VPR_LAUNCHER=y
+      # Redundant: VPR_LAUNCHER defaults to y for VPR targets and is unavailable on cpuapp.
+      # - SB_CONFIG_VPR_LAUNCHER=y
       - vpr_launcher_SHIELD=pca63566_fwd
       - CONFIG_TEST_I2C_SPEED=2
     platform_allow:
@@ -115,7 +119,8 @@ tests:
       fixture: pca63566
     extra_args:
       - i2c_bme688_SHIELD=pca63566
-      - SB_CONFIG_VPR_LAUNCHER=y
+      # Redundant: VPR_LAUNCHER defaults to y for VPR targets and is unavailable on cpuapp.
+      # - SB_CONFIG_VPR_LAUNCHER=y
       - vpr_launcher_SHIELD=pca63566_fwd
       - CONFIG_TEST_I2C_SPEED=3
     platform_allow:

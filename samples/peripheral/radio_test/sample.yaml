@@ -56,7 +56,6 @@ tests:
     build_only: true
     extra_args:
       - FILE_SUFFIX=usb
-      - EXTRA_CONF_FILE=conf/usb.conf
     integration_platforms:
       - nrf5340dk/nrf5340/cpunet
     platform_allow: nrf5340dk/nrf5340/cpunet
@@ -103,7 +102,6 @@ tests:
     extra_args:
       - SHIELD=nrf21540ek
       - FILE_SUFFIX=usb
-      - EXTRA_CONF_FILE=conf/usb.conf
     integration_platforms:
       - nrf5340dk/nrf5340/cpunet
     platform_allow: nrf5340dk/nrf5340/cpunet
@@ -145,7 +143,6 @@ tests:
     extra_args:
       - SHIELD=nrf2240eb
       - FILE_SUFFIX=usb
-      - EXTRA_CONF_FILE=conf/usb.conf
     integration_platforms:
       - nrf5340dk/nrf5340/cpunet
     platform_allow: nrf5340dk/nrf5340/cpunet
@@ -176,6 +173,7 @@ tests:
   sample.peripheral.radio_test.legacy:
     sysbuild: true
     build_only: true
+    filter: CONFIG_DT_HAS_NORDIC_NRF_CLOCK_ENABLED
     extra_configs:
       - CONFIG_CLOCK_CONTROL_NRF=y
       - CONFIG_WARN_DEPRECATED=n
@@ -227,7 +225,6 @@ tests:
     build_only: true
     extra_args:
       - FILE_SUFFIX=usb
-      - EXTRA_CONF_FILE=conf/usb.conf
     extra_configs:
       - CONFIG_CLOCK_CONTROL_NRF=y
       - CONFIG_WARN_DEPRECATED=n
@@ -245,7 +242,6 @@ tests:
     extra_args:
       - SHIELD=nrf21540ek
       - FILE_SUFFIX=usb
-      - EXTRA_CONF_FILE=conf/usb.conf
     extra_configs:
       - CONFIG_CLOCK_CONTROL_NRF=y
       - CONFIG_WARN_DEPRECATED=n

@@ -65,7 +65,7 @@ manifest:
     # https://developer.nordicsemi.com/nRF_Connect_SDK/doc/latest/zephyr/guides/modules.html
     - name: zephyr
       repo-path: sdk-zephyr
-      revision: 65a1e66b7ded0b26396bc0a652e5f9738f1bfe59
+      revision: pull/4804/head
       import:
         # In addition to the zephyr repository itself, NCS also
         # imports the contents of zephyr/west.yml at the above
@@ -148,11 +148,11 @@ manifest:
     - name: nrfxlib
       repo-path: sdk-nrfxlib
       path: nrfxlib
-      revision: be9a6e3b554f06df9a9e5b24e55c969935dad1fd
+      revision: 1ab6865dd86f4ecad747570830ea3ac1599ceeaf
     - name: trusted-firmware-m
       repo-path: sdk-trusted-firmware-m
       path: modules/tee/tf-m/trusted-firmware-m
-      revision: 5936bbeb87dfa738558eca8b81a45be8968203fb
+      revision: 8cfb2e35ba586fd73719aa581c7e129e0f578e77
     - name: psa-arch-tests
       repo-path: sdk-psa-arch-tests
       path: modules/tee/tf-m/psa-arch-tests

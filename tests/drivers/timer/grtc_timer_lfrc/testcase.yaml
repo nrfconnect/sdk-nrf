@@ -41,6 +41,8 @@ tests:
         - "Tests status: PASS"
 
   drivers.timer.grtc_timer_lfrc.nrf54h.legacy:
+    # CLOCK_CONTROL_NRF needs a nordic,nrf-clock node, which nRF54H20 does not have.
+    filter: CONFIG_DT_HAS_NORDIC_NRF_CLOCK_ENABLED
     extra_configs:
       - CONFIG_CLOCK_CONTROL_NRF=y
       - CONFIG_WARN_DEPRECATED=n

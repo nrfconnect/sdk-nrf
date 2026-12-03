@@ -93,9 +93,11 @@ tests:
       - nrf54lc10dk/nrf54lc10a/cpuapp/ns
       - nrf54ls05dk/nrf54ls05a/cpuapp
       - nrf54ls05dk/nrf54ls05b/cpuapp
-    extra_configs:
-      - CONFIG_BOOTLOADER_MCUBOOT=y
-      - CONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
+    # Ineffective here: SB_CONFIG_BOOTLOADER_MCUBOOT is not set for this scenario, so sysbuild forces
+    # BOOTLOADER_MCUBOOT=n and the MCUboot-dependent options below stay n.
+    # extra_configs:
+    #   - CONFIG_BOOTLOADER_MCUBOOT=y
+    #   - CONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
 
   sample.bluetooth.peripheral_lbs_bt_ota_dfu.direct_xip:
     build_only: true
@@ -104,10 +106,12 @@ tests:
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
     extra_args: mcuboot_CONFIG_BOOT_DIRECT_XIP=y
-    extra_configs:
-      - CONFIG_BOOTLOADER_MCUBOOT=y
-      - CONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
-      - CONFIG_MCUBOOT_BOOTLOADER_MODE_DIRECT_XIP=y
+    # Ineffective here: SB_CONFIG_BOOTLOADER_MCUBOOT is not set for this scenario, so sysbuild forces
+    # BOOTLOADER_MCUBOOT=n and the MCUboot-dependent options below stay n.
+    # extra_configs:
+    #   - CONFIG_BOOTLOADER_MCUBOOT=y
+    #   - CONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
+    #   - CONFIG_MCUBOOT_BOOTLOADER_MODE_DIRECT_XIP=y
 
   sample.bluetooth.peripheral_lbs_bt_ota_dfu.direct_xip.revert:
     build_only: true
@@ -118,10 +122,12 @@ tests:
     extra_args:
       - mcuboot_CONFIG_BOOT_DIRECT_XIP=y
       - mcuboot_CONFIG_BOOT_DIRECT_XIP_REVERT=y
-    extra_configs:
-      - CONFIG_BOOTLOADER_MCUBOOT=y
-      - CONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
-      - CONFIG_MCUBOOT_BOOTLOADER_MODE_DIRECT_XIP_WITH_REVERT=y
+    # Ineffective here: SB_CONFIG_BOOTLOADER_MCUBOOT is not set for this scenario, so sysbuild forces
+    # BOOTLOADER_MCUBOOT=n and the MCUboot-dependent options below stay n.
+    # extra_configs:
+    #   - CONFIG_BOOTLOADER_MCUBOOT=y
+    #   - CONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
+    #   - CONFIG_MCUBOOT_BOOTLOADER_MODE_DIRECT_XIP_WITH_REVERT=y
 
   sample.bluetooth.peripheral_lbs.llvm:
     toolchain_allow: llvm

@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
+configdefault PBUF_RX_READ_BUF_SIZE
+	default 512
+
 menu "Zephyr Kernel"
 source "Kconfig.zephyr"
 endmenu

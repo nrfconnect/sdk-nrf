@@ -1,0 +1,11 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+choice SECURE_STORAGE_ITS_TRANSFORM_AEAD_SCHEME
+	default SECURE_STORAGE_ITS_TRANSFORM_AEAD_SCHEME_CHACHA20_POLY1305 if BOARD_NRF9151DK_NRF9151
+endchoice
+
+source "Kconfig.zephyr"
