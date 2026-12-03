@@ -63,11 +63,45 @@ BOOT_LOG_MODULE_DECLARE(mcuboot);
 	COND_CODE_1(PART_COVERED(label),                                                           \
 		    ((DT_PARTITION_ADDR(DT_NODELABEL(label)) + DT_REG_SIZE(DT_NODELABEL(label)))), \
 		    (0))
+#define NODE_START(node) COND_CODE_1(PART_IN_FLASH(node), (DT_PARTITION_ADDR(node)), (0))
+#define NODE_END(node)                                                                             \
+	COND_CODE_1(PART_IN_FLASH(node), ((DT_PARTITION_ADDR(node) + DT_REG_SIZE(node))), (0))
 #define RANGE_ALIGNED(start, end) ((((start) | (end)) % BL_MPC_REGION_GRANULARITY) == 0)
+#define RANGES_OVERLAP(s1, e1, s2, e2) (((s1) < (e2)) && ((s2) < (e1)))
 #define PART_ALIGNED(label)       RANGE_ALIGNED(PART_START(label), PART_END(label))
 #define PART_RANGE(label) {.start = PART_START(label), .end = PART_END(label)}
 
+/* User-defined partitions: the node that /chosen nordic,mpc-partitions points to lists them in
+ * the rw-partitions and ro-partitions properties. The lists are optional.
+ */
+#define MPC_PARTS_NODE DT_CHOSEN(nordic_mpc_partitions)
+#define MPC_LIST_HAS(prop)                                                                         \
+	COND_CODE_1(DT_HAS_CHOSEN(nordic_mpc_partitions),                                          \
+		    (DT_NODE_HAS_PROP(MPC_PARTS_NODE, prop)), (0))
+#define MPC_LIST_LEN(prop) COND_CODE_1(MPC_LIST_HAS(prop), (DT_PROP_LEN(MPC_PARTS_NODE, prop)), (0))
+#define MPC_LIST_FOREACH(prop, fn, ...)                                                            \
+	COND_CODE_1(MPC_LIST_HAS(prop),                                                            \
+		    (DT_FOREACH_PROP_ELEM_VARGS(MPC_PARTS_NODE, prop, fn, __VA_ARGS__)), ())
+#define USER_PART(prop, idx) DT_PROP_BY_IDX(MPC_PARTS_NODE, prop, idx)
+#define USER_COUNT (MPC_LIST_LEN(rw_partitions) + MPC_LIST_LEN(ro_partitions))
+
+/* Number of times a partition is listed, found by its dependency ordinal. */
+#define OCC_TERM(i, prop, ord) IS_EQ(DT_DEP_ORD(USER_PART(prop, i)), ord)
+#define OCC_IN(prop, ord)                                                                          \
+	COND_CODE_1(MPC_LIST_HAS(prop),                                                            \
+		    (LISTIFY(MPC_LIST_LEN(prop), OCC_TERM, (+), prop, ord)), (0))
+#define OCC(ord) (OCC_IN(rw_partitions, ord) + OCC_IN(ro_partitions, ord))
+#define STORAGE_ORD DT_DEP_ORD(DT_NODELABEL(storage_partition))
+/* The storage partition is read-write without being listed. */
+#define STORAGE_LISTED                                                                             \
+	COND_CODE_1(DT_NODE_EXISTS(DT_NODELABEL(storage_partition)),                               \
+		    (OCC_IN(rw_partitions, STORAGE_ORD)), (0))
+#define STORAGE_LISTED_RO                                                                          \
+	COND_CODE_1(DT_NODE_EXISTS(DT_NODELABEL(storage_partition)),                               \
+		    (OCC_IN(ro_partitions, STORAGE_ORD)), (0))
+
 #define SLOTS_PARENT DT_PARENT(DT_NODELABEL(slot0_partition))
+#define IN_SLOTS_PARENT(node) IS_EQ(DT_DEP_ORD(DT_PARENT(node)), DT_DEP_ORD(SLOTS_PARENT))
 
 /* Each image has one region per slot. */
 #define REGIONS_PER_IMAGE BOOT_SLOT_COUNT
@@ -75,7 +109,8 @@ BOOT_LOG_MODULE_DECLARE(mcuboot);
  * is checked against BL_MPC_REGION_COUNT_MAX at run time.
  */
 #define REGION_COUNT_MAX                                                                           \
-	(REGIONS_PER_IMAGE * MCUBOOT_IMAGE_NUMBER + PART_COVERED(storage_partition) + 1)
+	(REGIONS_PER_IMAGE * MCUBOOT_IMAGE_NUMBER + PART_COVERED(storage_partition) + USER_COUNT + \
+	 1)
 
 #if defined(MCUBOOT_RAM_LOAD)
 #define CODE_PERM BL_MPC_PERM_R
@@ -100,6 +135,40 @@ BUILD_ASSERT(PART_ALIGNED(slot0_partition) && PART_ALIGNED(slot1_partition) &&
 BUILD_ASSERT(RANGE_ALIGNED(BL_MPC_MCUBOOT_INFO_START, BL_MPC_MCUBOOT_INFO_END),
 	     "FICR, UICR and SICR must be aligned to BL_MPC_REGION_GRANULARITY");
 
+#define OVERLAPS_LABEL(label, s, e) RANGES_OVERLAP(s, e, PART_START(label), PART_END(label))
+#define OVERLAPS_RESERVED(s, e)                                                                    \
+	(OVERLAPS_LABEL(slot0_partition, s, e) || OVERLAPS_LABEL(slot1_partition, s, e) ||         \
+	 OVERLAPS_LABEL(slot2_partition, s, e) || OVERLAPS_LABEL(slot3_partition, s, e) ||         \
+	 OVERLAPS_LABEL(boot_partition, s, e) ||                                                   \
+	 RANGES_OVERLAP(s, e, BL_MPC_MCUBOOT_INFO_START, BL_MPC_MCUBOOT_INFO_END))
+BUILD_ASSERT(!OVERLAPS_RESERVED(PART_START(storage_partition), PART_END(storage_partition)),
+	     "storage_partition overlaps a slot, MCUboot, FICR, UICR or SICR");
+/* The storage partition can only be listed as itself. */
+#define OVERLAPS_STORAGE(node, s, e)                                                               \
+	(!IS_EQ(DT_DEP_ORD(node), STORAGE_ORD) && OVERLAPS_LABEL(storage_partition, s, e))
+
+#define USER_PART_CHECK(n, prop, idx, ...)                                                         \
+	BUILD_ASSERT(PART_IN_FLASH(DT_PROP_BY_IDX(n, prop, idx)) &&                                \
+			     IN_SLOTS_PARENT(DT_PROP_BY_IDX(n, prop, idx)),                        \
+		     "MPC partition " #prop " is not in the internal flash"                        \
+		     " or not in the partitions node of the slots");                               \
+	BUILD_ASSERT(RANGE_ALIGNED(NODE_START(DT_PROP_BY_IDX(n, prop, idx)),                       \
+				   NODE_END(DT_PROP_BY_IDX(n, prop, idx))),                        \
+		     "MPC partition must be aligned to BL_MPC_REGION_GRANULARITY");                \
+	BUILD_ASSERT(!OVERLAPS_RESERVED(NODE_START(DT_PROP_BY_IDX(n, prop, idx)),                  \
+					NODE_END(DT_PROP_BY_IDX(n, prop, idx))),                   \
+		     "MPC partition overlaps a slot, MCUboot, FICR, UICR or SICR");                \
+	BUILD_ASSERT(!OVERLAPS_STORAGE(DT_PROP_BY_IDX(n, prop, idx),                               \
+				       NODE_START(DT_PROP_BY_IDX(n, prop, idx)),                   \
+				       NODE_END(DT_PROP_BY_IDX(n, prop, idx))),                    \
+		     "MPC partition overlaps the storage partition");                              \
+	BUILD_ASSERT(OCC(DT_DEP_ORD(DT_PROP_BY_IDX(n, prop, idx))) == 1,                           \
+		     "MPC partition is listed more than once");
+
+MPC_LIST_FOREACH(rw_partitions, USER_PART_CHECK, 0)
+MPC_LIST_FOREACH(ro_partitions, USER_PART_CHECK, 0)
+BUILD_ASSERT(STORAGE_LISTED_RO == 0, "The storage partition is read-write and cannot be read-only");
+
 struct part_range {
 	uint32_t start;
 	uint32_t end;
@@ -114,6 +183,22 @@ static const struct part_range slots[MCUBOOT_IMAGE_NUMBER][BOOT_SLOT_COUNT] = {
 };
 
 static const struct part_range storage = PART_RANGE(storage_partition);
+
+struct user_part {
+	struct part_range range;
+	uint32_t permissions;
+};
+
+#define USER_PART_ENTRY(n, prop, idx, perm)                                                        \
+	{.range = {.start = NODE_START(DT_PROP_BY_IDX(n, prop, idx)),                              \
+		   .end = NODE_END(DT_PROP_BY_IDX(n, prop, idx))},                                 \
+	 .permissions = perm},
+
+/* Partitions listed in nordic,mpc-partitions. */
+static const struct user_part user_parts[USER_COUNT + 1] = {
+	MPC_LIST_FOREACH(rw_partitions, USER_PART_ENTRY, BL_MPC_PERM_RW)
+	MPC_LIST_FOREACH(ro_partitions, USER_PART_ENTRY, BL_MPC_PERM_R)
+};
 
 /* Every partition of the flash that holds the slots. Memory between two read-write regions is
  * only added to them if it is not part of any of these, so the MCUboot partition and other
@@ -180,9 +265,19 @@ static int regions_build(const enum boot_slot *active_slots, struct bl_mpc_regio
 		}
 	}
 
-	rc = region_add(regions, count, storage.start, storage.end, BL_MPC_PERM_RW);
-	if (rc) {
-		return rc;
+	if (!STORAGE_LISTED) {
+		rc = region_add(regions, count, storage.start, storage.end, BL_MPC_PERM_RW);
+		if (rc) {
+			return rc;
+		}
+	}
+
+	for (size_t i = 0; i < USER_COUNT; i++) {
+		rc = region_add(regions, count, user_parts[i].range.start,
+				user_parts[i].range.end, user_parts[i].permissions);
+		if (rc) {
+			return rc;
+		}
 	}
 
 	/* The FICR, UICR and SICR must not be changed after boot. One region covers all of them. */

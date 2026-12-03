@@ -21,6 +21,9 @@
  *   (labels @c ficr, @c uicr, @c sicr) are covered, and the region is added only if they are
  *   contiguous. Without the UICR node, the FICR and the SICR are not contiguous and neither
  *   is covered, because that would need a second override.
+ * - Partitions listed in the node that /chosen nordic,mpc-partitions selects (see the
+ *   @c nordic,mpc-partitions binding): rw-partitions are read-write, ro-partitions are
+ *   read-only. Without that node, other partitions keep full access.
  * - The MCUboot partition is not covered. It is protected by RRAMC or BOOTCONF.
  * - The application confirms the booted image with a boot request, which MCUboot applies
  *   before the lock. Boot requests live in retained RAM, which is not covered.
