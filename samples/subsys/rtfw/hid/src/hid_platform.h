@@ -22,12 +22,12 @@ BUILD_ASSERT(CONFIG_SAMPLE_RTFW_IRQ_PRIORITY < ZERO_LATENCY_LEVELS,
 	     "RTFW priority must be inside the zero-latency priority range");
 BUILD_ASSERT(!IS_ENABLED(CONFIG_PM),
 	     "HID sample does not support system PM");
-#if defined(CONFIG_SOC_SERIES_NRF54L)
-BUILD_ASSERT(CONFIG_SAMPLE_RTFW_IRQ_PRIORITY == 1,
-	     "nRF54L RTFW must leave priority 0 to MPSL");
-#else
+#if defined(CONFIG_SOC_SERIES_NRF54H)
 BUILD_ASSERT(CONFIG_SAMPLE_RTFW_IRQ_PRIORITY == 0,
 	     "nRF54H20 app-core RTFW must use priority 0");
+#else
+BUILD_ASSERT(CONFIG_SAMPLE_RTFW_IRQ_PRIORITY == 1,
+	     "RTFW must leave priority 0 to MPSL");
 #endif
 
 #define RTFW_GPIOTE      ((NRF_GPIOTE_Type *)DT_REG_ADDR(RTFW_GPIOTE_NODE))
