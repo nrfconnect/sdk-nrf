@@ -76,5 +76,7 @@ pyasn1:
   - CVE-2026-119197
 pylint:
   - CVE-2026-114608
+semver:
+  - CVE-2026-140095
 setuptools:
   - GHSA-xmj3-9gf7-h52w
