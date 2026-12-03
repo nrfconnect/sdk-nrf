@@ -1,0 +1,20 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* MCUboot and the application need the same partitions. MCUboot protects the partitions that
+ * nordic,mpc-partitions lists.
+ */
+/ {
+	chosen {
+		nordic,mpc-partitions = &mpc_partitions;
+	};
+
+	mpc_partitions: mpc-partitions {
+		compatible = "nordic,mpc-partitions";
+		rw-partitions = <&my_rw>;
+		ro-partitions = <&my_ro>;
+	};
+};

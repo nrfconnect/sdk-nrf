@@ -1,0 +1,28 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Free the last 64 KB of slot 1 for user partitions. The memory after them, up to the storage
+ * partition, belongs to no partition.
+ */
+&slot1_partition {
+	reg = <0x102000 DT_SIZE_K(904)>;
+};
+
+&cpuapp_rram {
+	partitions {
+		my_rw: partition@1e4000 {
+			compatible = "zephyr,mapped-partition";
+			label = "my_rw";
+			reg = <0x1e4000 DT_SIZE_K(16)>;
+		};
+
+		my_ro: partition@1e8000 {
+			compatible = "zephyr,mapped-partition";
+			label = "my_ro";
+			reg = <0x1e8000 DT_SIZE_K(16)>;
+		};
+	};
+};

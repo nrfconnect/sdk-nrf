@@ -1,0 +1,28 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "../dts/user_parts_layout.dtsi"
+
+&cpuapp_rram {
+	partitions {
+		bad_part: partition@1e4800 {
+			compatible = "zephyr,mapped-partition";
+			label = "bad_part";
+			reg = <0x1e4800 0x1000>;
+		};
+	};
+};
+
+/ {
+	chosen {
+		nordic,mpc-partitions = &mpc_partitions;
+	};
+
+	mpc_partitions: mpc-partitions {
+		compatible = "nordic,mpc-partitions";
+		rw-partitions = <&bad_part>;
+	};
+};
