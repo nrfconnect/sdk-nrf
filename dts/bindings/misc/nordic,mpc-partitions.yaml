@@ -8,9 +8,10 @@ description: |
   Additional partitions that MCUboot protects with MPC00 when CONFIG_NCS_MCUBOOT_BL_MPC is enabled.
 
   The slots, the storage partition (read-write), the FICR, UICR and SICR (read-only) are always
-  protected. All other partitions keep full access (read, write and execute) unless they are
-  listed here. MCUboot reads every enabled node with this compatible in its devicetree. A
-  partition must not be listed more than once, also across nodes.
+  protected. In the single-slot mode, slot 1 is not protected. All other partitions keep full
+  access (read, write and execute) unless they are listed here. MCUboot reads every enabled node
+  with this compatible in its devicetree. A partition must not be listed more than once, also
+  across nodes.
 
   Example:
 

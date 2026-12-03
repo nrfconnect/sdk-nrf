@@ -235,7 +235,7 @@ The build fails in the following cases:
 * The ``nrf,bootloader-request`` node has no ``prefix`` or no ``checksum``.
 * MCUboot has the ``nrf,bootloader-request-backup`` property.
 * MCUboot has more than two images, because boot requests store entries for two images.
-* MCUboot is in the single-slot mode.
+* MCUboot has the :kconfig:option:`CONFIG_BOOT_GO_HOOKS` option enabled, because the hook can boot an image without MCUboot knowing the booted slot.
 
 Sysbuild prints a warning if an updateable image that uses the MCUboot bootutil library does not use boot requests with the retention backend.
 Fix the devicetree before you use the image.
@@ -307,6 +307,20 @@ To keep them equal, define them in one :file:`.dtsi` file and include it in the 
 In an application that uses sysbuild, put the MCUboot overlay in the :file:`sysbuild/mcuboot/boards` directory of the application.
 Alternatively, pass it with the ``mcuboot_EXTRA_DTC_OVERLAY_FILE`` variable.
 If your MCUboot overlay replaces the default one, it must also select the MCUboot partition with the ``zephyr,code-partition`` property of ``/chosen``.
+
+Single-slot mode
+~~~~~~~~~~~~~~~~
+
+The single-slot mode (:kconfig:option:`CONFIG_SINGLE_APPLICATION_SLOT`) is supported for one image.
+The build fails with more than one image, or if ``slot0_partition`` does not exist or is not aligned to 4 KB.
+In this mode, the booted slot is always ``slot0_partition``.
+If the devicetree has ``slot1_partition``, it is not covered and keeps full access (read, write, and execute).
+You can list it in ``rw-partitions``.
+The whole ``slot0_partition`` partition is one read-execute region.
+The other regions are the same as in the other modes.
+
+Confirming the image, for example with ``boot_write_img_confirmed()``, writes a boot request instead of writing the slot, as in the other modes, so it does not cause a fault.
+You can update slot 0 only through MCUboot, for example with serial recovery or USB DFU, before MCUboot locks the regions.
 
 .. _ug_bootloader_nrf54l_memory_protection_application:
 .. rst-class:: numbered-step
