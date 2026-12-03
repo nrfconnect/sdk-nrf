@@ -65,7 +65,7 @@ manifest:
     # https://developer.nordicsemi.com/nRF_Connect_SDK/doc/latest/zephyr/guides/modules.html
     - name: zephyr
       repo-path: sdk-zephyr
-      revision: f7057b91ea00ee8f3fe7636bef23d7687d9ae10b
+      revision: 65a1e66b7ded0b26396bc0a652e5f9738f1bfe59
       import:
         # In addition to the zephyr repository itself, NCS also
         # imports the contents of zephyr/west.yml at the above
@@ -264,7 +264,7 @@ manifest:
     - name: hostap
       repo-path: sdk-hostap
       path: modules/lib/hostap
-      revision: b543bf8a90a53aa8e8ba435a6fee93e9777118f7
+      revision: 85431df892928316b25ffd227a364df07fa979ce
   # West-related configuration for the nrf repository.
   self:
     # This repository should be cloned to ncs/nrf.
