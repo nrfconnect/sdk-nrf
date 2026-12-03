@@ -84,5 +84,20 @@ if(DEFINED CONFIG_HOSTAP_CRYPTO_ALT_PSA)
     MBEDTLS_DES_C
     MBEDTLS_DHM_C
   )
+
+  # crypto_mbedtls_alt.c always builds its legacy bignum/EC/DH/DES helpers.
+  # Without HOSTAP_CRYPTO_LEGACY_MATH nothing calls them and they are
+  # garbage collected, but the private declarations are still needed to
+  # compile them. Keep the value empty to match mbedtls/private_access.h.
+  # The sources end up in the zephyr library, so scope the define to them.
+  if(NOT CONFIG_HOSTAP_CRYPTO_LEGACY_MATH)
+    set_source_files_properties(
+      ${MBEDTLS_REMOVED_MODULES_PATH}/des.c
+      ${MBEDTLS_REMOVED_MODULES_PATH}/dhm.c
+      ${HOSTAP_SRC_BASE}/crypto/crypto_mbedtls_alt.c
+      TARGET_DIRECTORY zephyr
+      PROPERTIES COMPILE_DEFINITIONS MBEDTLS_DECLARE_PRIVATE_IDENTIFIERS=
+    )
+  endif()
   zephyr_include_directories(${ZEPHYR_MBEDTLS_MODULE_DIR}/include)
 endif()
