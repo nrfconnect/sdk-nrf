@@ -9,8 +9,6 @@ tests:
       - ci_samples_net
     extra_args:
       - SNIPPET=wifi-ipv4
-      # HostAP crypto still uses the deprecated legacy MbedTLS symbols.
-      - CONFIG_DEPRECATED_KCONFIGS_AS_ERRORS=n
     platform_allow:
       - nrf7002dk/nrf5340/cpuapp
       - nrf7120dk/nrf7120/cpuapp
@@ -25,8 +23,6 @@ tests:
     extra_args:
       - SNIPPET=wifi-ipv4
       - EXTRA_CONF_FILE="overlay-dtls.conf"
-      # HostAP crypto still uses the deprecated legacy MbedTLS symbols.
-      - CONFIG_DEPRECATED_KCONFIGS_AS_ERRORS=n
     platform_allow:
       - nrf7002dk/nrf5340/cpuapp
       - nrf7120dk/nrf7120/cpuapp
@@ -40,8 +36,6 @@ tests:
       - ci_samples_net
     extra_args:
       - SNIPPET=wifi-ipv6
-      # HostAP crypto still uses the deprecated legacy MbedTLS symbols.
-      - CONFIG_DEPRECATED_KCONFIGS_AS_ERRORS=n
     platform_allow:
       - nrf7002dk/nrf5340/cpuapp
       - nrf7120dk/nrf7120/cpuapp
@@ -56,8 +50,6 @@ tests:
     extra_args:
       - SNIPPET=wifi-ipv6
       - EXTRA_CONF_FILE="overlay-dtls.conf"
-      # HostAP crypto still uses the deprecated legacy MbedTLS symbols.
-      - CONFIG_DEPRECATED_KCONFIGS_AS_ERRORS=n
     platform_allow:
       - nrf7002dk/nrf5340/cpuapp
       - nrf7120dk/nrf7120/cpuapp
