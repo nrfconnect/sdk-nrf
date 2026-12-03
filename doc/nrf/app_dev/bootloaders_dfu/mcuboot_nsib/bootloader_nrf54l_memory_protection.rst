@@ -208,12 +208,20 @@ Contiguous regions with the same permissions are merged into one region.
 MCUboot adds the gap between two read-write regions to them if no enabled partition of the internal flash overlaps the gap.
 The two regions then become one region, and fewer MPC overrides are used.
 A gap that overlaps any partition is never added.
-This applies to every partition, for example the MCUboot partition or a partition that MCUboot does not protect, so that the partition keeps its own access.
-The number of regions after merging must not exceed the number of general-purpose MPC00 overrides of the SoC (five on the nRF54L05, nRF54L10 and nRF54L15, and seven on the nRF54LM20A, nRF54LM20B, nRF54LV10A and nRF54LC10A), otherwise MCUboot does not boot the image.
+This applies to every partition, for example the MCUboot partition or a partition that MCUboot does not protect.
+The partition then keeps its own access.
+The number of regions after merging must not exceed the number of general-purpose MPC00 overrides of the SoC.
+The number of overrides is five on the nRF54L05, nRF54L10, and nRF54L15, and seven on the nRF54LM20A, nRF54LM20B, nRF54LV10A, and nRF54LC10A.
+If the number of regions exceeds the number of overrides, MCUboot does not boot the image.
+In the Direct-XIP and RAM-load modes, MCUboot checks the number for every combination of booted slots, not only for the slots that it boots.
+A layout that fits only when booting from slot 0 therefore fails on the first boot, and not after an update selects slot 1.
 Each region after merging must start and end at a multiple of 4 KB, which is the MPC granularity.
 A partition other than a slot can therefore start or end inside a 4 KB page only if it is merged there with a region of the same permissions, for example the next read-write partition.
 If a region after merging is not aligned, MCUboot does not boot the image.
-Memory that is not covered, such as the MCUboot partition, the scratch partition of the swap using scratch mode, gaps that are not between two read-write regions, the retained RAM with the boot requests, and partitions other than the slots and ``storage_partition``, keeps the MPC default access (Secure read, write, and execute).
+Memory that is not covered keeps the MPC default access (Secure read, write, and execute).
+This applies to the MCUboot partition, the scratch partition of the swap using scratch mode, and the retained RAM with the boot requests.
+It also applies to gaps that are not between two read-write regions.
+The same is true for partitions other than the slots, ``storage_partition``, and the partitions that you list (see :ref:`ug_bootloader_nrf54l_memory_protection_user_partitions`).
 If MCUboot cannot build or lock the region list, it does not boot the image.
 
 The build fails in the following cases:
@@ -221,6 +229,7 @@ The build fails in the following cases:
 * A slot is not aligned to 4 KB.
   Any slot can be the booted one, which has other permissions than its neighbors.
 * A slot that MCUboot can boot from is not in the internal flash.
+* The ``storage_partition`` partition overlaps a slot, the MCUboot partition, or the FICR, UICR, and SICR range.
 * Boot requests with the retention backend are not enabled in MCUboot.
   For example, the ``nrf,bootloader-request`` node is missing or is not a ``zephyr,retention`` node.
 * The ``nrf,bootloader-request`` node has no ``prefix`` or no ``checksum``.
@@ -246,6 +255,58 @@ It is not available in the following cases:
    The default ``west flash`` runner then fails with a memory access error at the start of the primary slot.
    To reprogram the device, run ``nrfutil device recover`` first, then flash it with the default runner.
    The recovery erases the whole device, including the UICR.
+
+.. _ug_bootloader_nrf54l_memory_protection_user_partitions:
+
+Protecting your own partitions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+By default, only the slots, the ``storage_partition`` partition, and the FICR, UICR, and SICR are protected.
+A partition that you add to the devicetree keeps full access (read, write, and execute), unless you list it for MCUboot.
+A disabled partition is never covered, including a disabled slot or ``storage_partition`` partition.
+
+To protect a partition, list it in a node with the ``nordic,mpc-partitions`` compatible, as in the following example:
+
+.. code-block:: devicetree
+
+   / {
+           mpc-partitions {
+                   compatible = "nordic,mpc-partitions";
+                   rw-partitions = <&my_data>;
+                   ro-partitions = <&my_config>;
+           };
+   };
+
+The ``rw-partitions`` partitions are read-write and not executable.
+The ``ro-partitions`` partitions are read-only and not executable.
+Both properties are optional.
+The ``storage_partition`` partition is always read-write, so you do not need to list it.
+You can list it in ``rw-partitions``, but not in ``ro-partitions``.
+MCUboot reads every enabled node with the ``nordic,mpc-partitions`` compatible, so you can split the lists into several nodes.
+
+The build fails in the following cases:
+
+* A listed partition is disabled.
+* A listed partition is not in the internal flash, or not in the partitions node of the slots.
+* A listed partition overlaps a slot, the MCUboot partition, or the FICR, UICR, and SICR range.
+* A partition is listed more than once, in one node or in several nodes.
+
+The listed partitions are merged with the other regions as described above.
+In particular, memory that belongs to no partition between two read-write regions becomes read-write.
+Memory between a read-only partition and another region is not changed.
+A listed partition does not need to be aligned to 4 KB, if the partitions that share its first and last 4 KB page have the same permissions.
+For example, two read-write partitions of 2 KB each can share one page.
+If the number of regions after merging exceeds the number of MPC00 overrides of the SoC, ``bl_mpc_mcuboot_protect()`` returns ``-ENOSPC``.
+If a region after merging is not aligned to 4 KB, it returns ``-EINVAL``.
+In both cases, MCUboot does not boot the image.
+
+MCUboot builds the regions from its own devicetree, which can differ from the devicetree of your application.
+A partition that exists only in the application stays unprotected.
+MCUboot therefore needs the same partitions and the same ``nordic,mpc-partitions`` nodes as the application.
+To keep them equal, define them in one :file:`.dtsi` file and include it in the overlays of both images.
+In an application that uses sysbuild, put the MCUboot overlay in the :file:`sysbuild/mcuboot/boards` directory of the application.
+Alternatively, pass it with the ``mcuboot_EXTRA_DTC_OVERLAY_FILE`` variable.
+If your MCUboot overlay replaces the default one, it must also select the MCUboot partition with the ``zephyr,code-partition`` property of ``/chosen``.
 
 .. _ug_bootloader_nrf54l_memory_protection_application:
 .. rst-class:: numbered-step
