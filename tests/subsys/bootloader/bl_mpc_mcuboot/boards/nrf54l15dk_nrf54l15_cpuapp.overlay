@@ -1,0 +1,8 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* MCUboot and the application confirm images with boot requests in retained RAM. */
+#include "../dts/nrf54l15_cpuapp_boot_request.dtsi"

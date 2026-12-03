@@ -1,0 +1,197 @@
+common:
+  sysbuild: true
+  harness: ztest
+  ignore_faults: true
+  tags:
+    - mcuboot
+    - bl_mpc
+    - ignore_faults
+    - ci_tests_subsys_bootloader
+
+tests:
+  # recover_reflash: after boot, MPC00 blocks probe writes to the slots, so the default runner
+  # cannot reflash the DK. The bench must run "nrfutil device recover" before each flash (for
+  # example as pre_script in the hardware map).
+  bl_mpc.mcuboot.swap:
+    harness_config:
+      fixture: recover_reflash
+    platform_allow:
+      - nrf54l15dk/nrf54l05/cpuapp
+      - nrf54l15dk/nrf54l10/cpuapp
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l05/cpuapp
+      - nrf54l15dk/nrf54l10/cpuapp
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+  bl_mpc.mcuboot.ram_load:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - FILE_SUFFIX=ram_load
+      - SB_CONFIG_MCUBOOT_MODE_RAM_LOAD=y
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  bl_mpc.mcuboot.ram_load_revert:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - FILE_SUFFIX=ram_load
+      - SB_CONFIG_MCUBOOT_MODE_RAM_LOAD_WITH_REVERT=y
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  bl_mpc.mcuboot.direct_xip:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP=y
+    platform_allow:
+      - nrf54l15dk/nrf54l05/cpuapp
+      - nrf54l15dk/nrf54l10/cpuapp
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  # MCUboot must ignore a boot request area that is invalid, for example SRAM after power-on.
+  # The test writes one that selects slot 1, which needs the slot 1 variant of the application.
+  bl_mpc.mcuboot.invalid_request:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP=y
+      - CONFIG_TEST_BL_MPC_INVALID_REQUEST=y
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  bl_mpc.mcuboot.multi_image:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - FILE_SUFFIX=multi_image
+      - SB_CONFIG_MCUBOOT_EXTRA_IMAGES=1
+      - SB_CONFIG_MCUBOOT_UPDATEABLE_IMAGES=2
+      - SB_CONFIG_DFU_MULTI_IMAGE_PACKAGE_BUILD=y
+      - SB_CONFIG_DFU_MULTI_IMAGE_PACKAGE_APP=y
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  # The FICR, UICR and SICR are covered by one read-only region, and only the ones that have a
+  # devicetree node. These variants add or remove nodes in the application and in MCUboot.
+  bl_mpc.mcuboot.info_no_uicr:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - FILE_SUFFIX=info_no_uicr
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  bl_mpc.mcuboot.info_no_ficr:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - FILE_SUFFIX=info_no_ficr
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  bl_mpc.mcuboot.info_with_sicr:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - FILE_SUFFIX=info_with_sicr
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  bl_mpc.mcuboot.info_ficr_sicr:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - FILE_SUFFIX=info_ficr_sicr
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  # Partitions that the nordic,mpc-partitions node lists are protected: one is read-write, one is
+  # read-only. The node is in the devicetree of MCUboot and of the application.
+  bl_mpc.mcuboot.user_parts:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - FILE_SUFFIX=user_parts
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+  # Three read-only partitions with gaps between them need more overrides than the nRF54L15 has.
+  # MCUboot does not boot the image and reports -ENOSPC (-28).
+  bl_mpc.mcuboot.overflow:
+    harness: console
+    harness_config:
+      fixture: recover_reflash
+      type: multi_line
+      ordered: true
+      regex:
+        - "7 MPC regions needed, SoC supports 5"
+        - "MPC protection failed \\(err: -28\\)"
+    extra_args:
+      - FILE_SUFFIX=overflow
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+  # Direct-XIP: the layout fits the five overrides of the nRF54L15 when booted from slot 0, but
+  # not when booted from slot 1. MCUboot checks both slots and does not boot the image already
+  # from slot 0, so that the layout cannot stop booting after an update.
+  bl_mpc.mcuboot.slot1_overflow:
+    harness: console
+    harness_config:
+      fixture: recover_reflash
+      type: multi_line
+      ordered: true
+      regex:
+        - "6 MPC regions needed, SoC supports 5"
+        - "MPC regions fail with image 0 booted from slot 1"
+        - "MPC protection failed \\(err: -28\\)"
+    extra_args:
+      - FILE_SUFFIX=slot1_overflow
+      - SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP=y
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+  # Single-slot mode (one image): slot 0 is one read-execute region, and the image is confirmed
+  # with a boot request. The ztest harness is used, because the console harness fails on the
+  # faults that the test cases expect.
+  # The number of regions is checked by test_overrides_locked, which compares every override.
+  bl_mpc.mcuboot.single_slot:
+    harness_config:
+      fixture: recover_reflash
+    extra_args:
+      - SB_CONFIG_MCUBOOT_MODE_SINGLE_APP=y
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
