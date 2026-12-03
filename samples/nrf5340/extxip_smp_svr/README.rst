@@ -10,7 +10,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 To update over UART or shell, use the `nRF Util development tool`_ ``mcu-manager`` command (``nrfutil mcu-manager``).
 

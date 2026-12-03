@@ -11,7 +11,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 To observe the GPIO output timing, use a logic analyzer or oscilloscope.
 The nRF54LM20 DK coexistence test also requires a Bluetooth LE-capable host.

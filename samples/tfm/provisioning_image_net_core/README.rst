@@ -15,7 +15,7 @@ Requirements
 
 The following development kits are supported:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 The firmware runs on the ``nrf5340dk/nrf5340/cpunet`` board target.
 The table lists the ``nrf5340dk/nrf5340/cpuapp`` board target used for the standalone build-only CI entry.

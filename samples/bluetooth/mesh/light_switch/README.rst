@@ -15,7 +15,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 .. note::
    Use the nRF54L15 Tag only in the Low Power Node (LPN) configuration.

@@ -11,7 +11,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 The sample also requires at least one other development kit.
 Out of the box, this sample can be used together with the :ref:`bt_peripheral_with_multiple_identities`.
