@@ -1,0 +1,33 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Boot requests in the internal flash. The request partition and its backup use the last 4 KB
+ * page, which is freed from the storage partition.
+ */
+&storage_partition {
+	reg = <0x1ed000 DT_SIZE_K(60)>;
+};
+
+&cpuapp_rram {
+	partitions {
+		boot_request: partition@1fc000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x1fc000 0x10>;
+		};
+
+		boot_request_backup: partition@1fc010 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x1fc010 0x10>;
+		};
+	};
+};
+
+/ {
+	chosen {
+		nrf,bootloader-request = &boot_request;
+		nrf,bootloader-request-backup = &boot_request_backup;
+	};
+};
