@@ -1,0 +1,29 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* A read-only partition of 2 KB shares its page with memory that no partition uses, so its region
+ * is not aligned after merging. The last 32 KB of slot 1 are freed for it.
+ */
+&slot1_partition {
+	reg = <0xc2000 DT_SIZE_K(680)>;
+};
+
+&cpuapp_rram {
+	partitions {
+		ro_half: partition@16c000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x16c000 DT_SIZE_K(2)>;
+			label = "ro_half";
+		};
+	};
+};
+
+/ {
+	mpc-partitions {
+		compatible = "nordic,mpc-partitions";
+		ro-partitions = <&ro_half>;
+	};
+};

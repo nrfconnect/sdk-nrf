@@ -1,0 +1,15 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Another partition is in the 4 KB page of the boot request partitions. */
+&cpuapp_rram {
+	partitions {
+		partition@1fc800 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x1fc800 0x800>;
+		};
+	};
+};

@@ -1,0 +1,10 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Without a checksum, MCUboot cannot detect an invalid boot request area. */
+&boot_request {
+	/delete-property/ checksum;
+};
