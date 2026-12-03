@@ -1,0 +1,36 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Free SRAM between boot_info0 and cpuapp_sram_app, outside zephyr,sram of both images. */
+/ {
+	chosen {
+		nrf,bootloader-request = &boot_request;
+	};
+};
+
+&cpuapp_sram {
+	cpuapp_sram_boot_request_region: memory@160 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x160 0x10>;
+		zephyr,memory-region = "BootRequestMem";
+		status = "okay";
+
+		retainedmem {
+			compatible = "zephyr,retained-ram";
+			status = "okay";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			boot_request: boot_request@0 {
+				compatible = "zephyr,retention";
+				status = "okay";
+				reg = <0x0 0x10>;
+				prefix = [0b 01];
+				checksum = <4>;
+			};
+		};
+	};
+};

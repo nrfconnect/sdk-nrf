@@ -63,6 +63,11 @@ Bootloaders and DFU
   * The :ref:`mcuboot_on_nrf54l_series` documentation page that summarizes MCUboot feature support across the nRF54L SoC series.
   * The ``IMAGE_TLV_INSTALLER_IMAGE`` (``0xA0``) TLV to identify firmware loader installer images.
   * The :ref:`ug_fw_update_test_confirm` documentation page that describes the upload-test-confirm DFU scheme.
+  * The :kconfig:option:`SB_CONFIG_BL_MPC_MCUBOOT` sysbuild Kconfig option to lock MPC protection of the MCUboot slots, the storage partition, and the FICR, UICR, and SICR before MCUboot boots the application on the nRF54L Series.
+    It requires a ``zephyr,retention`` boot request node in retained RAM in the devicetrees of MCUboot and of the application.
+    A pending boot request is lost on power loss.
+    Partitions listed in a ``nordic,mpc-partitions`` devicetree node are also protected.
+    The single-slot mode (without RAM load) is supported.
 
 * Updated MCUboot to feed the watchdog more aggressively during the following time-consuming operations, to prevent a watchdog timeout:
 
@@ -77,6 +82,7 @@ Bootloaders and DFU
     * Image hash calculation procedure in the hash calculation loop.
 
   * The default crypto backend for ECDSA-P256 on the nRF54L Series from TinyCrypt to nRF Security.
+  * MCUboot to clear the retention boot request area at boot if its prefix or checksum is invalid, for example after power-on.
 
 * Fixed:
 

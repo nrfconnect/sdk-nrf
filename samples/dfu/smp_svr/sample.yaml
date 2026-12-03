@@ -104,6 +104,100 @@ tests:
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf7120dk/nrf7120/cpuapp
+
+  # MCUboot locks the MPC00 protection of the slots, storage, FICR, UICR and SICR before
+  # hand-off. The _bl_mpc overlays add the boot request retention node. After the first
+  # boot the slots cannot be programmed through the debug probe with the default runner, so the
+  # bench has to run "nrfutil device recover" before each flash (fixture recover_reflash).
+  sample.dfu.smp_svr.bl_mpc:
+    extra_args:
+      - FILE_SUFFIX=bl_mpc
+      - SB_CONFIG_BL_MPC_MCUBOOT=y
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54l15dk/nrf54l10/cpuapp
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    harness_config:
+      fixture: recover_reflash
+      type: multi_line
+      ordered: false
+      regex:
+        - "Starting .*bootloader"
+        - "MPC regions locked"
+        - "Jumping to the .*image slot"
+        - "build time"
+
+  sample.dfu.smp_svr.bl_mpc.direct_xip:
+    extra_args:
+      - FILE_SUFFIX=bl_mpc
+      - SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP=y
+      - SB_CONFIG_BL_MPC_MCUBOOT=y
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54l15dk/nrf54l10/cpuapp
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+    harness_config:
+      fixture: recover_reflash
+      type: multi_line
+      ordered: false
+      regex:
+        - "Starting .*bootloader"
+        - "MPC regions locked"
+        - "Jumping to the .*image slot"
+        - "build time"
+
+  sample.dfu.smp_svr.bl_mpc.direct_xip_revert:
+    extra_args:
+      - FILE_SUFFIX=bl_mpc
+      - SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP_WITH_REVERT=y
+      - SB_CONFIG_BL_MPC_MCUBOOT=y
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54l15dk/nrf54l10/cpuapp
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+    harness_config:
+      fixture: recover_reflash
+      type: multi_line
+      ordered: false
+      regex:
+        - "Starting .*bootloader"
+        - "MPC regions locked"
+        - "Jumping to the .*image slot"
+        - "build time"
+
+  sample.dfu.smp_svr.ram_load.bl_mpc:
+    extra_args:
+      - FILE_SUFFIX="ram_load"
+      - SB_CONFIG_BL_MPC_MCUBOOT=y
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    harness_config:
+      fixture: recover_reflash
+      type: multi_line
+      ordered: false
+      regex:
+        - "Starting .*bootloader"
+        - "MPC regions locked"
+        - "Jumping to the .*image slot"
+        - "build time"
+
   sample.dfu.smp_svr.encryption.rsa:
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp

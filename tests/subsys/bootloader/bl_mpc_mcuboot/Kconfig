@@ -1,0 +1,14 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+config TEST_BL_MPC_INVALID_REQUEST
+	bool "Write an invalid boot request area and reboot once"
+	select REBOOT
+	help
+	  Write an invalid boot request area that selects slot 1 and reboot once.
+	  MCUboot must clear the area, so that the application runs from slot 0.
+
+source "Kconfig.zephyr"

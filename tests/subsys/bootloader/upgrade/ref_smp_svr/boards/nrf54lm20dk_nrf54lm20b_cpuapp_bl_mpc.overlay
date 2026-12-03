@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "nrf54lm20dk_nrf54lm20b_cpuapp.overlay"
+#include "../nrf54lm20_cpuapp_boot_request.dtsi"
+
+/* Slot 1 is aligned to the 4 KB MPC granularity. */
+/delete-node/ &slot1_partition;
+
+&cpuapp_rram {
+	partitions {
+		slot1_partition: partition@fe000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0xfe000 DT_SIZE_K(952)>;
+		};
+	};
+};

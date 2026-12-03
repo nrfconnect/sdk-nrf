@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
-# NCS-only MCUboot boot-image options (IronSide SE / PERIPHCONF / MPCCONF).
+# NCS-only MCUboot boot-image options (IronSide SE / PERIPHCONF / MPCCONF / nRF54L MPC00).
 # Sourced from [mcuboot_dir]/boot/zephyr/Kconfig.
 # Sysbuild-facing mirrors live in nrf/sysbuild/Kconfig.mcuboot.
 
@@ -82,3 +82,26 @@ endif
 # Needed to resume from S2RAM when the bootloader mediates the wake up.
 configdefault SOC_EARLY_RESET_HOOK
 	default y if SOC_NRF54H20_CPUAPP || SOC_NRF9251_CPUAPP
+
+config BL_MPC_MCUBOOT
+	bool "Lock MPC protection of MCUboot slot and storage partitions before hand-off"
+	depends on SOC_NRF54L05_CPUAPP || SOC_NRF54L10_CPUAPP || SOC_NRF54L15_CPUAPP || \
+		SOC_NRF54LM20A_CPUAPP || SOC_NRF54LM20B_CPUAPP || \
+		SOC_NRF54LV10A_CPUAPP || SOC_NRF54LC10A_CPUAPP
+	select BL_MPC
+	help
+	  Before hand-off, MCUboot programs and locks MPC00 override regions
+	  built from the devicetree slot and storage partitions and the FICR,
+	  UICR and SICR. The whole booted slot of each image is read-execute
+	  (read-only in RAM-load modes). The other slots and the storage
+	  partition are read-write. The FICR, UICR and SICR that are in the
+	  devicetree are read-only.
+	  Boot requests with the retention backend are mandatory, because the
+	  application confirms the booted image with a boot request instead of
+	  writing its slot. A pending boot request is held in RAM and lost on
+	  power loss.
+	  After the first boot, a debug probe cannot program the slots until the
+	  device is recovered, so run "nrfutil device recover" before flashing.
+	  MCUboot calls bl_mpc_mcuboot_protect() directly. Every region must be
+	  aligned to 4 KB, otherwise the build or boot fails.
+	  Set by SB_CONFIG_BL_MPC_MCUBOOT.
