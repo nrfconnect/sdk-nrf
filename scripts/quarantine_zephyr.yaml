@@ -766,10 +766,3 @@
   platforms:
     - native_sim/native
   comment: "native_sim Wi-Fi build fails, libnl-3.0/libnl-genl-3.0 not found"
-
-- scenarios:
-    - drivers.net.wifi.build.sr_coex
-    - sample.net.wifi.nrf7002ek
-  platforms:
-    - nrf5340dk/nrf5340/cpuapp
-  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-42886"

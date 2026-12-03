@@ -66,9 +66,16 @@ if(NOT CONFIG_MBEDTLS_PSA_CRYPTO_SPM)
       cipher_wrap.c
       ccm.c
       gcm.c
-      md5.c
       rsa.c
       rsa_alt_helpers.c
+    )
+  endif()
+
+  # md.c calls the legacy hash modules for every hash that is not
+  # accelerated (MBEDTLS_SHA1_C etc. come from the PSA builtin config).
+  if(CONFIG_MBEDTLS_DECLARE_PRIVATE_IDENTIFIERS OR CONFIG_MBEDTLS_MD_C)
+    append_with_prefix(src_crypto ${ZEPHYR_OBERON_PSA_CRYPTO_MODULE_DIR}/legacy_sub/src
+      md5.c
       sha1.c
       sha256.c
       sha512.c
