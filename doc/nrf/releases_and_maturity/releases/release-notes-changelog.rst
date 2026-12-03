@@ -70,6 +70,7 @@ Bootloaders and DFU
     The option is available on the nRF54L Series.
     It requires a ``zephyr,retention`` boot request node in retained RAM in the devicetrees of MCUboot and of the application.
     A pending boot request is lost on power loss.
+    Partitions listed in a ``nordic,mpc-partitions`` devicetree node are also protected.
 
 * Updated MCUboot to feed the watchdog more aggressively during the following time-consuming operations, to prevent a watchdog timeout:
 
