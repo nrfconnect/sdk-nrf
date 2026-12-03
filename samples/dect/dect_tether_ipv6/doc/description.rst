@@ -24,7 +24,7 @@ Requirements
 
 The sample supports the following development kit:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 For Ethernet builds, use an SPI Ethernet shield so ``eth0`` exists.
 Merge the overlays described in :ref:`dect_tether_ipv6_building`.

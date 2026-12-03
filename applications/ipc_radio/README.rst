@@ -45,7 +45,7 @@ Requirements
 
 The firmware supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 To automatically attach the firmware image, you need to use :ref:`configuration_system_overview_sysbuild`.
 

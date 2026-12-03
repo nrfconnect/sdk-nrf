@@ -31,7 +31,7 @@ Requirements
 
 .. note::
    * Supported kits are listed in a table, which is composed of rows from the :ncs-file:`/doc/nrf/includes/sample_board_rows.txt` file.
-     Select the required rows in the ``:rows:`` configuration, or use the ``.. table-from-sample-yaml::`` directive to include all board targets specified in the :file:`sample.yaml` file.
+     Select the required rows in the ``:rows:`` configuration, or use the ``.. table-from-tests-yaml::`` directive to include all board targets specified in the :file:`tests.yaml` file.
    * If only one kit is supported, replace the introduction text with the "The sample supports the following development kit:" sentence.
    * If several kits are required to test the sample, state it after the table (for example, "You can use one or more of the development kits listed above and mix different development kits.").
    * Mention additional requirements after the table.

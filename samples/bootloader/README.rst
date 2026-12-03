@@ -21,7 +21,7 @@ Requirements
 
 The NSIB supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 The NSIB can only boot images that enable the firmware information module, see the :ref:`doc_fw_info` module.
 

@@ -21,7 +21,7 @@ You will receive the ``project key`` here to set in the :kconfig:option:`CONFIG_
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 .. include:: /includes/tfm.txt
 

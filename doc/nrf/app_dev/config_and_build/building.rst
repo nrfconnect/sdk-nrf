@@ -143,7 +143,7 @@ For more options, see Zephyr's :ref:`zephyr:west-building` or run the ``west --h
      - :ref:`Reuse an existing build directory <zephyr:west-building-pristine>` for building another application for another board or board target.
      - ``west build -b nrf52840dk/nrf52840 -p=auto``
    * - ``test``
-     - :ref:`Run unit tests with the west command <running_unit_tests>` from the unit test directory (with the :file:`testcase.yaml` file).
+     - :ref:`Run unit tests with the west command <running_unit_tests>` from the unit test directory (with the :file:`tests.yaml` file).
      - ``west build -b native_sim -t run``
 
 .. |output_files_note| replace:: For more information about files generated as output of the build process, see :ref:`app_build_output_files`.

@@ -29,7 +29,7 @@ Requirements
 
 The firmware supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 Configuration
 *************

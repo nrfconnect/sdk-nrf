@@ -15,7 +15,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 Additionally, the sample supports emulation using the :zephyr:board:`native simulator <native_sim>`.
 

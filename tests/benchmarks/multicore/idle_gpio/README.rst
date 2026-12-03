@@ -37,7 +37,7 @@ Building and running
 
 .. include:: /includes/build_and_run_test.txt
 
-To build the test, use configuration setups from :ncs-file:`/tests/benchmarks/multicore/idle_gpio/testcase.yaml` using the ``-T`` option.
+To build the test, use configuration setups from :ncs-file:`/tests/benchmarks/multicore/idle_gpio/tests.yaml` using the ``-T`` option.
 See the following examples:
 
 nRF54H20 DK

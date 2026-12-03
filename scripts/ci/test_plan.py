@@ -307,8 +307,6 @@ class Filters:
             while not scope_found and d:
                 head, tail = os.path.split(d)
                 test_defs = [
-                    "sample.yaml",
-                    "testcase.yaml",
                     "tests.yaml",
                 ]
                 if any(os.path.exists(os.path.join(d, td)) for td in test_defs) and \
@@ -468,7 +466,7 @@ def parse_args():
     parser.add_argument(
             "-T", "--testsuite-root", action="append", default=[],
             help="Base directory to recursively search for test cases. All "
-                "testcase.yaml files under here will be processed. May be "
+                "tests.yaml files under here will be processed. May be "
                 "called multiple times. Defaults to the 'samples/' and "
                 "'tests/' directories at the base of the Zephyr tree.")
     parser.add_argument(

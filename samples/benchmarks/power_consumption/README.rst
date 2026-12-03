@@ -12,7 +12,7 @@ Requirements
 
 The sample supports the following development kit:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 The sample also requires a `Power Profiler Kit II (PPK2)`_, for measuring current consumption.
 
