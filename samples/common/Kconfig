@@ -4,4 +4,3 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
-rsource "mcumgr_bt_ota_dfu/Kconfig"
