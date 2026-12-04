@@ -320,6 +320,8 @@ Bluetooth® LE
   * Support for UTP over the air (OTA) in the SoftDevice Controller through the :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_OTA` Kconfig option.
     The size of the UTP OTA buffers is set by the :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_OTA_BUFFER_SIZE` Kconfig option.
   * Support for the Nordic vendor-specific UTP additions in the SoftDevice Controller through the :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_VS_NORDIC` Kconfig option.
+  * Experimental support for extensions to LE Power Control in the SoftDevice Controller through the :kconfig:option:`CONFIG_BT_CTLR_SDC_LE_POWER_CONTROL_EXT` Kconfig option.
+    The :c:func:`bt_conn_set_conn_power_control_request_params`, :c:func:`bt_conn_set_tx_power_bounds` and :c:func:`bt_nrf_power_control_rsp_report_enable` host APIs are enabled through the :kconfig:option:`CONFIG_BT_NRF_LE_POWER_CONTROL_EXT` Kconfig option.
 
 * Updated the LE Flushable ACL Data feature, enabled with the :kconfig:option:`CONFIG_BT_CTLR_LE_FLUSHABLE_ACL_DATA` Kconfig option, to :ref:`supported <software_maturity>` from experimental.
 
