@@ -29,4 +29,3 @@ CONFIG_NRF_GRTC_START_SYSCOUNTER=y
 # wakeup by default. It needs to be disabled here, because the USB nrfx
 # driver always overwrites option from Kconfig mentioned above with the
 # imply from CONFIG_USB_NRFX.
-CONFIG_USB_DEVICE_REMOTE_WAKEUP=n
