@@ -13,7 +13,7 @@ See the :ref:`bme68x_iaq` documentation for more details.
 
 The sample supports the following devices:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 Building and running
 ********************

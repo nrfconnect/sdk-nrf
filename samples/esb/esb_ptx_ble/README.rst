@@ -11,7 +11,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 Additionally, if you want to fully test the Enhanced ShockBurst Transmitter functionality, you need to build and run the :ref:`esb_prx` sample.
 You can use any two of the listed development kits and mix different development kits.

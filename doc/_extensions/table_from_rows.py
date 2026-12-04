@@ -140,8 +140,8 @@ class TableFromRows(SphinxDirective):
         self.state_machine.insert_input(lines, path)
         return []
 
-class TableFromSampleYaml(TableFromRows):
-    _excepted_file_names = ["sample.yaml", "tests.yaml"]
+class TableFromTestsYaml(TableFromRows):
+    _excepted_file_names = ["tests.yaml"]
 
     option_spec = {}
     required_arguments = 0
@@ -201,12 +201,12 @@ class TableFromSampleYaml(TableFromRows):
                 shields[platform] = set(shield_args)
 
     def _rows_from_sample_yaml(self, path):
-        """Search for a sample.yaml file and return a union of all relevant boards.
+        """Search for a tests.yaml file and return a union of all relevant boards.
 
         Boards are retrieved from the platform_allow sections in the file.
         If the file is not found and the document folder is named "doc", the
-        parent folder is searched. Should a sample.yaml still not be found, all
-        subfolders are searched and every found sample.yaml is used.
+        parent folder is searched. Should a tests.yaml still not be found, all
+        subfolders are searched and every found tests.yaml is used.
 
         Shields are retrieved from the extra_args sections in the file for every
         argument prefixed with "SHIELD=".
@@ -248,7 +248,7 @@ class TableFromSampleYaml(TableFromRows):
                     # not a list of str, transform
                     platform_name_list = [platform_name_list]
                 boards.update(
-                   TableFromSampleYaml._normalize_boards(
+                   TableFromTestsYaml._normalize_boards(
                        platform_name_list
                     )
                 )
@@ -261,7 +261,7 @@ class TableFromSampleYaml(TableFromRows):
                         # not a list of str, transform
                         platform_name_list = [platform_name_list]
                     boards.update(
-                        TableFromSampleYaml._normalize_boards(
+                        TableFromTestsYaml._normalize_boards(
                             platform_name_list
                         )
                     )
@@ -301,10 +301,10 @@ class TableFromSampleYaml(TableFromRows):
 
 def setup(app):
     app.add_config_value('table_from_rows_base_dir', None, 'env')
-    app.add_config_value('table_from_sample_yaml_board_reference', None, 'env')
+    app.add_config_value('table_from_tests_yaml_board_reference', None, 'env')
 
     directives.register_directive('table-from-rows', TableFromRows)
-    directives.register_directive('table-from-sample-yaml', TableFromSampleYaml)
+    directives.register_directive('table-from-tests-yaml', TableFromTestsYaml)
 
     return {
         'version': __version__,
