@@ -65,7 +65,7 @@ manifest:
     # https://developer.nordicsemi.com/nRF_Connect_SDK/doc/latest/zephyr/guides/modules.html
     - name: zephyr
       repo-path: sdk-zephyr
-      revision: 80462a87dd431edc7c909c88a0ed62e5b9fb8950
+      revision: 5f52f5faa60b3e0332b3f2fe0c5724e1b7a2f43a
       import:
         # In addition to the zephyr repository itself, NCS also
         # imports the contents of zephyr/west.yml at the above
