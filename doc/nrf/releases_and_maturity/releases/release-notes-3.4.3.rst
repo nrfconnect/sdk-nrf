@@ -58,7 +58,12 @@ They can be found in the following external artifactory:
 
 To verify the downloaded archive against the public key, complete the following steps:
 
-#. Download the `SBOM public key for nRF Connect SDK`_.
+#. Download the SBOM public key:
+
+   .. code-block:: console
+
+      curl -O https://raw.githubusercontent.com/nrfconnect/sdk-nrf/refs/tags/v3.4.3/scripts/west_commands/sbom/sbom-key.pub
+
 #. Unzip the SBOM archive:
 
    .. code-block:: console
