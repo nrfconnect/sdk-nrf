@@ -100,7 +100,7 @@ tests:
     integration_platforms:
       - nrf54lm20dongle/nrf54lm20b/cpuapp
     extra_args:
-      - FILE_SUFFIX=usb_enter_dongle
+      - FILE_SUFFIX=usb_enter
   sample.dfu.single_slot.fw_loader_update.nrf54l15:
     extra_args:
       - SB_CONFIG_FIRMWARE_LOADER_UPDATE=y
