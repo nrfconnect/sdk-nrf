@@ -1,6 +1,9 @@
 name: NCS release SBOM
 
 on:
+  push:
+    tags:
+      - '*'
   workflow_dispatch:
     inputs:
       ncs_ref:
