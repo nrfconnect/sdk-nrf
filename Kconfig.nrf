@@ -126,12 +126,14 @@ config MBEDTLS_HEAP_SIZE
 
 endif
 
-rsource "samples/Kconfig"
-rsource "subsys/Kconfig"
-rsource "modules/Kconfig"
-rsource "lib/Kconfig"
+# zephyr-keep-sorted-start
 rsource "drivers/Kconfig"
 rsource "ext/Kconfig"
+rsource "lib/Kconfig"
+rsource "modules/Kconfig"
+rsource "samples/Kconfig"
+rsource "subsys/Kconfig"
 rsource "tests/Kconfig"
+# zephyr-keep-sorted-stop
 
 endmenu

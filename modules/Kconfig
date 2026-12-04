@@ -7,6 +7,8 @@
 configdefault BOOT_BANNER
 	default n if NCS_BOOT_BANNER
 
+# zephyr-keep-sorted-start
 osource "$(NCS_MEMFAULT_FIRMWARE_SDK_KCONFIG)"
-rsource "wfa-qt/Kconfig"
 rsource "g722/Kconfig"
+rsource "wfa-qt/Kconfig"
+# zephyr-keep-sorted-stop

@@ -29,10 +29,15 @@ include(cmake/hpf.cmake)
 
 zephyr_include_directories(include)
 
+# zephyr-keep-sorted-start
+add_subdirectory(drivers)
 add_subdirectory(ext)
 add_subdirectory(lib)
 add_subdirectory(samples)
 add_subdirectory(subsys)
-add_subdirectory(modules)
-add_subdirectory(drivers)
 add_subdirectory(tests)
+# zephyr-keep-sorted-stop
+
+# The modules folder it purposely separated due to dependency ordering on subsys being first due
+# to TF-M, no other directories should be placed here
+add_subdirectory(modules)
