@@ -86,7 +86,6 @@ The sample configuration is in the :ncs-file:`/samples/bluetooth/utp/prj.conf` f
 To enable and configure UTP, the sample enables the following Kconfig options:
 
 * :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_HCI` - Enables UTP over HCI support in the controller.
-* :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_OTA` - Enables UTP over-the-air support in the controller.
 * :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_VS_NORDIC` - Enables the Nordic vendor-specific UTP additions.
 
 Debugging
