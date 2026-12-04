@@ -850,8 +850,11 @@
 /scripts/bluetooth/mesh/mesh_dfu_metadata.py @nrfconnect/ncs-paladin
 /scripts/cert_tool.py                     @nrfconnect/ncs-libmodem
 /scripts/checkpatch/typedefsfile          @nrfconnect/ncs-code-owners
+/scripts/ci/create_toolchain_bundle.sh    @nrfconnect/ncs-ci
 /scripts/ci/do_not_merge.py               @carlescufi
+/scripts/ci/nrfutil_toolchain_index.py    @nrfconnect/ncs-ci
 /scripts/ci/pm_legacy.txt                 @rghaddab
+/scripts/ci/publish_toolchain_bundle.sh   @nrfconnect/ncs-ci
 /scripts/ci/quarantine_notifier.py        @nordic-piks @PerMac @katgiadla @nrfconnect/ncs-test-leads
 /scripts/ci/test_plan.py                  @nordic-piks @PerMac @katgiadla @nrfconnect/ncs-test-leads
 /scripts/ci/tags.yaml                     @nordic-piks @PerMac @katgiadla @nrfconnect/ncs-test-leads
