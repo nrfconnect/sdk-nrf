@@ -51,8 +51,6 @@ The following Bluetooth Mesh sensor types, and their settings, are used in this 
 
     * :c:var:`bt_mesh_sensor_motion_threshold` - Used as a setting for the :c:var:`bt_mesh_sensor_presence_detected` sensor type to set the time (0-10 seconds) before the presence is detected.
 
-  * :c:var:`bt_mesh_sensor_time_since_presence_detected` - Periodically requested by the client and published by the server according to its publishing period (see :ref:`bluetooth_mesh_sensor_server_conf_models`).
-
 * On Sensor Server instance on Element 3:
 
   * :c:var:`bt_mesh_sensor_motion_sensed` - Published when a button is pressed on the server.
@@ -69,6 +67,8 @@ The following Bluetooth Mesh sensor types, and their settings, are used in this 
     * :c:var:`bt_mesh_sensor_dev_op_temp_range_spec` - Used as a setting for the :c:var:`bt_mesh_sensor_present_dev_op_temp` sensor type to set the range of reported temperatures.
 
   * :c:var:`bt_mesh_sensor_rel_runtime_in_a_dev_op_temp_range` - Periodically requested by the client.
+  * :c:var:`bt_mesh_sensor_time_since_presence_detected` - Periodically requested by the client and published by the server according to its publishing period (see :ref:`bluetooth_mesh_sensor_server_conf_models`).
+    This sensor is placed on Element 5, because the Occupancy Sensor NLC Profile does not allow it on the Profile Elements.
 
 .. note::
    These values can be requested through shell commands by the :ref:`bluetooth_mesh_sensor_client`.
