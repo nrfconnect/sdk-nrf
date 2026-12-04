@@ -22,12 +22,9 @@ common:
   integration_platforms:
     - nrf54h20dk/nrf54h20/cpuapp
     - nrf54lm20dk/nrf54lm20b/cpuapp
-  harness: console
+  harness: pytest
   harness_config:
-    regex:
-      - "Starting event-driven RTFW timer/GPIO backend"
-      - "RTFW timer/GPIO backend initialized"
-    type: multi_line
+    pytest_dut_scope: session
 
 tests:
   sample.rtfw.timer_gpio: {}
