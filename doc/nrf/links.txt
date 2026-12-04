@@ -1299,8 +1299,7 @@
 
 .. _`Twister test report for nRF Connect SDK v3.4.3`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.4.3/test-report/twister_test_results_report.html?isNativeBrowsing=true
 .. _`Hardware test report for nRF Connect SDK v3.4.3`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.4.3/test-report/common_ncs_test_results_report.html?isNativeBrowsing=true
-.. _`SBOM files for nRF Connect SDK v3.4.3`: https://eu.files.nordicsemi.com/ui/native/NCS/external/release/v3.4.3/sbom-v3.4.3.zip
-.. _`SBOM public key for nRF Connect SDK`: https://github.com/nrfconnect/sdk-nrf/blob/main/scripts/west_commands/sbom/sbom-key.pub
+.. _`SBOM files for nRF Connect SDK v3.4.3`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.4.3/sbom-v3.4.3.zip
 .. _`Twister test report for nRF Connect SDK v3.4.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.4.0/test-report/twister_test_results_report.html?isNativeBrowsing=true
 .. _`Hardware test report for nRF Connect SDK v3.4.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.4.0/test-report/common_ncs_test_results_report.html?isNativeBrowsing=true
 .. _`Twister test report for nRF Connect SDK v3.3.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.3.0/test-report/twister_test_results_report.html?isNativeBrowsing=true
