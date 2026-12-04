@@ -370,6 +370,13 @@ config NRF_AUDIO_CONTENT_CONTROL_MSG_SUB_THREAD_PRIO
 	  This is a preemptible thread.
 	  This thread will subscribe to content control events from zbus.
 
+config NRF_AUDIO_CAP_STATE_MACHINE_THREAD_PRIO
+	int "Priority for CAP state machine thread"
+	default 2
+	help
+	  This is a preemptible thread.
+	  This thread drives the CAP state machine, handling CAP actions in a dedicated context.
+
 endmenu # Thread priorities
 
 #----------------------------------------------------------------------------#
@@ -400,6 +407,10 @@ config NRF_AUDIO_MGMT_MSG_SUB_STACK_SIZE
 config NRF_AUDIO_CONTENT_CONTROL_MSG_SUB_STACK_SIZE
 	int "Stack size for content control subscriber"
 	default 1200
+
+config NRF_AUDIO_CAP_STATE_MACHINE_STACK_SIZE
+	int "Stack size for CAP state machine thread"
+	default 1024
 
 endmenu # Stack sizes
 

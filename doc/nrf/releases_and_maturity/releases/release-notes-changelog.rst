@@ -467,6 +467,13 @@ nRF Audio (formerly nRF5340 Audio)
     The support is limited to the :ref:`unicast client app <nrf_audio_unicast_client_app>` application with USB as audio source, which can be built for the ``nrf54lm20dk/nrf54lm20a/cpuapp`` board target.
     The support is experimental and not yet fully tested, so it is not recommended for production use.
 
+* Updated:
+
+  * The :file:`audio_datapath.c` to use the new audio rate control API.
+  * The local application kconfigs to prefix ``NRF_AUDIO_*``, to signify that they belong to the nRF Audio application.
+  * The unicast client to use parts of the new CAP layer APIs.
+    It also introduces a state machine for handling CAP actions in a dedicated thread.
+
 * Removed:
 
   * :file:`prj_release.conf` files from all nRF Audio applications and from the buildprog tool.
@@ -474,11 +481,6 @@ nRF Audio (formerly nRF5340 Audio)
     See :ref:`nrf_audio_app_configuration_select_build` for more information.
   * The :kconfig:option:`CONFIG_BT_BAP_UNICAST_CONFIGURABLE` Kconfig option from the unicast client and server applications.
     This option was not useful because the unicast server range settings overwrite the bitrate configuration.
-
-* Updated:
-
-  * The :file:`audio_datapath.c` to use the new audio rate control API.
-  * The local application kconfigs to prefix ``NRF_AUDIO_*``, to signify that they belong to the nRF Audio application.
 
 nRF Desktop
 -----------
