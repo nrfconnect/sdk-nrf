@@ -15,6 +15,8 @@ For more information about these implementations, see the :ref:`ug_crypto_archit
 
 All cryptographic functionality is accessed through the :ref:`nrf_security` subsystem, which integrates and configures the PSA Crypto implementation with various :ref:`cryptographic drivers <crypto_drivers>`.
 
+For TLS, DTLS, and X.509 support through Mbed TLS, see :ref:`ug_tls_configuration`.
+
 For practical examples of cryptographic operations, see the :ref:`cryptography samples <crypto_samples>`.
 For more information about PSA Crypto within the broader context of the PSA Certified IoT Security Framework, see the :ref:`ug_psa_certified_api_overview` page.
 
