@@ -2,9 +2,9 @@
 
 .. ### Versions
 
-.. |release| replace:: v3.4.3
-.. |release_tt| replace:: ``v3.4.3``
-.. |release_number_tt| replace:: ``3.4.3``
+.. The |release|, |release_tt|, and |release_number_tt| substitutions are defined in conf.py from doc/versions.json.
+   They use the preview tag if the build commit has one, otherwise the newest X.Y.Z entry
+   in versions.json. Release candidate builds keep the last stable release.
 
 .. |jlink_ver| replace:: v9.82
 

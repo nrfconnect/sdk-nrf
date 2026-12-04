@@ -16,7 +16,7 @@ TF-M version in the |NCS|
    :start-after: security_components_ver_table_start
    :end-before: security_components_ver_table_end
 
-For versions used in older releases of the |NCS|, check the expandable section on the :ref:`security` page.
+For versions used in older releases of the |NCS|, see the release notes of the respective release in :ref:`release_notes`, or the documentation built for that release.
 
 .. _ug_tfm_supported_services_profiles:
 

@@ -9,119 +9,22 @@ The features are made available either as built-ins in modules, drivers, and sub
 
 .. security_components_ver_table_start
 
-The |NCS| |release| allows you to develop applications with the following versions of security components:
+The |NCS| allows you to develop applications with the following versions of security components:
 
 .. list-table:: |NCS|, TF-M, IronSide Secure Enclave, and Mbed TLS versions
      :header-rows: 1
      :widths: auto
 
-     * - |NCS| release
+     * - |NCS| release or branch
        - TF-M version
        - IronSide Secure Enclave version
        - Mbed TLS version
-     * - v3.4.3
-       - v2.3.1
-       - |ironside_se_ver|
-       - v4.1.2
-     * - ``main`` branch of `sdk-nrf`_
+     * - |ncs_build_ref|
        - :ext-sw-version:`trusted-firmware-m`
        - |ironside_se_ver|
        - :ext-sw-version:`mbedtls`
 
 .. security_components_ver_table_end
-
-Expand the following section to see the table listing versions of different security components implemented since the |NCS| v2.1.0.
-
-.. toggle::
-
-   .. note::
-
-      Not all `official TF-M releases`_ are implemented by the |NCS|.
-      This is because the |NCS| implements TF-M through Zephyr.
-      Zephyr adds specific patches to the TF-M version, which are then upmerged into the |NCS| with changes specific to the |NCS|.
-
-      Similarly, not all `official Mbed TLS releases`_ are implemented by the |NCS| through the `sdk-mbedtls`_ repository.
-
-   .. list-table:: |NCS|, TF-M, IronSide Secure Enclave, and Mbed TLS versions
-     :header-rows: 1
-     :widths: auto
-
-     * - |NCS| release
-       - TF-M version
-       - IronSide Secure Enclave version
-       - Mbed TLS version
-     * - ``main`` branch of `sdk-nrf`_
-       - :ext-sw-version:`trusted-firmware-m`
-       - |ironside_se_ver|
-       - :ext-sw-version:`mbedtls`
-     * - v3.4.3
-       - v2.3.1
-       - |ironside_se_ver|
-       - v4.1.2
-     * - v3.4.2
-       - v2.3.1
-       - |ironside_se_ver|
-       - v4.1.1
-     * - v3.4.1
-       - v2.3.1
-       - |ironside_se_ver|
-       - v4.1.1
-     * - v3.4.0
-       - v2.3.0
-       - |ironside_se_ver|
-       - v4.1.0
-     * - v3.3.0 (incl. patch versions)
-       - v2.2.2
-       - |ironside_se_ver|
-       - 3.6.6
-     * - v3.2.0 (incl. patch versions)
-       - v2.2.0
-       - |ironside_se_ver|
-       - 3.6.5
-     * - v3.1.0, v3.1.1
-       - v2.1.2
-       - n/a
-       - 3.6.4
-     * - v3.0.0 (incl. patch versions)
-       - v2.1.1
-       - n/a
-       - 3.6.3
-     * - v2.9.0 (incl. patch versions)
-       - v2.1.1
-       - n/a
-       - 3.6.2
-     * - v2.8.0
-       - v2.1.1
-       - n/a
-       - 3.6.2
-     * - v2.7.0
-       - v2.0.0
-       - n/a
-       - 3.5.2
-     * - v2.6.0 (incl. patch versions)
-       - v2.0.0
-       - n/a
-       - 3.5.2
-     * - v2.5.0 (incl. patch versions)
-       - v1.8.0
-       - n/a
-       - 3.3.0
-     * - v2.4.0 (incl. patch versions)
-       - v1.7.0
-       - n/a
-       - 3.3.0
-     * - v2.3.0
-       - v1.6.0
-       - n/a
-       - 3.1.0
-     * - v2.2.0
-       - v1.6.0
-       - n/a
-       - 3.1.0
-     * - v2.1.0 (incl. patch versions)
-       - v1.6.0
-       - n/a
-       - 3.1.0
 
 The following table lists the available general security features.
 Some of them are documented in detail in other parts of this documentation, while others are documented in the subpages in this section.
