@@ -219,12 +219,17 @@ int cracen_ecdsa_sign_digest(const struct cracen_ecc_priv_key *privkey,
 	const uint8_t *curve_n;
 	const size_t workmem_requirement = digest_length + opsz;
 	struct cracen_signature internal_signature = {0};
-	uint8_t workmem[workmem_requirement];
 
 	/* Checking against the hash algorithm with the largest digest we support */
 	if (digest_length > SX_HASH_DIGESTSZ_SHA2_512) {
 		return SX_ERR_TOO_BIG;
 	}
+
+	/* workmem is a VLA on the stack, sized from digest_length. Declare it only after the
+	 * check above has bounded digest_length: declaring it earlier lets a caller-supplied
+	 * digest length size the stack allocation and overflow the stack.
+	 */
+	uint8_t workmem[workmem_requirement];
 
 	memcpy(workmem, digest, digest_length);
 	curve_n = sx_pk_curve_order(curve);
@@ -238,8 +243,7 @@ int cracen_ecdsa_sign_digest(const struct cracen_ecc_priv_key *privkey,
 	for (int i = 0; i <= MAX_ECDSA_ATTEMPTS; i++) {
 		status = cracen_get_rnd_in_range(curve_n, opsz, workmem + digest_length);
 		if (status != SX_OK) {
-			sx_pk_release_req(&req);
-			return status;
+			goto exit;
 		}
 
 		if (i > 0) {
@@ -249,8 +253,7 @@ int cracen_ecdsa_sign_digest(const struct cracen_ecc_priv_key *privkey,
 		status = ecdsa_run_generate_sign(&req, privkey, curve, workmem,
 						 digest_length, opsz, &inputs);
 		if (status != SX_OK) {
-			sx_pk_release_req(&req);
-			return status;
+			goto exit;
 		}
 
 		status = sx_pk_wait(&req);
@@ -258,8 +261,8 @@ int cracen_ecdsa_sign_digest(const struct cracen_ecc_priv_key *privkey,
 		/* SX_ERR_NOT_INVERTIBLE may be due to silexpk countermeasures. */
 		if ((status == SX_ERR_INVALID_SIGNATURE) || (status == SX_ERR_NOT_INVERTIBLE)) {
 			if (i == MAX_ECDSA_ATTEMPTS) {
-				sx_pk_release_req(&req);
-				return SX_ERR_TOO_MANY_ATTEMPTS;
+				status = SX_ERR_TOO_MANY_ATTEMPTS;
+				goto exit;
 			}
 			/* Continue loop to retry */
 		} else {
@@ -267,18 +270,17 @@ int cracen_ecdsa_sign_digest(const struct cracen_ecc_priv_key *privkey,
 		}
 	}
 
-	if (status != SX_OK) {
-		sx_pk_release_req(&req);
-		return status;
+	if (status == SX_OK) {
+		const uint8_t **outputs = (const uint8_t **)sx_pk_get_output_ops(&req);
+
+		ecdsa_read_sig(&internal_signature, outputs[0], outputs[1], opsz);
 	}
 
-	const uint8_t **outputs = (const uint8_t **)sx_pk_get_output_ops(&req);
-
-	ecdsa_read_sig(&internal_signature, outputs[0], outputs[1], opsz);
+exit:
 	sx_pk_release_req(&req);
 	safe_memzero(workmem, workmem_requirement);
 
-	return SX_OK;
+	return status;
 }
 
 static int deterministic_ecdsa_hmac(struct sxhash *hashctx, const struct sxhashalg *hashalg,
@@ -293,12 +295,12 @@ static int deterministic_ecdsa_hmac(struct sxhash *hashctx, const struct sxhasha
 
 	status = cracen_hmac_create(hashalg, hashctx, key, hash_len, workmem, workmem_requirement);
 	if (status != SX_OK) {
-		return status;
+		goto exit;
 	}
 
 	status = sx_hash_feed(hashctx, v, hash_len);
 	if (status != SX_OK) {
-		return status;
+		goto exit;
 	}
 
 	if (internal_octet != INTERNAL_OCTET_NOT_USED) {
@@ -309,23 +311,27 @@ static int deterministic_ecdsa_hmac(struct sxhash *hashctx, const struct sxhasha
 		status = sx_hash_feed(hashctx, &internal_octet_values[internal_octet],
 				      sizeof(*internal_octet_values));
 		if (status != SX_OK) {
-			return status;
+			goto exit;
 		}
 	}
 	if (sk) {
 		status = sx_hash_feed(hashctx, sk, key_len);
 		if (status != SX_OK) {
-			return status;
+			goto exit;
 		}
 	}
 	if (hash) {
 		status = sx_hash_feed(hashctx, hash, key_len);
 		if (status != SX_OK) {
-			return status;
+			goto exit;
 		}
 	}
 
-	return cracen_hmac_produce(hashctx, hashalg, hmac, hash_len, workmem);
+	status = cracen_hmac_produce(hashctx, hashalg, hmac, hash_len, workmem);
+
+exit:
+	safe_memzero(workmem, workmem_requirement);
+	return status;
 }
 
 static int run_deterministic_ecdsa_hmac_step(struct sxhash *hashctx,
@@ -456,14 +462,14 @@ ecdsa_sign_digest_deterministic_internal(sx_pk_req *req, struct sxhash *hashctx,
 								   digestsz, blocksz, workmem,
 								   &hmac_op, privkey);
 			if (status != SX_OK && status != SX_ERR_HW_PROCESSING) {
-				return status;
+				goto exit;
 			}
 		}
 
 		status = ecdsa_run_generate_sign(req, privkey, curve, workmem, digestsz,
 						 opsz, &inputs);
 		if (status != SX_OK) {
-			return status;
+			goto exit;
 		}
 
 		status = sx_pk_wait(req);
@@ -477,6 +483,7 @@ ecdsa_sign_digest_deterministic_internal(sx_pk_req *req, struct sxhash *hashctx,
 		ecdsa_read_sig(&internal_signature, outputs[0], outputs[1], opsz);
 	}
 
+exit:
 	safe_memzero(workmem, workmem_requirement);
 
 	return status;

@@ -110,18 +110,11 @@ static bool kmu_slot_allowed(mbedtls_key_owner_id_t owner_id, psa_drv_slot_numbe
 	return false;
 }
 
-bool cracen_kmu_key_user_allowed(const psa_key_attributes_t *attributes)
+bool cracen_kmu_slots_user_allowed(const psa_key_attributes_t *attributes,
+				   psa_drv_slot_number_t first_slot, unsigned int slot_count)
 {
-	mbedtls_svc_key_id_t svc_key_id = psa_get_key_id(attributes);
-	mbedtls_key_owner_id_t owner_id = MBEDTLS_SVC_KEY_ID_GET_OWNER_ID(svc_key_id);
-	psa_key_id_t key_id = MBEDTLS_SVC_KEY_ID_GET_KEY_ID(svc_key_id);
-	psa_drv_slot_number_t first_slot = CRACEN_PSA_GET_KMU_SLOT(key_id);
-	unsigned int slot_count;
-
-	/* Deny access if the slot count cannot be determined. */
-	if (cracen_kmu_get_slot_count(attributes, &slot_count) != PSA_SUCCESS) {
-		return false;
-	}
+	mbedtls_key_owner_id_t owner_id =
+		MBEDTLS_SVC_KEY_ID_GET_OWNER_ID(psa_get_key_id(attributes));
 
 	for (unsigned int i = 0; i < slot_count; i++) {
 		if (!kmu_slot_allowed(owner_id, first_slot + i)) {
@@ -130,6 +123,20 @@ bool cracen_kmu_key_user_allowed(const psa_key_attributes_t *attributes)
 	}
 
 	return true;
+}
+
+bool cracen_kmu_key_user_allowed(const psa_key_attributes_t *attributes)
+{
+	psa_key_id_t key_id = MBEDTLS_SVC_KEY_ID_GET_KEY_ID(psa_get_key_id(attributes));
+	unsigned int slot_count;
+
+	/* Deny access if the slot count cannot be determined. */
+	if (cracen_kmu_get_slot_count(attributes, &slot_count) != PSA_SUCCESS) {
+		return false;
+	}
+
+	return cracen_kmu_slots_user_allowed(attributes, CRACEN_PSA_GET_KMU_SLOT(key_id),
+					     slot_count);
 }
 #endif /* PSA_NEED_CRACEN_KMU_DRIVER */
 

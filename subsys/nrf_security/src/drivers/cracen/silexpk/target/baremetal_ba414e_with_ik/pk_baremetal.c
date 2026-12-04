@@ -65,6 +65,27 @@ struct sx_pk_cnx {
 static struct sx_pk_cnx silex_pk_engine;
 
 NRF_SECURITY_MUTEX_DEFINE(cracen_mutex_asymmetric);
+extern nrf_security_mutex_t cracen_mutex_symmetric;
+
+/* The IKG shares the PK engine, and a symmetric operation with an IKG key (MKEK, MEXT or an
+ * encrypted KMU key) resets the IKG. With the IKG enabled, a PK operation therefore also
+ * holds the symmetric mutex.
+ */
+static void pk_lock(void)
+{
+	nrf_security_mutex_lock(cracen_mutex_asymmetric);
+	if (IS_ENABLED(CONFIG_CRACEN_IKG)) {
+		nrf_security_mutex_lock(cracen_mutex_symmetric);
+	}
+}
+
+static void pk_unlock(void)
+{
+	if (IS_ENABLED(CONFIG_CRACEN_IKG)) {
+		nrf_security_mutex_unlock(cracen_mutex_symmetric);
+	}
+	nrf_security_mutex_unlock(cracen_mutex_asymmetric);
+}
 
 bool ba414ep_is_busy(sx_pk_req *req)
 {
@@ -241,7 +262,7 @@ int sx_pk_init(void)
 
 void sx_pk_acquire_hw(sx_pk_req *req)
 {
-	nrf_security_mutex_lock(cracen_mutex_asymmetric);
+	pk_lock();
 
 	/* Copy hardware-related fields from the singleton */
 	req->regs = silex_pk_engine.instance.regs;
@@ -298,7 +319,7 @@ void sx_pk_release_req(sx_pk_req *req)
 	cracen_release();
 	req->cnx->cmd = SX_PK_CMD_NONE;
 	req->userctxt = NULL;
-	nrf_security_mutex_unlock(cracen_mutex_asymmetric);
+	pk_unlock();
 }
 
 void sx_pk_set_cmd(sx_pk_req *req, const struct sx_pk_cmd_def *cmd)

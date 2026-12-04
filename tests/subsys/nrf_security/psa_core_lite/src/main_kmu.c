@@ -398,15 +398,16 @@ static void set_kmu_key_attributes(psa_key_attributes_t *attributes, mbedtls_svc
 
 static void init_attributes_ed25519_public_key(mbedtls_svc_key_id_t key_id,
 					       psa_key_persistence_t persistence,
+					       psa_algorithm_t alg,
 					       psa_key_attributes_t *attributes)
 {
-	/* KMU currently doesn't support stating Ed25519ph, using Ed25519 for both */
-	psa_algorithm_t alg = PSA_ALG_PURE_EDDSA;
 	psa_key_type_t key_type = PSA_KEY_TYPE_ECC_PUBLIC_KEY(PSA_ECC_FAMILY_TWISTED_EDWARDS);
 	psa_key_lifetime_t lifetime =
 		PSA_KEY_LIFETIME_FROM_PERSISTENCE_AND_LOCATION(
 			persistence, PSA_KEY_LOCATION_CRACEN_KMU);
-	psa_key_usage_t usage = PSA_KEY_USAGE_VERIFY_MESSAGE;
+	/* Ed25519ph signs the hash of the message */
+	psa_key_usage_t usage = alg == PSA_ALG_ED25519PH ? PSA_KEY_USAGE_VERIFY_HASH :
+							    PSA_KEY_USAGE_VERIFY_MESSAGE;
 	size_t key_bits = 255;
 
 	set_kmu_key_attributes(attributes, key_id, alg, lifetime, usage, key_type, key_bits);
@@ -463,7 +464,7 @@ static void init_attributes_x25519_private_key(mbedtls_svc_key_id_t key_id,
 }
 
 static void provision_ed25519_public_key(mbedtls_svc_key_id_t key_id,
-					 psa_key_persistence_t persistence,
+					 psa_key_persistence_t persistence, psa_algorithm_t alg,
 					 uint8_t key_buffer[ED25519_PUBKEY_SIZE])
 {
 	psa_status_t err;
@@ -472,7 +473,7 @@ static void provision_ed25519_public_key(mbedtls_svc_key_id_t key_id,
 	size_t key_length;
 	psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
 
-	init_attributes_ed25519_public_key(key_id, persistence, &attributes);
+	init_attributes_ed25519_public_key(key_id, persistence, alg, &attributes);
 
 	err = psa_import_key(&attributes, key_buffer, pubkey_size, &key_id);
 	zassert_equal(err, PSA_SUCCESS, "Failed to import Ed25519 key. slot_id: %d, err: %d",
@@ -647,11 +648,11 @@ static void provision_keys(void)
 	if (IS_ENABLED_ALL(PSA_WANT_ALG_PURE_EDDSA, PSA_WANT_ECC_TWISTED_EDWARDS_255)) {
 		provision_ed25519_public_key(KMU_KEY_ID_PUBKEY_ED25519_REVOKABLE,
 					     CRACEN_KEY_PERSISTENCE_REVOKABLE,
-					     ed25519_pubkey);
+					     PSA_ALG_PURE_EDDSA, ed25519_pubkey);
 
 		provision_ed25519_public_key(KMU_KEY_ID_PUBKEY_ED25519_READ_ONLY,
 					     CRACEN_KEY_PERSISTENCE_READ_ONLY,
-					     ed25519_pubkey);
+					     PSA_ALG_PURE_EDDSA, ed25519_pubkey);
 
 		ran_provisioning = true;
 	}
@@ -660,11 +661,11 @@ static void provision_keys(void)
 	if (IS_ENABLED_ALL(PSA_WANT_ALG_ED25519PH, PSA_WANT_ECC_TWISTED_EDWARDS_255)) {
 		provision_ed25519_public_key(KMU_KEY_ID_PUBKEY_ED25519PH_REVOKABLE,
 					     CRACEN_KEY_PERSISTENCE_REVOKABLE,
-					     ed25519ph_pubkey);
+					     PSA_ALG_ED25519PH, ed25519ph_pubkey);
 
 		provision_ed25519_public_key(KMU_KEY_ID_PUBKEY_ED25519PH_READ_ONLY,
 					     CRACEN_KEY_PERSISTENCE_READ_ONLY,
-					     ed25519ph_pubkey);
+					     PSA_ALG_ED25519PH, ed25519ph_pubkey);
 
 		ran_provisioning = true;
 	}
@@ -1316,14 +1317,14 @@ void test_invalid_kmu(void)
 		pubkey_buffer = ed25519_pubkey;
 
 		init_attributes_ed25519_public_key(key_id, CRACEN_KEY_PERSISTENCE_READ_ONLY,
-						   &attributes);
+						   PSA_ALG_PURE_EDDSA, &attributes);
 	} else if (IS_ENABLED_ALL(PSA_WANT_ALG_ED25519PH, PSA_WANT_ECC_TWISTED_EDWARDS_255)) {
 		key_id = KMU_KEY_ID_PUBKEY_ED25519PH_READ_ONLY;
 		pubkey_size = ED25519_PUBKEY_SIZE;
 		pubkey_buffer = ed25519ph_pubkey;
 
 		init_attributes_ed25519_public_key(key_id, CRACEN_KEY_PERSISTENCE_READ_ONLY,
-						   &attributes);
+						   PSA_ALG_ED25519PH, &attributes);
 	} else if (UTIL_AND(IS_ENABLED_ANY(PSA_WANT_ALG_ECDSA, PSA_WANT_ALG_DETERMINISTIC_ECDSA),
 			    IS_ENABLED_ALL(PSA_WANT_ALG_SHA_256, PSA_WANT_ECC_SECP_R1_256))) {
 		key_id = KMU_KEY_ID_PUBKEY_SECP256R1_READ_ONLY;

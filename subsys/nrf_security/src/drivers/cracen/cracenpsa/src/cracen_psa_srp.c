@@ -73,21 +73,22 @@ static psa_status_t calculate_v_from_k(const uint8_t *k, size_t k_size, uint8_t 
 	return silex_statuscodes_to_psa(sx_status);
 }
 
-static psa_status_t set_password_key(cracen_srp_operation_t *operation,
+static psa_status_t set_password_key(cracen_srp_operation_t *operation, psa_key_type_t key_type,
 					 const uint8_t *password, const size_t password_length)
 {
 	/* We don't know the role of the operation yet, since the set_role function
 	 * happens after the setup function. So here we need to distinguish the input
-	 * based on its length.
+	 * based on its key type: a key pair holds x and a public key holds the verifier v.
+	 * The length must match the key type, as only a public key import checks v.
 	 */
-	switch (password_length) {
-	case CRACEN_SRP_HASH_LENGTH:
+	if (PSA_KEY_TYPE_IS_KEY_PAIR(key_type) && password_length == CRACEN_SRP_HASH_LENGTH) {
 		memcpy(operation->x, password, CRACEN_SRP_HASH_LENGTH);
-		break;
-	case CRACEN_SRP_FIELD_SIZE:
+		operation->password_is_x = true;
+	} else if (PSA_KEY_TYPE_IS_PUBLIC_KEY(key_type) &&
+		   password_length == CRACEN_SRP_FIELD_SIZE) {
 		memcpy(operation->v, password, CRACEN_SRP_FIELD_SIZE);
-		break;
-	default:
+		operation->password_is_x = false;
+	} else {
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
@@ -111,7 +112,8 @@ psa_status_t cracen_srp_setup(cracen_srp_operation_t *operation,
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
-	return set_password_key(operation, password, password_length);
+	return set_password_key(operation, psa_get_key_type(attributes), password,
+				password_length);
 }
 
 psa_status_t cracen_srp_set_user(cracen_srp_operation_t *operation, const uint8_t *user_id,
@@ -145,13 +147,24 @@ psa_status_t cracen_srp_set_role(cracen_srp_operation_t *operation, const psa_pa
 		/* For the server role the Oberon implementation supports setting
 		 * the x value instead of v. Add this for compatibility between implementations.
 		 */
-		if (constant_memcmp_is_zero(operation->v, CRACEN_SRP_FIELD_SIZE)) {
-			status = calculate_v_from_k(operation->x, CRACEN_SRP_HASH_LENGTH,
-						    operation->v, CRACEN_SRP_FIELD_SIZE);
+		if (operation->password_is_x) {
+			uint8_t x[CRACEN_SRP_HASH_LENGTH];
+
+			/* x and v share storage, so x is copied out before v is written. */
+			memcpy(x, operation->x, sizeof(x));
+			status = calculate_v_from_k(x, sizeof(x), operation->v,
+						    CRACEN_SRP_FIELD_SIZE);
+			safe_memzero(x, sizeof(x));
 			if (status != PSA_SUCCESS) {
 				return status;
 			}
+			operation->password_is_x = false;
 		}
+	} else if (operation->password_is_x) {
+		/* The client role uses x */
+	} else {
+		/* The client role needs x, not the verifier */
+		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
 	operation->role = role;
@@ -260,7 +273,7 @@ static psa_status_t cracen_srp_calculate_server_key_share(cracen_srp_operation_t
 					      &modulo, &g, &b, &temp_b);
 	status = silex_statuscodes_to_psa(sx_status);
 	if (status != PSA_SUCCESS) {
-		goto error;
+		goto exit;
 	}
 
 	/* SRP-6a alternation
@@ -273,7 +286,7 @@ static psa_status_t cracen_srp_calculate_server_key_share(cracen_srp_operation_t
 	/* k = H(p | pad(g)) */
 	status = cracen_srp_get_multiplier(k_value, sizeof(k_value));
 	if (status != PSA_SUCCESS) {
-		goto error;
+		goto exit;
 	}
 	/* kv mod N, using output as temp storage */
 	sx_const_op k = {.sz = CRACEN_SRP_HASH_LENGTH, .bytes = k_value};
@@ -284,7 +297,7 @@ static psa_status_t cracen_srp_calculate_server_key_share(cracen_srp_operation_t
 	sx_status = sx_mod_primitive_cmd(&req, cmd_mul, &modulo, &k, &v, &kv);
 	status = silex_statuscodes_to_psa(sx_status);
 	if (status != PSA_SUCCESS) {
-		goto error;
+		goto exit;
 	}
 
 	/* B = (kv + b') mod N */
@@ -300,17 +313,18 @@ static psa_status_t cracen_srp_calculate_server_key_share(cracen_srp_operation_t
 					      &result);
 	status = silex_statuscodes_to_psa(sx_status);
 	if (status != PSA_SUCCESS) {
-		goto error;
+		goto exit;
 	}
 	memcpy(output, operation->B, CRACEN_SRP_FIELD_SIZE);
 	*output_length = CRACEN_SRP_FIELD_SIZE;
 
+exit:
 	sx_pk_release_req(&req);
-	return status;
-
-error:
-	sx_pk_release_req(&req);
-	safe_memzero(output, output_size);
+	safe_memzero(temp_value, sizeof(temp_value));
+	safe_memzero(temp_value_2, sizeof(temp_value_2));
+	if (status != PSA_SUCCESS) {
+		safe_memzero(output, output_size);
+	}
 	return status;
 }
 
@@ -462,6 +476,8 @@ static psa_status_t cracen_srp_calculate_client_S(cracen_srp_operation_t *operat
 	status = silex_statuscodes_to_psa(sx_status);
 exit:
 	sx_pk_release_req(&req);
+	safe_memzero(temp_value_0, sizeof(temp_value_0));
+	safe_memzero(temp_value_1, sizeof(temp_value_1));
 	return status;
 }
 
@@ -528,6 +544,7 @@ static psa_status_t cracen_srp_calculate_server_S(cracen_srp_operation_t *operat
 
 exit:
 	sx_pk_release_req(&req);
+	safe_memzero(temp_value, sizeof(temp_value));
 	return status;
 }
 
@@ -569,11 +586,21 @@ static psa_status_t cracen_srp_calculate_shared_key(cracen_srp_operation_t *oper
 		status = cracen_srp_calculate_server_S(operation, S, sizeof(S));
 	}
 
-	if (status != PSA_SUCCESS) {
-		return status;
+	if (status == PSA_SUCCESS) {
+		status = cracen_srp_SHA_interleaved(operation, S, CRACEN_SRP_FIELD_SIZE);
 	}
 
-	return cracen_srp_SHA_interleaved(operation, S, CRACEN_SRP_FIELD_SIZE);
+	safe_memzero(S, sizeof(S));
+	return status;
+}
+
+/* Hash a big-endian number without its leading zero bytes, as RFC 2945 and Oberon do */
+static psa_status_t cracen_srp_hash_update_stripped(cracen_hash_operation_t *hash_op,
+						    const uint8_t *data, size_t data_length)
+{
+	size_t leading_zeros = constant_count(data, data_length, 0x00, MATCH_EQUAL);
+
+	return cracen_hash_update(hash_op, data + leading_zeros, data_length - leading_zeros);
 }
 
 static psa_status_t cracen_srp_get_client_confirm(cracen_srp_operation_t *operation,
@@ -605,51 +632,53 @@ static psa_status_t cracen_srp_get_client_confirm(cracen_srp_operation_t *operat
 	/* M1 = H(H(N) xor H(g) | H(U) | salt | A | B | K ) */
 	status = cracen_hash_setup(&hash_op, CRACEN_SRP_HASH_ALG);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	/* H( H(N) xor H(g) | */
 	status = cracen_hash_update(&hash_op, temp_value, CRACEN_SRP_HASH_LENGTH);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	/* H(U) | */
 	status = cracen_hash_update(&hash_op, operation->user_hash, sizeof(operation->user_hash));
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	/* salt | */
 	status = cracen_hash_update(&hash_op, operation->salt, operation->salt_len);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	/* A | */
-	status = cracen_hash_update(&hash_op, operation->A, sizeof(operation->A));
+	status = cracen_srp_hash_update_stripped(&hash_op, operation->A, sizeof(operation->A));
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	/* B | */
-	status = cracen_hash_update(&hash_op, operation->B, sizeof(operation->B));
+	status = cracen_srp_hash_update_stripped(&hash_op, operation->B, sizeof(operation->B));
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	/* K ) */
 	status = cracen_hash_update(&hash_op, operation->K, sizeof(operation->K));
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	status = cracen_hash_finish(&hash_op, output, output_size, output_length);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 	memcpy(operation->M, output, sizeof(operation->M));
 
+exit:
+	(void)cracen_hash_abort(&hash_op);
 	return status;
 }
 
@@ -663,25 +692,29 @@ static psa_status_t cracen_srp_get_server_confirm(cracen_srp_operation_t *operat
 	/* M' = H( A | M | K ) */
 	status = cracen_hash_setup(&hash_op, CRACEN_SRP_HASH_ALG);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
-	status = cracen_hash_update(&hash_op, operation->A, sizeof(operation->A));
+	status = cracen_srp_hash_update_stripped(&hash_op, operation->A, sizeof(operation->A));
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	status = cracen_hash_update(&hash_op, operation->M, sizeof(operation->M));
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	status = cracen_hash_update(&hash_op, operation->K, sizeof(operation->K));
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
-	return cracen_hash_finish(&hash_op, output, output_size, output_length);
+	status = cracen_hash_finish(&hash_op, output, output_size, output_length);
+
+exit:
+	(void)cracen_hash_abort(&hash_op);
+	return status;
 }
 
 psa_status_t cracen_srp_output(cracen_srp_operation_t *operation, const psa_pake_step_t step,

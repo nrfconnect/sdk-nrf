@@ -9,6 +9,7 @@
 #include <cracen_psa_kmu.h>
 #include <cracen/hardware.h>
 #include <hw_unique_key.h>
+#include <nrf_security_mem_helpers.h>
 #include "hw_unique_key_internal.h"
 
 int hw_unique_key_derive_key(enum hw_unique_key_slot key_slot, const uint8_t *context,
@@ -36,35 +37,41 @@ int hw_unique_key_derive_key(enum hw_unique_key_slot key_slot, const uint8_t *co
 				     PSA_KEY_PERSISTENCE_READ_ONLY, PSA_KEY_LOCATION_CRACEN));
 
 	cracen_key_derivation_operation_t op = {};
+	int err = -HW_UNIQUE_KEY_ERR_DERIVE_FAILED;
 
 	status = cracen_key_derivation_setup(&op, NULL, PSA_ALG_SP800_108_COUNTER_CMAC);
 	if (status != PSA_SUCCESS) {
 		if (status == PSA_ERROR_DOES_NOT_EXIST) {
-			return -HW_UNIQUE_KEY_ERR_MISSING;
+			err = -HW_UNIQUE_KEY_ERR_MISSING;
 		}
-		return -HW_UNIQUE_KEY_ERR_DERIVE_FAILED;
+		goto exit;
 	}
 	status = cracen_key_derivation_input_key(&op, PSA_KEY_DERIVATION_INPUT_SECRET, &mkek_attr,
 						 NULL, 0);
 	if (status != PSA_SUCCESS) {
-		return -HW_UNIQUE_KEY_ERR_DERIVE_FAILED;
+		goto exit;
 	}
 	status = cracen_key_derivation_input_bytes(&op, PSA_KEY_DERIVATION_INPUT_LABEL, label,
 						   label_size);
 	if (status != PSA_SUCCESS) {
-		return -HW_UNIQUE_KEY_ERR_DERIVE_FAILED;
+		goto exit;
 	}
 	status = cracen_key_derivation_input_bytes(&op, PSA_KEY_DERIVATION_INPUT_CONTEXT, context,
 						   context_size);
 	if (status != PSA_SUCCESS) {
-		return -HW_UNIQUE_KEY_ERR_DERIVE_FAILED;
+		goto exit;
 	}
 	status = cracen_key_derivation_output_bytes(&op, output, output_size);
 	if (status != PSA_SUCCESS) {
-		return -HW_UNIQUE_KEY_ERR_DERIVE_FAILED;
+		goto exit;
 	}
 
-	return HW_UNIQUE_KEY_SUCCESS;
+	err = HW_UNIQUE_KEY_SUCCESS;
+
+exit:
+	cracen_key_derivation_abort(&op);
+
+	return err;
 }
 
 bool hw_unique_key_are_any_written(void)
@@ -124,6 +131,7 @@ int hw_unique_key_write_random(void)
 {
 	psa_status_t status;
 	uint8_t random_data[HUK_SIZE_BYTES];
+	int err;
 
 	if (cracen_init() != PSA_SUCCESS) {
 		return -HW_UNIQUE_KEY_ERR_GENERATION_FAILED;
@@ -131,10 +139,14 @@ int hw_unique_key_write_random(void)
 
 	status = cracen_get_random(NULL, random_data, sizeof(random_data));
 	if (status != PSA_SUCCESS) {
+		safe_memzero(random_data, sizeof(random_data));
 		return -HW_UNIQUE_KEY_ERR_GENERATION_FAILED;
 	}
 
-	return hw_unique_key_write(/* unused */ -1, random_data);
+	err = hw_unique_key_write(/* unused */ -1, random_data);
+	safe_memzero(random_data, sizeof(random_data));
+
+	return err;
 }
 
 bool hw_unique_key_is_written(enum hw_unique_key_slot key_slot)

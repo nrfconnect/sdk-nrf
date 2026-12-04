@@ -18,6 +18,7 @@
 #include <cracen/common.h>
 #include <internal/ecc/cracen_ecc_helpers.h>
 #include <cracen/cracen_kmu.h>
+#include <cracen_psa_builtin_key_policy.h>
 
 #include <nrfx.h>
 #include <nrfx_kmu.h>
@@ -169,24 +170,27 @@ static psa_status_t get_encryption_key(const uint8_t *context, uint8_t *key)
 
 	psa_status = cracen_key_derivation_setup(&op, NULL, PSA_ALG_SP800_108_COUNTER_CMAC);
 	if (psa_status != PSA_SUCCESS) {
-		return psa_status;
+		goto exit;
 	}
 	psa_status = cracen_key_derivation_input_key(&op, PSA_KEY_DERIVATION_INPUT_SECRET,
 						     &mkek_attr, NULL, 0);
 	if (psa_status != PSA_SUCCESS) {
-		return psa_status;
+		goto exit;
 	}
 	psa_status =
 		cracen_key_derivation_input_bytes(&op, PSA_KEY_DERIVATION_INPUT_LABEL, "KMU", 3);
 	if (psa_status != PSA_SUCCESS) {
-		return psa_status;
+		goto exit;
 	}
 	psa_status = cracen_key_derivation_input_bytes(&op, PSA_KEY_DERIVATION_INPUT_CONTEXT,
 						       context, CRACEN_KMU_SLOT_KEY_SIZE);
 	if (psa_status != PSA_SUCCESS) {
-		return psa_status;
+		goto exit;
 	}
 	psa_status = cracen_key_derivation_output_bytes(&op, key, 32);
+
+exit:
+	cracen_key_derivation_abort(&op);
 	return psa_status;
 }
 
@@ -220,6 +224,7 @@ static psa_status_t cracen_kmu_encrypt(const uint8_t *key, size_t key_length,
 
 	psa_status = get_encryption_key(nonce, key_buffer);
 	if (psa_status != PSA_SUCCESS) {
+		safe_memzero(key_buffer, sizeof(key_buffer));
 		return psa_status;
 	}
 
@@ -227,6 +232,7 @@ static psa_status_t cracen_kmu_encrypt(const uint8_t *key, size_t key_length,
 					 12, (const uint8_t *)metadata, sizeof(*metadata), key,
 					 key_length, encrypted_buffer, encrypted_buffer_size,
 					 encrypted_buffer_length);
+	safe_memzero(key_buffer, sizeof(key_buffer));
 
 	if (psa_status == PSA_SUCCESS) {
 		*encrypted_buffer_length += CRACEN_KMU_SLOT_KEY_SIZE;
@@ -247,16 +253,20 @@ static psa_status_t cracen_kmu_decrypt(kmu_metadata *metadata, size_t number_of_
 	psa_status_t psa_status = get_encryption_key(kmu_push_area, key_buffer);
 
 	if (psa_status != PSA_SUCCESS) {
+		safe_memzero(key_buffer, sizeof(key_buffer));
 		return psa_status;
 	}
 
 	size_t outlen = 0;
 
-	return cracen_aead_decrypt(&attr, key_buffer, sizeof(key_buffer), PSA_ALG_GCM,
-				   kmu_push_area, 12, (const uint8_t *)metadata, sizeof(*metadata),
-				   kmu_push_area + CRACEN_KMU_SLOT_KEY_SIZE,
-				   (number_of_slots - 1) * CRACEN_KMU_SLOT_KEY_SIZE, kmu_push_area,
-				   sizeof(kmu_push_area), &outlen);
+	psa_status = cracen_aead_decrypt(&attr, key_buffer, sizeof(key_buffer), PSA_ALG_GCM,
+					 kmu_push_area, 12, (const uint8_t *)metadata,
+					 sizeof(*metadata),
+					 kmu_push_area + CRACEN_KMU_SLOT_KEY_SIZE,
+					 (number_of_slots - 1) * CRACEN_KMU_SLOT_KEY_SIZE,
+					 kmu_push_area, sizeof(kmu_push_area), &outlen);
+	safe_memzero(key_buffer, sizeof(key_buffer));
+	return psa_status;
 }
 
 #endif /* PSA_NEED_CRACEN_KMU_ENCRYPTED_KEYS */
@@ -324,6 +334,8 @@ static int cracen_kmu_key_slots_revoke(uint32_t slot_id, uint32_t num_slots)
 
 #if defined(CONFIG_CRACEN_PROVISION_PROT_RAM_INV_SLOTS_ON_INIT) ||                                 \
 	defined(CONFIG_CRACEN_PROVISION_PROT_RAM_INV_SLOTS_WITH_IMPORT)
+static psa_status_t clean_up_unfinished_provisioning(void);
+
 psa_status_t cracen_provision_prot_ram_inv_slots(void)
 {
 	uint8_t rng_buffer[2 * CRACEN_KMU_SLOT_KEY_SIZE];
@@ -331,6 +343,14 @@ psa_status_t cracen_provision_prot_ram_inv_slots(void)
 	psa_key_attributes_t key_attributes = PSA_KEY_ATTRIBUTES_INIT;
 	psa_status_t psa_status;
 	int kmu_slot;
+
+	/* An interrupted provisioning can leave only one of the slots written, which the
+	 * empty check below does not catch.
+	 */
+	psa_status = clean_up_unfinished_provisioning();
+	if (psa_status != PSA_SUCCESS) {
+		return psa_status;
+	}
 
 	if (nrfx_kmu_key_slots_empty_check(PROTECTED_RAM_INVALIDATION_DATA_SLOT1,
 					   PROTECTED_RAM_INVALIDATION_DATA_SLOTS_COUNT,
@@ -453,6 +473,7 @@ int cracen_kmu_clean_key(const uint8_t *user_data)
 
 	if (key->key_usage_scheme == CRACEN_KMU_KEY_USAGE_SCHEME_PROTECTED) {
 		if (cracen_push_prot_ram_inv_slots() != PSA_SUCCESS) {
+			safe_memzero(kmu_push_area, sizeof(kmu_push_area));
 			return SX_ERR_UNKNOWN_ERROR;
 		}
 	}
@@ -505,12 +526,19 @@ static psa_status_t get_kmu_slot_id_and_metadata(mbedtls_svc_key_id_t key_id,
 
 #if	defined(PSA_NEED_CRACEN_PURE_EDDSA_TWISTED_EDWARDS) || \
 	defined(PSA_NEED_CRACEN_ED25519PH)		    || \
-	defined(PSA_NEED_CRACEN_ECDSA)			    || \
-	defined(PSA_NEED_CRACEN_HMAC)
+	defined(PSA_NEED_CRACEN_ECDSA)
 static bool can_sign(const psa_key_attributes_t *key_attr)
 {
 	return (psa_get_key_usage_flags(key_attr) & PSA_KEY_USAGE_SIGN_MESSAGE) ||
 	       (psa_get_key_usage_flags(key_attr) & PSA_KEY_USAGE_SIGN_HASH);
+}
+
+/* The metadata does not store whether an ECC key is a key pair. A key that can sign is loaded
+ * as a key pair, and any other key as a public key.
+ */
+static bool key_pair_matches_usage(const psa_key_attributes_t *key_attr)
+{
+	return can_sign(key_attr) == PSA_KEY_TYPE_IS_ECC_KEY_PAIR(psa_get_key_type(key_attr));
 }
 #endif
 
@@ -662,14 +690,45 @@ psa_status_t cracen_kmu_destroy_key(const psa_key_attributes_t *attributes)
 	if (location == PSA_KEY_LOCATION_CRACEN_KMU) {
 		psa_status_t psa_status;
 		unsigned int slot_id, slot_count;
+		kmu_metadata metadata;
+
+		/* A volatile key is never in the KMU. The PSA core destroys the shared secret of a
+		 * key agreement with a KMU key here, with key ID 0, which is not KMU slot 0.
+		 */
+		if (persistence == PSA_KEY_PERSISTENCE_VOLATILE) {
+			return PSA_SUCCESS;
+		}
 
 		if (persistence == CRACEN_KEY_PERSISTENCE_READ_ONLY) {
 			return PSA_ERROR_NOT_PERMITTED;
 		}
 
-		psa_status = get_kmu_slot_id_and_count(attributes, &slot_id, &slot_count);
+		psa_status = get_kmu_slot_id_and_metadata(psa_get_key_id(attributes), &slot_id,
+							  &metadata);
 		if (psa_status != PSA_SUCCESS) {
 			return psa_status;
+		}
+
+		/* The caller's persistence can differ from the stored policy. Revoking a locked
+		 * slot fails and leaves the provisioning marker set.
+		 */
+		if (metadata.rpolicy == NRFX_KMU_RPOLICY_LOCKED) {
+			return PSA_ERROR_NOT_PERMITTED;
+		}
+
+		psa_status = get_kmu_slot_count(metadata, attributes, &slot_count);
+		if (psa_status != PSA_SUCCESS) {
+			return psa_status;
+		}
+
+		/* The slots that are revoked are the stored ones, so check those. */
+		if (!cracen_kmu_slots_user_allowed(attributes, slot_id, slot_count)) {
+			return PSA_ERROR_NOT_PERMITTED;
+		}
+
+		/* The probe push below must not write past the push area. */
+		if (slot_count * CRACEN_KMU_SLOT_KEY_SIZE > CRACEN_KMU_PUSH_AREA_SIZE) {
+			return PSA_ERROR_DATA_INVALID;
 		}
 
 		/* If the slot we attempt to destroy is blocked we will get a hardware failure, and
@@ -682,6 +741,8 @@ psa_status_t cracen_kmu_destroy_key(const psa_key_attributes_t *attributes)
 		 */
 		nrf_security_mutex_lock(cracen_mutex_symmetric);
 		if (nrfx_kmu_key_slots_push(slot_id, slot_count) != 0) {
+			/* The push can fail part-way and leave the first slots in the push area. */
+			safe_memzero(kmu_push_area, sizeof(kmu_push_area));
 			psa_status = PSA_ERROR_NOT_PERMITTED;
 		} else {
 			/* Clean the key data from the push area and protected ram to ensure it's
@@ -957,14 +1018,16 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 	int kmu_slot;
 	psa_algorithm_t key_algorithm;
 	psa_key_type_t key_type;
+	uint32_t key_usage_scheme;
 
 	memset(metadata, 0, sizeof(*metadata));
 	metadata->metadata_version = 0;
 
-	metadata->key_usage_scheme = CRACEN_PSA_GET_KEY_USAGE_SCHEME(
+	/* Validate the 4-bit scheme before it is stored in the 2-bit field. */
+	key_usage_scheme = CRACEN_PSA_GET_KEY_USAGE_SCHEME(
 		MBEDTLS_SVC_KEY_ID_GET_KEY_ID(psa_get_key_id(key_attr)));
 
-	switch (metadata->key_usage_scheme) {
+	switch (key_usage_scheme) {
 	case CRACEN_KMU_KEY_USAGE_SCHEME_PROTECTED:
 #if !defined(CONFIG_CRACEN_KMU_PROTECTED_RAM)
 		return PSA_ERROR_NOT_SUPPORTED;
@@ -976,6 +1039,8 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 	default:
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
+
+	metadata->key_usage_scheme = key_usage_scheme;
 
 #if defined(CONFIG_CRACEN_KMU_PROTECTED_RAM)
 	if (metadata->key_usage_scheme == CRACEN_KMU_KEY_USAGE_SCHEME_PROTECTED) {
@@ -1112,8 +1177,7 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 		if (PSA_KEY_TYPE_ECC_GET_FAMILY(key_type) != PSA_ECC_FAMILY_TWISTED_EDWARDS) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
-		/* Don't support private keys that are only used for verify */
-		if (!can_sign(key_attr) && PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type)) {
+		if (!key_pair_matches_usage(key_attr)) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 		metadata->algorithm = METADATA_ALG_ED25519PH;
@@ -1125,9 +1189,7 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 		    PSA_ECC_FAMILY_TWISTED_EDWARDS) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
-		/* Don't support private keys that are only used for verify */
-		if (!can_sign(key_attr) &&
-		    PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type)) {
+		if (!key_pair_matches_usage(key_attr)) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 		metadata->algorithm = METADATA_ALG_ED25519;
@@ -1142,9 +1204,7 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 
-		/* Don't support private keys that are only used for verify */
-		if (!can_sign(key_attr) &&
-		    PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type)) {
+		if (!key_pair_matches_usage(key_attr)) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 		metadata->algorithm = METADATA_ALG_ECDSA;
@@ -1152,7 +1212,7 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 #endif /* PSA_NEED_CRACEN_ECDSA */
 #ifdef PSA_NEED_CRACEN_HMAC
 	case PSA_ALG_HMAC(PSA_ALG_SHA_256):
-		if (!can_sign(key_attr) && PSA_ALG_IS_HMAC(key_type)) {
+		if (key_type != PSA_KEY_TYPE_HMAC) {
 			return PSA_ERROR_NOT_SUPPORTED;
 		}
 		metadata->algorithm = METADATA_ALG_HMAC;
@@ -1160,7 +1220,8 @@ static psa_status_t convert_from_psa_attributes(const psa_key_attributes_t *key_
 #endif /* PSA_NEED_CRACEN_HMAC */
 #ifdef PSA_NEED_CRACEN_ECDH
 	case PSA_ALG_ECDH:
-		if (!can_derive(key_attr) ||
+		/* An ECDH key is always loaded as a key pair. */
+		if (!can_derive(key_attr) || !PSA_KEY_TYPE_IS_ECC_KEY_PAIR(key_type) ||
 		    (PSA_KEY_TYPE_ECC_GET_FAMILY(key_type) != PSA_ECC_FAMILY_SECP_R1 &&
 		     PSA_KEY_TYPE_ECC_GET_FAMILY(key_type) != PSA_ECC_FAMILY_MONTGOMERY)) {
 			return PSA_ERROR_NOT_SUPPORTED;
@@ -1351,6 +1412,9 @@ psa_status_t cracen_kmu_provision(const psa_key_attributes_t *key_attr, int slot
 			 * but the first byte is CBR and compressed points are not supported
 			 * so the first byte is removed here and appended when retrieved
 			 */
+			if (key_buffer[0] != CRACEN_ECC_PUBKEY_UNCOMPRESSED) {
+				return PSA_ERROR_INVALID_ARGUMENT;
+			}
 			key_buffer++;
 			key_buffer_size--;
 		} else if (key_buffer_size != CRACEN_KMU_128_BIT_KEY_SIZE &&
@@ -1372,6 +1436,22 @@ psa_status_t cracen_kmu_provision(const psa_key_attributes_t *key_attr, int slot
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
+	/* Several key sizes use the same number of slots, so check the length against the key
+	 * bits. SECP R1 public keys had their CBR byte removed above.
+	 */
+	if (metadata.key_usage_scheme != CRACEN_KMU_KEY_USAGE_SCHEME_SEED) {
+		psa_key_type_t key_type = psa_get_key_type(key_attr);
+		size_t expected_size = PSA_BITS_TO_BYTES(psa_get_key_bits(key_attr));
+
+		if (PSA_KEY_TYPE_IS_ECC_PUBLIC_KEY(key_type) &&
+		    PSA_KEY_TYPE_ECC_GET_FAMILY(key_type) == PSA_ECC_FAMILY_SECP_R1) {
+			expected_size *= 2;
+		}
+		if (key_buffer_size != expected_size) {
+			return PSA_ERROR_INVALID_ARGUMENT;
+		}
+	}
+
 #ifdef PSA_NEED_CRACEN_KMU_ENCRYPTED_KEYS
 	if (metadata.key_usage_scheme == CRACEN_KMU_KEY_USAGE_SCHEME_ENCRYPTED) {
 		/* Copy key material to workbuffer, zero-pad key and align to key slot size. */
@@ -1382,6 +1462,7 @@ psa_status_t cracen_kmu_provision(const psa_key_attributes_t *key_attr, int slot
 						sizeof(encrypted_workmem), &key_buffer_size);
 
 		if (psa_status != PSA_SUCCESS) {
+			safe_memzero(encrypted_workmem, sizeof(encrypted_workmem));
 			return psa_status;
 		}
 		key_buffer = encrypted_workmem;
@@ -1459,6 +1540,7 @@ psa_status_t cracen_kmu_provision(const psa_key_attributes_t *key_attr, int slot
 			/* We've already verified that this slot empty, so it should not fail. */
 			psa_status = PSA_ERROR_HARDWARE_FAILURE;
 
+			safe_memzero(&key_slot_data, sizeof(nrfx_kmu_key_slot_data_t));
 			clean_up_unfinished_provisioning();
 			break;
 		}
@@ -1484,6 +1566,15 @@ psa_status_t cracen_kmu_get_key_slot(mbedtls_svc_key_id_t key_id, psa_key_lifeti
 	psa_status = get_kmu_slot_id_and_metadata(key_id, &slot_id, &metadata);
 	if (psa_status != PSA_SUCCESS) {
 		return psa_status;
+	}
+
+	/* The PSA core keeps a loaded key under the ID it was opened with, so a second ID for the
+	 * same slot would stay usable after the key is destroyed. Only accept the canonical ID
+	 * for the stored usage scheme and slot.
+	 */
+	if (MBEDTLS_SVC_KEY_ID_GET_KEY_ID(key_id) !=
+	    PSA_KEY_ID_FROM_CRACEN_KMU_SLOT(metadata.key_usage_scheme, slot_id)) {
+		return PSA_ERROR_DOES_NOT_EXIST;
 	}
 
 	switch (metadata.rpolicy) {
@@ -1518,10 +1609,11 @@ psa_status_t cracen_kmu_block(const psa_key_attributes_t *key_attr)
 		return psa_status;
 	}
 
-#if defined(NRF_KMU_HAS_PUSH_BLOCK)
-	kmu_status = nrfx_kmu_key_slots_push_block(slot_id, slot_count);
-#elif defined(NRF_KMU_HAS_BLOCK)
+/* BLOCK also blocks revoking the slots, PUSHBLOCK only pushing them */
+#if NRF_KMU_HAS_BLOCK
 	kmu_status = nrfx_kmu_key_slots_block(slot_id, slot_count);
+#elif NRF_KMU_HAS_PUSH_BLOCK
+	kmu_status = nrfx_kmu_key_slots_push_block(slot_id, slot_count);
 #else
 #error "KMU block functionality is missing"
 #endif
@@ -1548,8 +1640,9 @@ static psa_status_t push_kmu_key_to_ram(uint8_t *key_buffer, size_t key_buffer_s
 	psa_status = silex_statuscodes_to_psa(cracen_kmu_prepare_key(key_buffer));
 	if (psa_status == PSA_SUCCESS) {
 		memcpy(key_buffer, kmu_push_area, key_buffer_size);
-		safe_memzero(kmu_push_area, sizeof(kmu_push_area));
 	}
+	/* A failed push or decryption can leave key bytes in the push area. */
+	safe_memzero(kmu_push_area, sizeof(kmu_push_area));
 	nrf_security_mutex_unlock(cracen_mutex_symmetric);
 
 	return psa_status;
@@ -1576,6 +1669,12 @@ psa_status_t cracen_kmu_get_builtin_key(psa_drv_slot_number_t slot_number,
 	}
 
 	psa_status = clean_up_unfinished_provisioning();
+	if (psa_status != PSA_SUCCESS) {
+		return psa_status;
+	}
+
+	/* The cleanup may have revoked this key, so read its metadata again. */
+	psa_status = read_primary_slot_metadata(slot_number, &metadata);
 	if (psa_status != PSA_SUCCESS) {
 		return psa_status;
 	}
@@ -1614,6 +1713,10 @@ psa_status_t cracen_kmu_get_builtin_key(psa_drv_slot_number_t slot_number,
 		psa_status = get_kmu_slot_count(metadata, attributes, &slot_count);
 		if (psa_status != PSA_SUCCESS) {
 			return psa_status;
+		}
+		/* Also keeps slot_count within the 3-bit number_of_slots field. */
+		if (slot_count * CRACEN_KMU_SLOT_KEY_SIZE > CRACEN_KMU_PUSH_AREA_SIZE) {
+			return PSA_ERROR_NOT_SUPPORTED;
 		}
 		key->number_of_slots = slot_count;
 

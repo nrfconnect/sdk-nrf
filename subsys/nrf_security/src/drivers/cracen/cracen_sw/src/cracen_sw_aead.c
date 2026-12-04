@@ -461,6 +461,11 @@ static psa_status_t hw_setup(cracen_aead_operation_t *operation, enum cipher_ope
 			     const psa_key_attributes_t *attributes, const uint8_t *key_buffer,
 			     size_t key_buffer_size, psa_algorithm_t alg)
 {
+	if (psa_get_key_type(attributes) !=
+	    alg_to_key_type(PSA_ALG_AEAD_WITH_DEFAULT_LENGTH_TAG(alg))) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
+
 	if (key_buffer_size > sizeof(operation->key_buffer)) {
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
@@ -534,6 +539,12 @@ psa_status_t cracen_aead_encrypt(const psa_key_attributes_t *attributes, const u
 		status = hw_setup(&operation, CRACEN_ENCRYPT, attributes, key_buffer,
 				  key_buffer_size, alg);
 		if (status != PSA_SUCCESS) {
+			goto exit;
+		}
+
+		/* Check before anything is fed, so that no key is left prepared */
+		if (ciphertext_size - plaintext_length < operation.tag_size) {
+			status = PSA_ERROR_BUFFER_TOO_SMALL;
 			goto exit;
 		}
 
@@ -613,6 +624,11 @@ psa_status_t cracen_aead_decrypt(const psa_key_attributes_t *attributes, const u
 		status = hw_setup(&operation, CRACEN_DECRYPT, attributes, key_buffer,
 				  key_buffer_size, alg);
 		if (status != PSA_SUCCESS) {
+			goto exit;
+		}
+
+		if (ciphertext_length < operation.tag_size) {
+			status = PSA_ERROR_INVALID_ARGUMENT;
 			goto exit;
 		}
 

@@ -16,6 +16,7 @@
 #include <cracen/statuscodes.h>
 #include <cracen_psa.h>
 #include <cracen/common.h>
+#include <nrf_security_mem_helpers.h>
 
 /* P-256 is the only supported group. */
 #define WPA3_SAE_PT_KEY_BITS PSA_BYTES_TO_BITS(CRACEN_P256_KEY_SIZE)
@@ -214,6 +215,7 @@ psa_status_t cracen_derive_wpa3_sae_pt_key(const psa_key_attributes_t *attribute
 		status = cracen_hkdf_sha256_expand(input, (const uint8_t *)label_u1,
 							strlen(label_u1), pwd_value);
 		if (status != PSA_SUCCESS) {
+			safe_memzero(pwd_value, sizeof(pwd_value));
 			return status;
 		}
 
@@ -293,5 +295,8 @@ psa_status_t cracen_derive_wpa3_sae_pt_key(const psa_key_attributes_t *attribute
 
 release_hw:
 	sx_pk_release_req(&req);
+	safe_memzero(pwd_value, sizeof(pwd_value));
+	safe_memzero(u1_buf, sizeof(u1_buf));
+	safe_memzero(u2_buf, sizeof(u2_buf));
 	return status;
 }

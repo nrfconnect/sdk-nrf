@@ -10,6 +10,7 @@
 #include <psa/crypto.h>
 #include <psa/crypto_extra.h>
 
+#include <cracen_psa_key_management.h>
 #include <internal/key_wrap/cracen_key_wrap_kw.h>
 #include <internal/key_wrap/cracen_key_wrap_kwp.h>
 
@@ -45,6 +46,14 @@ psa_status_t cracen_unwrap_key(const psa_key_attributes_t *attributes,
 			       uint8_t *key, size_t key_size, size_t *key_length, size_t *bits)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+
+	/* Unwrapping does not provision KMU slots, and it does not apply the KMU key policy.
+	 * A key created here with the KMU location would name slots that it does not own.
+	 */
+	if (PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes)) ==
+	    PSA_KEY_LOCATION_CRACEN_KMU) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
 
 	if (IS_ENABLED(PSA_NEED_CRACEN_AES_KW) && alg == PSA_ALG_KW) {
 		status = cracen_key_wrap_kw_unwrap(wrapping_key_attributes, wrapping_key_data,
@@ -83,6 +92,23 @@ psa_status_t cracen_unwrap_key(const psa_key_attributes_t *attributes,
 			*bits = 448;
 		} else {
 			/* For compliance */
+		}
+	}
+
+	if (status == PSA_SUCCESS) {
+		size_t unwrapped_length = *key_length;
+		size_t unwrapped_bits = *bits;
+
+		/* Run the checks of an import of the same key, in place on the unwrapped key */
+		status = cracen_import_key(attributes, key, unwrapped_length, key, key_size,
+					   key_length, bits);
+
+		/* The PSA core imports unstructured keys, cracen_import_key() does not */
+		if (status == PSA_ERROR_NOT_SUPPORTED &&
+		    PSA_KEY_TYPE_IS_UNSTRUCTURED(psa_get_key_type(attributes))) {
+			*key_length = unwrapped_length;
+			*bits = unwrapped_bits;
+			status = PSA_SUCCESS;
 		}
 	}
 

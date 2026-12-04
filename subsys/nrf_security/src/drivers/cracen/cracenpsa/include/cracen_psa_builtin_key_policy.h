@@ -67,6 +67,20 @@ psa_key_usage_t cracen_ikg_key_user_get_usage(const psa_key_attributes_t *attrib
  */
 bool cracen_kmu_key_user_allowed(const psa_key_attributes_t *attributes);
 
+/** @brief Check if a user is allowed to access a range of KMU slots.
+ *
+ * The owner is taken from @p attributes. The slot range is passed separately, so that the
+ * range stored in the KMU can be checked.
+ *
+ * @param[in] attributes Key attributes.
+ * @param[in] first_slot First KMU slot of the range.
+ * @param[in] slot_count Number of KMU slots in the range.
+ *
+ * @return Whether the user is allowed to access all the slots.
+ */
+bool cracen_kmu_slots_user_allowed(const psa_key_attributes_t *attributes,
+				   psa_drv_slot_number_t first_slot, unsigned int slot_count);
+
 #else /* __NRF_TFM__ */
 
 static inline psa_key_usage_t cracen_ikg_key_user_get_usage(const psa_key_attributes_t *attributes)
@@ -82,6 +96,16 @@ static inline psa_key_usage_t cracen_ikg_key_user_get_usage(const psa_key_attrib
 static inline bool cracen_kmu_key_user_allowed(const psa_key_attributes_t *attributes)
 {
 	(void)attributes;
+	return true;
+}
+
+static inline bool cracen_kmu_slots_user_allowed(const psa_key_attributes_t *attributes,
+						 psa_drv_slot_number_t first_slot,
+						 unsigned int slot_count)
+{
+	(void)attributes;
+	(void)first_slot;
+	(void)slot_count;
 	return true;
 }
 
