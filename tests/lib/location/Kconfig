@@ -55,6 +55,30 @@ config LOCATION_MODEM_KEY_MGMT
 	help
 	  Used in tests to enable mocking of Modem key management library.
 
+# Defaults for zephyr/net/coap_client.h, which the mocked nRF Cloud CoAP
+# includes while COAP_CLIENT stays disabled.
+
+config COAP_CLIENT_MESSAGE_HEADER_SIZE
+	default 48
+
+config COAP_CLIENT_MESSAGE_SIZE
+	default 256
+
+config COAP_CLIENT_MAX_PATH_LENGTH
+	default 64
+
+config COAP_CLIENT_MAX_EXTRA_OPTIONS
+	default 2
+
+config COAP_CLIENT_MAX_REQUESTS
+	default 2
+
+config COAP_CLIENT_DEDUP_CACHE_SIZE
+	default 8
+
+config COAP_EXTENDED_OPTIONS_LEN_VALUE
+	default 13
+
 menu "Zephyr Kernel"
 source "Kconfig.zephyr"
 endmenu
