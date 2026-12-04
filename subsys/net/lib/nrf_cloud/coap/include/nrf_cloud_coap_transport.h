@@ -24,12 +24,21 @@ extern "C" {
 #include <net/nrf_cloud_coap.h>
 
 struct nrf_cloud_coap_client {
+	/** Protects client state and socket operations. */
 	struct k_mutex mutex;
+	/** Zephyr CoAP client instance associated with this transport. */
 	struct coap_client cc;
+	/** Connected DTLS socket; -1 when no socket is open. */
 	int sock;
+	/** PDN ID to bind sockets to; zero selects the default PDN. */
+	uint8_t pdn_id;
+	/** True after the CoAP client has been initialized. */
 	bool initialized;
+	/** True after successful nRF Cloud authorization. */
 	bool authenticated;
+	/** True when the DTLS CID session has been saved for resuming. */
 	bool cid_saved;
+	/** True while the CoAP connection is paused. */
 	bool paused;
 };
 

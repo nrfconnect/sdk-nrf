@@ -888,9 +888,11 @@ static void nct_init_mqtt(void)
 	}
 }
 
-static int nct_connect_host_cb(struct sockaddr *const addr)
+static int nct_connect_host_cb(struct sockaddr *const addr, void *user_data)
 {
 	int err;
+
+	ARG_UNUSED(user_data);
 
 	/* Initialize MQTT client if it is not already initialized. */
 	nct_init_mqtt();
@@ -914,7 +916,7 @@ int nct_connect(void)
 	const char *const host_name = NRF_CLOUD_HOSTNAME;
 	uint16_t port = NRF_CLOUD_PORT;
 	struct zsock_addrinfo hints = {.ai_socktype = SOCK_STREAM};
-	int sock = nrf_cloud_connect_host(host_name, port, &hints, &nct_connect_host_cb);
+	int sock = nrf_cloud_connect_host(host_name, port, 0, &hints, &nct_connect_host_cb, NULL);
 
 	if (sock < 0) {
 		LOG_ERR("Could not connect to nRF Cloud MQTT Broker %s, port: %d. err: %d",

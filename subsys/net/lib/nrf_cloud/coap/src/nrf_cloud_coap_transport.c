@@ -24,6 +24,7 @@
 #if defined(CONFIG_NRF_MODEM_LIB)
 #include <nrf_socket.h>
 #include <nrf_modem_at.h>
+#include <zephyr/net/socket_ncs.h>
 #endif
 #include <date_time.h>
 #include <net/nrf_cloud.h>
@@ -184,6 +185,27 @@ static int add_creds(void)
 	err = nrf_cloud_credentials_provision();
 #endif
 	return err;
+}
+
+int nrf_cloud_coap_pdn_id_set(uint8_t pdn_id)
+{
+	k_mutex_lock(&internal_transfer_mut, K_FOREVER);
+	if (internal_cc.initialized && (internal_cc.sock >= 0)) {
+		k_mutex_unlock(&internal_transfer_mut);
+		return -EBUSY;
+	}
+
+#if !defined(CONFIG_NRF_MODEM_LIB)
+	if (pdn_id != 0) {
+		k_mutex_unlock(&internal_transfer_mut);
+		return -ENOTSUP;
+	}
+#endif
+
+	internal_cc.pdn_id = pdn_id;
+	k_mutex_unlock(&internal_transfer_mut);
+
+	return 0;
 }
 
 /**@brief Initialize the CoAP client */
@@ -820,8 +842,9 @@ int nrf_cloud_coap_transport_init(struct nrf_cloud_coap_client *const client)
 	return err;
 }
 
-static int nrf_cloud_coap_connect_host_cb(struct sockaddr *const addr)
+static int nrf_cloud_coap_connect_host_cb(struct sockaddr *const addr, void *user_data)
 {
+	struct nrf_cloud_coap_client *const client = user_data;
 	int err = 0;
 	int sock;
 	size_t addr_size;
@@ -836,6 +859,24 @@ static int nrf_cloud_coap_connect_host_cb(struct sockaddr *const addr)
 	}
 
 	LOG_DBG("sock = %d", sock);
+
+	if (client->pdn_id != 0) {
+#if defined(CONFIG_NRF_MODEM_LIB)
+		uint32_t pdn_id = client->pdn_id;
+
+		err = zsock_setsockopt(sock, SOL_SOCKET, SO_BINDTOPDN, &pdn_id, sizeof(pdn_id));
+		if (err) {
+			err = -errno;
+			LOG_ERR("Failed to bind CoAP socket to PDN %u: %d", pdn_id, err);
+			goto out;
+		}
+#else
+		LOG_ERR("Cannot bind CoAP socket to PDN %u without nRF modem support",
+			client->pdn_id);
+		err = -ENOTSUP;
+		goto out;
+#endif
+	}
 
 	err = nrfc_dtls_setup(sock);
 	if (err < 0) {
@@ -902,7 +943,8 @@ int nrf_cloud_coap_transport_connect(struct nrf_cloud_coap_client *const client)
 	struct zsock_addrinfo hints = {
 		.ai_socktype = SOCK_DGRAM
 	};
-	sock = nrf_cloud_connect_host(host_name, port, &hints, &nrf_cloud_coap_connect_host_cb);
+	sock = nrf_cloud_connect_host(host_name, port, client->pdn_id, &hints,
+				      &nrf_cloud_coap_connect_host_cb, client);
 
 	if (sock < 0) {
 		LOG_ERR("Could not connect to nRF Cloud CoAP server %s, port: %d. err: %d",
