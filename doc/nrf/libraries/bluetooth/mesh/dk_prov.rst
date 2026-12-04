@@ -66,6 +66,23 @@ The provisioning handler uses :c:func:`hwinfo_get_device_id` from the ``hwinfo``
 The UUID is used in the unprovisioned beacon and the broadcasted Mesh Provisioning Service data.
 It allows the Provisioners to uniquely identify the device before starting provisioning.
 
+Node reset button
+=================
+
+Enabling the :kconfig:option:`CONFIG_BT_MESH_DK_PROV_RESET_BUTTON` Kconfig option allows you to reset a Mesh node by a long button press on the development kit.
+Select the button using the :kconfig:option:`CONFIG_BT_MESH_DK_PROV_RESET_BUTTON_INDEX` Kconfig option.
+The time the button must be pressed is set using the :kconfig:option:`CONFIG_BT_MESH_DK_PROV_RESET_BUTTON_HOLD_MS` Kconfig option.
+If you release the button before this time has passed, the node is not reset.
+The node is reset with the :c:func:`bt_mesh_reset` function, which calls the handler registered with :c:func:`bt_mesh_dk_prov_node_reset_cb_set`, the same as for a Config Node Reset message.
+The provisioner is not notified, so the node must be removed from its network database separately.
+
+By default, the button with index 2 is used, which is **Button 3** on nRF53 Series DKs and **Button 2** on nRF54 Series DKs.
+The nRF54L15 Tag device has only one button, so it uses index 0.
+
+.. note::
+   The application must call the :c:func:`dk_buttons_init` function before the :c:func:`bt_mesh_dk_prov_init` function.
+   If the application uses the selected button for another function, that function is also triggered when the button is pressed.
+
 API documentation
 =================
 

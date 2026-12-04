@@ -198,6 +198,46 @@ static void prov_reset(void)
 	bt_mesh_prov_enable(BT_MESH_PROV_ADV | BT_MESH_PROV_GATT);
 }
 
+#ifdef CONFIG_BT_MESH_DK_PROV_RESET_BUTTON
+#define RESET_BUTTON_MSK BIT(CONFIG_BT_MESH_DK_PROV_RESET_BUTTON_INDEX)
+
+static void reset_button_work_handler(struct k_work *work)
+{
+	/*
+	 * bt_mesh_reset() does nothing when unprovisioned, warn so a button press isn't
+	 * silently ignored.
+	 */
+	if (!bt_mesh_is_provisioned()) {
+		LOG_WRN("Reset button held, Mesh node not provisioned");
+		return;
+	}
+
+	LOG_INF("Reset button held, resetting the Mesh node");
+	bt_mesh_reset();
+}
+
+static K_WORK_DELAYABLE_DEFINE(reset_button_work, reset_button_work_handler);
+
+static void reset_button_handler(uint32_t button_state, uint32_t has_changed)
+{
+	if ((has_changed & RESET_BUTTON_MSK) == 0U) {
+		return;
+	}
+
+	if ((button_state & RESET_BUTTON_MSK) != 0U) {
+		(void)k_work_reschedule(&reset_button_work,
+				K_MSEC(CONFIG_BT_MESH_DK_PROV_RESET_BUTTON_HOLD_MS));
+	} else {
+		(void)k_work_cancel_delayable(&reset_button_work);
+	}
+}
+
+static struct button_handler reset_button = {
+	.cb = reset_button_handler,
+};
+
+#endif /* CONFIG_BT_MESH_DK_PROV_RESET_BUTTON */
+
 static uint8_t dev_uuid[16];
 static bool initialized;
 
@@ -284,6 +324,11 @@ const struct bt_mesh_prov *bt_mesh_dk_prov_init_with_static_oob(const uint8_t *o
 	dev_uuid[8] = (dev_uuid[8] & BIT_MASK(6)) | BIT(7);
 
 	k_work_init_delayable(&oob_work, oob_timer_handler);
+
+#ifdef CONFIG_BT_MESH_DK_PROV_RESET_BUTTON
+	dk_button_handler_add(&reset_button);
+	LOG_INF("Reset button enabled");
+#endif
 
 	initialized = true;
 

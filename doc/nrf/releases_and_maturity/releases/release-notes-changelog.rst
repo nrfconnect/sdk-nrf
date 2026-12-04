@@ -324,6 +324,7 @@ Bluetooth Mesh
 
   * The :ref:`dfu_conf` guide on how to configure DFU for Bluetooth Mesh samples.
   * Experimental support for Bluetooth Mesh on the nRF54LC10A SoC.
+  * Optional node reset by a long button press, enabled using the :kconfig:option:`CONFIG_BT_MESH_DK_PROV_RESET_BUTTON` Kconfig option and intended for manual debugging and testing.
 
 * Removed:
 
