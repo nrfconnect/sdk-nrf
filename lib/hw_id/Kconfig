@@ -22,7 +22,7 @@ config HW_ID_LIBRARY_SOURCE_IMEI
 
 config HW_ID_LIBRARY_SOURCE_UUID
 	bool "UUID"
-	depends on (MODEM_JWT || !SOC_SERIES_NRF91)
+	depends on (MODEM_JWT || !(SOC_SERIES_NRF91 || SOC_SERIES_NRF92))
 
 config HW_ID_LIBRARY_SOURCE_BT_DEVICE_ADDRESS
 	bool "Bluetooth Device Address"
