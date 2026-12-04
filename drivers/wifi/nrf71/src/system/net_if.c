@@ -1400,6 +1400,7 @@ int nrf_wifi_if_get_config_zep(const struct device *dev,
 	if (!rpu_ctx_zep || !rpu_ctx_zep->rpu_ctx) {
 		LOG_DBG("%s: rpu_ctx_zep or rpu_ctx is NULL",
 			__func__);
+		ret = -EINVAL;
 		goto unlock;
 	}
 	fmac_dev_ctx = rpu_ctx_zep->rpu_ctx;
@@ -1407,6 +1408,7 @@ int nrf_wifi_if_get_config_zep(const struct device *dev,
 	if (!sys_dev_ctx) {
 		LOG_ERR("%s: sys_dev_ctx is NULL",
 			__func__);
+		ret = -EINVAL;
 		goto unlock;
 	}
 
