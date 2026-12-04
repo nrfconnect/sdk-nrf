@@ -1,9 +1,25 @@
 # Copyright (c) 2026 Nordic Semiconductor ASA
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 
+import importlib.util
 import subprocess
 import unittest
+from argparse import Namespace
 from pathlib import Path
+from unittest import mock
+
+from west.commands import CommandError
+
+
+def _load_ncs_cherry_pick():
+    path = Path(__file__).parents[1] / 'ncs_cherry_pick.py'
+    spec = importlib.util.spec_from_file_location('ncs_cherry_pick', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+ncs_cherry_pick = _load_ncs_cherry_pick()
 
 
 def find_west_workspace() -> str | None:
@@ -23,7 +39,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--commit',
@@ -43,7 +59,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--pr-number',
@@ -67,7 +83,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--pr-number',
@@ -95,7 +111,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--pr-number',
@@ -112,7 +128,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--commit',
@@ -135,7 +151,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             'testbranch',
         ],
         [
@@ -154,7 +170,7 @@ fake_repo_tests = [
         [
             'west',
             'ncs-cherry-pick',
-            '--test',
+            '--fake-repo',
             '-p',
             'testbranch',
             '--pr-number',
@@ -168,11 +184,78 @@ fake_repo_tests = [
             'pick 01040000000000000000 # [nrf noup] file e touched only by downstream',
         ],
     ],
+    [
+        # Space-separated abbreviated --commits arguments without an explicit branch.
+        [
+            'west',
+            'ncs-cherry-pick',
+            '--fake-repo',
+            '-p',
+            '--commits',
+            '00030000',
+            '00020000',
+        ],
+        [
+            'revert 0101000000000000 # modify a more downstream',
+            'pick 0002000000000000 # modify a',
+            'pick 0003000000000000 # create c',
+        ],
+        [
+            'pick 01010000000000000000 # [nrf noup] modify a more downstream',
+        ],
+    ],
+    [
+        # Space-separated --pr-numbers arguments with -b/--branch.
+        [
+            'west',
+            'ncs-cherry-pick',
+            '--fake-repo',
+            '-p',
+            '--pr-numbers',
+            '1',
+            '2',
+            '-b',
+            'testbranch',
+        ],
+        [
+            'revert 0101000000000000 # modify a more downstream',
+            'pick 0001000000000000 # modify b',
+            'pick 0002000000000000 # modify a',
+            'pick 0003000000000000 # create c',
+            'pick 0004000000000000 # modify a more and add to b',
+            'pick 0300000000000000 # modify c',
+            'pick 0200000000000000 # modify a and b more',
+            'pick 0201000000000000 # modify a and b more more',
+        ],
+        [
+            'pick 01010000000000000000 # [nrf noup] modify a more downstream',
+        ],
+    ],
+    [
+        # Abbreviated and comma-separated --commit arguments.
+        [
+            'west',
+            'ncs-cherry-pick',
+            '--fake-repo',
+            '-p',
+            'testbranch',
+            '--commit',
+            '00030000,00020000',
+        ],
+        [
+            'revert 0101000000000000 # modify a more downstream',
+            'pick 0002000000000000 # modify a',
+            'pick 0003000000000000 # create c',
+        ],
+        [
+            'pick 01010000000000000000 # [nrf noup] modify a more downstream',
+        ],
+    ],
 ]
 
 
-@unittest.skipUnless(find_west_workspace() is not None, 'Not in west workspace')
 class TestNcsCherryPick(unittest.TestCase):
+    @unittest.skipUnless(find_west_workspace() is not None, 'Not in west workspace')
     def test_fake_repo(self):
         cwd = find_west_workspace()
 
@@ -216,6 +299,101 @@ class TestNcsCherryPick(unittest.TestCase):
                 keep = True
 
         return dropped
+
+    def test_blamed_conflict_skips_unrelated_file_commits(self):
+        cmd = ncs_cherry_pick.NcsCherryPick()
+        repo = ncs_cherry_pick.FakeRepo()
+        # Blame only 0004 on file b, skipping the older unrelated commit 0001 on file b.
+        repo.get_blamed_upstream_shas = lambda commit, paths: [
+            '0004000000000000000000000000000000000000'
+        ]
+        cmd.repo = repo
+        cmd.upstream_log = repo.get_upstream_log()
+        cmd.downstream_log = repo.get_downstream_log()
+        cmd.upstream_file_index = cmd._build_file_index_(cmd.upstream_log)
+        cmd.downstream_file_index = cmd._build_file_index_(cmd.downstream_log)
+        cmd.fromtree_log = []
+        cmd.revert_log = []
+
+        pr_commit = repo.get_upstream_pr_log(1)[1]
+        cmd._resolve_cherry_pick_conflict_(pr_commit, ['b'])
+
+        self.assertEqual(
+            [c['sha'] for c in cmd.fromtree_log],
+            ['0004000000000000000000000000000000000000'],
+        )
+
+    def test_revert_conflict_handles_untagged_commit_and_deduplicates_fromtree(self):
+        cmd = ncs_cherry_pick.NcsCherryPick()
+        repo = ncs_cherry_pick.FakeRepo()
+        cmd.repo = repo
+        cmd.upstream_log = repo.get_upstream_log()
+        untagged_revert = {
+            'sha': '0199000000000000000000000000000000000000',
+            'subject': 'Revert "[nrf fromtree] modify a"',
+            'files': [{'file': 'a', 'lines': 15}],
+            'order': 0,
+            'date': 99999,
+        }
+        downstream_fromtree = {
+            'sha': '0198000000000000000000000000000000000000',
+            'subject': 'modify a',
+            'sauce': 'nrf fromtree',
+            'from': '0002000000000000000000000000000000000000',
+            'files': [{'file': 'a', 'lines': 10}],
+            'order': 1,
+            'date': 99990,
+        }
+        cmd.downstream_log = [untagged_revert, downstream_fromtree]
+        cmd.downstream_file_index = cmd._build_file_index_(cmd.downstream_log)
+        upstream_commit = repo.get_log_from_upstream_shas(
+            ['0002000000000000000000000000000000000000']
+        )[0]
+        cmd.fromtree_log = [upstream_commit]
+        cmd.revert_log = []
+
+        # Resolving against an upstream commit must not raise KeyError on the untagged commit.
+        cmd._resolve_revert_conflict_(upstream_commit, ['a'], is_revert=False)
+        self.assertEqual([c['sha'] for c in cmd.revert_log], [untagged_revert['sha']])
+
+        # Reverting the downstream fromtree must not duplicate 0002 in fromtree_log.
+        cmd._resolve_revert_conflict_(upstream_commit, ['a'], is_revert=False)
+        self.assertEqual([c['sha'] for c in cmd.fromtree_log], [upstream_commit['sha']])
+
+    def test_branch_suitability_checks(self):
+        cmd = ncs_cherry_pick.NcsCherryPick()
+        project = Namespace(name='zephyr', abspath='/workspace/zephyr')
+
+        # Detached HEAD is rejected when branch is omitted.
+        cmd.args = Namespace(
+            branch=None, branch_opt=None, downstream_branch='main', fake_repo=False
+        )
+        with (
+            mock.patch.object(ncs_cherry_pick, 'get_current_branch', return_value=None),
+            self.assertRaises(CommandError),
+        ):
+            cmd._resolve_branch_arg_(project)
+
+        # Protected base branch is rejected.
+        with (
+            mock.patch.object(ncs_cherry_pick, 'get_current_branch', return_value='main'),
+            self.assertRaises(CommandError),
+        ):
+            cmd._resolve_branch_arg_(project)
+
+        # Topic branch is accepted when branch is omitted.
+        with mock.patch.object(ncs_cherry_pick, 'get_current_branch', return_value='my-topic'):
+            self.assertEqual(cmd._resolve_branch_arg_(project), 'my-topic')
+
+        # Unmanaged commits on branch fail validation without --pristine.
+        unmanaged_log = [
+            {
+                'sha': '0999000000000000000000000000000000000000',
+                'subject': 'local untagged work',
+            }
+        ]
+        with self.assertRaises(CommandError):
+            cmd._validate_branch_log_('my-topic', unmanaged_log)
 
 
 if __name__ == '__main__':

@@ -3,7 +3,7 @@
 
 import re
 import subprocess
-from argparse import ArgumentParser, Namespace
+from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from typing import Any
 
 from west.commands import CommandError, WestCommand
@@ -27,6 +27,15 @@ def find_commit_in_log(commit: dict, commit_log: list[dict]) -> dict | None:
 
 def commit_is_in_log(commit: dict, commit_log: list[dict]) -> bool:
     return find_commit_in_log(commit, commit_log) is not None
+
+
+def get_current_branch(cwd: str) -> str | None:
+    result = subprocess.run(
+        ['git', 'symbolic-ref', '--short', '-q', 'HEAD'], capture_output=True, cwd=cwd
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout.decode().strip() or None
 
 
 class Repo:
@@ -55,7 +64,7 @@ class Repo:
         self.upstream_log = self._parse_commit_range_(self.merge_base_sha, self.upstream_head_sha)
         self.upstream_log_sha_map = {commit['sha']: commit for commit in self.upstream_log}
         self.downstream_log = self._parse_commit_range_(
-            self.merge_base_sha, self.downstream_head_sha
+            self.merge_base_sha, self.downstream_head_sha, ancestry_path=True
         )
         self.branch_log = self._get_branch_log_()
 
@@ -73,20 +82,75 @@ class Repo:
     def get_branch_log(self) -> list[dict]:
         return self.branch_log
 
+    def _resolve_upstream_sha_(self, sha: str) -> dict:
+        sha = sha.lower()
+        commit = self.upstream_log_sha_map.get(sha)
+        if commit is not None:
+            return commit
+
+        matches = [
+            c for full_sha, c in self.upstream_log_sha_map.items() if full_sha.startswith(sha)
+        ]
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            raise CommandError(f'Commit prefix {sha} is ambiguous in upstream log.')
+
+        raise CommandError(f'Commit {sha} could not be found in upstream since latest upmerge.')
+
     def get_log_from_upstream_shas(self, shas: list[str]) -> list[dict]:
-        log = []
+        return [self._resolve_upstream_sha_(sha) for sha in shas]
 
-        for sha in shas:
-            commit = self.upstream_log_sha_map.get(sha)
+    @staticmethod
+    def _get_hunk_line_ranges_(diff: str) -> list[str]:
+        hunk_expr = re.compile(r'^@@ -(\d+)(?:,(\d+))? \+', re.MULTILINE)
+        line_ranges = []
+        for start_s, count_s in hunk_expr.findall(diff):
+            start = int(start_s)
+            count = int(count_s) if count_s else 1
+            if start == 0 and count == 0:
+                continue
+            end = start + max(count, 1) - 1
+            line_ranges.append(f'-L{start},{end}')
+        return line_ranges
 
-            if commit is None:
-                raise CommandError(
-                    f'Commit {sha} could not be found in upstream since latest upmerge.'
-                )
+    def _get_blamed_shas_for_path_(self, sha: str, path: str) -> set[str]:
+        try:
+            diff = self._run_cmd_('git', 'diff', '--no-color', '-U3', f'{sha}^', sha, '--', path)
+        except RuntimeError:
+            return set()
 
-            log.append(commit)
+        line_ranges = self._get_hunk_line_ranges_(diff)
+        if not line_ranges:
+            return set()
 
-        return log
+        try:
+            out = self._run_cmd_(
+                'git',
+                'blame',
+                '--porcelain',
+                f'{self.merge_base_sha}..{sha}^',
+                *line_ranges,
+                '--',
+                path,
+            )
+        except RuntimeError:
+            return set()
+
+        sha_expr = re.compile(r'^([0-9a-f]{40}) ')
+        matches = (sha_expr.match(line) for line in out.splitlines())
+        return {
+            match.group(1)
+            for match in matches
+            if match and match.group(1) in self.upstream_log_sha_map
+        }
+
+    def get_blamed_upstream_shas(self, commit: dict, paths: list[str]) -> list[str]:
+        sha = commit['sha']
+        blamed: set[str] = set()
+        for path in paths:
+            blamed.update(self._get_blamed_shas_for_path_(sha, path))
+        return list(blamed)
 
     def get_upstream_pr_log(self, pr_number: int) -> list[dict]:
         pr_head_sha = self._get_remote_head_sha_(self.upstream_url, f'pull/{pr_number}/head')
@@ -219,7 +283,11 @@ class Repo:
         result = subprocess.run(args, capture_output=True, cwd=self.cwd)
 
         if result.returncode != 0:
-            raise Exception(' '.join(args))
+            stderr = result.stderr.decode().strip()
+            msg = ' '.join(args)
+            if stderr:
+                msg = f'{msg}: {stderr}'
+            raise RuntimeError(msg)
 
         return result.stdout.decode()
 
@@ -321,10 +389,14 @@ class Repo:
 
         return commits
 
-    def _parse_commit_range_(self, from_ref: str, to_ref: str) -> list[dict]:
-        output = self._run_cmd_(
-            'git', 'log', '--format=%x00%H%x00%s%x00%ct%x00%b', '--numstat', f'{from_ref}..{to_ref}'
-        )
+    def _parse_commit_range_(
+        self, from_ref: str, to_ref: str, ancestry_path: bool = False
+    ) -> list[dict]:
+        args = ['log', '--format=%x00%H%x00%s%x00%ct%x00%b', '--numstat']
+        if ancestry_path:
+            args += ['--ancestry-path', '--no-merges']
+        args.append(f'{from_ref}..{to_ref}')
+        output = self._run_cmd_('git', *args)
         return self._parse_log_output_(output)
 
 
@@ -733,7 +805,27 @@ class FakeRepo:
         return self.logs['branch']
 
     def get_log_from_upstream_shas(self, shas: list[str]) -> list[dict]:
-        return [self.upstream_log_sha_map[sha] for sha in shas]
+        log = []
+        for sha in shas:
+            sha = sha.lower()
+            if sha in self.upstream_log_sha_map:
+                log.append(self.upstream_log_sha_map[sha])
+                continue
+            matches = [
+                c for full_sha, c in self.upstream_log_sha_map.items() if full_sha.startswith(sha)
+            ]
+            if len(matches) == 1:
+                log.append(matches[0])
+            elif len(matches) > 1:
+                raise CommandError(f'Commit prefix {sha} is ambiguous in upstream log.')
+            else:
+                raise CommandError(
+                    f'Commit {sha} could not be found in upstream since latest upmerge.'
+                )
+        return log
+
+    def get_blamed_upstream_shas(self, _commit: dict, _paths: list[str]) -> list[str]:
+        return []
 
     def get_upstream_pr_log(self, pr_number: int) -> list[dict]:
         return self.logs[f'upstream_pr_{pr_number}']
@@ -843,47 +935,101 @@ class NcsCherryPick(WestCommand):
         }
 
     def do_add_parser(self, parser_adder: Any) -> ArgumentParser:
-        parser = parser_adder.add_parser(self.name, help=self.help, description=self.description)
+        epilog = (
+            'examples:\n'
+            '  Cherry-pick an upstream pull request onto the current branch:\n'
+            '    west ncs-cherry-pick --pr-numbers 123456\n\n'
+            '  Cherry-pick multiple merged upstream commits onto the current branch:\n'
+            '    west ncs-cherry-pick --commits <sha1> <sha2> <sha3>\n\n'
+            '  Combine an upstream pull request with merged upstream commits:\n'
+            '    west ncs-cherry-pick --pr-numbers 123456 --commits <sha1> <sha2>\n\n'
+            '  Target a specific local branch (positional before options, or with -b/--branch):\n'
+            '    west ncs-cherry-pick my-branch --pr-numbers 123456\n'
+            '    west ncs-cherry-pick --commits <sha1> <sha2> -b my-branch\n\n'
+            '  Rebase/update the current cherry-pick branch onto latest downstream main:\n'
+            '    west ncs-cherry-pick\n\n'
+            '  Discard commits on the current branch and cherry-pick from scratch:\n'
+            '    west ncs-cherry-pick -p --pr-numbers 123456\n'
+        )
+        parser = parser_adder.add_parser(
+            self.name,
+            help=self.help,
+            description=(
+                'Cherry-pick commits and pull requests from an OSS upstream onto a local '
+                'branch based on the downstream branch, automatically resolving missing '
+                'upstream prerequisites and conflicting downstream commits.'
+            ),
+            epilog=epilog,
+            formatter_class=RawDescriptionHelpFormatter,
+        )
 
         parser.add_argument(
             'branch',
-            help='Name to use for the local branch which will store the cherry-picked commits',
+            nargs='?',
+            default=None,
+            help=(
+                'Local branch to create or update (defaults to the current checked-out '
+                'branch). Existing cherry-picked commits are preserved and rebased unless '
+                '-p/--pristine is set.'
+            ),
+            type=str,
+        )
+
+        parser.add_argument(
+            '-b',
+            '--branch',
+            dest='branch_opt',
+            metavar='BRANCH',
+            default=None,
+            help='Local branch to create or update (alternative to the positional branch argument)',
             type=str,
         )
 
         parser.add_argument(
             '--upstream-branch',
-            help='Name of the upstream branch to cherry pick from',
+            help='Upstream branch to cherry-pick from (default: main)',
             type=str,
             default='main',
         )
 
         parser.add_argument(
             '--downstream-branch',
-            help='Name of the downstream branch to cherry pick onto',
+            help='Downstream branch to cherry-pick onto (default: main)',
             type=str,
             default='main',
         )
 
         parser.add_argument(
+            '--commits',
             '--commit',
-            help='Hash of commit from OSS upstream to include in cherry-pick',
+            metavar='SHA',
+            help=(
+                'Merged upstream commit hash(es) (7-40 hex chars) to include as [nrf fromtree]. '
+                'Accepts space-separated hashes, comma-separated hashes, or repeated flags.'
+            ),
             type=str,
-            action='append',
+            nargs='+',
+            action='extend',
             dest='commits',
         )
 
         parser.add_argument(
+            '--pr-numbers',
             '--pr-number',
-            help='Pull request number of pull request to OSS upstream to include in cherry-pick',
+            metavar='PR',
+            help=(
+                'Upstream pull request number(s) to include as [nrf fromlist]. '
+                'Accepts space-separated numbers or repeated flags.'
+            ),
             type=int,
-            action='append',
+            nargs='+',
+            action='extend',
             dest='pr_numbers',
         )
 
         parser.add_argument(
             '--project',
-            help='OSS project name as defined in the west manifest (zephyr, mcuboot, ...)',
+            help='OSS project name as defined in the west manifest (default: zephyr)',
             type=str,
             default='zephyr',
             choices=[k for k in self.upstream_urls],
@@ -892,18 +1038,22 @@ class NcsCherryPick(WestCommand):
         parser.add_argument(
             '-p',
             '--pristine',
-            help='Delete existing branch dropping all commits',
+            help='Delete existing local branch and drop its commits before cherry-picking',
             action='store_true',
         )
 
         parser.add_argument(
             '--limit',
-            help='Artifically limit the number of commits on the cherry pick branch',
+            help='Maximum number of commits allowed in the cherry-pick plan (default: 60)',
             default=60,
             type=int,
         )
 
-        parser.add_argument('--test', help='Use fake local repo for testing', action='store_true')
+        parser.add_argument(
+            '--fake-repo',
+            help='Use built-in fake repository for unit tests',
+            action='store_true',
+        )
 
         return parser
 
@@ -923,16 +1073,17 @@ class NcsCherryPick(WestCommand):
         self.pr_numbers = []
 
         project = self.manifest.get_projects([args.project])[0]
+        branch = self._resolve_branch_arg_(project)
 
         self.inf(f'Initializing {project.name} repository')
-        if self.args.test:
+        if self.args.fake_repo:
             self.repo = FakeRepo()
         else:
             self.repo = Repo(
                 self.upstream_urls[project.name],
                 project.url,
                 project.abspath,
-                args.branch,
+                branch,
                 args.upstream_branch,
                 args.downstream_branch,
             )
@@ -956,6 +1107,7 @@ class NcsCherryPick(WestCommand):
             # allows for incrementally building up a cherry pick or rebasing a completed
             # cherry pick.
             self.branch_log = self.repo.get_branch_log()
+            self._validate_branch_log_(branch, self.branch_log)
         else:
             self.branch_log = []
 
@@ -992,6 +1144,15 @@ class NcsCherryPick(WestCommand):
         self.fromlist_log, self.fromtree_log = self._promote_fromlists_to_fromtrees_(
             self.fromlist_log, self.fromtree_log, self.upstream_log
         )
+
+        # Deduplicate fromtrees in case a commit was provided via multiple sources.
+        seen_shas = set()
+        deduped_fromtree_log = []
+        for c in self.fromtree_log:
+            if c['sha'] not in seen_shas:
+                seen_shas.add(c['sha'])
+                deduped_fromtree_log.append(c)
+        self.fromtree_log = deduped_fromtree_log
 
         # Ensure fromtrees are sorted as they can be provided in any order.
         self._sort_commit_log_(self.fromtree_log)
@@ -1081,13 +1242,13 @@ class NcsCherryPick(WestCommand):
         if self.revert_log:
             msg = 'The following commits must be cherry picked manually'
             self.inf('')
-            if self.args.test:
+            if self.args.fake_repo:
                 self.inf(msg)
             else:
                 self.wrn(msg)
 
             for commit in reversed(
-                [commit for commit in self.revert_log if commit['sauce'] == 'nrf noup']
+                [commit for commit in self.revert_log if commit.get('sauce') == 'nrf noup']
             ):
                 self.inf(f'pick {commit["sha"][:20]} # [{commit["sauce"]}] {commit["subject"]}')
 
@@ -1110,17 +1271,69 @@ class NcsCherryPick(WestCommand):
 
         return min_len
 
-    def _validate_commits_arg_(self):
-        commit_expr = re.compile(r'^\w{40}$')
+    def _resolve_branch_arg_(self, project: Any) -> str:
+        if self.args.branch and self.args.branch_opt:
+            raise CommandError(
+                'Specify the target branch either positionally or with -b/--branch, not both.'
+            )
 
-        for sha in self.args.commits:
-            if commit_expr.fullmatch(sha) is None:
-                raise ValueError(f'--commit {sha} is invalid')
+        branch = self.args.branch or self.args.branch_opt
+        explicit = branch is not None
+
+        if not explicit:
+            if self.args.fake_repo:
+                branch = 'testbranch'
+            else:
+                branch = get_current_branch(project.abspath)
+                if not branch:
+                    raise CommandError(
+                        f'The {project.name} repository at {project.abspath} is on a detached '
+                        'HEAD. Check out a topic branch or pass a branch name.'
+                    )
+
+        protected = {self.args.downstream_branch, 'main', 'master'}
+        if branch in protected:
+            raise CommandError(
+                f"Refusing to use branch '{branch}' because it is a base branch. "
+                'Check out a topic branch or pass a different branch name.'
+            )
+
+        return branch
+
+    def _validate_branch_log_(self, branch: str, branch_log: list[dict]) -> None:
+        managed_sauces = {'nrf fromtree', 'nrf fromlist', 'nrf noup'}
+        unmanaged = [
+            c for c in branch_log if c.get('sauce') not in managed_sauces and 'reverts' not in c
+        ]
+        if unmanaged:
+            preview = ', '.join(f'{c["sha"][:12]} {c["subject"]}' for c in unmanaged[:3])
+            suffix = f' (and {len(unmanaged) - 3} more)' if len(unmanaged) > 3 else ''
+            raise CommandError(
+                f"Branch '{branch}' contains commits not managed by ncs-cherry-pick: "
+                f'{preview}{suffix}. Switch to a suitable branch or pass -p/--pristine to '
+                'discard them.'
+            )
+
+    def _validate_commits_arg_(self):
+        commit_expr = re.compile(r'^[0-9a-fA-F]{7,40}$')
+        expanded = []
+
+        for entry in self.args.commits:
+            for sha in entry.split(','):
+                sha = sha.strip()
+                if commit_expr.fullmatch(sha) is None:
+                    raise CommandError(
+                        f"Invalid --commits value '{sha}' (expected 7-40 hex characters). "
+                        'If this is a branch name, pass it before --commits or with -b/--branch.'
+                    )
+                expanded.append(sha.lower())
+
+        self.args.commits = expanded
 
     def _validate_pr_numbers_arg_(self):
         for pr_number in self.args.pr_numbers:
             if pr_number < 0:
-                raise ValueError(f'--pr-number {pr_number} is invalid')
+                raise CommandError(f'--pr-numbers {pr_number} is invalid')
 
     def _describe_commit_(self, commit: dict) -> str:
         if 'sauce' in commit:
@@ -1177,7 +1390,9 @@ class NcsCherryPick(WestCommand):
     def _sort_commit_log_(self, commit_log: list[dict], reverse: bool = False):
         commit_log.sort(key=lambda c: c['order'], reverse=reverse)
 
-    def _resolve_revert_conflict_(self, commit: dict, unmerged_paths: list[str]):
+    def _resolve_revert_conflict_(
+        self, commit: dict, unmerged_paths: list[str], is_revert: bool = True
+    ):
         # Get all downstream commits which touch the unmerged paths and are not
         # already being reverted
         revert_shas = [c['sha'] for c in self.revert_log]
@@ -1192,19 +1407,16 @@ class NcsCherryPick(WestCommand):
                 touching_shas.append(c['sha'])
                 touching_commits.append(c)
 
-        # Only revert touching commits which are newer than the conflicting commit since it
-        # can't conflict with a commit merged before it. Touching commits and conflicting
-        # commit are both from the same branch so we can compare the merge dates. Note that
-        # commits from PRs are on top of upstream so they are always older than any touching
-        # commit.
-        if 'pr-number' not in commit:
+        # Only filter by order when resolving a conflict from reverting a downstream commit,
+        # since both commits come from downstream_log.
+        if is_revert:
             touching_commits = [c for c in touching_commits if c['order'] < commit['order']]
 
         assert touching_commits, 'Failed to resolve revert conflict'
 
         # Revert the touching commit closest to HEAD, starting with noup commits
         self._sort_commit_log_(touching_commits)
-        touching_noup_commits = [c for c in touching_commits if c['sauce'] == 'nrf noup']
+        touching_noup_commits = [c for c in touching_commits if c.get('sauce') == 'nrf noup']
         revert_commit = touching_noup_commits[0] if touching_noup_commits else touching_commits[0]
 
         # Add the commit to the revert list and sort it
@@ -1212,10 +1424,11 @@ class NcsCherryPick(WestCommand):
         self._sort_commit_log_(self.revert_log)
 
         # If the reverted commit is a fromtree, cherry pick it back in the correct order
-        if revert_commit['sauce'] == 'nrf fromtree':
+        if revert_commit.get('sauce') == 'nrf fromtree':
             reapply_commit = self.repo.get_log_from_upstream_shas([revert_commit['from']])[0]
-            self.fromtree_log.append(reapply_commit)
-            self._sort_commit_log_(self.fromtree_log)
+            if not any(c['sha'] == reapply_commit['sha'] for c in self.fromtree_log):
+                self.fromtree_log.append(reapply_commit)
+                self._sort_commit_log_(self.fromtree_log)
 
     def _resolve_empty_cherry_pick_conflict_(self, commit: dict):
         # The commit being cherry picked has been uncleanly cherry picked to downstream
@@ -1225,7 +1438,7 @@ class NcsCherryPick(WestCommand):
         touching_shas = []
         touching_commits = []
         for file in commit['files']:
-            cs = self.downstream_file_index[file['file']]
+            cs = self.downstream_file_index.get(file['file'], [])
             for c in cs:
                 if c['sha'] in touching_shas or c['sha'] in revert_shas:
                     continue
@@ -1240,9 +1453,28 @@ class NcsCherryPick(WestCommand):
         self._sort_commit_log_(self.revert_log)
 
     def _resolve_cherry_pick_conflict_(self, commit: dict, unmerged_paths: list[str]):
-        # Get all upstream commits which touch the unmerged paths and are not already
-        # being cherry picked
-        fromtree_shas = [c['sha'] for c in self.fromtree_log]
+        fromtree_shas = {c['sha'] for c in self.fromtree_log}
+
+        # Prefer commits that directly modified the conflicting hunk context lines,
+        # avoiding unrelated earlier commits that happened to touch the same file.
+        blamed_shas = self.repo.get_blamed_upstream_shas(commit, unmerged_paths)
+        blamed_commits = []
+        if blamed_shas:
+            blamed_commits = [
+                c
+                for c in self.repo.get_log_from_upstream_shas(blamed_shas)
+                if c['sha'] not in fromtree_shas
+                and not commit_is_in_log(c, self.downstream_log)
+                and ('pr-number' in commit or c['order'] > commit['order'])
+            ]
+
+        if blamed_commits:
+            self.fromtree_log.extend(blamed_commits)
+            self._sort_commit_log_(self.fromtree_log)
+            return
+
+        # Fall back to file-level history when line-level blame finds no candidates
+        # (for example, deletion-only conflicts or newly added files).
         touching_shas = []
         touching_commits = []
         for p in unmerged_paths:
@@ -1268,7 +1500,7 @@ class NcsCherryPick(WestCommand):
         if not touching_commits:
             # No missing commits from upstream, we need to revert a conflicting
             # downstream commit
-            self._resolve_revert_conflict_(commit, unmerged_paths)
+            self._resolve_revert_conflict_(commit, unmerged_paths, is_revert=False)
             return
 
         self._sort_commit_log_(touching_commits, reverse=True)
