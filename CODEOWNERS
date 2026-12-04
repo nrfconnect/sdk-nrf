@@ -1173,6 +1173,7 @@
 /tests/subsys/net/lib/dect/tether_ipv6/   @nrfconnect/ncs-dect-nr-plus
 /tests/subsys/net/lib/downloader/         @nrfconnect/ncs-modem
 /tests/subsys/net/lib/fota_download/      @nrfconnect/ncs-eris
+/tests/subsys/net/lib/icalendar_parser/   @lats1980 @nrfconnect/ncs-co-networking
 /tests/subsys/net/lib/lwm2m_*/            @nrfconnect/ncs-iot-oulu
 /tests/subsys/net/lib/mcumgr_smp_client/  @nrfconnect/ncs-modem
 /tests/subsys/net/lib/mqtt_helper/        @nrfconnect/ncs-modem
