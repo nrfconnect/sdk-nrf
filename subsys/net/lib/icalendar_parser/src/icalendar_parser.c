@@ -214,7 +214,6 @@ static size_t parse_eventprop(const char *buf, struct ical_parser_evt *evt)
 				evt->ical_com.summary,
 				CONFIG_ICAL_PARSER_SUMMARY_SIZE)) {
 				evt->error = ICAL_ERROR_SUMMARY;
-				parsed = com_end;
 			}
 		} else if (!strncasecmp(parsed, "LOCATION", 8)) {
 			if (!parse_desc_props(
@@ -222,7 +221,6 @@ static size_t parse_eventprop(const char *buf, struct ical_parser_evt *evt)
 				evt->ical_com.location,
 				CONFIG_ICAL_PARSER_LOCATION_SIZE)) {
 				evt->error = ICAL_ERROR_LOCATION;
-				parsed = com_end;
 			}
 		} else if (!strncasecmp(parsed, "DESCRIPTION", 11)) {
 			if (!parse_desc_props(
@@ -230,7 +228,6 @@ static size_t parse_eventprop(const char *buf, struct ical_parser_evt *evt)
 				evt->ical_com.description,
 				CONFIG_ICAL_PARSER_DESCRIPTION_SIZE)) {
 				evt->error = ICAL_ERROR_DESCRIPTION;
-				parsed = com_end;
 			}
 		} else if (!strncasecmp(parsed, "DTSTART", 7)) {
 			if (!parse_datetime_props(
@@ -238,7 +235,6 @@ static size_t parse_eventprop(const char *buf, struct ical_parser_evt *evt)
 				evt->ical_com.dtstart,
 				CONFIG_ICAL_PARSER_DTSTART_SIZE)) {
 				evt->error = ICAL_ERROR_DTSTART;
-				parsed = com_end;
 			}
 		} else if (!strncasecmp(parsed,
 					"DTEND", 5)) {
@@ -247,8 +243,12 @@ static size_t parse_eventprop(const char *buf, struct ical_parser_evt *evt)
 				evt->ical_com.dtend,
 				CONFIG_ICAL_PARSER_DTEND_SIZE)) {
 				evt->error = ICAL_ERROR_DTEND;
-				parsed = com_end;
 			}
+		}
+
+		if (evt->error != ICAL_ERROR_NONE) {
+			/* Skip the rest of the malformed component. */
+			return com_end - buf;
 		}
 
 		/* Move parsed pointer to end of line break */
