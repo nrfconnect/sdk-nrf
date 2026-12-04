@@ -13,28 +13,29 @@
 		#address-cells = <1>;
 		#size-cells = <1>;
 
-		/* nRF54LM20 Dongle: 24 kB boot, 116 kB slot1, 1832 kB slot0, 64 kB storage
-		 * (2036 kB total).
-		 * This is MCUboot's single-slot DFU compatible partition view:
-		 * When used in application image, slot0 can be trimmed or prolonged from its end as
-		 * required for the application.
-		 * MCUboot might be buil with slot0 spanned till the end of RRAM, so it will support
-		 * any size of slot0.
+		/* nRF54LM20 Dongle: 30kiB NSIB, two slots for 88kiB updateable secondary stage
+		 * MCUboot, 1938kiB for user application and 64kiB for storage (2036 kB total).
 		 */
+		b0_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x0 DT_SIZE_K(30)>;
+			label = "nsib";
+		};
 
-		boot_partition: partition@0 {
-			reg = <0x0 DT_SIZE_K(24)>;
+		s0_partition: boot_partition: partition@8000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x8000 DT_SIZE_K(78)>;
 			label = "mcuboot";
 		};
 
-		/* firmware_loader */
-		slot1_partition: partition@6000 {
-			reg = <0x6000 DT_SIZE_K(164)>;
-			label = "image-1";
+		s1_partition: partition@1b800 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x1b800 DT_SIZE_K(78)>;
+			label = "mcuboot_s1";
 		};
 
-		/* application */
 		slot0_partition: partition@2f000 {
+			compatible = "zephyr,mapped-partition";
 			reg = <0x2f000 DT_SIZE_K(1784)>;
 			label = "image-0";
 		};

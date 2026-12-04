@@ -8,24 +8,43 @@ choice BOOTLOADER
 	default BOOTLOADER_MCUBOOT
 endchoice
 
-choice MCUBOOT_MODE
-	default MCUBOOT_MODE_FIRMWARE_UPDATER
-endchoice
+# Full build set includes MCUboot + NSIB
+configdefault SECURE_BOOT_APPCORE
+	default y
 
-choice FIRMWARE_LOADER
-	default FIRMWARE_LOADER_IMAGE_USB_MCUMGR
-endchoice
+# This makes it easier to work with full build set, when the
+# KMU provisioning is auto-generated, still you have to provide
+# your keys with SB_CONFIG_SECURE_BOOT_SIGNING_KEY_FILE.
+# When updating MCUboot there is need to provide
+# -Dmcuboot_CONFIG_FW_INFO_FIRMWARE_VERSION=<new_version>
+# and
+# -Dmcuboot_CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION="<new_version>.0.0+0"
+# so that NSIB picks the new firmware version over the one it already
+# has; the second Kconfig allows to show version on MCUmgr list,
+# when used with clients like nrfutil mcu-manager, as serial recovery
+# does not understand the FW_INFO type firmware versions; it is only
+# used for listing versions.
+configdefault SECURE_BOOT_GENERATE_DEFAULT_KMU_KEYFILE
+	default y
 
 configdefault MCUBOOT_SIGNATURE_USING_KMU
-	default y
-
-configdefault MCUBOOT_GENERATE_DEFAULT_KEY_FILE
-	default y
+	default n
 
 configdefault BOOT_SIGNATURE_TYPE_PURE
-	default y
+	default n
 
 configdefault MCUBOOT_MODE_FIRMWARE_UPDATER_BOOT_MODE_ENTRANCE
+	default n
+
+choice MCUBOOT_MODE
+	default	MCUBOOT_MODE_SINGLE_APP
+endchoice
+
+choice BOOT_SIGNATURE_TYPE
+	default BOOT_SIGNATURE_TYPE_NONE
+endchoice
+
+configdefault BOOT_IMG_HASH_ALG_SHA512
 	default y
 
 endif # BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP
