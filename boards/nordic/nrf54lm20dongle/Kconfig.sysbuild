@@ -8,24 +8,24 @@ choice BOOTLOADER
 	default BOOTLOADER_MCUBOOT
 endchoice
 
-choice MCUBOOT_MODE
-	default MCUBOOT_MODE_FIRMWARE_UPDATER
-endchoice
-
-choice FIRMWARE_LOADER
-	default FIRMWARE_LOADER_IMAGE_USB_MCUMGR
-endchoice
-
 configdefault MCUBOOT_SIGNATURE_USING_KMU
-	default y
-
-configdefault MCUBOOT_GENERATE_DEFAULT_KEY_FILE
-	default y
+	default n
 
 configdefault BOOT_SIGNATURE_TYPE_PURE
-	default y
+	default n
 
 configdefault MCUBOOT_MODE_FIRMWARE_UPDATER_BOOT_MODE_ENTRANCE
+	default n
+
+choice MCUBOOT_MODE
+	default	MCUBOOT_MODE_SINGLE_APP
+endchoice
+
+choice BOOT_SIGNATURE_TYPE
+	default BOOT_SIGNATURE_TYPE_NONE
+endchoice
+
+configdefault BOOT_IMG_HASH_ALG_SHA512
 	default y
 
 endif # BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP
