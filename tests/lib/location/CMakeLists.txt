@@ -113,7 +113,7 @@ target_compile_options(app PRIVATE "-Wno-unused-function")
 # ..__nrf__lib__location is the name assigned to nrf/lib/location by the zephyr_library() macro in
 # zephyr/cmake/modules/extensions.cmake
 
-if(CONFIG_LOCATION_TEST_AGNSS)
+if(CONFIG_TEST_LOCATION_TEST_AGNSS)
   target_compile_options(
     ..__nrf__lib__location PRIVATE
     "SHELL: -imacros ${PROJECT_SOURCE_DIR}/location_lib_autoconf_ext.h"

@@ -18,7 +18,7 @@ tests:
     integration_platforms:
       - native_sim
     extra_configs:
-      - CONFIG_LOCATION_TEST_AGNSS=n
+      - CONFIG_TEST_LOCATION_TEST_AGNSS=n
   unity.location_test.no_wifi:
     sysbuild: true
     tags:
