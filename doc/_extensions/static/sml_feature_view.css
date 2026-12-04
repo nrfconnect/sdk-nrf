@@ -1,0 +1,410 @@
+/* Docutils containers also match Bootstrap's .container: drop its gutters */
+.sml-feature-view.container,
+.sml-feature-view .container {
+  width: auto;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Tags styled like the version tags of page_filter.css */
+.sml-feature-view .sml-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid #d0d0d0;
+  border-radius: 0;
+  background: linear-gradient(to bottom, #fff, #f0f0f0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  color: #00263a !important;
+  font: inherit;
+  font-size: smaller;
+  font-weight: 400;
+  line-height: 1.6;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sml-feature-view .sml-tag:hover {
+  background: linear-gradient(to bottom, #fafafa, #e4e4e4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+.sml-feature-view .sml-tag.selected {
+  background: #d4e1f3;
+  border-color: transparent;
+  font-weight: 700;
+}
+.sml-feature-view .sml-tag:focus-visible {
+  outline: 2px solid #00a9ce;
+  outline-offset: 2px;
+}
+
+/* Device tags use the colors of the table cells */
+.sml-feature-view a.sml-tag.sml-supported,
+.sml-feature-view a.sml-tag.sml-experimental,
+.sml-feature-view a.sml-tag.sml-deprecated {
+  border-color: transparent;
+}
+.sml-feature-view a.sml-tag.sml-supported {
+  background: #eef3fa;
+}
+.sml-feature-view a.sml-tag.sml-supported:hover {
+  background: #dfe8f5;
+}
+.sml-feature-view a.sml-tag.sml-experimental {
+  background: #fdf7e3;
+}
+.sml-feature-view a.sml-tag.sml-experimental:hover {
+  background: #fcefc7;
+}
+.sml-feature-view a.sml-tag.sml-experimental::before {
+  content: "\25D0\00a0";
+  color: #867025;
+}
+.sml-feature-view a.sml-tag.sml-deprecated {
+  background: #d9e1e2;
+}
+.sml-feature-view a.sml-tag.sml-deprecated:hover {
+  background: #c8d2d4;
+}
+.sml-feature-view a.sml-tag.sml-deprecated::before {
+  content: "\26A0\00a0";
+  color: #333f48;
+}
+
+/* Feature headings */
+.sml-feature-view .rubric.sml-feature-title {
+  margin: 20px 0 6px;
+  font-size: 18px !important;
+  line-height: 1.3;
+}
+.sml-feature-view .rubric.sml-devices-title {
+  margin: 32px 0 8px;
+}
+.sml-feature-view .rubric.sml-devices-series {
+  margin: 16px 0 8px;
+}
+
+/* Series buttons and panels */
+.sml-feature-view .sml-series-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.sml-feature-view .sml-series-buttons {
+  align-items: center;
+}
+.sml-feature-view .sml-series-buttons > .sml-tag {
+  margin: 0;
+}
+.sml-feature-view .sml-series-buttons + p.sml-unsupported {
+  margin: -2px 0 6px;
+}
+.sml-feature-view .sml-series {
+  margin: 0 0 4px;
+}
+.sml-feature-view .sml-series-list.sml-enhanced .sml-series {
+  padding: 2px 0 0;
+}
+.sml-feature-view .sml-series-list.sml-enhanced .sml-series-title {
+  display: none;
+}
+.sml-feature-view .sml-series-title {
+  margin: 0 0 4px;
+}
+
+/* Device rows: label and tags on one line, tags wrap under themselves */
+.sml-feature-view .sml-status-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+.sml-feature-view .sml-status-row > p.sml-status-label {
+  flex: 0 0 105px;
+  margin: 0;
+  max-width: none;
+}
+.sml-feature-view .sml-status-row > ul.sml-chips {
+  flex: 1 1 auto;
+}
+.sml-feature-view ul.sml-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sml-feature-view ul.sml-chips > li {
+  margin: 0 !important;
+  padding: 0;
+  list-style: none;
+}
+.sml-feature-view ul.sml-chips > li > p {
+  margin: 0 !important;
+  line-height: inherit;
+}
+.sml-feature-view .sml-mark {
+  color: #0077c8;
+  font-weight: 700;
+}
+.sml-feature-view p.sml-note {
+  margin: 0 0 6px;
+  color: #5b6770;
+  font-size: 13px;
+}
+.sml-feature-view p.sml-detail {
+  margin: 0 0 4px;
+}
+.sml-feature-view p.sml-unsupported {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #5b6770;
+}
+
+/* Read by screen readers and text extraction, not shown; stays inline in extracted text */
+.sml-feature-view .sml-sr {
+  font-size: 0;
+  line-height: 0;
+}
+
+/* Table and list layouts */
+.sml-feature-view.sml-mode-table .sml-list-item,
+.sml-feature-view.sml-mode-list .sml-matrix {
+  display: none;
+}
+.sml-feature-view .sml-view-switch {
+  display: flex;
+  gap: 0;
+  margin: 8px 0 10px;
+}
+.sml-feature-view .sml-view-switch > .sml-tag {
+  margin: 0;
+}
+.sml-feature-view .sml-matrix-wrap {
+  max-width: calc(100% - var(--ncs-right-toc-width, 0px) - 3rem);
+  overflow-x: auto;
+}
+.sml-feature-view table.sml-matrix-table {
+  width: auto;
+  margin: 0 0 6px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-top: 1px solid #e2e8f0 !important;
+  border-left: 1px solid #e2e8f0 !important;
+  font-size: 13px;
+}
+/* Separate borders: collapsed borders are not drawn on the sticky column */
+.sml-matrix-table th,
+.sml-matrix-table td {
+  padding: 3px 5px !important;
+  border: 0 !important;
+  border-right: 1px solid #e2e8f0 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+}
+/* The theme draws white dividers between th cells */
+.sml-feature-view table.sml-matrix-table th:not(:last-child) {
+  border-right: 1px solid #e2e8f0 !important;
+}
+.sml-matrix-table thead th {
+  vertical-align: middle;
+  background: #f5f7fa !important;
+  font-weight: 700;
+  text-align: left;
+}
+.sml-matrix-table thead th.sml-matrix-device {
+  padding: 4px 3px !important;
+  text-align: center;
+}
+.sml-matrix-table thead th.sml-matrix-device > a.sml-tag {
+  padding: 0 4px;
+  font-size: 11px;
+}
+/* The feature column stays in view when a wide series scrolls sideways */
+.sml-matrix-table tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.sml-matrix-table tbody th {
+  min-width: 150px;
+  max-width: 260px;
+  font-weight: 400;
+  text-align: left;
+}
+.sml-matrix-table .sml-matrix-detail {
+  color: #5b6770;
+  font-size: 12px;
+}
+.sml-matrix-table td {
+  min-width: 24px;
+  text-align: center;
+  white-space: nowrap;
+}
+/* Status cells: the device tile blue, a tint of Nordic Sun, and Nordic Light Grey */
+.sml-feature-view td.sml-cell-supported {
+  background: #eef3fa !important;
+}
+.sml-feature-view .sml-cell-supported {
+  color: #0077c8;
+}
+.sml-feature-view td.sml-cell-experimental {
+  background: #fdf7e3 !important;
+}
+.sml-feature-view td.sml-cell-deprecated {
+  background: #d9e1e2 !important;
+}
+.sml-feature-view .sml-cell-experimental {
+  color: #867025;
+}
+.sml-feature-view .sml-cell-deprecated {
+  color: #333f48;
+}
+.sml-feature-view .sml-cell-none {
+  color: #a0aab2;
+}
+.sml-matrix-table sup.sml-mark {
+  margin-left: 1px;
+  font-size: 10px;
+}
+.sml-feature-view p.sml-matrix-legend {
+  margin: 0 0 6px;
+  color: #5b6770;
+  font-size: 12px;
+}
+.sml-feature-view p.sml-matrix-legend > span {
+  margin-left: 10px;
+}
+.sml-feature-view p.sml-matrix-legend > span:first-child {
+  margin-left: 0;
+}
+
+/* Series buttons for the device summaries */
+.sml-feature-view .sml-devices-buttons {
+  margin: 0 0 10px;
+}
+.sml-feature-view .sml-device-grid {
+  margin-bottom: 12px;
+}
+
+/* Device summary cards */
+.sml-feature-view .sml-device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  max-width: calc(100% - var(--ncs-right-toc-width, 0px) - 3rem);
+}
+/* The grid already keeps clear of the right ToC; the cards must not reserve the space again */
+.sml-feature-view .sml-device-grid > * {
+  --ncs-right-toc-width: 0px;
+}
+.sml-device-card {
+  padding: 10px 12px !important;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  scroll-margin-top: 80px;
+}
+.sml-device-card:target {
+  outline: 2px solid #00a9ce;
+}
+.sml-device-card p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.sml-device-card p.sml-device-name {
+  font-size: 16px;
+}
+.sml-device-card p.sml-card-row {
+  margin: 6px 0 2px;
+}
+/* Bulleted lists, on a status background for the supported levels,
+   and comma-separated text for the notes */
+.sml-device-card ul.sml-card-list {
+  margin: 0 0 6px !important;
+  padding: 0 !important;
+}
+.sml-device-card ul.sml-card-list > li {
+  margin: 0 !important;
+  list-style: none;
+}
+.sml-device-card ul.sml-card-list > li > p {
+  max-width: none;
+  margin: 0 !important;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.sml-device-card ul.sml-supported,
+.sml-device-card ul.sml-experimental,
+.sml-device-card ul.sml-deprecated {
+  padding: 2px 6px 2px 22px !important;
+  background: #eef3fa;
+}
+.sml-device-card ul.sml-supported > li,
+.sml-device-card ul.sml-experimental > li,
+.sml-device-card ul.sml-deprecated > li {
+  list-style: disc;
+}
+.sml-device-card ul.sml-card-list > li::marker {
+  color: #000;
+  font-size: 0.7em;
+}
+.sml-device-card ul.sml-experimental {
+  background: #fdf7e3;
+}
+.sml-device-card ul.sml-deprecated {
+  background: #d9e1e2;
+}
+.sml-device-card ul.sml-unsupported {
+  padding: 2px 6px 2px 22px !important;
+}
+.sml-device-card ul.sml-unsupported > li {
+  list-style: disc;
+}
+.sml-device-card ul.sml-other {
+  display: block;
+}
+.sml-device-card ul.sml-other > li,
+.sml-device-card ul.sml-other > li > p {
+  display: inline;
+}
+.sml-device-card ul.sml-other > li:not(:last-child) > p::after {
+  content: ",\00a0";
+  color: #5b6770;
+}
+.sml-device-card p.sml-unsupported,
+.sml-device-card p.sml-other,
+.sml-device-card ul.sml-unsupported > li {
+  color: #5b6770;
+}
+
+/* Device popup */
+dialog.sml-device-dialog {
+  width: min(480px, 92vw);
+  padding: 16px 20px;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+dialog.sml-device-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.35);
+}
+dialog.sml-device-dialog .sml-device-card {
+  padding: 0 !important;
+  border: none;
+  box-shadow: none;
+}
+dialog.sml-device-dialog .sml-dialog-close {
+  float: right;
+  border: none;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: #5b6770;
+}
