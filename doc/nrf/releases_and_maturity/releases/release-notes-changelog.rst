@@ -774,6 +774,8 @@ Cellular samples
   * Updated the ``link sysmode`` command to store the system mode in settings using a new key.
     A system mode stored by a previous version of the sample is not used, and must be set again.
 
+  * Updated the printing of IronSide SE events to use the :ref:`lib_ironside_se_event_dispatcher` library.
+
   * Removed:
 
     * Support for Bluetooth shell.
