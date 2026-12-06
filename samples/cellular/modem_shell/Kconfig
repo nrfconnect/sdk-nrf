@@ -112,10 +112,11 @@ config MOSH_NTN
 config SAMPLE_MOSH_IRONSIDE_SE_EVENT_REPORT
 	bool "IronSide SE event report monitoring"
 	default y if SOC_NRF9251_CPUAPP
-	depends on HAS_IRONSIDE_SE_CALL
+	depends on IRONSIDE_SE_EVENT_DISPATCHER_SUPPORTED
+	select IRONSIDE_SE_EVENT_DISPATCHER
 	help
-	  Subscribe to IronSide SE event report bells (1 and 2) and print
-	  received event reports to the terminal.
+	  Print the SPU, MPC, MRAMC and CELL domain reset events reported by
+	  IronSide SE to the terminal.
 
 config MOSH_PRINT_BUFFER_SIZE
 	int "Buffer size used when printing modem shell output"
