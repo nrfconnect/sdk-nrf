@@ -1,0 +1,29 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# The event report is received on the application core bellboard.
+config IRONSIDE_SE_EVENT_DISPATCHER_SUPPORTED
+	bool
+	default y
+	depends on IRONSIDE_SE_CALL
+	depends on $(dt_nodelabel_enabled_with_compat,cpuapp_bellboard,$(DT_COMPAT_NORDIC_NRF_BELLBOARD_RX))
+
+menuconfig IRONSIDE_SE_EVENT_DISPATCHER
+	bool "IronSide SE event dispatcher"
+	depends on IRONSIDE_SE_EVENT_DISPATCHER_SUPPORTED
+	select MBOX
+	help
+	  Own the application bellboard channels on which IronSide SE signals its event
+	  report, and dispatch the events to the handlers defined with
+	  IRONSIDE_SE_EVENT_DISPATCHER_HANDLER().
+
+if IRONSIDE_SE_EVENT_DISPATCHER
+
+module=IRONSIDE_SE_EVENT_DISPATCHER
+module-str=IronSide SE event dispatcher
+source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
+
+endif # IRONSIDE_SE_EVENT_DISPATCHER

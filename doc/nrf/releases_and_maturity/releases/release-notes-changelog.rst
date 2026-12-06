@@ -1764,6 +1764,7 @@ Other libraries
 
   * The :ref:`lib_nrf71_idle_power` library to reduce the System ON idle current of an nRF71 Series application core by applying a configurable RAM retention level at boot and enabling the device power management options needed for peripherals to suspend while idle.
     The library also provides the :c:func:`nrf71_idle_power_suspend_console` and :c:func:`nrf71_idle_power_resume_console` functions, which suspend and resume the console or UART device during an application's idle period, for use by any sample that requires the lowest possible idle current.
+  * The :ref:`lib_ironside_se_event_dispatcher` library to dispatch the events reported by IronSide SE, such as access errors and CELL domain resets, to multiple handlers in the application.
   * The :ref:`vtf_monitoring` subsystem for battery voltage, temperature, and frequency monitoring used by the nRF Wi-Fi subsystem.
   * The :ref:`lib_rtfw` proof-of-concept library for executing bounded, latency-sensitive operations in an application-core zero-latency interrupt.
 

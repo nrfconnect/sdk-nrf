@@ -406,6 +406,7 @@ ci_samples_cellular:
     - nrf/lib/dk_buttons_and_leds/
     - nrf/lib/fatal_error/
     - nrf/lib/fprotect/
+    - nrf/lib/ironside_se_event_dispatcher/
     - nrf/lib/location/
     - nrf/lib/lte_link_control/
     - nrf/lib/modem_antenna/
