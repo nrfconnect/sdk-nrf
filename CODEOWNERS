@@ -227,6 +227,7 @@
 /doc/nrf/libraries/others/fem_al.rst      @nrfconnect/ncs-dragoon
 /doc/nrf/libraries/others/hw_id.rst       @nrfconnect/ncs-nrf-cloud-doc
 /doc/nrf/libraries/others/index.rst       @nrfconnect/ncs-doc-leads
+/doc/nrf/libraries/others/ironside_se_event_dispatcher.rst @nrfconnect/ncs-modem-doc
 /doc/nrf/libraries/others/log_rpc.rst     @nrfconnect/ncs-terahertz-doc
 /doc/nrf/libraries/others/network_core_monitor.rst @nrfconnect/ncs-si-muffin-doc
 /doc/nrf/libraries/others/nrf71_idle_power.rst @nrfconnect/ncs-wifi-doc
@@ -439,6 +440,7 @@
 /include/hw_id.h                          @nrfconnect/ncs-nrf-cloud
 /include/hw_unique_key.h                  @nrfconnect/ncs-cc3xx
 /include/identity_key.h                   @nrfconnect/ncs-cc3xx
+/include/ironside_se_event_dispatcher.h   @nrfconnect/ncs-lr-app-domain
 /include/logging/                         @nrfconnect/ncs-protocols-serialization
 /include/memfault_ncs.h                   @nrfconnect/ncs-nrf-cloud
 /include/mgmt/                            @nrfconnect/ncs-eris
@@ -509,6 +511,7 @@
 /lib/hw_id/                               @nrfconnect/ncs-nrf-cloud
 /lib/hw_unique_key/                       @nrfconnect/ncs-aegir
 /lib/identity_key/                        @nrfconnect/ncs-aegir
+/lib/ironside_se_event_dispatcher/        @nrfconnect/ncs-lr-app-domain
 /lib/location/                            @nrfconnect/ncs-modem-tre
 /lib/lte_link_control/                    @nrfconnect/ncs-modem-tre
 /lib/modem_antenna/                       @nrfconnect/ncs-modem-tre
