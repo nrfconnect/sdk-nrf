@@ -212,14 +212,6 @@ class Ed25519SignatureValidator(BaseValidator):
         public_key: ed25519.Ed25519PublicKey,
         magic_value: bytes
     ) -> bytes:
-        if self.hashfunc:
-            return super().get_validation_data(
-                signature_bytes=signature_bytes,
-                input_hex=input_hex,
-                public_key=public_key,
-                magic_value=magic_value,
-                skip=skip,
-            )
         validation_bytes = magic_value
         validation_bytes += struct.pack('<I', input_hex.addresses()[0] + skip)
         validation_bytes += signature_bytes
@@ -237,18 +229,6 @@ class Ed25519SignatureValidator(BaseValidator):
         output_bin: BinaryIO | None,
         magic_value: str
     ) -> None:
-        if self.hashfunc:
-            return super().append_validation_data(
-                signature_file=signature_file,
-                input_file=input_file,
-                public_key=public_key,
-                offset=offset,
-                output_hex=output_hex,
-                output_bin=output_bin,
-                magic_value=magic_value,
-                skip=0,
-            )
-
         with open(input_file, encoding='UTF-8') as f:
             ih = IntelHex(f)
         # OBJCOPY incorrectly inserts x86 specific records, remove the start_addr as it is wrong.
@@ -261,10 +241,11 @@ class Ed25519SignatureValidator(BaseValidator):
         # Parse comma-separated string of uint32s into hex string. Each is encoded in little-endian byte order
         parsed_magic_value = self._parse_magic_value(magic_value)
         signature_bytes = self._read_binary(signature_file)
+        message_bytes = self.get_hash(ih, skip) if self.hashfunc else ih.tobinstr()[skip:]
         self.verify(
             public_key=public_key,
             signature_bytes=signature_bytes,
-            message_bytes=ih.tobinstr()[skip:]
+            message_bytes=message_bytes
         )
         validation_data = self.get_validation_data(
             signature_bytes=signature_bytes,
@@ -320,7 +301,8 @@ def parse_args(argv=None):
                         type=argparse.FileType('w'),
                         help='.bin output file name.')
     parser.add_argument('--hash', default=None, choices=['sha512'],
-                        help='Hash algorithm to use with ed25519.')
+                        help='Verify the ed25519 signature over the digest of the input after '
+                             '--skip instead of the input itself.')
 
     args = parser.parse_args(argv)
     if args.output_hex is None:
