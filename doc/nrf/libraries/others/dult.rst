@@ -60,6 +60,9 @@ The following Kconfig options are also available for this module:
     The default value is set to ``18``. The identifier is defined by the accessory-locating network that the accessory belongs to.
   * :kconfig:option:`CONFIG_DULT_BT_ANOS_INDICATION_COUNT` - This option allows to configure the number of simultaneously processed GATT indications by the ANOS.
     The default value is set to ``2``.
+  * :kconfig:option:`CONFIG_DULT_BT_ANOS_HIDDEN_MODE` - This option hides the ANOS when no DULT user is registered.
+    With this option, the ANOS is registered in the GATT database only while at least one DULT user is registered.
+    This option is disabled by default.
 
 * :kconfig:option:`CONFIG_DULT_MOTION_DETECTOR` - This option enables support for motion detector.
   The motion detector is an optional feature in the DULT specification.
@@ -92,8 +95,10 @@ See the Kconfig help for details.
 Implementation details
 **********************
 
-The implementation uses :c:macro:`BT_GATT_SERVICE_DEFINE` to statically define and register the ANOS.
+By default, the implementation uses :c:macro:`BT_GATT_SERVICE_DEFINE` to statically define and register the ANOS.
 Because of that, the ANOS is still present in the GATT database after the DULT subsystem is disabled.
+With the :kconfig:option:`CONFIG_DULT_BT_ANOS_HIDDEN_MODE` Kconfig option, the ANOS is registered in the GATT database dynamically, only while at least one DULT user is registered.
+For more details, see the :ref:`ug_dult_anos_hidden_mode` section of the DULT integration guide.
 With the :kconfig:option:`CONFIG_DULT_API_VARIANT_V1` Kconfig option, GATT operations on the ANOS are rejected until the DULT subsystem is enabled.
 With the :kconfig:option:`CONFIG_DULT_API_VARIANT_V2` Kconfig option, operations can also be served in the pre-association window for the DULT user that claimed the Bluetooth connection, subject to the access policy.
 For more details, see the :ref:`ug_dult_multi_user` and :ref:`ug_dult_anos_access` sections of the DULT integration guide.

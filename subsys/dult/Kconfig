@@ -199,6 +199,17 @@ config DULT_BT_ANOS_INDICATION_COUNT
 	  handling up to n simultaneous GATT indications. The default value is set to 2 to
 	  account for one information indication and one asynchronous sound indication at a time.
 
+config DULT_BT_ANOS_HIDDEN_MODE
+	bool "Hide the accessory non-owner service (ANOS) when no DULT user is registered"
+	select BT_GATT_SERVICE_CHANGED
+	select BT_GATT_DYNAMIC_DB
+	help
+	  Have the accessory non-owner service (ANOS) registered in the Bluetooth GATT
+	  database only when at least one DULT user is registered. The ANOS is registered
+	  together with the first DULT user and is unregistered together with the last
+	  DULT user. When no DULT user is registered, the ANOS is not visible to the
+	  connected peers.
+
 endif # DULT_BT_ANOS
 
 config DULT_ID

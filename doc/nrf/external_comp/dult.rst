@@ -196,6 +196,17 @@ How you release a registered DULT user depends on the selected :ref:`ug_dult_api
       Call the :c:func:`dult_user_unregister` function.
       The :c:func:`dult_reset` function only releases the association and keeps the user registered, so the associated user must call it before unregistering.
 
+.. _ug_dult_anos_hidden_mode:
+
+Hiding ANOS when no DULT user is registered
+===========================================
+
+By default, the accessory non-owner service (ANOS) is statically registered in the GATT database, so it is visible to the connected peers even if no DULT user is registered.
+To hide the ANOS in this case, enable the :kconfig:option:`CONFIG_DULT_BT_ANOS_HIDDEN_MODE` Kconfig option.
+With this option, the ANOS is registered in the GATT database together with the first DULT user and is removed from it once the last DULT user is released, as described in the :ref:`ug_dult_user` section.
+The connected peers are notified about each change of the GATT database with the Service Changed indication.
+If you use the :kconfig:option:`CONFIG_BT_SETTINGS` Kconfig option, register the first DULT user either before enabling Bluetooth or after loading the Bluetooth settings, as the GATT database cannot be changed in between.
+
 .. _ug_dult_callback_registration:
 
 Callback registration

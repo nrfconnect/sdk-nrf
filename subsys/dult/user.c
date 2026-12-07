@@ -155,6 +155,15 @@ int dult_user_register(const struct dult_user *user)
 		return IS_ENABLED(CONFIG_DULT_API_VARIANT_V2) ? err : -EALREADY;
 	}
 
+	if (IS_ENABLED(CONFIG_DULT_BT_ANOS_HIDDEN_MODE) && (dult_user_slot_claimed_count() == 1)) {
+		err = dult_bt_anos_hidden_mode_set(false);
+		if (err) {
+			LOG_ERR("dult_bt_anos_hidden_mode_set returned an error: %d", err);
+			dult_user_slot_release(user);
+			return err;
+		}
+	}
+
 	return 0;
 }
 
@@ -396,6 +405,22 @@ static int associated_release(const struct dult_user *user)
 	return 0;
 }
 
+/* Release the slot of a registered user and hide the ANOS once no user is registered. */
+static void user_release(const struct dult_user *user)
+{
+	int err;
+
+	if (IS_ENABLED(CONFIG_DULT_BT_ANOS_HIDDEN_MODE) && (dult_user_slot_claimed_count() == 1)) {
+		err = dult_bt_anos_hidden_mode_set(true);
+		if (err) {
+			/* A failure to hide the ANOS must not block the user release. */
+			LOG_ERR("dult_bt_anos_hidden_mode_set returned an error: %d", err);
+		}
+	}
+
+	dult_user_slot_release(user);
+}
+
 int dult_user_unregister(const struct dult_user *user)
 {
 	if (!IS_ENABLED(CONFIG_DULT_API_VARIANT_V2)) {
@@ -413,7 +438,7 @@ int dult_user_unregister(const struct dult_user *user)
 		return -EACCES;
 	}
 
-	dult_user_slot_release(user);
+	user_release(user);
 
 	/* Drop any undelivered arbitration events once the final user leaves. */
 	if (dult_user_slot_claimed_count() == 0) {
@@ -528,7 +553,7 @@ int dult_reset(const struct dult_user *user)
 		LOG_INF("DULT reset (slot retained)");
 	} else {
 		/* Terminal teardown. */
-		dult_user_slot_release(user);
+		user_release(user);
 		LOG_INF("DULT reset completed");
 	}
 

@@ -58,6 +58,19 @@ void dult_bt_anos_sound_state_change_notify(bool active, bool native);
  */
 int dult_bt_anos_reset(void);
 
+/** @brief Set the hidden mode of the DULT Bluetooth ANOS.
+ *
+ *  In the hidden mode, the ANOS is not registered in the Bluetooth GATT database and is not
+ *  visible to the connected peers. Used only when the @kconfig{CONFIG_DULT_BT_ANOS_HIDDEN_MODE}
+ *  Kconfig option is enabled. The function does nothing if the ANOS is already in the requested
+ *  state.
+ *
+ *  @param hidden_mode True to hide the ANOS. False to register it in the GATT database.
+ *
+ *  @return 0 if the operation was successful. Otherwise, a (negative) error code is returned.
+ */
+int dult_bt_anos_hidden_mode_set(bool hidden_mode);
+
 #ifdef __cplusplus
 }
 #endif
