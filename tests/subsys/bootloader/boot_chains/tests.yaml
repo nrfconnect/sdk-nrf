@@ -41,6 +41,16 @@ tests:
       - nrf9151dk/nrf9151/ns
       - nrf9160dk/nrf9160/ns
       - nrf9161dk/nrf9161/ns
+  boot_chains.secure_boot_and_mcuboot_ed25519_sha512:
+    extra_args:
+      - FILE_SUFFIX=b0_mcuboot
+      - SB_CONFIG_SECURE_BOOT_APPCORE=y
+      - SB_CONFIG_BOOTLOADER_MCUBOOT=y
+      - SB_CONFIG_SECURE_BOOT_SIGNATURE_ED25519_DIGEST=y
+    platform_exclude:
+      - nrf5340dk/nrf5340/cpuapp
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20b/cpuapp
   boot_chains.bootloader_mcuboot_and_nv_counters:
     extra_args:
       - FILE_SUFFIX=mcuboot
