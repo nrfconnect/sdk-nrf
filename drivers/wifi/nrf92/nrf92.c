@@ -223,7 +223,20 @@ static int nrf92_wifi_scan(const struct device *dev,
 	return 0;
 };
 
+static int nrf92_wifi_offload_get(net_sa_family_t family, enum net_sock_type type,
+				  enum net_ip_protocol ip_proto, struct net_context **context)
+{
+	ARG_UNUSED(family);
+	ARG_UNUSED(type);
+	ARG_UNUSED(ip_proto);
+	ARG_UNUSED(context);
+
+	/* The interface supports Wi-Fi scanning only, not IP traffic. */
+	return -ENOTSUP;
+}
+
 static struct net_offload nrf92_wifi_offload = {
+	.get = nrf92_wifi_offload_get,
 };
 
 static void nrf92_wifi_iface_init(struct net_if *iface)
