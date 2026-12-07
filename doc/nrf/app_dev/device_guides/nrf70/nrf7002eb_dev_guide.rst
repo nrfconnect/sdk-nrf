@@ -109,7 +109,7 @@ See :ref:`cmake_options` for instructions on how to provide CMake options.
 
 For example, if you build for Thingy:53 on the command line, you can use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b thingy53/nrf5340/cpuapp -- -DSHIELD=nrf7002eb
 

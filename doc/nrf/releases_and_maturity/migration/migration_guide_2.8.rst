@@ -319,9 +319,11 @@ nRF54H20
     For the list of all variables, set through the :file:`VERSION`, refer to the ``ug_nrf54h20_suit_customize_dfu``.
 
   * When using MCU Manager, the ``Confirm`` command is now needed to trigger a device firmware update.
-  * The build command to enable DFU from the external flash is now the following::
+  * The build command to enable DFU from the external flash is now the following:
 
-      west build ./ -b nrf54h20dk/nrf54h20/cpuapp -T sample.suit.smp_transfer.cache_push.extflash.bt
+    .. west-command::
+
+       west build ./ -b nrf54h20dk/nrf54h20/cpuapp -T sample.suit.smp_transfer.cache_push.extflash.bt
 
   * For updating using the SUIT Device Manager application, you can also use the following zip file: :file:`<main_application_build_directory>/zephyr/dfu_suit_recovery.zip`.
   * Some Kconfig options and SUIT manifests have been modified, changing names and configurations.

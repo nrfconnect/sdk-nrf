@@ -95,9 +95,9 @@ Manual update
     This command takes the nRF54H20 IronSide SE binaries ZIP file and uses the |ISE| update service to update both the |ISE| and |ISE| Recovery (or optionally just one of them):
     On a snapshot-enabled device, update only |ISE|.
 
-    .. code-block:: console
+    .. west-command::
 
-      west ncs-ironside-se-update --allow-erase --zip <path_to_soc_binaries.zip>
+       west ncs-ironside-se-update --allow-erase --zip <path_to_soc_binaries.zip>
 
     Use the ``--help`` option to see all possible options and descriptions of their use.
 

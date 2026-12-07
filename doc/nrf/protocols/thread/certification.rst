@@ -74,7 +74,7 @@ Complete the following steps to prepare for the certification tests:
 
    * If building on the command line, use the following command:
 
-     .. code-block::
+     .. west-command::
 
         cd ncs/nrf/samples/openthread/cli/
         west build -b nrf54l15dk/nrf54l15/cpuapp -- -Dcli_SNIPPET="ci;multiprotocol"  -DCONFIG_OPENTHREAD_LIBRARY=y

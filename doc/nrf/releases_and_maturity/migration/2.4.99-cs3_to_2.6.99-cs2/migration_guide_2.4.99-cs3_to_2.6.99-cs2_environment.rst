@@ -210,7 +210,9 @@ After you have updated the toolchain, complete the following steps to get the |N
    Depending on your connection, this might take some time.
 
 #. Export a :ref:`Zephyr CMake package <zephyr:cmake_pkg>`.
-   This allows CMake to automatically load the boilerplate code required for building |NCS| applications::
+   This allows CMake to automatically load the boilerplate code required for building |NCS| applications:
+
+   .. west-command::
 
       west zephyr-export
 

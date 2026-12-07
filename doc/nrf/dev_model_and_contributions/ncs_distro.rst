@@ -35,10 +35,12 @@ Some examples of this type of integration are:
   The code and documentation of this protocol is confidential, and access to the private module repository requires the GitHub user to be added to it.
   This is why the west project is disabled by default, using the :ref:`project groups <zephyr:west-manifest-groups>` feature of west.
   This means that the ANT entry in the manifest is disabled by default through its presence in the `manifest group filter`_.
-  You will not get a copy of this repository when :ref:`getting the code <install_ncs>`, and instead, need to enable the repository first using west itself to fetch it locally::
+  You will not get a copy of this repository when :ref:`getting the code <install_ncs>`, and instead, need to enable the repository first using west itself to fetch it locally:
 
-    west config manifest.group-filter +ant
-    west update
+  .. west-command::
+
+     west config manifest.group-filter +ant
+     west update
 
 Providing a Zephyr module
 *************************

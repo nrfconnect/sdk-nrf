@@ -145,7 +145,7 @@ When the :kconfig:option:`CONFIG_MEMFAULT_NCS_INTERNAL_FLASH_BACKED_COREDUMP` Kc
 
 The easiest way to enable the devicetree path is the :ref:`snippet-memfault-coredump` snippet that supplies a board-specific overlay defining the partition:
 
-.. code-block:: console
+.. west-command::
 
    west build -b <board> -S memfault-coredump <application>
 
