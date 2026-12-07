@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+# The documentation of each west command, as the target of a :ref: role.
+#
+# A command maps to a target, or to a ref and options. The first option in the list that the
+# command uses selects its target instead of the ref. The -- option matches commands that pass
+# arguments to CMake. Zephyr targets have the zephyr: prefix and resolve through intersphinx.
+
+# Built-in commands
+init: zephyr:west-init
+update: zephyr:west-update
+config: zephyr:west-config-cmd
+manifest: zephyr:west-manifest-cmd
+compare: zephyr:west-built-in-misc
+diff: zephyr:west-built-in-misc
+forall: zephyr:west-built-in-misc
+grep: zephyr:west-built-in-misc
+list: zephyr:west-built-in-misc
+status: zephyr:west-built-in-misc
+help: zephyr:west-built-in-cmds
+topdir: zephyr:west-built-in-cmds
+
+# Zephyr extension commands
+build:
+  ref: zephyr:west-building
+  options:
+    --sysbuild: zephyr:west-multi-domain-builds
+flash:
+  ref: zephyr:west-flashing
+  options:
+    --domain: zephyr:west-multi-domain-flashing
+debug:
+  ref: zephyr:west-debugging
+  options:
+    --domain: zephyr:west-multi-domain-debugging
+debugserver: zephyr:west-debugging
+attach: zephyr:west-debugging
+sign: zephyr:west-sign
+boards: zephyr:west-boards
+completion: zephyr:west-completion
+zephyr-export: zephyr:west-zephyr-export
+spdx: zephyr:west-spdx
+blobs: zephyr:west-blobs
+twister: zephyr:west-twister
+bindesc: zephyr:west-bindesc
+patch: zephyr:west-patch
+
+# nRF Connect SDK extension commands
+ncs-sbom: west_sbom
+ncs-provision: ug_kmu_provisioning_provisioning_keys
+ncs-ironside-se-update: ug_nrf54h20_ironside_se_update
