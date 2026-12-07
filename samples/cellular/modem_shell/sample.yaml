@@ -26,18 +26,22 @@ tests:
   sample.cellular.modem_shell_debug:
     sysbuild: true
     build_only: true
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+    integration_platforms: &modem_shell_nrf91_nrf92_integration_platforms
+      - nrf9151dk/nrf9151/ns
+      - nrf9251dk/nrf9251/cpuapp
+    platform_allow: &modem_shell_nrf91_nrf92_platform_allow
+      - nrf9151dk/nrf9151/ns
+      - nrf9251dk/nrf9251/cpuapp
     extra_args: EXTRA_CONF_FILE=debug.conf
     tags:
       - ci_build
       - sysbuild
       - ci_samples_cellular
-  sample.cellular.modem_shell.cloud_mqtt_only:
+  sample.cellular.modem_shell.cloud_mqtt:
     sysbuild: true
     build_only: true
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+    integration_platforms: *modem_shell_nrf91_nrf92_integration_platforms
+    platform_allow: *modem_shell_nrf91_nrf92_platform_allow
     extra_configs:
       - CONFIG_LOCATION_SERVICE_NRF_CLOUD_GNSS_POS_SEND=y
     extra_args: EXTRA_CONF_FILE=cloud_mqtt.conf
@@ -48,8 +52,8 @@ tests:
   sample.cellular.modem_shell.non_offloading_ip:
     sysbuild: true
     build_only: true
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+    integration_platforms: *modem_shell_nrf91_nrf92_integration_platforms
+    platform_allow: *modem_shell_nrf91_nrf92_platform_allow
     extra_args: EXTRA_CONF_FILE=non-offloading.conf
     tags:
       - ci_build
@@ -191,8 +195,8 @@ tests:
     extra_configs:
       - CONFIG_MOSH_LWM2M_PSK="000102030405060708090a0b0c0d0e0f"
     extra_args: EXTRA_CONF_FILE=lwm2m.conf
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+    integration_platforms: *modem_shell_nrf91_nrf92_integration_platforms
+    platform_allow: *modem_shell_nrf91_nrf92_platform_allow
     tags:
       - ci_build
       - sysbuild
@@ -203,8 +207,8 @@ tests:
     extra_configs:
       - CONFIG_MOSH_LWM2M_PSK="000102030405060708090a0b0c0d0e0f"
     extra_args: EXTRA_CONF_FILE="lwm2m.conf;lwm2m_bootstrap.conf"
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+    integration_platforms: *modem_shell_nrf91_nrf92_integration_platforms
+    platform_allow: *modem_shell_nrf91_nrf92_platform_allow
     tags:
       - ci_build
       - sysbuild
@@ -216,9 +220,10 @@ tests:
       - CONFIG_MOSH_LWM2M_PSK="000102030405060708090a0b0c0d0e0f"
     extra_args:
       - EXTRA_CONF_FILE="lwm2m.conf;lwm2m_pgps.conf;pgps.conf"
-      - EXTRA_DTC_OVERLAY_FILE=pgps.overlay
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+      - platform:nrf9151dk:EXTRA_DTC_OVERLAY_FILE=pgps.overlay
+      - platform:nrf9251dk:EXTRA_DTC_OVERLAY_FILE=nrf9251dk_pgps.overlay
+    integration_platforms: *modem_shell_nrf91_nrf92_integration_platforms
+    platform_allow: *modem_shell_nrf91_nrf92_platform_allow
     tags:
       - ci_build
       - sysbuild
@@ -249,14 +254,15 @@ tests:
       - ci_build
       - sysbuild
       - ci_samples_cellular
-  sample.cellular.modem_shell.pgps_coap:
+  sample.cellular.modem_shell.pgps_mqtt:
     sysbuild: true
     build_only: true
     extra_args:
-      - EXTRA_CONF_FILE=pgps.conf
-      - EXTRA_DTC_OVERLAY_FILE=pgps.overlay
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+      - EXTRA_CONF_FILE="cloud_mqtt.conf;pgps.conf"
+      - platform:nrf9151dk:EXTRA_DTC_OVERLAY_FILE=pgps.overlay
+      - platform:nrf9251dk:EXTRA_DTC_OVERLAY_FILE=nrf9251dk_pgps.overlay
+    integration_platforms: *modem_shell_nrf91_nrf92_integration_platforms
+    platform_allow: *modem_shell_nrf91_nrf92_platform_allow
     tags:
       - ci_build
       - sysbuild
@@ -267,26 +273,28 @@ tests:
     extra_configs:
       - CONFIG_LOCATION_SERVICE_EXTERNAL=y
     extra_args: EXTRA_CONF_FILE=cloud_mqtt.conf
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+    integration_platforms: *modem_shell_nrf91_nrf92_integration_platforms
+    platform_allow: *modem_shell_nrf91_nrf92_platform_allow
     tags:
       - ci_build
       - sysbuild
       - ci_samples_cellular
-  sample.cellular.modem_shell.location_service_ext_pgps_nrf7002ek_wifi:
+  sample.cellular.modem_shell.location_service_ext_pgps_wifi:
     sysbuild: true
     build_only: true
     extra_configs:
       - CONFIG_LOCATION_SERVICE_EXTERNAL=y
       - CONFIG_NRF_CLOUD_PGPS_TRANSPORT_NONE=y
     extra_args:
-      - SHIELD=nrf7002ek_nrf7000
-      - EXTRA_CONF_FILE="cloud_mqtt.conf;pgps.conf;nrf700x-wifi-scan-only.conf"
-      - EXTRA_DTC_OVERLAY_FILE=pgps.overlay
-      - SB_CONFIG_WIFI_NRF70=y
-      - SB_CONFIG_WIFI_NRF70_SCAN_ONLY=y
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+      - platform:nrf9151dk:SHIELD=nrf7002ek_nrf7000
+      - platform:nrf9151dk:EXTRA_CONF_FILE="cloud_mqtt.conf;pgps.conf;nrf700x-wifi-scan-only.conf"
+      - platform:nrf9151dk:EXTRA_DTC_OVERLAY_FILE=pgps.overlay
+      - platform:nrf9151dk:SB_CONFIG_WIFI_NRF70=y
+      - platform:nrf9151dk:SB_CONFIG_WIFI_NRF70_SCAN_ONLY=y
+      - platform:nrf9251dk:EXTRA_CONF_FILE="cloud_mqtt.conf;pgps.conf"
+      - platform:nrf9251dk:EXTRA_DTC_OVERLAY_FILE=nrf9251dk_pgps.overlay
+    integration_platforms: *modem_shell_nrf91_nrf92_integration_platforms
+    platform_allow: *modem_shell_nrf91_nrf92_platform_allow
     tags:
       - ci_build
       - sysbuild
@@ -307,8 +315,8 @@ tests:
     sysbuild: true
     build_only: true
     extra_args: EXTRA_CONF_FILE=rtt.conf
-    integration_platforms: *modem_shell_integration_platforms
-    platform_allow: *modem_shell_platform_allow
+    integration_platforms: *modem_shell_nrf91_nrf92_integration_platforms
+    platform_allow: *modem_shell_nrf91_nrf92_platform_allow
     tags:
       - ci_build
       - sysbuild
