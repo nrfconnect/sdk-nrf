@@ -6,8 +6,10 @@
 
 menu "Test"
 
-rsource "unity/Kconfig"
-rsource "mocks/Kconfig"
+# zephyr-keep-sorted-start
 rsource "code_extender/Kconfig"
+rsource "mocks/Kconfig"
+rsource "unity/Kconfig"
+# zephyr-keep-sorted-stop
 
 endmenu
