@@ -48,7 +48,7 @@ psa_status_t cracen_get_random(cracen_prng_context_t *context, uint8_t *output, 
  *
  * @param[in,out] context PRNG context.
  *
- * @retval PSA_SUCCESS PRNG context has been freed successfully.
+ * @retval PSA_SUCCESS The operation completed successfully.
  *
  */
 psa_status_t cracen_free_random(cracen_prng_context_t *context);
