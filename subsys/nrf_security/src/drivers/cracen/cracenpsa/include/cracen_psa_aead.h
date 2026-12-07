@@ -95,8 +95,7 @@ psa_status_t cracen_aead_decrypt(const psa_key_attributes_t *attributes, const u
  *
  * @retval PSA_SUCCESS The operation completed successfully.
  * @retval PSA_ERROR_NOT_SUPPORTED The algorithm is not supported.
- * @retval PSA_ERROR_INVALID_ARGUMENT The key is too large for the operation key buffer, or the
- *     CCM tag length is not an even value from 4 to 16 bytes.
+ * @retval PSA_ERROR_INVALID_ARGUMENT The key is too large for the operation key buffer.
  *
  */
 psa_status_t cracen_aead_encrypt_setup(cracen_aead_operation_t *operation,
@@ -114,8 +113,7 @@ psa_status_t cracen_aead_encrypt_setup(cracen_aead_operation_t *operation,
  *
  * @retval PSA_SUCCESS The operation completed successfully.
  * @retval PSA_ERROR_NOT_SUPPORTED The algorithm is not supported.
- * @retval PSA_ERROR_INVALID_ARGUMENT The key is too large for the operation key buffer, or the
- *     CCM tag length is not an even value from 4 to 16 bytes.
+ * @retval PSA_ERROR_INVALID_ARGUMENT The key is too large for the operation key buffer.
  *
  */
 psa_status_t cracen_aead_decrypt_setup(cracen_aead_operation_t *operation,

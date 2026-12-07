@@ -66,8 +66,8 @@ psa_status_t cracen_cipher_encrypt(const psa_key_attributes_t *attributes,
  * @retval PSA_ERROR_NOT_SUPPORTED The algorithm is not supported.
  * @retval PSA_ERROR_BUFFER_TOO_SMALL The output buffer is too small.
  * @retval PSA_ERROR_INVALID_ARGUMENT The key is too large for the operation key buffer,
- *     @p input_length is shorter than the IV, or the ciphertext length is not a multiple of the
- *     block size for CBC without padding.
+ *     @p input_length is non-zero and shorter than the IV, or the ciphertext length is not a
+ *     multiple of the block size for CBC without padding.
  * @retval PSA_ERROR_HARDWARE_FAILURE The CRACEN hardware operation failed.
  *
  */
