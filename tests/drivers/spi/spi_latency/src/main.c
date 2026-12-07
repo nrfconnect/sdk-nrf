@@ -9,6 +9,7 @@
 #include <zephyr/drivers/spi.h>
 #include <nrfx_spim.h>
 #include <zephyr/drivers/counter.h>
+#include <zephyr/drivers/spi.h>
 #include <dmm.h>
 #include <math.h>
 
