@@ -20,14 +20,15 @@ from sphinx.util.console import nocolor  # noqa: E402
 EXTENSIONS_DIR = Path(__file__).resolve().parents[2] / "_extensions"
 sys.path.insert(0, str(EXTENSIONS_DIR))
 
-from nrfutil_command import directive, specs  # noqa: E402
+from nrfutil_command import source, specs  # noqa: E402
 from nrfutil_command.specs import Snapshot  # noqa: E402
 
 # The documentation button, in the block after the code
 DOCS_BUTTON_RE = re.compile(
-    r'<div class="nrfutil-command"><div class="highlight-nrfutil-console notranslate">'
+    r'<div class="command-block nrfutil-command">'
+    r'<div class="highlight-command-console notranslate">'
     r'<div class="highlight"><pre>.*?</pre></div>\s*</div>\s*'
-    r'<a class="nrfutil-command-docs-button[^>]*>.*?</a></div>',
+    r'<a class="command-block-docs-button[^>]*>.*?</a></div>',
     re.DOTALL,
 )
 
@@ -131,7 +132,7 @@ def test_valid_command_renders_with_link(tmp_path):
         "Title\n=====\n\n.. nrfutil-command::\n\n   nrfutil device program --firmware app.hex\n",
     )
     assert warnings == ""
-    assert "highlight-nrfutil-console" in html
+    assert "highlight-command-console" in html
     assert (
         'href="https://docs.example.com/nrfutil/nrfutil-device/nrfutil-device-program.html"' in html
     )
@@ -140,8 +141,8 @@ def test_valid_command_renders_with_link(tmp_path):
     assert 'target="_blank" rel="noopener"' in html
     assert DOCS_BUTTON_RE.search(html)
     # Without values, the block has no controls and no footer
-    assert "nrfutil-command-footer" not in html
-    assert "nrfutil_command.css" in html
+    assert "command-block-footer" not in html
+    assert "command_block.css" in html
 
 
 def test_other_builders_render_the_command(tmp_path):
@@ -162,15 +163,15 @@ def test_other_languages_mark_placeholders(tmp_path, language):
         "   nrfutil device program --firmware <file>\n",
     )
     assert warnings == ""
-    assert f'class="highlight-nrfutil-{language} notranslate"' in html
+    assert f'class="highlight-command-{language} notranslate"' in html
     assert '<span class="ge ge-Placeholder">&lt;file&gt;</span>' in html
 
 
 def test_check_is_disabled_by_default(tmp_path, monkeypatch):
-    monkeypatch.setattr(directive, "generate", None)
+    monkeypatch.setattr(source, "generate", None)
     html, warnings = build(tmp_path, INVALID_INDEX, nrfutil_command_check=False)
     assert warnings == ""
-    assert "nrfutil-command-docs-button" not in html
+    assert "command-block-docs-button" not in html
 
 
 def test_invalid_command_warns_at_line(tmp_path):
@@ -296,7 +297,7 @@ def test_button_opens_the_first_command(tmp_path):
         "   nrfutil device program --firmware a.hex\n"
         "   nrfutil install device\n",
     )
-    assert html.count('class="nrfutil-command-docs-button') == 1
+    assert html.count('class="command-block-docs-button') == 1
     assert "nrfutil-device-program.html" in html
     assert "nrfutil-install.html" not in html
 
@@ -316,7 +317,7 @@ def test_links_can_be_disabled(tmp_path):
         "Title\n=====\n\n.. nrfutil-command::\n\n   nrfutil device list\n",
         nrfutil_command_links=False,
     )
-    assert "nrfutil-command-docs" not in html
+    assert "command-block-docs" not in html
 
 
 def test_caption_and_other_lines(tmp_path):
@@ -366,8 +367,8 @@ def test_snapshot_with_other_versions_is_regenerated(tmp_path, nrf_base, monkeyp
         generated.append((core_version, pins, platform, executable))
         return Snapshot(core_version, CORE, pins, {"device": DEVICE}, platform).write(directory)
 
-    monkeypatch.setattr(directive.shutil, "which", lambda name: name)
-    monkeypatch.setattr(directive, "generate", fake_generate)
+    monkeypatch.setattr(source.shutil, "which", lambda name: name)
+    monkeypatch.setattr(source, "generate", fake_generate)
     _, warnings = build(tmp_path, INVALID_INDEX, nrfutil_command_regenerate=True)
 
     assert generated == [("8.1.1", {"device": "2.21.0"}, specs.host_platform(), "nrfutil")]
@@ -378,7 +379,7 @@ def test_snapshot_with_pinned_versions_is_reused(tmp_path, nrf_base, monkeypatch
     def fail(*_args):
         raise AssertionError("The snapshot was regenerated")
 
-    monkeypatch.setattr(directive, "generate", fail)
+    monkeypatch.setattr(source, "generate", fail)
     snapshot = Snapshot("8.1.1", CORE, {"device": "2.21.0"}, {"device": DEVICE})
     snapshot.platform = specs.host_platform()
     _, warnings = build(tmp_path, INVALID_INDEX, snapshot=snapshot, nrfutil_command_regenerate=True)
@@ -400,10 +401,10 @@ def test_missing_nrfutil_warns(tmp_path, nrf_base):
 
 def test_failed_generation_warns(tmp_path, nrf_base, monkeypatch):
     def fail(*_args):
-        raise directive.SnapshotError("'nrfutil install device' failed")
+        raise source.SnapshotError("'nrfutil install device' failed")
 
-    monkeypatch.setattr(directive.shutil, "which", lambda name: name)
-    monkeypatch.setattr(directive, "generate", fail)
+    monkeypatch.setattr(source.shutil, "which", lambda name: name)
+    monkeypatch.setattr(source, "generate", fail)
     _, warnings = build(tmp_path, INVALID_INDEX, nrfutil_command_regenerate=True)
     assert "Failed to generate the nrfutil command snapshot" in warnings
     assert "Found unrecognized syntax element" not in warnings
@@ -441,19 +442,19 @@ VALUES_INDEX = (
 def test_values_render_controls_and_placeholders(tmp_path):
     html, warnings = build(tmp_path, VALUES_INDEX)
     assert warnings == ""
-    controls = re.search(r'<div class="nrfutil-command-controls"([^>]*)></div>', html)
+    controls = re.search(r'<div class="command-block-controls"([^>]*)></div>', html)
     assert controls
     assert controls.group(1) == ' data-values="{&quot;core&quot;: &quot;Network&quot;}"'
     # The controls go in the footer, inside the border of the block
     assert re.search(
-        r'</pre></div>\s*</div>\s*</div>\s*<a class="nrfutil-command-docs-button[^>]*>.*?</a>'
-        r'<div class="nrfutil-command-footer"><div class="nrfutil-command-controls"[^>]*></div>'
+        r'</pre></div>\s*</div>\s*</div>\s*<a class="command-block-docs-button[^>]*>.*?</a>'
+        r'<div class="command-block-footer"><div class="command-block-controls"[^>]*></div>'
         r"</div></div>",
         html,
         re.DOTALL,
     )
     assert '<span class="ge ge-Placeholder">&lt;core&gt;</span>' in html
-    assert "nrfutil_command.js" in html
+    assert "command_block.js" in html
     # The example values switch starts on
     assert "data-example-toggle-off" not in html
 
@@ -463,8 +464,8 @@ def os_variants(html):
     return [
         (os, label, re.sub(r"<[^>]+>", "", pre).replace("&lt;", "<").replace("&gt;", ">"))
         for os, label, pre in re.findall(
-            r'<div class="nrfutil-command-os-variant" data-os="([^"]*)">'
-            r'<p class="nrfutil-command-os-label">([^<]*)</p>.*?<pre>(.*?)</pre>',
+            r'<div class="command-block-os-variant" data-os="([^"]*)">'
+            r'<p class="command-block-os-label">([^<]*)</p>.*?<pre>(.*?)</pre>',
             html,
             re.DOTALL,
         )
@@ -481,16 +482,8 @@ def test_os_values_render_a_labelled_block_per_system(tmp_path):
     ]
     assert '<span class="ge ge-Placeholder">&lt;image&gt;</span>' not in html
     # The values are marked like the placeholders they replace
-    assert html.count('<span class="nrfutil-os-value">app.hex</span>') == 1
-    assert html.count('<span class="nrfutil-os-value">app.elf</span>') == 1
-
-
-def test_mark_ranges_closes_the_token_around_the_value():
-    highlighted = '<div><pre><span></span><span class="go">a --x b&amp;c</span>\n</pre></div>'
-    assert directive._mark_ranges(highlighted, [(2, 5)]) == (
-        '<div><pre><span></span><span class="go">a </span>'
-        '<span class="nrfutil-os-value">--x</span><span class="go"> b&amp;c</span>\n</pre></div>'
-    )
+    assert html.count('<span class="command-block-os-value">app.hex</span>') == 1
+    assert html.count('<span class="command-block-os-value">app.elf</span>') == 1
 
 
 def test_systems_with_the_same_command_share_a_block(tmp_path):
@@ -527,7 +520,7 @@ def test_example_toggle_off_starts_with_the_placeholders(tmp_path):
     )
     assert warnings == ""
     assert re.search(
-        r'<div class="nrfutil-command-controls"[^>]* data-example-toggle-off></div>', html
+        r'<div class="command-block-controls"[^>]* data-example-toggle-off></div>', html
     )
     assert '<span class="ge ge-Placeholder">&lt;core&gt;</span>' in html
 
