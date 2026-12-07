@@ -1,6 +1,9 @@
 name: NCS release SBOM
 
 on:
+  push:
+    tags:
+      - '*'
   workflow_dispatch:
     inputs:
       ncs_ref:
@@ -14,6 +17,10 @@ on:
           - '2.3'
           - '3.0'
         default: '2.3'
+      disable_upload:
+        description: Generate and sign the SBOM, but do not upload it
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,7 +40,6 @@ jobs:
       - ram=128
       - spot=false
     environment: sbom-signing
-    timeout-minutes: 720
     steps:
       - name: Mount RAMDISK
         run: |
@@ -41,12 +47,13 @@ jobs:
           df -h "$GITHUB_WORKSPACE"
 
       - name: Generate, sign and upload the SBOM
-        uses: nrfconnect/action-sbom-upload@a63af13f69362b55bc04cc1538668714f0b07b48
+        uses: nrfconnect/action-sbom-upload@f5785d3bd598fd2f759352e3030c842216badc2e
         with:
-          ncs_ref: ${{ inputs.ncs_ref }}
-          spdx_version: ${{ inputs.spdx_version }}
+          repo_ref: ${{ inputs.ncs_ref || github.ref_name }}
+          spdx_version: ${{ inputs.spdx_version || '2.3' }}
           signing_key: ${{ secrets.SBOM_SIGNING_KEY }}
           signing_password: ${{ secrets.SBOM_SIGNING_PASSWORD }}
           public_key: ${{ vars.SBOM_PUBLIC_KEY }}
           artifactory_user: ${{ secrets.COM_NORDICSEMI_FILES_USERNAME }}
           artifactory_pass: ${{ secrets.COM_NORDICSEMI_FILES_PASSWORD }}
+          disable_upload: ${{ inputs.disable_upload }}
