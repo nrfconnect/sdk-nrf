@@ -58,6 +58,9 @@ int bl_ed25519_validate(const uint8_t *data, uint32_t data_len, const uint8_t *s
 {
 	psa_status_t status = PSA_ERROR_BAD_STATE;
 	int8_t verified_with = -1;
+	const uint8_t *message = data;
+	size_t message_len = data_len;
+	uint8_t digest[PSA_HASH_LENGTH(PSA_ALG_SHA_512)];
 
 	if (!data || (data_len == 0) || !signature) {
 		return -EINVAL;
@@ -71,6 +74,17 @@ int bl_ed25519_validate(const uint8_t *data, uint32_t data_len, const uint8_t *s
 		return -EIO;
 	}
 
+	if (IS_ENABLED(CONFIG_SB_CRYPTO_PSA_ED25519_DIGEST)) {
+		status = psa_hash_compute(PSA_ALG_SHA_512, data, data_len, digest, sizeof(digest),
+					  &message_len);
+		if (status != PSA_SUCCESS) {
+			LOG_ERR("SHA-512 computation failed %d", status);
+			return -EIO;
+		}
+
+		message = digest;
+	}
+
 	status = PSA_ERROR_BAD_STATE;
 
 	for (int i = 0; i < ARRAY_SIZE(kmu_key_ids); ++i) {
@@ -78,8 +92,8 @@ int bl_ed25519_validate(const uint8_t *data, uint32_t data_len, const uint8_t *s
 
 		LOG_DBG("Checking against KMU key: %d", i);
 
-		status = psa_verify_message(kid, PSA_ALG_PURE_EDDSA, data, data_len, signature,
-					    CONFIG_SB_SIGNATURE_LEN);
+		status = psa_verify_message(kid, PSA_ALG_PURE_EDDSA, message, message_len,
+					    signature, CONFIG_SB_SIGNATURE_LEN);
 
 		LOG_DBG("PSA verify message result: %d", status);
 
