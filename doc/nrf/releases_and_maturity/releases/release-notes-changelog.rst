@@ -2082,3 +2082,4 @@ Documentation
   * The :ref:`ug_nrf54h20_gs` page by requiring the latest version of the ``nrfutil trace`` command instead of version 4.4.0.
   * The :ref:`ug_nrf54h20_logging` page by removing the ``--stdout`` option from the ``nrfutil trace stm`` command example, because the latest version of the ``nrfutil trace`` command no longer supports it, and by describing how to save the output to a file.
   * The :ref:`wifi_station_sample` sample page by renaming the RPU recovery sections to Wi-Fi recovery and by adding a section about power management testing on the nRF71 Series.
+  * Removed the Developing with nRF52 Series guide and nRF52 Series references from the documentation.

@@ -52,11 +52,6 @@ The |NCS| supports the following types of HUKs through this library:
      - | - CRACEN derives MKEK and MEXT from the seed each time they are used
        | - Supported on nRF54L Series devices; see :ref:`ug_kmu_guides_cracen_ikg`
        | - Provision the seed with :c:func:`hw_unique_key_write` or :c:func:`hw_unique_key_write_random`
-   * - Device Root Key (KDR)
-     - Deriving general-purpose keys
-     - Non-volatile memory locked by `ACL <nRF52840 DK Access Control Lists_>`_
-     - | - Load into CryptoCell at boot with :c:func:`hw_unique_key_load_kdr` when :kconfig:option:`CONFIG_HW_UNIQUE_KEY_LOAD` is enabled in the nRF Secure Immutable Bootloader image.
-       | - Supported on devices without a KMU (see the device support table)
 
 Device support
 ==============
@@ -83,19 +78,9 @@ The library API exposes MKEK and MEXT on devices with a KMU, and KDR on devices 
       - CryptoCell CC312
       - Yes
       - MKEK, MEXT
-    * - nRF52840
-      - CryptoCell CC310
-      - No
-      - KDR only
 
 On nRF54L Series devices, the library stores a single seed in the KMU.
 CRACEN generates MKEK and MEXT from this seed each time they are used.
-
-On other devices with a KMU, the keys either reside in reserved KMU slots or are derived at runtime.
-The KMU can make the keys non-readable and non-writable from the application, while still accessible by CryptoCell or CRACEN.
-
-On devices without a KMU, the bootloader loads the KDR into CryptoCell and locks the flash page that stores the key material.
-Only one root key is supported on such devices.
 
 Prerequisites
 *************
