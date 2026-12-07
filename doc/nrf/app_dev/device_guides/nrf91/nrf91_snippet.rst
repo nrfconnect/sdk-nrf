@@ -51,12 +51,11 @@ You can do this in one of the following ways:
 
    .. group-tab:: west
 
-      To add the modem traces with the flash backend snippet when building an application with west, use the following command pattern, where *board_target* corresponds to your board target and `<image_name>` to your application image name:
+      To add the modem traces with the flash backend snippet when building an application with west, use the following command pattern, where ``<board_target>`` corresponds to your board target and ``<image_name>`` to your application image name:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-          west build --board *board_target* -- -D<image_name>_SNIPPET="nrf91-modem-trace-ext-flash"
+         west build --board <board_target> -- -D<image_name>_SNIPPET="nrf91-modem-trace-ext-flash"
 
    .. group-tab:: CMake
 
@@ -85,12 +84,11 @@ You can do this in one of the following ways:
 
    .. group-tab:: west
 
-      To add modem traces with the RAM backend when building an application with west, use the following command pattern, where *board_target* corresponds to your board target and `<image_name>` to your application image name:
+      To add modem traces with the RAM backend when building an application with west, use the following command pattern, where ``<board_target>`` corresponds to your board target and ``<image_name>`` to your application image name:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west build --board *board_target* -- -D<image_name>_SNIPPET="nrf91-modem-trace-ram"
+         west build --board <board_target> -- -D<image_name>_SNIPPET="nrf91-modem-trace-ram"
 
    .. group-tab:: CMake
 
@@ -123,12 +121,11 @@ You can do this in one of the following ways:
 
    .. group-tab:: west
 
-      To add the modem trace UART snippet when building an application with west, use the following command pattern, where *board_target* corresponds to your board target and `<image_name>` to your application image name:
+      To add the modem trace UART snippet when building an application with west, use the following command pattern, where ``<board_target>`` corresponds to your board target and ``<image_name>`` to your application image name:
 
-      .. parsed-literal::
-        :class: highlight
+      .. west-command::
 
-        west build --board *board_target* -- -D<image_name>_SNIPPET="nrf91-modem-trace-uart"
+         west build --board <board_target> -- -D<image_name>_SNIPPET="nrf91-modem-trace-uart"
 
       .. note::
           With :ref:`sysbuild <configuration_system_overview_sysbuild>`, using the ``west build -S`` option applies the snippet to all images.
@@ -160,12 +157,11 @@ You can do this in one of the following ways:
 
    .. group-tab:: west
 
-      To add modem traces with the RTT backend when building an application with west, use the following command pattern, where *board_target* corresponds to your board target and `<image_name>` to your application image name:
+      To add modem traces with the RTT backend when building an application with west, use the following command pattern, where ``<board_target>`` corresponds to your board target and ``<image_name>`` to your application image name:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west build --board *board_target* -- -D<image_name>_SNIPPET="nrf91-modem-trace-rtt"
+         west build --board <board_target> -- -D<image_name>_SNIPPET="nrf91-modem-trace-rtt"
 
    .. group-tab:: CMake
 
@@ -193,12 +189,11 @@ You can do this in one of the following ways:
 
    .. group-tab:: west
 
-      To activate both modem traces and TF-M logs when building an application with west, use the following command pattern, where *board_target* corresponds to your board target:
+      To activate both modem traces and TF-M logs when building an application with west, use the following command pattern, where ``<board_target>`` corresponds to your board target:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west build --board *board_target* -S nrf91-modem-trace-uart -S tfm-enable-share-uart
+         west build --board <board_target> -S nrf91-modem-trace-uart -S tfm-enable-share-uart
 
    .. group-tab:: CMake
 

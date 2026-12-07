@@ -199,13 +199,12 @@ You can configure the EUI-64 for a device in the following ways depending on cho
              This example uses UICR->CUSTOMER[0] and UICR->CUSTOMER[1], which means that you can keep the default value ``0``.
 
           #. Build and program your application erasing the whole memory.
-             Make sure to replace *serial_number* with the serial number of your debugger:
+             Make sure to replace ``<serial_number>`` with the serial number of your debugger:
 
-              .. parsed-literal::
-               :class: highlight
+             .. west-command::
 
                 west build -b nrf52840dk/nrf52840 -p always
-                west flash --snr *serial_number* --erase
+                west flash --snr <serial_number> --erase
 
           #. Program the registers UICR->CUSTOMER[0] and UICR->CUSTOMER[1] with your EUI-64 value.
              Replace ``<serial_number>`` with the serial number of your debugger:
@@ -259,13 +258,12 @@ You can configure the EUI-64 for a device in the following ways depending on cho
              This example uses UICR->CUSTOMER[0] and UICR->CUSTOMER[1], which means that you can keep the default value ``0``.
 
           #. Build and program your application erasing the whole memory.
-             Make sure to replace *serial_number* with the serial number of your debugger:
+             Make sure to replace ``<serial_number>`` with the serial number of your debugger:
 
-              .. parsed-literal::
-               :class: highlight
+             .. west-command::
 
-               west build -b nrf52840dk/nrf52840 -p always
-               west flash --snr *serial_number* --erase
+                west build -b nrf52840dk/nrf52840 -p always
+                west flash --snr <serial_number> --erase
 
           #. Program the registers UICR->CUSTOMER[0] and UICR->CUSTOMER[1] with your EUI-64 value.
              Replace ``<serial_number>`` with the serial number of your debugger:

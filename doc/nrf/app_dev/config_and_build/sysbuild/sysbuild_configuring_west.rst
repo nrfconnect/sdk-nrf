@@ -14,15 +14,13 @@ You can do this either per-workspace, using the local configuration option, or f
 
       Use the following command to configure west not to use sysbuild by default for building all projects in the current workspace:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
          west config --local build.sysbuild False
 
       Use the following command to configure west to use sysbuild by default:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
          west config --local build.sysbuild True
 
@@ -30,15 +28,13 @@ You can do this either per-workspace, using the local configuration option, or f
 
       Use the following command to configure west not to use sysbuild by default for building all projects in all workspaces:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
          west config --global build.sysbuild False
 
       Use the following command to configure west to use sysbuild by default:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
          west config --global build.sysbuild True
 

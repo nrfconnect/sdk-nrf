@@ -162,10 +162,9 @@ To build and program the source code from the command line, complete the followi
 
 #. Build the sample or application code as follows:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
-      west build -b *board_target* -d *destination_directory_name*
+      west build -b <board_target> -d <destination_directory_name>
 
    The board target should be ``thingy53/nrf5340/cpuapp`` or ``thingy53/nrf5340/cpuapp/ns`` when building samples for the application core.
    The image for ``thingy53/nrf5340/cpunet`` will be built automatically.
