@@ -1572,10 +1572,10 @@ static int nrf_wifi_radio_test_set_rx_station_id(const struct shell *shell,
 
 	rx_station_id = strtoul(argv[1], &ptr, 10);
 
-	if ((rx_station_id < 0) || (rx_station_id > 63)) {
+	if (rx_station_id > 2047) {
 		shell_fprintf(shell,
 			      SHELL_ERROR,
-			      "Invalid rx station id setting\n");
+			      "Invalid rx station id setting (0 to 2047)\n");
 		return -ENOEXEC;
 	}
 
@@ -2553,13 +2553,13 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 		      0),
 	SHELL_CMD_ARG(rx_bss_color,
 		      NULL,
-		      "<val> - bss color (1 to 63)",
+		      "<val> - bss color (0 to 63)",
 		      nrf_wifi_radio_test_set_rx_bss_color,
 		      2,
 		      0),
 	SHELL_CMD_ARG(rx_station_id,
 		      NULL,
-		      "<val> - station id (1 to 2047)",
+		      "<val> - station id (0 to 2047, HE MU STA-ID)",
 		      nrf_wifi_radio_test_set_rx_station_id,
 		      2,
 		      0),
