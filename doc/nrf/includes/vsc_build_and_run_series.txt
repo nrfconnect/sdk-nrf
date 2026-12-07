@@ -33,7 +33,7 @@
       #. |open_terminal_window_with_environment|
       #. Program the application to the kit using the following command:
 
-         .. code-block:: console
+         .. west-command::
 
             west flash --erase
 
