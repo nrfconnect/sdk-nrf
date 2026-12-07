@@ -43,10 +43,9 @@ Building application with image encryption
 
 To build an application that uses MCUboot with image encryption enabled, run the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-    west build -b *board_target* -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_BOOT_ENCRYPTION=y
+   west build -b <board_target> -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_BOOT_ENCRYPTION=y
 
 The :kconfig:option:`SB_CONFIG_BOOT_ENCRYPTION` option enables encryption support in MCUboot.
 
@@ -61,10 +60,9 @@ When the :kconfig:option:`SB_CONFIG_BOOT_ENCRYPTION_KEY_FILE` option is enabled,
 This key is built into the MCUboot image during the build process.
 See the following example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_BOOT_ENCRYPTION=y -DSB_CONFIG_BOOT_ENCRYPTION_KEY_FILE=\"<path to key.pem>\"
+   west build -b <board_target> -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_BOOT_ENCRYPTION=y -DSB_CONFIG_BOOT_ENCRYPTION_KEY_FILE="<path to key.pem>"
 
 .. note::
    * The public key, derived from the specified private key file, is added to the image and later used on the device to derive the decryption key for the application image.

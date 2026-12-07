@@ -66,10 +66,9 @@ If necessary, you can modify any of the implied options or defaulted values intr
 You can either add these Kconfig options to the configuration files of your application or have them inline in a project build command.
 Here is an example of how you can build for the :ref:`peripheral_lbs` sample:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-    west build -b *board_target* -- -DCONFIG_BOOTLOADER_MCUBOOT=y -DCONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
+   west build -b <board_target> -- -DCONFIG_BOOTLOADER_MCUBOOT=y -DCONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
 
 When you connect to the device after the build has completed and the firmware has been programmed to it, the SMP Service is enabled with the ``UUID 8D53DC1D-1DB7-4CD3-868B-8A527460AA84``.
 If you want to add SMP Service to advertising data, refer to the :zephyr:code-sample:`smp-svr`.
@@ -94,10 +93,9 @@ To use MCUboot in the direct-xip mode together with FOTA updates, do the followi
 
 See how to build the :ref:`peripheral_lbs` sample with MCUboot in the direct-xip mode when the revert mechanism support is disabled:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-    west build -b *board_target* -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_MCUBOOT_MODE_DIRECT_XIP=y -DCONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
+   west build -b <board_target> -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_MCUBOOT_MODE_DIRECT_XIP=y -DCONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
 
 Optionally, if you want to enable the revert mechanism support, complete the following:
 
@@ -105,10 +103,9 @@ Optionally, if you want to enable the revert mechanism support, complete the fol
 
 See how to build the :ref:`peripheral_lbs` sample with MCUboot in direct-xip mode when the revert mechanism support is enabled:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-    west build -b *board_target* -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_MCUBOOT_MODE_DIRECT_XIP_WITH_REVERT=y -DCONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
+   west build -b <board_target> -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_MCUBOOT_MODE_DIRECT_XIP_WITH_REVERT=y -DCONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
 
 .. note::
    When building the application with MCUboot in direct-XIP mode with revert mechanism support, the signed image intended for flashing is automatically marked as confirmed.
@@ -193,19 +190,17 @@ In |NCS|, you can build and program the :zephyr:code-sample:`smp-svr` as any oth
 
     .. group-tab:: nRF5340 SoCs
 
-        .. parsed-literal::
-           :class: highlight
+        .. west-command::
 
-            west build -b *board_target* -- -DEXTRA_CONF_FILE=overlay-bt.conf -DSB_CONFIG_NETCORE_HCI_IPC=y
-            west flash
+           west build -b <board_target> -- -DEXTRA_CONF_FILE=overlay-bt.conf -DSB_CONFIG_NETCORE_HCI_IPC=y
+           west flash
 
     .. group-tab:: nRF52 SoCs
 
-        .. parsed-literal::
-           :class: highlight
+        .. west-command::
 
-            west build -b *board_target* -- -DEXTRA_CONF_FILE=overlay-bt.conf
-            west flash
+           west build -b <board_target> -- -DEXTRA_CONF_FILE=overlay-bt.conf
+           west flash
 
 Make sure to indicate the :file:`overlay-bt.conf` overlay configuration for the Bluetooth transport like in the command example.
 This configuration was carefully selected to achieve the maximum possible throughput of the FOTA update transport over Bluetooth with the help of the following features:

@@ -41,7 +41,7 @@ Initialize from the add-on manifest
 
 Complete the following steps to create a new workspace with the `Matter Add-on`_ as the manifest repository:
 
-.. parsed-literal::
+.. west-command::
 
    west init -m https://github.com/nrfconnect/ncs-matter --mr <release>
    cd ncs-matter
