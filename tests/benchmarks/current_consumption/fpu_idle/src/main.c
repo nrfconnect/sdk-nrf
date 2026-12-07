@@ -29,6 +29,13 @@ static float floating_point_calculations(void)
 		result += sqrtf((float)i * 1.2345f + 0.1927f) * 1.11056f;
 		result /= 2.5678f;
 		result *= sqrtf(2.0f);
+
+		if (IS_ENABLED(CONFIG_TEST_FPU_EXCEPTION)) {
+			volatile float zero = 0.0f;
+			volatile float exception_result = 1.0f / zero;
+
+			result += exception_result;
+		}
 	}
 
 	k_yield();
@@ -41,7 +48,6 @@ static void thread_worker(void *param1, void *param2, void *param3)
 
 	while (1) {
 		while (k_sem_take(&thread_resume_request, K_FOREVER) != 0) {
-
 		}
 		while (k_sem_take(&thread_suspend_request, K_NO_WAIT) != 0) {
 			result = floating_point_calculations();
