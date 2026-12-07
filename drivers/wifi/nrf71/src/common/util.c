@@ -97,66 +97,6 @@ bool nrf_wifi_utils_is_mac_addr_valid(const char *mac_addr)
 }
 
 
-int nrf_wifi_utils_chan_to_freq(enum nrf_wifi_band band,
-				unsigned short chan)
-{
-	int freq = -1;
-	unsigned short valid_5g_chans[] = {32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 96, 100, 104,
-		108, 112, 116, 120, 124, 128, 132, 136, 140, 144, 149, 153, 157, 159, 161, 163,
-		165, 167, 169, 171, 173, 175, 177};
-	unsigned char i = 0;
-
-	switch (band) {
-	case NRF_WIFI_BAND_2GHZ:
-		if ((chan >= 1) && (chan <= 13)) {
-			freq = (((chan - 1) * 5) + 2412);
-		} else if (chan == 14) {
-			freq = 2484;
-		} else {
-			LOG_ERR("%s: Invalid channel value %d",
-					      __func__,
-					      chan);
-			goto out;
-		}
-		break;
-	case NRF_WIFI_BAND_5GHZ:
-		for (i = 0; i < ARRAY_SIZE(valid_5g_chans); i++) {
-			if (chan == valid_5g_chans[i]) {
-				freq = (chan * 5) + 5000;
-				break;
-			}
-		}
-
-		break;
-	case NRF_WIFI_BAND_6GHZ:
-		/* IEEE 802.11ax 6 GHz channelization (global operating classes).
-		 * Channel 2 is a special case at 5935 MHz. The 20 MHz channels
-		 * are 1, 5, 9, ... 233 (i.e. chan % 4 == 1) and map to
-		 * 5950 + (chan * 5) MHz.
-		 */
-		if (chan == 2) {
-			freq = 5935;
-		} else if ((chan >= 1) && (chan <= 233) && ((chan % 4) == 1)) {
-			freq = 5950 + (chan * 5);
-		} else {
-			LOG_ERR("%s: 6GHz: Invalid channel value %d",
-				__func__,
-				chan);
-			goto out;
-		}
-
-		break;
-	default:
-		LOG_ERR("%s: Invalid band value %d",
-				      __func__,
-				      band);
-		goto out;
-	}
-out:
-	return freq;
-
-}
-
 /**
  * @brief Get operating band bitmap from Kconfig (see NRF_WIFI_OP_BAND_* in
  * nrf71_wifi_ctrl.h / nrf71_wifi_common.h).
