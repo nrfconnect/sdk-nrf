@@ -85,10 +85,9 @@ Set the following options in the same way for the :ref:`ipc_radio` or :ref:`ble_
 To keep all the above configuration options in sync, you can create a snippet with an overlay file that is shared between the application and network core.
 Then, you can invoke build command like this:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -S my_snippet
+   west build -b <board_target> -S my_snippet
 
 For more details, see the :ref:`zephyr:snippets` documentation.
 
