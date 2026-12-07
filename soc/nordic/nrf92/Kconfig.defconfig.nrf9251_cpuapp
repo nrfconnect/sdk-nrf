@@ -18,4 +18,8 @@ config CODE_DATA_RELOCATION
 config NRF_PERIPHCONF_SECTION
 	default y if $(dt_nodelabel_exists,periphconf_partition)
 
+choice SEGGER_RTT_SECTION
+	default SEGGER_RTT_SECTION_CUSTOM_DTS_REGION
+endchoice
+
 endif # SOC_NRF9251_CPUAPP
