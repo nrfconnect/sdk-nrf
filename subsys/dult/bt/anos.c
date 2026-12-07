@@ -906,14 +906,20 @@ static ssize_t write_accessory_non_owner(struct bt_conn *conn,
 	return res;
 }
 
-BT_GATT_SERVICE_DEFINE(dult_accessory_non_owner_svc,
-	BT_GATT_PRIMARY_SERVICE(BT_UUID_ACCESSORY_NON_OWNER_SERVICE),
-	BT_GATT_CHARACTERISTIC(BT_UUID_ACCESSORY_NON_OWNER_CHARACTERISTIC,
-		BT_GATT_CHRC_WRITE | BT_GATT_CHRC_INDICATE,
-		BT_GATT_PERM_WRITE,
-		NULL, write_accessory_non_owner, NULL),
-	BT_GATT_CCC(NULL, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
-);
+#define ANOS_ATTRS								\
+	BT_GATT_PRIMARY_SERVICE(BT_UUID_ACCESSORY_NON_OWNER_SERVICE),		\
+	BT_GATT_CHARACTERISTIC(BT_UUID_ACCESSORY_NON_OWNER_CHARACTERISTIC,	\
+		BT_GATT_CHRC_WRITE | BT_GATT_CHRC_INDICATE,			\
+		BT_GATT_PERM_WRITE,						\
+		NULL, write_accessory_non_owner, NULL),				\
+	BT_GATT_CCC(NULL, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE)
+
+#if defined(CONFIG_DULT_BT_ANOS_HIDDEN_MODE)
+static struct bt_gatt_attr anos_svc_attrs[] = { ANOS_ATTRS };
+static struct bt_gatt_service anos_svc = BT_GATT_SERVICE(anos_svc_attrs);
+#else
+BT_GATT_SERVICE_DEFINE(anos_svc, ANOS_ATTRS);
+#endif
 
 static void sound_state_reset(void)
 {
@@ -1118,3 +1124,31 @@ int dult_bt_anos_reset(void)
 
 	return 0;
 }
+
+#if defined(CONFIG_DULT_BT_ANOS_HIDDEN_MODE)
+int dult_bt_anos_hidden_mode_set(bool hidden_mode)
+{
+	int err;
+
+	if (bt_gatt_service_is_registered(&anos_svc) != hidden_mode) {
+		/* The ANOS is already in the requested state. */
+		return 0;
+	}
+
+	if (hidden_mode) {
+		err = bt_gatt_service_unregister(&anos_svc);
+		if (err) {
+			LOG_ERR("DULT ANOS: failed to unregister the service: %d", err);
+			return err;
+		}
+	} else {
+		err = bt_gatt_service_register(&anos_svc);
+		if (err) {
+			LOG_ERR("DULT ANOS: failed to register the service: %d", err);
+			return err;
+		}
+	}
+
+	return 0;
+}
+#endif /* defined(CONFIG_DULT_BT_ANOS_HIDDEN_MODE) */
