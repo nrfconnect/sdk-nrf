@@ -71,6 +71,7 @@ extensions = [
     "ncs_file",
     "external_sw_versions",
     "nrfutil_command",
+    "west_command",
     "parsed_literal_block",
 ]
 
