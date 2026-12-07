@@ -222,7 +222,7 @@ manifest:
       groups:
         - doc-internal
     - name: nrf_wifi
-      revision: 003f7ef7377a177ad0a2fb0b69c38b0f9c16c993
+      revision: 331c312fb07be7f0cf16afa4b55cba57255c142b
       path: modules/lib/nrf_wifi
 
     # Other third-party repositories.
