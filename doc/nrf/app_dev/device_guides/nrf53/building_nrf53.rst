@@ -68,13 +68,13 @@ To program the nRF5340 DK from the command line, use either west or :ref:`nRF Ut
             1. |open_terminal_window_with_environment|
             #. Run the following command to erase the flash memory of the network core and program the network sample:
 
-               .. code-block:: console
+               .. west-command::
 
                   west flash --erase
 
             #. Navigate to the build folder of the application sample and run the same command to erase the flash memory of the application core and program the application sample:
 
-               .. code-block:: console
+               .. west-command::
 
                   west flash --erase
 
@@ -127,7 +127,7 @@ To program the nRF5340 DK from the command line, use either west or :ref:`nRF Ut
 
             Enter the following command to program multi-image builds for different cores:
 
-            .. code-block:: console
+            .. west-command::
 
                west flash
 

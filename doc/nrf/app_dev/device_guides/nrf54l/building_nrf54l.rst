@@ -124,7 +124,7 @@ Depending on the selected method, complete the following steps:
 
       #. Program the application core image by running the `west flash` command :ref:`without --erase <programming_params_no_erase>`.
 
-         .. code-block:: console
+         .. west-command::
 
             west flash
 
@@ -138,7 +138,7 @@ Depending on the selected method, complete the following steps:
 
       #. Once you have successfully built the FLPR core image, program it by running the `west flash` command :ref:`without --erase <programming_params_no_erase>`.
 
-         .. code-block:: console
+         .. west-command::
 
             west flash
 

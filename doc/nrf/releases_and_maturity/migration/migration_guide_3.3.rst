@@ -160,9 +160,9 @@ Matter
 
          For example:
 
-         .. code-block:: none
+         .. west-command:: none
 
-           west build -b nrf54l15dk_nrf54l15_cpuapp -p -- -DEXTRA_CONF_FILE=schedules.conf
+            west build -b nrf54l15dk_nrf54l15_cpuapp -p -- -DEXTRA_CONF_FILE=schedules.conf
 
      * :ref:`matter_bridge_app`
 
@@ -171,9 +171,9 @@ Matter
 
          For example:
 
-         .. code-block:: none
+         .. west-command:: none
 
-           west build -b nrf54l15dk_nrf54l15_cpuapp -p -- -DEXTRA_CONF_FILE=onoff_plug.conf
+            west build -b nrf54l15dk_nrf54l15_cpuapp -p -- -DEXTRA_CONF_FILE=onoff_plug.conf
 
      * Renamed the ``diagnostic-logs`` snippet to ``matter-diagnostic-logs``.
 
@@ -236,7 +236,7 @@ Thread
 
      Example for building with a global snippet and an overlay (CLI sample):
 
-     .. code-block:: none
+     .. west-command:: none
 
         west build -b nrf54l15dk_nrf54l15_cpuapp -p -- -DSNIPPET=ot-debug -DEXTRA_CONF_FILE=extra_conf/tcp.conf
 

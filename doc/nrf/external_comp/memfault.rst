@@ -91,7 +91,7 @@ You can get your project key after signing up with Memfault.
 You can also add the configurations using a Kconfig configuration fragment file.
 See the following example on how to set an overlay configuration for Memfault integration on an nRF9160 DK:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf9160dk/nrf9160/ns -- -DEXTRA_CONF_FILE=overlay-memfault.conf
 

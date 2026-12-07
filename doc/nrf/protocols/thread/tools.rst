@@ -86,13 +86,13 @@ To program the nRF device with the RCP application, complete the following steps
 
       .. tab:: nRF52840 Dongle (USB transport)
 
-         .. code-block:: console
+         .. west-command::
 
             west build -p always -b nrf52840dongle/nrf52840 nrf/samples/openthread/coprocessor/
 
       .. tab:: nRF52840 Development Kit (UART transport)
 
-         .. code-block:: console
+         .. west-command::
 
             west build -p always -b nrf52840dk/nrf52840 nrf/samples/openthread/coprocessor/
 
