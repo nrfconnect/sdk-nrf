@@ -62,7 +62,7 @@ To migrate your project to DTS-partitioning, follow these steps:
 
    Run the following command from the workspace root:
 
-   .. code-block:: none
+   .. west-command:: none
 
       west build -p -b <board_target> <app_or_test_path> --cmake-only
 
@@ -113,7 +113,7 @@ To migrate your project to DTS-partitioning, follow these steps:
 
    Reconfigure and build with Partition Manager disabled:
 
-   .. code-block:: none
+   .. west-command:: none
 
       west build -p \
         -b <board_target> \
@@ -123,7 +123,7 @@ To migrate your project to DTS-partitioning, follow these steps:
 
    Then flash and verify the result:
 
-   .. code-block:: none
+   .. west-command:: none
 
       west flash
 

@@ -33,7 +33,7 @@ To build with WPA supplicant debug logs enabled, run the following commands:
 
 With west
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf7002dk/nrf5340/cpuapp samples/wifi/shell -- -Dshell_SNIPPET="wpa-supplicant-debug"
 
@@ -62,7 +62,7 @@ Basic driver debug
 
 With west
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf7002dk/nrf5340/cpuapp samples/wifi/shell -- -Dshell_SNIPPET="nrf70-driver-debug"
 
@@ -78,7 +78,7 @@ BUS interface level debug
 
 With west
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf7002dk/nrf5340/cpuapp samples/wifi/shell -- -Dshell_SNIPPET="nrf70-driver-verbose-debug"
 

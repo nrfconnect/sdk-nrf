@@ -267,8 +267,7 @@ Use the following steps depending on the application type:
 
       #. Run the following west command to download the contents of the |NCS|:
 
-         .. code-block::
-            :class: highlight
+         .. west-command::
 
             west update
 
@@ -290,10 +289,9 @@ Use the following steps depending on the application type:
 
       #. Export a :ref:`Zephyr CMake package <zephyr:cmake_pkg>` by running the following command from the main directory of your |NCS| repository copied during :ref:`installation`:
 
-         .. code-block::
-            :class: highlight
+         .. west-command::
 
-             west zephyr-export
+            west zephyr-export
 
          This allows CMake to automatically load the boilerplate code required for building |NCS| applications.
 

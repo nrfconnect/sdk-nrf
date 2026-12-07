@@ -173,15 +173,22 @@ Build the nRF70 Series DK for Shell sample with Enterprise mode
 
 To build the nRF70 Series DK for the :ref:`wifi_shell_sample` sample with Enterprise mode, complete the following steps:
 
-1. Verify that the client-side certificates required for EAP-TLS are available by using the following commands:
+1. Verify that the client-side certificates required for EAP-TLS are available by using the following command:
 
    .. code-block:: bash
 
       ls -l zephyr/samples/net/wifi/test_certs
 
-      cd nrf/samples/wifi/shell
+#. Build the sample in its directory by using the following commands:
 
+   .. west-command::
+
+      cd nrf/samples/wifi/shell
       west build -p -b nrf7002dk/nrf5340/cpuapp -S nordic-wifi-enterprise -- -DCONFIG_WIFI_NM_WPA_SUPPLICANT_LOG_LEVEL_DBG=y -DCONFIG_LOG_MODE_IMMEDIATE=y
+
+#. Program the sample to the DK by using the following command:
+
+   .. west-command::
 
       west flash
 
