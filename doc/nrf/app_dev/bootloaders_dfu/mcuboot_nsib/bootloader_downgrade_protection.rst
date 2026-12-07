@@ -43,13 +43,12 @@ To enable this feature, set the configuration option :kconfig:option:`CONFIG_MCU
 
 You can compile your application with this feature as follows:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* *application* -- \\
-   -DSB_CONFIG_BOOTLOADER_MCUBOOT=y \\
-   -DSB_CONFIG_MCUBOOT_MODE_OVERWRITE_ONLY=y \\
-   -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\\"0.1.2\\+3\\" \\
+   west build -b <board_target> <application> -- \
+   -DSB_CONFIG_BOOTLOADER_MCUBOOT=y \
+   -DSB_CONFIG_MCUBOOT_MODE_OVERWRITE_ONLY=y \
+   -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\"0.1.2\+3\" \
    -Dmcuboot_CONFIG_MCUBOOT_DOWNGRADE_PREVENTION=y
 
 |how_to_configure|

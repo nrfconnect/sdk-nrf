@@ -313,8 +313,7 @@ There is a set of commands to update the libraries without debug symbols.
 
 Use the following commands:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -b nrf52840dk/nrf52840 -- -DOPENTHREAD_BUILD_OUTPUT_STRIPPED=y
    west build -d build/cli -t install_openthread_libraries
@@ -333,8 +332,7 @@ There is a set of commands to update the libraries with debug symbols.
 
 Use the following commands:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -b nrf52840dk/nrf52840
    west build -d build/cli -t install_openthread_libraries
