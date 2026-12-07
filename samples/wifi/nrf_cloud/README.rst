@@ -262,7 +262,7 @@ Configuration
 Configuring key features
 ========================
 
-The following key features of this sample are enabled by default, except location tracking on the nRF7120 DK.
+The following key features of this sample are enabled by default.
 You can enable or disable each of them independently using the respective Kconfig option:
 
 .. list-table::
@@ -403,7 +403,7 @@ Testing
       <inf> cloud_connection: Connected to nRF Cloud
 
    On boards that support :ref:`wifi_nrf_cloud_led_status_indication`, the LEDs show the connection status.
-#. Except on the nRF7120 DK, where location tracking is disabled, observe that the sample periodically scans for nearby Wi-Fi access points and logs the location obtained from nRF Cloud:
+#. Observe that the sample periodically scans for nearby Wi-Fi access points and logs the location obtained from nRF Cloud:
 
    .. code-block:: console
 
@@ -415,7 +415,7 @@ Testing
 
       <inf> application: Die temperature is <temperature> C
 
-#. Open the `nRF Cloud`_ portal, select your device on the `Devices <nRF Cloud Portal Devices_>`_ page, and observe that the temperature data and, except on the nRF7120 DK, the location data are displayed.
+#. Open the `nRF Cloud`_ portal, select your device on the `Devices <nRF Cloud Portal Devices_>`_ page, and observe that the temperature and location data are displayed.
 #. When using CoAP, observe the `Memfault`_ metrics, reboots, and faults that the device reports, as described in :ref:`wifi_nrf_cloud_testing_memfault`.
 
 .. _wifi_nrf_cloud_testing_memfault:
