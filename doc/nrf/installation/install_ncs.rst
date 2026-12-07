@@ -238,13 +238,13 @@ Complete the following steps:
 
       * **Git tag:** To check out the ``v2.8.0-rc1`` tag, enter the following command:
 
-         .. code-block:: console
+         .. west-command::
 
             west init -m https://github.com/nrfconnect/sdk-nrf --mr v2.8.0-rc1 v2.8.0-rc1
 
       * **Branch**: To check out the ``main`` branch that includes the latest state of development, enter the following command:
 
-         .. code-block:: console
+         .. west-command::
 
             west init -m https://github.com/nrfconnect/sdk-nrf --mr main main
 
@@ -262,9 +262,9 @@ Complete the following steps:
 
       .. west-error-end
 
-   #. Enter the *nRFConnectSDK_revision* subdirectory and run the following command to clone the project repositories:
+   #. Enter the ``<nRFConnectSDK_revision>`` subdirectory and run the following command to clone the project repositories:
 
-      .. code-block:: console
+      .. west-command::
 
          west update
 
@@ -272,7 +272,7 @@ Complete the following steps:
    #. Export a :ref:`Zephyr CMake package <zephyr:cmake_pkg>`.
       This allows CMake to automatically load the boilerplate code required for building |NCS| applications:
 
-      .. code-block:: console
+      .. west-command::
 
          west zephyr-export
 
@@ -539,11 +539,11 @@ To install the |NCS| system-wide, complete the following steps:
 
 #. Get the |NCS| code.
    When you first install the |NCS|, it is recommended to install the latest released version of the SDK.
-   Run the following command, where *nRFConnectSDK_revision* is the revision of the |NCS| you want to get the code of:
+   Run the following command, where ``<nRFConnectSDK_revision>`` is the revision of the |NCS| you want to get the code of:
 
-   .. code-block:: console
+   .. west-command::
 
-      west init -m https://github.com/nrfconnect/sdk-nrf --mr *nRFConnectSDK_revision*
+      west init -m https://github.com/nrfconnect/sdk-nrf --mr <nRFConnectSDK_revision>
 
    The command initializes a west workspace in the :file:`ncs` directory and checks out the given revision of the |NCS| `sdk-nrf`_ in the :file:`nrf` subdirectory.
    For example:
@@ -557,21 +557,21 @@ To install the |NCS| system-wide, complete the following steps:
 
    * **Git tag:** To check out the ``v2.8.0-rc1`` tag, enter the following command:
 
-      .. code-block:: console
+      .. west-command::
 
          west init -m https://github.com/nrfconnect/sdk-nrf --mr v2.8.0-rc1
 
    * **Branch**: To check out the ``main`` branch that includes the latest state of development, enter the following command:
 
-      .. code-block:: console
+      .. west-command::
 
          west init -m https://github.com/nrfconnect/sdk-nrf --mr main
 
-     Alternatively, you can omit the ``--mr`` parameter, in which case west uses ``main`` as the default *nRFConnectSDK_revision*.
+     Alternatively, you can omit the ``--mr`` parameter, in which case west uses ``main`` as the default ``<nRFConnectSDK_revision>``.
 
 #. In the :file:`ncs` directory, run the following command to clone the project repositories:
 
-   .. code-block:: console
+   .. west-command::
 
       west update
 

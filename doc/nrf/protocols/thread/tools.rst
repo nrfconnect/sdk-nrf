@@ -88,7 +88,7 @@ To program the nRF device with the RCP application, complete the following steps
 #. |open_terminal_window_with_environment|
 #. Build the :ref:`ot_coprocessor_sample` sample for the :zephyr:board:`nrf54l15dk`:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -p always -b nrf54l15dk/nrf54l15/cpuapp nrf/samples/openthread/coprocessor/
 

@@ -22,7 +22,7 @@ The measurement setup consists of the following:
 
 The leader board is flashed with the regular :ref:`Thread CLI sample <ot_cli_sample>` firmware.
 
-.. code-block::
+.. west-command::
 
    cd ncs/nrf/samples/openthread/cli/
    west build -b nrf54l15dk/nrf54l15/cpuapp -- -Dcli_SNIPPET="ot-ci;ot-logging"

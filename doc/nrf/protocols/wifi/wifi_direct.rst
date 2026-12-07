@@ -20,7 +20,7 @@ Build command
 
 To build the Wi-Fi shell sample with Wi-Fi Direct (P2P) support on the nRF70 Series, run the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build --pristine --board nrf7002dk/nrf5340/cpuapp -S wifi-p2p -S nrf70-fw-patch-ext-flash
    west flash

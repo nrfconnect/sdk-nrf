@@ -6,9 +6,9 @@ To enable external flash settings storage, set :makevar:`FILE_SUFFIX` to ``setti
 
 Build the sample using the following command:
 
-.. code-block:: console
+.. west-command::
 
-   west build -p -b *board_target* -- -DFILE_SUFFIX=settings_ext_flash
+   west build -p -b <board_target> -- -DFILE_SUFFIX=settings_ext_flash
 
 .. note::
    The external flash is not erased during the internal flash erasing procedure.

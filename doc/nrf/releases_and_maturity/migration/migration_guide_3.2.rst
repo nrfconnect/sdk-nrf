@@ -213,7 +213,7 @@ Matter
        When using the ``west flash`` command, the default behavior is to erase the entire external memory before programming the Wi-Fi firmware patch.
        To reduce programming time, you can add the ``--ext-erase-mode=ranges`` option to erase only the necessary memory ranges:
 
-       .. code-block:: console
+       .. west-command::
 
           west flash --ext-erase-mode=ranges
 

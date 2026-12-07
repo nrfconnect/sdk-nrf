@@ -45,7 +45,7 @@ See :ref:`cmake_options` for instructions on how to provide CMake options.
 
 For example, if you build for nRF5340 DK on the command line, you can use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf5340dk/nrf5340/cpuapp -- -DSHIELD=nrf7002ek
 

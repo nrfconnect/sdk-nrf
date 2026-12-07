@@ -26,11 +26,13 @@ As described in :ref:`dm_code_base`, the |NCS| contains the following repositori
 Obtaining a copy of the |NCS|
 *****************************
 
-To obtain a fresh copy of the |NCS| at revision ``{revision}`` and place it in a folder named :file:`ncs`, use the following commands::
+To obtain a fresh copy of the |NCS| at revision ``{revision}`` and place it in a folder named :file:`ncs`, use the following commands:
 
-  west init -m https://github.com/nrfconnect/sdk-nrf --mr {revision} ncs
-  cd ncs
-  west update
+.. west-command::
+
+   west init -m https://github.com/nrfconnect/sdk-nrf --mr {revision} ncs
+   cd ncs
+   west update
 
 Replace ``{revision}`` with any revision you wish to obtain.
 This can be ``main`` if you want the latest state, or any released version (for example, |release_tt|).

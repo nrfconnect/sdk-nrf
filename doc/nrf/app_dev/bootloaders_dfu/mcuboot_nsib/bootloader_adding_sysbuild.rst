@@ -40,7 +40,7 @@ Adding |NSIB| as an immutable bootloader
 
 To build |NSIB| with a Zephyr or |NCS| sample, enable the :kconfig:option:`SB_CONFIG_SECURE_BOOT_APPCORE` in the application's :file:`sysbuild.conf` file or using the command line:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp zephyr/samples/hello_world -- -DSB_CONFIG_SECURE_BOOT_APPCORE=y
 
@@ -51,7 +51,7 @@ For details, see :ref:`zephyr:sysbuild` documentation in Zephyr.
 
 To ensure that the immutable bootloader occupies as little flash memory as possible, you can also apply the :file:`prj_minimal.conf` configuration:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp zephyr/samples/hello_world -- \
    -DSB_CONFIG_SECURE_BOOT_APPCORE=y \
@@ -187,7 +187,7 @@ To use a custom signing command with this bootloader, set the following options 
 
    .. group-tab:: Command line
 
-      .. code-block:: console
+      .. west-command::
 
          west build -b nrf54l15dk/nrf54l15/cpuapp zephyr/samples/hello_world -- \
          -DSB_CONFIG_SECURE_BOOT_APPCORE=y \
@@ -227,7 +227,7 @@ Adding MCUboot as an immutable bootloader
 
 To build :doc:`MCUboot <mcuboot:index-ncs>` with a Zephyr or |NCS| sample, enable the :kconfig:option:`SB_CONFIG_BOOTLOADER_MCUBOOT` in the application's :file:`sysbuild.conf` file or using the command line:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp zephyr/samples/hello_world -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y
 
@@ -271,7 +271,7 @@ See :ref:`ug_fw_update_keys` for information on how to generate custom keys for 
 
 The key type must also be set correctly:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp zephyr/samples/hello_world -- \
    -DSB_CONFIG_BOOTLOADER_MCUBOOT=y \
@@ -309,7 +309,7 @@ To use MCUboot as an upgradable bootloader to your application, complete the fol
 1. :ref:`Add nRF Secure Immutable Bootloader as the immutable bootloader <ug_bootloader_adding_sysbuild_immutable_b0>`.
 #. Add MCUboot to the boot chain by including the :kconfig:option:`SB_CONFIG_BOOTLOADER_MCUBOOT` Kconfig option with either the build command or in the application's :file:`sysbuild.conf` file:
 
-   .. code-block::
+   .. west-command::
 
       west build -b nrf54l15dk/nrf54l15/cpuapp zephyr/samples/hello_world -- \
       -DSB_CONFIG_SECURE_BOOT_APPCORE=y \

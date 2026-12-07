@@ -36,7 +36,7 @@ Three board targets are available:
 
 To build for the application core, run the following commands:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf93m1dk/nrf54l15/cpuapp
 
@@ -124,7 +124,7 @@ Programming
 
 The nRF93M1 DK includes an on-board SEGGER J-Link, so you program the host over the same USB connection you use for serial output:
 
-.. code-block:: console
+.. west-command::
 
    west flash
 

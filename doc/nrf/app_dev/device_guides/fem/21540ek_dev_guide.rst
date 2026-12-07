@@ -29,7 +29,7 @@ See :ref:`cmake_options` for instructions on how to provide CMake options.
 
 For example, if you build for nRF52840 DK on the command line, you can use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf52840dk/nrf52840 -- -DSHIELD=nrf21540ek
 
@@ -46,7 +46,7 @@ Building for a multicore board
 
 When building for a board with an additional network core, like the nRF5340, add the ``-DSHIELD`` parameter to the command line:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf5340dk/nrf5340/cpuapp -- -DSHIELD=nrf21540ek
 
@@ -57,7 +57,7 @@ For the application core, the overlay containing forwarding of the FEM pins to t
 For the network core, the overlay enabling nRF21540 FEM on the network core will be used.
 In case the application contains additional images for which the *SHIELD* variable should not be passed, you must manually pass the *SHIELD* variable to each relevant image build separately.
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf5340dk/nrf5340/cpuapp -- -D<app_name_image>_SHIELD=nrf21540ek -Dipc_radio_SHIELD=nrf21540ek
 

@@ -857,9 +857,9 @@ KRKNWK-19846: Wrong command for the internal configuration build in the Matter T
 
   **Workaround:** Use the following command to build the sample for the nRF54L15 DK with support for Matter OTA DFU and DFU over Bluetooth SMP, and using internal MRAM only:
 
-  .. code-block:: console
+  .. west-command::
 
-    west build -p -b nrf54l15dk/nrf54l15/cpuapp -- -DCONFIG_CHIP_DFU_OVER_BT_SMP=y -DFILE_SUFFIX=internal
+     west build -p -b nrf54l15dk/nrf54l15/cpuapp -- -DCONFIG_CHIP_DFU_OVER_BT_SMP=y -DFILE_SUFFIX=internal
 
 .. rst-class:: v3-0-1 v3-0-0 v2-9-0
 

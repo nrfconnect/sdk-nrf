@@ -47,7 +47,7 @@ This means that this file is available when building the application until you c
       Alternatively, you can configure your application using menuconfig.
       For this purpose, run the following command when :ref:`programming_cmd`.
 
-      .. code-block:: console
+      .. west-command::
 
          west build -t menuconfig
 

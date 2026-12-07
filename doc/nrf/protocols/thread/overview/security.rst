@@ -49,7 +49,7 @@ For more information, see :ref:`ug_tfm_supported_services_profiles`.
 
 For example, to build the Thread CLI sample with the TF-M support, run the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54l15dk/nrf54l15/cpuapp/ns samples/openthread/cli
 

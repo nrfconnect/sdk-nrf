@@ -88,7 +88,7 @@ See :ref:`cmake_options` for instructions on how to provide CMake options.
 
 For example, if you build the :ref:`wifi_shell_sample` sample for the nRF54L15 DK from the command line, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54l15dk/nrf54l15/cpuapp -- -Dshell_SHIELD="nrf7002eb2" -Dshell_SNIPPET=nrf70-wifi
 

@@ -169,7 +169,7 @@ Thread
 
      For example, to enable the Zephyr networking layer in the :ref:`ot_cli_sample` for the nRF54L15 DK, build the sample with the following command:
 
-     .. code-block:: none
+     .. west-command:: none
 
         west build -p -b nrf54l15dk/nrf54l15/cpuapp -- -Dcli_SNIPPET=l2
 
@@ -184,7 +184,7 @@ Thread
 
      For example, to enable logging from the Zephyr networking layer in the :ref:`ot_cli_sample` for the nRF54L15 DK, build the sample with the following command:
 
-     .. code-block:: none
+     .. west-command:: none
 
         west build -p -b nrf54l15dk/nrf54l15/cpuapp -- -Dcli_SNIPPET="l2;logging_l2"
 

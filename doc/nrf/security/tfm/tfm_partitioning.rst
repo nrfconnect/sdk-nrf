@@ -640,7 +640,7 @@ Depending on your development environment, you can generate memory reports for T
        You can use the :ref:`zephyr:sysbuild_dedicated_image_build_targets` ``tfm_ram_report`` and ``tfm_rom_report`` targets for analyzing the memory usage of the TF-M partitions inside the secure image.
        For example, after building the :ref:`tfm_hello_world` sample for the ``nrf54l15dk/nrf54l15/cpuapp/ns`` board target, you can run the following commands from your application root directory to generate the RAM memory report for TF-M in the terminal:
 
-       .. code-block:: console
+       .. west-command::
 
           west build -d build/tfm_hello_world -t tfm_ram_report
 
