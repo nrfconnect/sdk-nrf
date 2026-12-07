@@ -45,6 +45,7 @@
 		pwm-led0 = &pwm_led0;
 		mcuboot-button0 = &button0;
 		mcuboot-led0 = &led0;
+		rtt-custom-section = &cpuapp_tcm_region;
 	};
 
 	psa_rng: psa-rng {
@@ -110,7 +111,6 @@
 };
 
 &cpuapp_bellboard {
-	status = "okay";
 	interrupts = <96 NRF_DEFAULT_IRQ_PRIORITY>;
 	interrupt-names = "irq0";
 	/* The following bells on this bellboard are rang by these cores
@@ -121,6 +121,7 @@
 	 *  - Bells 24, 25, 29, 30, 31: cpucell
 	 */
 	nordic,interrupt-mapping = <0xe3006047 0>;
+	status = "okay";
 };
 
 &cpuppr_vpr {
@@ -142,10 +143,10 @@
 };
 
 &cpuapp_cpusys_ipc {
-	status = "okay";
 	mbox-names = "rx", "tx";
 	tx-region = <&cpuapp_cpusys_ipc_shm>;
 	rx-region = <&cpusys_cpuapp_ipc_shm>;
+	status = "okay";
 };
 
 &cpuapp_cpuppr_ipc {
@@ -165,23 +166,23 @@
 };
 
 &gpiote130 {
-	status = "okay";
 	owned-channels = <1 2 3 4 5 6 7>;
+	status = "okay";
 };
 
 &grtc {
-	status = "okay";
 	child-owned-channels = <5 6>;
 	nonsecure-channels = <4 5 6>;
 	owned-channels = <4 5 6>;
+	status = "okay";
 };
 
 &pwm130 {
-	status = "okay";
 	pinctrl-0 = <&pwm130_default>;
 	pinctrl-1 = <&pwm130_sleep>;
 	pinctrl-names = "default", "sleep";
 	memory-regions = <&cpuapp_dma_region>;
+	status = "okay";
 };
 
 &uart120 {
@@ -199,12 +200,12 @@
 };
 
 &uart133 {
-	status = "okay";
 	current-speed = <115200>;
 	pinctrl-0 = <&uart133_default>;
 	pinctrl-1 = <&uart133_sleep>;
 	pinctrl-names = "default", "sleep";
 	memory-regions = <&cpuapp_dma_region>;
+	status = "okay";
 };
 
 &spi120 {
@@ -216,7 +217,6 @@
 
 	gd25le255e: gd25le255e@0 {
 		compatible = "jedec,spi-nor";
-		status = "disabled";
 		reg = <0>;
 		spi-max-frequency = <8000000>;
 		size = <DT_SIZE_M(256)>;
@@ -230,12 +230,13 @@
 			    7a 75 7a 75 04 b3 d5 5c 19 06 14 00 08 50 00 01];
 		reset-gpios = <&gpio5 0 GPIO_ACTIVE_LOW>;
 		wp-gpios = <&gpio5 3 GPIO_ACTIVE_LOW>;
+		status = "disabled";
 	};
 };
 
 &adc {
-	status = "okay";
 	memory-regions = <&cpuapp_dma_region>;
+	status = "okay";
 };
 
 &coresight {
@@ -244,8 +245,8 @@
 };
 
 &nfct {
-	status = "okay";
 	memory-regions = <&cpuapp_dma_region>;
+	status = "okay";
 };
 
 &hfxo {
