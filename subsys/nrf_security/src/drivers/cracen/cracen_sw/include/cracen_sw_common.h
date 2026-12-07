@@ -36,7 +36,11 @@
  * @param output_size Size of the output buffer.
  * @param output_length Pointer where to store the actual output length.
  *
- * @retval psa_status_t PSA_SUCCESS on success, error code otherwise.
+ * @retval PSA_SUCCESS The operation completed successfully.
+ * @retval PSA_ERROR_BUFFER_TOO_SMALL The output buffer is too small.
+ * @retval PSA_ERROR_INVALID_ARGUMENT @p input_length is not a multiple of the block size.
+ * @retval PSA_ERROR_HARDWARE_FAILURE The CRACEN hardware operation failed.
+ *
  */
 psa_status_t cracen_sw_aes_ecb_encrypt(struct sxblkcipher *blkciph, const struct sxkeyref *key,
 				       const uint8_t *input, size_t input_length, uint8_t *output,
@@ -55,7 +59,11 @@ psa_status_t cracen_sw_aes_ecb_encrypt(struct sxblkcipher *blkciph, const struct
  * @param output_size Size of the output buffer.
  * @param output_length Pointer where to store the actual output length.
  *
- * @retval psa_status_t PSA_SUCCESS on success, error code otherwise.
+ * @retval PSA_SUCCESS The operation completed successfully.
+ * @retval PSA_ERROR_BUFFER_TOO_SMALL The output buffer is too small.
+ * @retval PSA_ERROR_INVALID_ARGUMENT @p input_length is not a multiple of the block size.
+ * @retval PSA_ERROR_HARDWARE_FAILURE The CRACEN hardware operation failed.
+ *
  */
 psa_status_t cracen_sw_aes_ecb_decrypt(struct sxblkcipher *blkciph, const struct sxkeyref *key,
 				       const uint8_t *input, size_t input_length, uint8_t *output,
@@ -71,7 +79,9 @@ psa_status_t cracen_sw_aes_ecb_decrypt(struct sxblkcipher *blkciph, const struct
  * @param input Pointer to the input block.
  * @param output Pointer to a 16-byte output buffer.
  *
- * @retval psa_status_t PSA_SUCCESS on success, error code otherwise.
+ * @retval PSA_SUCCESS The operation completed successfully.
+ * @retval PSA_ERROR_HARDWARE_FAILURE The CRACEN hardware operation failed.
+ *
  */
 psa_status_t cracen_sw_aes_primitive(struct sxblkcipher *blkciph, const struct sxkeyref *key,
 				     const uint8_t *input, uint8_t *output);
