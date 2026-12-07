@@ -159,6 +159,14 @@ static psa_status_t validate_signing_conditions(bool is_message, psa_algorithm_t
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
+	/* The prehash variants are bound to one curve each. The key may permit them through its
+	 * second algorithm (alg2), which the check at import does not cover.
+	 */
+	if ((alg == PSA_ALG_ED25519PH && psa_get_key_bits(attributes) != 255) ||
+	    (alg == PSA_ALG_ED448PH && psa_get_key_bits(attributes) != 448)) {
+		return PSA_ERROR_INVALID_ARGUMENT;
+	}
+
 	if (is_message && !CRACEN_PSA_IS_KEY_FLAG(PSA_KEY_USAGE_SIGN_MESSAGE, attributes)) {
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
