@@ -215,26 +215,24 @@ Complete the following steps:
 
    #. Initialize west with the revision of the |NCS| that you want to check out, replacing the required parameters:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west init -m https\://github.com/nrfconnect/sdk-nrf --mr *nRFConnectSDK_revision* *nRFConnectSDK_revision_workspace_dir*
+         west init -m https://github.com/nrfconnect/sdk-nrf --mr <nRFConnectSDK_revision> <nRFConnectSDK_revision_workspace_dir>
 
       In this command:
 
-      - The first *nRFConnectSDK_revision* identifies the revision of the |NCS|.
-      - The second *nRFConnectSDK_revision_workspace_dir* is the name of the workspace directory that will be created by west.
-         For this installation method, it should be the same as the *nRFConnectSDK_revision*.
+      - The first ``<nRFConnectSDK_revision>`` identifies the revision of the |NCS|.
+      - The second ``<nRFConnectSDK_revision_workspace_dir>`` is the name of the workspace directory that will be created by west.
+         For this installation method, it should be the same as the ``<nRFConnectSDK_revision>``.
 
-      The command creates the *nRFConnectSDK_revision* subdirectory and checks out the given revision of the |NCS| inside it.
+      The command creates the ``<nRFConnectSDK_revision>`` subdirectory and checks out the given revision of the |NCS| inside it.
       For example:
 
       * **Specific release:** To check out the |release| release, enter the following command:
 
-         .. parsed-literal::
-            :class: highlight
+         .. west-command::
 
-            west init -m https\://github.com/nrfconnect/sdk-nrf --mr |release| |release|
+            west init -m https://github.com/nrfconnect/sdk-nrf --mr |release| |release|
 
       * **Git tag:** To check out the ``v2.8.0-rc1`` tag, enter the following command:
 
@@ -550,10 +548,9 @@ To install the |NCS| system-wide, complete the following steps:
 
    * **Specific release:** To check out the |release| release, enter the following command:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west init -m https\://github.com/nrfconnect/sdk-nrf --mr |release|
+         west init -m https://github.com/nrfconnect/sdk-nrf --mr |release|
 
    * **Git tag:** To check out the ``v2.8.0-rc1`` tag, enter the following command:
 

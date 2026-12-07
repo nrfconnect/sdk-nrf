@@ -313,8 +313,7 @@ There is a set of commands to update the libraries without debug symbols.
 
 Use the following commands on the nRF54L15 DK:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp -- -DOPENTHREAD_BUILD_OUTPUT_STRIPPED=y
    west build -d build/cli -t install_openthread_libraries
@@ -333,8 +332,7 @@ There is a set of commands to update the libraries with debug symbols.
 
 Use the following commands on the nRF54L15 DK:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp
    west build -d build/cli -t install_openthread_libraries

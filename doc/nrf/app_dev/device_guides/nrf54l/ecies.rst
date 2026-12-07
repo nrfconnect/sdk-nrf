@@ -48,10 +48,9 @@ Building an application with image encryption
 
 To build an application that uses MCUboot with image encryption enabled, run the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-    west build -b *board_target* -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_BOOT_ENCRYPTION=y
+   west build -b <board_target> -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_BOOT_ENCRYPTION=y
 
 The :kconfig:option:`SB_CONFIG_BOOT_ENCRYPTION` option enables encryption support in MCUboot.
 
@@ -60,8 +59,7 @@ For the nRF54L15 SoC, ED25519 is selected by default, and the preceding command 
 For the nRF54LS05A and nRF54LS05B SoCs, ECDSA P-256 is selected by default, and the command uses ECIES-P256 instead.
 For example, the following command builds for the nRF54LS05A SoC and explicitly selects the default ECDSA P-256 configuration:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -b nrf54ls05dk/nrf54ls05a/cpuapp -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_BOOT_ENCRYPTION=y -DSB_CONFIG_BOOT_SIGNATURE_TYPE_ECDSA_P256=y
 
@@ -75,10 +73,9 @@ The encryption key is separate from the image signature key.
 The private encryption key is built into the MCUboot image, while imgtool derives its public key when packaging encrypted application images.
 See the following example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_BOOT_ENCRYPTION=y -DSB_CONFIG_BOOT_ENCRYPTION_KEY_FILE=\"<path to key.pem>\"
+   west build -b <board_target> -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_BOOT_ENCRYPTION=y -DSB_CONFIG_BOOT_ENCRYPTION_KEY_FILE="<path to key.pem>"
 
 .. note::
    * imgtool generates an ephemeral ECIES key pair for each encrypted image.

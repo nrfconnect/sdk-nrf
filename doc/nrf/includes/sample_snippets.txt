@@ -9,10 +9,9 @@ To use the snippets, you need to add the sample name as a prefix before the ``SN
 
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -p -- -Dcli_SNIPPET="ot-logging;ot-usb"
+   west build -b <board_target> -p -- -Dcli_SNIPPET="ot-logging;ot-usb"
 
 The following snippets are available:
 

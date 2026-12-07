@@ -60,11 +60,11 @@ Complete the following steps:
 
       This option automatically programs the FLPR core with :ref:`dedicated bootstrapping firmware <vpr_flpr_nrf54l_initiating>`.
 
-      To build and flash both images, run the following command that performs a :ref:`pristine build <zephyr:west-building>`:
+      To build and flash both images, run the following command that performs a pristine build:
 
-      .. parsed-literal::
+      .. west-command::
 
-         west build -p -b *board target*
+         west build -p -b <board target>
          west flash
 
    .. group-tab:: Using application that supports multi-image builds
@@ -73,11 +73,11 @@ Complete the following steps:
       You can do this by disabling the :kconfig:option:`SB_CONFIG_VPR_LAUNCHER` option when building for the FLPR target.
       For more details, see :ref:`how to configure Kconfig <configuring_kconfig>`.
 
-      To build and flash both images, run the following command that performs a :ref:`pristine build <zephyr:west-building>`:
+      To build and flash both images, run the following command that performs a pristine build:
 
-      .. parsed-literal::
+      .. west-command::
 
-         west build -p -b *board target* -- -DSB_CONFIG_VPR_LAUNCHER=n
+         west build -p -b <board target> -- -DSB_CONFIG_VPR_LAUNCHER=n
          west flash
 
 Separate images
@@ -118,9 +118,9 @@ Depending on the selected method, complete the following steps:
       1. |open_terminal_window_with_environment|
       #. Build the application core image, and based on your build target include the appropriate snippet:
 
-         .. parsed-literal::
+         .. west-command::
 
-            west build -p -b *board target* -S nordic-flpr --no-sysbuild
+            west build -p -b <board target> -S nordic-flpr --no-sysbuild
 
       #. Program the application core image by running the `west flash` command :ref:`without --erase <programming_params_no_erase>`.
 
@@ -130,9 +130,9 @@ Depending on the selected method, complete the following steps:
 
       #. Build the FLPR core image:
 
-         .. parsed-literal::
+         .. west-command::
 
-            west build -p -b *board target* --no-sysbuild
+            west build -p -b <board target> --no-sysbuild
 
          You can also customize the command for additional options, by adding :ref:`build parameters <optional_build_parameters>`.
 
