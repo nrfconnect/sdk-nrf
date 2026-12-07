@@ -91,3 +91,14 @@ tests:
       - FILE_SUFFIX=boot_req
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
+
+  sample.dfu.mcuboot_serial_recovery.nsib.dongle:
+    build_only: true
+    tags:
+      - nsib
+    platform_allow:
+      - nrf54lm20dongle/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54lm20dongle/nrf54lm20b/cpuapp
+    extra_args:
+      - FILE_SUFFIX=nsib

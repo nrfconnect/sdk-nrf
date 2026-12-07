@@ -113,6 +113,32 @@ Build the selected variant:
    west build -b nrf54l15dk/nrf54l15/cpuapp samples/dfu/mcuboot_serial_recovery -- -DFILE_SUFFIX=boot_mode
    west build -b nrf54l15dk/nrf54l15/cpuapp samples/dfu/mcuboot_serial_recovery -- -DFILE_SUFFIX=boot_req
 
+NSIB on the nRF54LM20 Dongle
+*****************************
+
+The dongle can use the same NSIB + upgradable MCUboot partition map as other
+nRF54L samples (b0, MCUboot primary/secondary, application slot) instead of
+the standalone MCUboot layout in the default board overlay.
+
+Build with the ``nsib`` configuration suffix:
+
+.. code-block:: console
+
+   west build -b nrf54lm20dongle/nrf54lm20b/cpuapp samples/dfu/mcuboot_serial_recovery --sysbuild -- \
+     -DFILE_SUFFIX=nsib
+
+The application shell and logs use the dongle USB CDC ACM port (same as the
+non-NSIB dongle build). MCUboot uses its own USB CDC interface in serial
+recovery mode.
+
+After flashing NSIB for the first time, or when switching from the standalone
+MCUboot layout, use a full erase so partition addresses and provisioning match
+the new image set:
+
+.. code-block:: console
+
+   west flash --erase
+
 After the application boots, run the matching shell command to request recovery and reboot:
 
 .. code-block:: console
