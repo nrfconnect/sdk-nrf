@@ -325,6 +325,8 @@ You can specify the format of the report output using the ``output`` argument.
 
   For details, see ``cache-database`` detector.
 
+.. _west_sbom_signing:
+
 Signing SPDX reports
 ====================
 
@@ -369,6 +371,8 @@ In non-interactive environments, such as CI, supply ``COSIGN_PASSWORD`` through 
 
 The tool loads the key before it generates any report, so a wrong passphrase stops the command before it writes any file.
 
+.. _west_sbom_exporting_public_key:
+
 Exporting the public key
 ------------------------
 
@@ -378,6 +382,8 @@ To export the public key of a signing key for recipients, use::
 
 Without ``--output-spdx``, the command exits after writing the public key.
 To avoid overwriting other files, the command replaces an existing file only if it already contains a PEM public key.
+
+.. _west_sbom_verification:
 
 Verification
 ------------
