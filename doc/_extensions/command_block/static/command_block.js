@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  *
- * The example values switch and the operating system buttons of nrfutil-command blocks.
+ * The example values switch and the operating system buttons of command blocks.
  *
  * The build renders a labelled copy of the block for each operating system, so that the values of
  * all systems are in the HTML. The buttons show the copy of the selected system.
@@ -13,12 +13,14 @@
  */
 
 (() => {
-  const OS_KEY = "nrfutil-command-os";
+  const OS_KEY = "command-block-os";
+  // The key of the operating system choice before the blocks of all tools shared it
+  const LEGACY_OS_KEY = "nrfutil-command-os";
   const OS_LABELS = { windows: "Windows", linux: "Linux", macos: "macOS" };
   // The class that Pygments gives the placeholder token of the extension's lexers
   const PLACEHOLDER_SELECTOR = "pre span.ge-Placeholder";
   // The copies of the block with the values of each operating system, which the build renders
-  const VARIANT_SELECTOR = "div.nrfutil-command-os-variant";
+  const VARIANT_SELECTOR = "div.command-block-os-variant";
 
   const blocks = [];
 
@@ -69,11 +71,11 @@
       if (element === document.activeElement) continue;
       if (showExamples) {
         element.textContent = block.edited[name] ?? block.values[name] ?? `<${name}>`;
-        element.classList.add("nrfutil-editable");
+        element.classList.add("command-block-editable");
         makeEditable(element);
       } else {
         element.textContent = `<${name}>`;
-        element.classList.remove("nrfutil-editable");
+        element.classList.remove("command-block-editable");
         makeStatic(element);
       }
     }
@@ -91,7 +93,7 @@
   // Changing one switch changes all the switches on the page.
   const createToggle = (checked) => {
     const label = document.createElement("label");
-    label.className = "nrfutil-command-switch";
+    label.className = "command-block-switch";
     const input = document.createElement("input");
     input.type = "checkbox";
     input.setAttribute("role", "switch");
@@ -116,7 +118,7 @@
 
   const createOsButtons = (block, systems) => {
     const group = document.createElement("div");
-    group.className = "nrfutil-command-os";
+    group.className = "command-block-os";
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", "Operating system");
     block.osButtons = systems.map((os) => {
@@ -130,13 +132,13 @@
       group.append(button);
       return button;
     });
-    const preferred = load(OS_KEY) || detectOs();
+    const preferred = load(OS_KEY) || load(LEGACY_OS_KEY) || detectOs();
     selectOs(block, systems.includes(preferred) ? preferred : systems[0]);
     return group;
   };
 
   const setUp = (controls) => {
-    const element = controls.closest("div.nrfutil-command");
+    const element = controls.closest("div.command-block");
     if (!element) return;
     const block = {
       values: JSON.parse(controls.dataset.values || "{}"),
@@ -157,7 +159,7 @@
     if (systems.length) {
       controls.append(createOsButtons(block, systems));
       // The buttons name the shown system, so the labels are only for readers without scripts
-      element.classList.add("nrfutil-command-os-switched");
+      element.classList.add("command-block-os-switched");
     }
 
     if (block.placeholders.length) {
@@ -185,7 +187,7 @@
     render(block);
   };
 
-  const start = () => document.querySelectorAll("div.nrfutil-command-controls").forEach(setUp);
+  const start = () => document.querySelectorAll("div.command-block-controls").forEach(setUp);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start);
