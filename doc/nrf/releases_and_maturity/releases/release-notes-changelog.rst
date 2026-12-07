@@ -66,6 +66,9 @@ Bootloaders and DFU
   * The :ref:`mcuboot_on_nrf54l_series` documentation page that summarizes MCUboot feature support across the nRF54L SoC series.
   * The ``IMAGE_TLV_INSTALLER_IMAGE`` (``0xA0``) TLV to identify firmware loader installer images.
   * The :ref:`ug_fw_update_test_confirm` documentation page that describes the upload-test-confirm DFU scheme.
+  * The :kconfig:option:`SB_CONFIG_SECURE_BOOT_SIGNATURE_ED25519_DIGEST` sysbuild Kconfig option for the nRF54L Series devices, which makes |NSIB| verify Ed25519 signatures over the SHA-512 digest of the image to support digest-only signers, such as KMS services.
+    The signature format is fixed once |NSIB| is provisioned.
+    The default Ed25519 configuration is unchanged.
 
 * Updated MCUboot to feed the watchdog more aggressively during the following time-consuming operations, to prevent a watchdog timeout:
 
