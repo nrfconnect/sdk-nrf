@@ -16,6 +16,7 @@ tests:
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
 
@@ -33,8 +34,10 @@ tests:
     harness: pytest
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_BOOTLOADER_MCUBOOT=y
       - mcuboot_EXTRA_DTC_OVERLAY_FILE="${ZEPHYR_NRF_MODULE_DIR}/tests/benchmarks/multicore/idle_outside_of_main/boards/nrf9251dk_nrf9251_cpuapp.overlay"
@@ -44,6 +47,7 @@ tests:
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
     extra_args:

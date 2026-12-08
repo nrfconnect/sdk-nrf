@@ -12,6 +12,7 @@ tests:
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
     harness_config:
@@ -29,8 +30,10 @@ tests:
     harness: pytest
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     harness_config:
       fixture: ppk_power_measure
       pytest_root:

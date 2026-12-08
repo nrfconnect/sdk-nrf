@@ -121,8 +121,10 @@ tests:
         - "${CUSTOM_ROOT_TEST_DIR}/test_measure_power_consumption.py::test_measure_and_data_dump_pwm_and_idle"
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
 
   # cpuapp - idle_wdt test (idle)
   # cpuppr - remote_sleep_forever (hibernate)
@@ -138,8 +140,10 @@ tests:
         - "${CUSTOM_ROOT_TEST_DIR}/test_measure_power_consumption.py::test_measure_and_data_dump_pwm_and_idle"
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
 
   # cpuapp - idle_wdt test (s2ram)
   # cpuppr - remote_sleep_forever (hibernate)
@@ -152,5 +156,7 @@ tests:
         - "${CUSTOM_ROOT_TEST_DIR}/test_measure_power_consumption.py::test_measure_and_data_dump_wdt_and_s2ram"
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp

@@ -26,6 +26,9 @@ tests:
       fixture: gpio_loopback
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
       - nrf9251dk/nrf9251/cpuppr
+      - nrf9251dk@0.1.0/nrf9251/cpuppr
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp

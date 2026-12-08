@@ -413,8 +413,10 @@ tests:
     harness: console
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_PPRCORE_REMOTE=y
       - idle_SNIPPET=nordic-ppr
@@ -424,8 +426,10 @@ tests:
     harness: console
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_PPRCORE_REMOTE=y
       - SB_CONFIG_PPRCORE_XIP_VARIANT=y
@@ -436,8 +440,10 @@ tests:
     harness: console
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_PPRCORE_REMOTE=y
       - idle_SNIPPET=nordic-ppr
@@ -448,8 +454,10 @@ tests:
     harness: console
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_PPRCORE_REMOTE=y
       - idle_SNIPPET=nordic-ppr
@@ -459,8 +467,10 @@ tests:
   benchmarks.multicore.idle.nrf9251dk_cpuapp_cpuppr.unexpected_reboot:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_PPRCORE_REMOTE=y
       - idle_SNIPPET=nordic-ppr
@@ -476,8 +486,10 @@ tests:
   benchmarks.multicore.idle.nrf9251dk_cpuapp_cpuppr.s2ram:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_PPRCORE_REMOTE=y
       - idle_SNIPPET=nordic-ppr
@@ -510,8 +522,10 @@ tests:
   benchmarks.multicore.idle.nrf9251dk_cpuapp_cpuppr.s2ram.fpu:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_PPRCORE_REMOTE=y
       - idle_SNIPPET=nordic-ppr
@@ -545,8 +559,10 @@ tests:
   benchmarks.multicore.idle.nrf9251dk_cpuapp_cpuppr.ram_retention_high_usage:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_PPRCORE_REMOTE=y
       - idle_SNIPPET=nordic-ppr
@@ -580,8 +596,10 @@ tests:
   benchmarks.multicore.idle.nrf9251dk_cpuapp_cpuppr.ram_retention_low_usage:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONFIG_PPRCORE_REMOTE=y
       - idle_SNIPPET=nordic-ppr

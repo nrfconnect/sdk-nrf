@@ -47,6 +47,7 @@ tests:
       - nrf7120dk/nrf7120/cpuapp/ns
       - nrf7120dk/nrf7120e/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - FILE_SUFFIX=16M
 
@@ -79,11 +80,13 @@ tests:
     sysbuild: true
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     platform_allow:
       - nrf7120dk/nrf7120/cpuapp
       - nrf7120dk/nrf7120/cpuapp/ns
       - nrf7120dk/nrf7120e/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - FILE_SUFFIX=256M
 

@@ -28,6 +28,7 @@ tests:
       - nrf54lc10dk/nrf54lc10a/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
   drivers.uart.uart_latency.int_driven:
@@ -47,6 +48,7 @@ tests:
       - nrf54lc10dk/nrf54lc10a/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
   drivers.uart.uart_latency.poll:
@@ -67,6 +69,7 @@ tests:
       - nrf54lc10dk/nrf54lc10a/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
 
@@ -77,8 +80,10 @@ tests:
       - CONFIG_UART_ASYNC_API=y
     platform_allow:
       - nrf9251dk/nrf9251/cpuflpr/xip
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr/xip
     integration_platforms:
       - nrf9251dk/nrf9251/cpuflpr/xip
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr/xip
   drivers.uart.uart_latency.int_driven.fast:
     harness_config:
       fixture: uart_fast_loopback
@@ -86,8 +91,10 @@ tests:
       - CONFIG_UART_INTERRUPT_DRIVEN=y
     platform_allow:
       - nrf9251dk/nrf9251/cpuflpr/xip
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr/xip
     integration_platforms:
       - nrf9251dk/nrf9251/cpuflpr/xip
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr/xip
   drivers.uart.uart_latency.poll.fast:
     harness_config:
       fixture: uart_fast_loopback
@@ -96,5 +103,7 @@ tests:
       - CONFIG_UART_INTERRUPT_DRIVEN=n
     platform_allow:
       - nrf9251dk/nrf9251/cpuflpr/xip
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr/xip
     integration_platforms:
       - nrf9251dk/nrf9251/cpuflpr/xip
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr/xip

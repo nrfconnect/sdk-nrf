@@ -10,6 +10,7 @@
 - scenarios:
     - nrf.extended.sample.ipc.icmsg.nrf54h_nrf92_no_multithreading
   platforms:
+    - nrf9251dk/nrf9251/cpuapp
     - nrf9251dk@0.1.0/nrf9251/cpuapp
   comment: "https://nordicsemi.atlassian.net/browse/NRFX-9465"
 
@@ -35,12 +36,14 @@
 - scenarios:
     - nrf.extended.kernel.timer.timer
   platforms:
+    - nrf9251dk/nrf9251/cpuflpr/xip
     - nrf9251dk@0.1.0/nrf9251/cpuflpr/xip
   comment: "Overflow"
 
 - scenarios:
     - nrf.extended.drivers.uart.async_api
   platforms:
+    - nrf9251dk/nrf9251/cpuppr
     - nrf9251dk@0.1.0/nrf9251/cpuppr
   comment: "Overflow"
 
@@ -61,6 +64,7 @@
     - nrf.extended.sample.boards.nrf.system_off.grtc_wakeup
     - nrf.extended.sample.boards.nrf.system_off.retained_mem.grtc_wakeup
   platforms:
+    - nrf9251dk/nrf9251/cpuapp
     - nrf9251dk@0.1.0/nrf9251/cpuapp
   comment: "https://nordicsemi.atlassian.net/browse/NCSDK-40914"
 

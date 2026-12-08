@@ -212,8 +212,10 @@ tests:
   drivers.uart.async_int.nrf9251:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - CONFIG_TEST_ASYNC_AND_INT=y
       - CONFIG_UART_ASYNC_API=y
@@ -226,8 +228,10 @@ tests:
   drivers.uart.async_poll.nrf9251:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - CONFIG_TEST_ASYNC_AND_POLL=y
       - CONFIG_UART_ASYNC_API=y
@@ -238,8 +242,10 @@ tests:
   drivers.uart.int_poll.nrf9251:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - CONFIG_TEST_INT_AND_POLL=y
       - CONFIG_UART_ASYNC_API=n

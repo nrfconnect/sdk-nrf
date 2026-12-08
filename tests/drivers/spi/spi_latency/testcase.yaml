@@ -23,7 +23,9 @@ tests:
       - nrf54ls05dk/nrf54ls05b/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
       - nrf9251dk/nrf9251/cpuppr
+      - nrf9251dk@0.1.0/nrf9251/cpuppr
     integration_platforms:
       - nrf54lm20dk/nrf54lm20b/cpuapp
     extra_args:
@@ -53,7 +55,9 @@ tests:
       - nrf54ls05dk/nrf54ls05b/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
       - nrf9251dk/nrf9251/cpuppr
+      - nrf9251dk@0.1.0/nrf9251/cpuppr
     integration_platforms:
       - nrf54lm20dk/nrf54lm20b/cpuapp
 
@@ -78,9 +82,12 @@ tests:
   drivers.spim_latency_16Mbps_fast_loopback:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
       - nrf9251dk/nrf9251/cpuflpr/xip
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr/xip
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     harness_config:
       fixture: spi_fast_loopback
     extra_args:

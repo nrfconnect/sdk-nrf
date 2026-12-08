@@ -26,6 +26,7 @@ tests:
   nrf.extended.drivers.uart.uart_elementary_dual:
     platform_exclude:
       - nrf9251dk/nrf9251/cpuflpr
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr
     extra_args:
       - FILE_SUFFIX="dual_uart"
     extra_configs:
@@ -34,6 +35,7 @@ tests:
   nrf.extended.drivers.uart.uart_elementary_dual_setup_mismatch:
     platform_exclude:
       - nrf9251dk/nrf9251/cpuflpr
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr
     extra_args:
       - FILE_SUFFIX="dual_uart"
     extra_configs:
@@ -43,6 +45,7 @@ tests:
   nrf.extended.drivers.uart.uart_elementary_dual.pm:
     platform_exclude:
       - nrf9251dk/nrf9251/cpuflpr
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr
     extra_args:
       - FILE_SUFFIX="dual_uart"
     extra_configs:
