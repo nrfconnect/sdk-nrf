@@ -36,8 +36,8 @@
 	partitions {
 		slot0_partition: partition@0 {
 			compatible = "zephyr,mapped-partition";
-			label = "image-0";
 			reg = <0x00000000 0x15c000>;
+			label = "image-0";
 		};
 	};
 };
@@ -68,12 +68,12 @@
 };
 
 &uart21 {
-	status = "okay";
 	current-speed = <1000000>;
 	pinctrl-0 = <&uart21_default>;
 	pinctrl-1 = <&uart21_sleep>;
 	pinctrl-names = "default", "sleep";
 	hw-flow-control;
+	status = "okay";
 };
 
 &cpuapp_sram {
