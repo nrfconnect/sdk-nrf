@@ -22,8 +22,10 @@ tests:
       - multi_endpoint_SNIPPET=nordic-ppr
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
 
   nrf.extended.sample.ipc.multi_endpoint.nrf54h20_app_ppr:
     extra_args:

@@ -12,18 +12,21 @@ tests:
   nrf.extended.sample.boards.nrf.clock_control.fll16m:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - CONF_FILE="${ZEPHYR_BASE}/samples/boards/nordic/clock_control/configs/fll16m.conf"
       - DTC_OVERLAY_FILE="${ZEPHYR_BASE}/samples/boards/nordic/clock_control/configs/fll16m.overlay"
   nrf.extended.sample.boards.nrf.clock_control.lfclk:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - CONF_FILE="${ZEPHYR_BASE}/samples/boards/nordic/clock_control/configs/lfclk.conf"
       - DTC_OVERLAY_FILE="${ZEPHYR_BASE}/samples/boards/nordic/clock_control/configs/lfclk.overlay"
   nrf.extended.sample.boards.nrf.clock_control.uart133:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - CONF_FILE="configs/uart133.conf"
       - DTC_OVERLAY_FILE="configs/uart133.overlay"
@@ -36,11 +39,13 @@ tests:
   nrf.extended.sample.boards.nrf.clock_control.cpuapp_hsfll:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - DTC_OVERLAY_FILE="${ZEPHYR_BASE}/samples/boards/nordic/clock_control/configs/cpuapp_hsfll.overlay"
   nrf.extended.sample.boards.nrf.clock_control.audiopll:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - CONF_FILE="${ZEPHYR_BASE}/samples/boards/nordic/clock_control/configs/audiopll.conf"
       - DTC_OVERLAY_FILE="configs/audiopll.overlay"

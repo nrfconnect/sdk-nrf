@@ -33,6 +33,9 @@ tests:
       - nrf7120dk/nrf7120e/cpuapp/ns
       - nrf7120dk/nrf7120e/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
       - nrf9251dk/nrf9251/cpuflpr
+      - nrf9251dk@0.1.0/nrf9251/cpuflpr
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp

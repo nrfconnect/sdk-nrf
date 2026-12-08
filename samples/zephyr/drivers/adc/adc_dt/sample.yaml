@@ -15,7 +15,9 @@ tests:
       - nrf7120dk/nrf7120/cpuapp
       - nrf7120dk/nrf7120e/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
       - nrf9251dk/nrf9251/cpuppr
+      - nrf9251dk@0.1.0/nrf9251/cpuppr
     harness: console
     timeout: 10
     harness_config:

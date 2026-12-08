@@ -61,8 +61,10 @@ tests:
   nrf.extended.sample.drivers.mbox.nrf9251_app_ppr:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - SB_CONF_FILE=sysbuild/nrf9251dk_nrf9251_cpuppr.conf
     sysbuild: true
@@ -77,8 +79,10 @@ tests:
   nrf.extended.sample.drivers.mbox.nrf9251_app_flpr:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - mbox_DTC_OVERLAY_FILE="boards/nrf9251dk_nrf9251_cpuapp_cpuflpr.overlay"
       - SB_CONF_FILE=sysbuild/nrf9251dk_nrf9251_cpuflpr.conf
