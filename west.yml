@@ -148,7 +148,7 @@ manifest:
     - name: nrfxlib
       repo-path: sdk-nrfxlib
       path: nrfxlib
-      revision: 9426e036bcb2424c8d6397d1570d0b476700f8f1
+      revision: ecf86d4f5a740934392fbba11ef6004bfa4543fc
     - name: trusted-firmware-m
       repo-path: sdk-trusted-firmware-m
       path: modules/tee/tf-m/trusted-firmware-m
