@@ -27,11 +27,11 @@ On the ``nrf7120dk/nrf7120/cpuapp`` board target, the sample also enables the :r
 The sample uses the :ref:`lib_wifi_ready` library to check Wi-Fi readiness.
 To use the :ref:`lib_wifi_ready` library, enable the :kconfig:option:`CONFIG_WIFI_READY_LIB` Kconfig option.
 
-RPU recovery
-============
+Wi-Fi recovery
+==============
 
-The RPU recovery mechanism is used to recover from the RPU hang.
-This feature performs an interface reset (down and up), which triggers an RPU cold boot.
+nRF70 and nRF71 Series devices include a watchdog-type mechanism to recover from unexpected Wi-Fi related scenarios.
+When recovery is triggered, the driver resets the Wi-Fi interface (down and up), which restarts the Wi-Fi device.
 During recovery, the application's network connection is lost, and the application must reestablish it once recovery is complete.
 
 nRF70 Series specific features
@@ -190,23 +190,23 @@ Testing
     [00:00:07.720,245] <inf> sta: Static IP address:
 
 
-RPU recovery testing
-====================
+Wi-Fi recovery testing
+======================
 
-To test RPU recovery functionality, follow the instructions for your specific Nordic Wi-Fi Series device.
+To test the Wi-Fi recovery functionality, follow the instructions for your specific Nordic Wi-Fi Series device.
 
 nRF70 Series
 ------------
 
-To test RPU recovery, you must build the sample with the :kconfig:option:`CONFIG_SHELL` and :kconfig:option:`CONFIG_NRF70_UTIL` Kconfig options.
+To test Wi-Fi recovery, you must build the sample with the :kconfig:option:`CONFIG_SHELL` and :kconfig:option:`CONFIG_NRF70_UTIL` Kconfig options.
 
-#. Trigger RPU recovery using the following command:
+#. Trigger Wi-Fi recovery using the following command:
 
    .. code-block:: console
 
       nrf70 util rpu_recovery_test
 
-   If RPU recovery is triggered, you should see an output similar to the following:
+   If recovery is triggered, you should see an output similar to the following:
 
    .. code-block:: console
 
@@ -215,15 +215,15 @@ To test RPU recovery, you must build the sample with the :kconfig:option:`CONFIG
 nRF71 Series
 ------------
 
-To test RPU recovery, you must build the sample with the :kconfig:option:`CONFIG_SHELL` and :c:macro:`CONFIG_NRF71_WIFI_UTIL_SHELL` Kconfig options.
+To test Wi-Fi recovery, you must build the sample with the :kconfig:option:`CONFIG_SHELL` and :c:macro:`CONFIG_NRF71_WIFI_UTIL_SHELL` Kconfig options.
 
-#. Trigger RPU recovery using the following command:
+#. Trigger Wi-Fi recovery using the following command:
 
    .. code-block:: console
 
       nrf71 util rpu_recovery_test
 
-   If RPU recovery is triggered, you should see an output similar to the following:
+   If recovery is triggered, you should see an output similar to the following:
 
    .. code-block:: console
 
@@ -258,6 +258,27 @@ See `Measuring current`_ for more information about how to set up and measure th
 The average current consumption in an idle case can be around ~1-2 mA in the nRF5340 SoC and ~15 µA in the nRF7002 device.
 
 See :ref:`app_power_opt` for more information on power management testing and usage of the PPK2.
+
+nRF71 Series
+------------
+
+On the ``nrf7120dk/nrf7120/cpuapp`` and ``nrf7120dk/nrf7120/cpuapp/ns`` board targets, the sample is configured for current measurements.
+The :file:`boards/nrf7120dk_nrf7120_cpuapp.conf` file enables the :ref:`lib_nrf71_idle_power` library and disables the console, serial, logging, and boot banner.
+This avoids the UART and the log output from adding to the idle current.
+The sample keeps the default :kconfig:option:`CONFIG_NRF71_IDLE_POWER_RAM_RETAIN_FULL` RAM retention tier, because the other tiers can cause issues in Wi-Fi builds.
+
+To measure the current consumption, complete the following steps:
+
+#. Build and program the sample for the ``nrf7120dk/nrf7120/cpuapp`` board target.
+   Set the static Wi-Fi credentials in the :file:`prj.conf` file, as described in the `Configuration`_ section, because the console is disabled.
+#. Connect a Power Profiler Kit II (PPK2) to the current measurement points of the nRF7120 DK.
+   See `Measuring current`_ and the nRF7120 DK documentation for the measurement setup.
+#. Reset the development kit and wait until it connects to the access point.
+#. Measure the average current while the sample is connected and idle.
+
+To debug unexpected idle current, see the diagnostics in the :ref:`lib_nrf71_idle_power` library documentation.
+They provide a snapshot of the power-state registers that you can correlate with the PPK2 trace.
+These diagnostics need a console, so use them in a separate build that does not disable it.
 
 Dependencies
 ************
