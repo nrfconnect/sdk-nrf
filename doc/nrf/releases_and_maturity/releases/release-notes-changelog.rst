@@ -1348,8 +1348,13 @@ Wi-Fi drivers
 
   See the :ref:`migration_3.5` page for more information.
 
-* Fixed spurious ``set_key`` errors on the nRF71 Series when Wi-Fi keys are deleted after the RPU context has already been torn down.
-  Late key deletion is now treated as success when the RPU context was already removed.
+* Fixed:
+
+  * Spurious ``set_key`` errors on the nRF71 Series devices when Wi-Fi keys are deleted after the RPU context has already been torn down.
+    Late key deletion is now treated as success when the RPU context was already removed.
+
+  * An issue on the nRF71 Series devices where packet allocations failed shortly after boot when the :kconfig:option:`CONFIG_NRF_WIFI_ZERO_COPY_TX` Kconfig option was enabled.
+    Because of this, the mDNS responder did not answer over IPv6.
 
 Flash drivers
 -------------
