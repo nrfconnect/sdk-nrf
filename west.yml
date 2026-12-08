@@ -127,7 +127,7 @@ manifest:
           compare-by-default: true
     - name: mcuboot
       repo-path: sdk-mcuboot
-      revision: 3d151594e12eca8d3160e576784d4e26bd753e63
+      revision: pull/799/head
       path: bootloader/mcuboot
     - name: qcbor
       repo-path: sdk-qcbor
