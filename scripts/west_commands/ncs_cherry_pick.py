@@ -1364,6 +1364,7 @@ class NcsCherryPick(WestCommand):
         self.repo.reset_branch()
 
         self.revert_log = []
+        self._revert_partial_downstream_fromtrees_(self.fromtree_log)
         prev_plan = []
         progress = 0
 
@@ -1655,6 +1656,30 @@ class NcsCherryPick(WestCommand):
         self.revert_log.append(touching_commits[0])
         self._sort_commit_log_(self.revert_log)
 
+    def _revert_partial_downstream_fromtrees_(self, upstream_commits: list[dict]) -> None:
+        upstream_shas = {commit['sha'] for commit in upstream_commits}
+        revert_shas = {commit['sha'] for commit in self.revert_log}
+        reverted_in_downstream = {
+            commit['reverts'] for commit in self.downstream_log if 'reverts' in commit
+        }
+        added = False
+
+        # Revert any active partial downstream cherry-pick of an upstream commit before
+        # re-picking the full upstream commit so git does not duplicate hunks.
+        for downstream_commit in self.downstream_log:
+            sha = downstream_commit['sha']
+            if (
+                downstream_commit.get('from') in upstream_shas
+                and sha not in revert_shas
+                and sha not in reverted_in_downstream
+            ):
+                self.revert_log.append(downstream_commit)
+                revert_shas.add(sha)
+                added = True
+
+        if added:
+            self._sort_commit_log_(self.revert_log)
+
     def _resolve_cherry_pick_conflict_(self, commit: dict, unmerged_paths: list[str]):
         fromtree_shas = {c['sha'] for c in self.fromtree_log}
 
@@ -1676,6 +1701,7 @@ class NcsCherryPick(WestCommand):
         if blamed_commits:
             self.fromtree_log.extend(blamed_commits)
             self._sort_commit_log_(self.fromtree_log)
+            self._revert_partial_downstream_fromtrees_(blamed_commits)
             return
 
         # Fall back to file-level history when line-level blame finds no candidates
@@ -1709,5 +1735,7 @@ class NcsCherryPick(WestCommand):
             return
 
         self._sort_commit_log_(touching_commits, reverse=True)
-        self.fromtree_log.append(touching_commits[0])
+        selected = touching_commits[0]
+        self.fromtree_log.append(selected)
         self._sort_commit_log_(self.fromtree_log)
+        self._revert_partial_downstream_fromtrees_([selected])
