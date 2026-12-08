@@ -217,17 +217,15 @@ tests:
     extra_args: FILE_SUFFIX=release_ram_load
   applications.nrf_desktop.zdebug.uart.legacy:
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_250PPM=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
-      - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54lm20dk/nrf54lm20a/cpuapp
       - nrf54ls05dk/nrf54ls05b/cpuapp
     integration_platforms:
-      - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -237,7 +235,8 @@ tests:
   applications.nrf_desktop.zdebug.legacy:
     build_only: true
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_75PPM=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
@@ -245,7 +244,8 @@ tests:
       - nrf5340dk/nrf5340/cpuapp
   applications.nrf_desktop.zdebug_fast_pair.gmouse.uart.legacy:
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_500PPM=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf54l15dk/nrf54l10/cpuapp
@@ -258,7 +258,8 @@ tests:
     harness: console
   applications.nrf_desktop.zdebug_dongle.uart.legacy:
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_500PPM=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
@@ -269,7 +270,7 @@ tests:
   applications.nrf_desktop.zrelease_dongle.legacy:
     build_only: true
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
@@ -278,7 +279,7 @@ tests:
     extra_args: FILE_SUFFIX=release_dongle
   applications.nrf_desktop.zdebug_keyboard.uart.legacy:
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf54l15dk/nrf54l10/cpuapp
@@ -293,7 +294,8 @@ tests:
   applications.nrf_desktop.zrelease_keyboard.legacy:
     build_only: true
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_250PPM=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf54l15dk/nrf54l05/cpuapp
@@ -311,13 +313,15 @@ tests:
       - SHIELD=nrf21540ek
       - ipc_radio_SHIELD=nrf21540ek
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_75PPM=y
       - CONFIG_WARN_DEPRECATED=n
       - CONFIG_CAF_BLE_USE_LLPM=n
   applications.nrf_desktop.zrelease.legacy:
     build_only: true
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_500PPM=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
@@ -337,7 +341,8 @@ tests:
   applications.nrf_desktop.zrelease_fast_pair.gmouse.legacy:
     build_only: true
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_500PPM=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf54l15dk/nrf54l05/cpuapp
@@ -348,7 +353,7 @@ tests:
   applications.nrf_desktop.zdebug.llvm.uart.legacy:
     toolchain_allow: llvm
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
       - CONFIG_WARN_DEPRECATED=n
     integration_platforms:
       - nrf54lm20dk/nrf54lm20a/cpuapp
@@ -358,7 +363,7 @@ tests:
     harness: console
   applications.nrf_desktop.zdebug_ram_load.uart.legacy:
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
@@ -369,7 +374,8 @@ tests:
   applications.nrf_desktop.zrelease_ram_load.legacy:
     build_only: true
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_250PPM=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
