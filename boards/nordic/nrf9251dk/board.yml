@@ -11,7 +11,7 @@ board:
       cpucluster: cpuflpr
   revision:
     format: major.minor.patch
-    default: "0.1.0"
+    default: "0.5.0"
     revisions:
     - name: "0.1.0"
     - name: "0.5.0"
