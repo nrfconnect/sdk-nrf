@@ -332,7 +332,7 @@ class TestNcsCherryPick(unittest.TestCase):
             'sha': '0199000000000000000000000000000000000000',
             'subject': 'Revert "[nrf fromtree] modify a"',
             'files': [{'file': 'a', 'lines': 15}],
-            'order': 0,
+            'order': 10,
             'date': 99999,
         }
         downstream_fromtree = {
@@ -341,7 +341,7 @@ class TestNcsCherryPick(unittest.TestCase):
             'sauce': 'nrf fromtree',
             'from': '0002000000000000000000000000000000000000',
             'files': [{'file': 'a', 'lines': 10}],
-            'order': 1,
+            'order': 11,
             'date': 99990,
         }
         cmd.downstream_log = [untagged_revert, downstream_fromtree]
@@ -352,13 +352,20 @@ class TestNcsCherryPick(unittest.TestCase):
         cmd.fromtree_log = [upstream_commit]
         cmd.revert_log = []
 
-        # Resolving against an upstream commit must not raise KeyError on the untagged commit.
+        # Resolving against an upstream commit must ignore cross-log order and not raise KeyError.
         cmd._resolve_revert_conflict_(upstream_commit, ['a'], is_revert=False)
         self.assertEqual([c['sha'] for c in cmd.revert_log], [untagged_revert['sha']])
 
         # Reverting the downstream fromtree must not duplicate 0002 in fromtree_log.
         cmd._resolve_revert_conflict_(upstream_commit, ['a'], is_revert=False)
         self.assertEqual([c['sha'] for c in cmd.fromtree_log], [upstream_commit['sha']])
+
+        # Resolving a downstream revert conflict only considers commits closer to HEAD.
+        cmd.revert_log = []
+        cmd._resolve_revert_conflict_(downstream_fromtree, ['a'], is_revert=True)
+        self.assertEqual([c['sha'] for c in cmd.revert_log], [untagged_revert['sha']])
+        with self.assertRaises(AssertionError):
+            cmd._resolve_revert_conflict_(untagged_revert, ['a'], is_revert=True)
 
     def test_branch_suitability_checks(self):
         cmd = ncs_cherry_pick.NcsCherryPick()
