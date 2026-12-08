@@ -179,6 +179,50 @@ config NRF71_WIFI_LP_RX_SUPPORT
 	help
 	  Enable low power RX in the LMAC tuning parameters sent to the RPU.
 
+config NRF71_WIFI_LP_RX_BCAST
+	bool "Receive buffered broadcast/multicast in low power RX mode"
+	depends on NRF71_WIFI_LP_RX_SUPPORT
+	default y
+	help
+	  Stay in low power RX instead of switching to normal RX when the beacon
+	  indicates buffered broadcast/multicast and no buffered unicast. The
+	  limits below apply to the rate of the AP's broadcast/multicast frames;
+	  a higher or unknown rate still switches to normal RX. Requires an RPU
+	  firmware patch that implements it, otherwise this has no effect.
+	  The firmware learns the rate from the AP's broadcast/multicast data
+	  frames, not from the basic rate set: the first one after association
+	  is received in normal RX. The learned rate is forgotten on every
+	  connect, roam and disconnect, and also when three broadcast-only TIMs
+	  in a row bring no broadcast frame in low power RX (the AP may have
+	  changed rate), so the next one is received in normal RX again.
+
+config NRF71_WIFI_LP_RX_BCAST_MAX_DSSS_RATE
+	int "Highest DSSS/CCK broadcast rate received in LP RX (500 kbps units)"
+	depends on NRF71_WIFI_LP_RX_BCAST
+	range 2 22
+	default 4
+	help
+	  4 = 2 Mbps. Frames at 1 Mbps and 2 Mbps are received in LP RX.
+	  The rates are 2 (1 Mbps), 4 (2 Mbps), 11 (5.5 Mbps) and 22 (11 Mbps).
+
+config NRF71_WIFI_LP_RX_BCAST_MAX_OFDM_RATE
+	int "Highest legacy OFDM broadcast rate received in LP RX (500 kbps units)"
+	depends on NRF71_WIFI_LP_RX_BCAST
+	range 12 108
+	default 18
+	help
+	  18 = 9 Mbps. Frames at 6 Mbps and 9 Mbps are received in LP RX.
+	  The rates are 12 (6 Mbps), 18 (9 Mbps), 24, 36, 48, 72, 96 and
+	  108 (54 Mbps).
+
+config NRF71_WIFI_LP_RX_BCAST_MAX_MCS
+	int "Highest HT/VHT/HE broadcast MCS index received in LP RX"
+	depends on NRF71_WIFI_LP_RX_BCAST
+	range 0 7
+	default 2
+	help
+	  2 = MCS0 to MCS2 are received in LP RX.
+
 config NRF71_WIFI_BET_SUPPORT
 	bool "Beacon early termination (BET) in nRF Wi-Fi chipsets"
 	depends on NRF71_WIFI_LOW_POWER_SUPPORT
