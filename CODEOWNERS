@@ -215,6 +215,7 @@
 /doc/nrf/libraries/others/app_event_manager_profiler_tracer.rst @nrfconnect/ncs-si-xcake-doc
 /doc/nrf/libraries/others/app_jwt.rst      @nrfconnect/ncs-modem-doc @ayla-nordicsemi
 /doc/nrf/libraries/others/audio_module.rst @nrfconnect/ncs-audio-doc
+/doc/nrf/libraries/others/bit_packer.rst   @nrfconnect/ncs-audio-doc
 /doc/nrf/libraries/others/contin_array.rst @nrfconnect/ncs-audio-doc
 /doc/nrf/libraries/others/data_fifo.rst   @nrfconnect/ncs-audio-doc
 /doc/nrf/libraries/others/date_time.rst   @nrfconnect/ncs-modem-tre-doc
@@ -377,6 +378,7 @@
 /include/app_event_manager_profiler_tracer.h @nrfconnect/ncs-si-xcake
 /include/app_jwt.h                        @nrfconnect/ncs-modem @ayla-nordicsemi
 /include/audio_defines.h                  @nrfconnect/ncs-audio
+/include/bit_packer.h                     @nrfconnect/ncs-audio
 /include/contin_array.h                   @nrfconnect/ncs-audio
 /include/data_fifo.h                      @nrfconnect/ncs-audio
 /include/date_time.h                      @nrfconnect/ncs-lr-slm
@@ -525,6 +527,7 @@
 /lib/nrf_802154_callbacks_dispatcher/     @nrfconnect/ncs-thread
 /lib/nrf_modem_lib/                       @nrfconnect/ncs-co-networking @nrfconnect/ncs-modem @nrfconnect/ncs-modem-tre
 /lib/ntn/                                 @nrfconnect/ncs-modem-tre
+/lib/bit_packer/                          @nrfconnect/ncs-audio
 /lib/pcm_mix/                             @nrfconnect/ncs-audio
 /lib/pcm_stream_channel_modifier/         @nrfconnect/ncs-audio
 /lib/qos/                                 @nrfconnect/ncs-cia
@@ -1129,6 +1132,7 @@
 /tests/lib/nrf_modem_lib/                 @nrfconnect/ncs-modem
 /tests/lib/nrf_modem_lib/nrf9x_sockets/   @nrfconnect/ncs-modem
 /tests/lib/ntn/                           @nrfconnect/ncs-modem-tre
+/tests/lib/bit_packer/                    @nrfconnect/ncs-audio
 /tests/lib/pcm_mix/                       @nrfconnect/ncs-audio
 /tests/lib/pcm_stream_channel_modifier/   @nrfconnect/ncs-audio
 /tests/lib/qos/                           @nrfconnect/ncs-cia
