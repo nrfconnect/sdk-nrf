@@ -556,6 +556,54 @@ class TestNcsCherryPick(unittest.TestCase):
                 ncs_cherry_pick.find_commit_in_log(up_with_release_notes, [adapted], repo)
             )
 
+    def test_partial_downstream_fromtree_reverted_before_repick(self):
+        cmd = ncs_cherry_pick.NcsCherryPick()
+        repo = ncs_cherry_pick.FakeRepo()
+        # Upstream 0004 touches 'a' and 'b'. Downstream has an active partial copy (only 'a')
+        # plus an older already-reverted partial copy.
+        partial_active = {
+            'sha': '0190000000000000000000000000000000000000',
+            'subject': 'modify a more and add to b',
+            'sauce': 'nrf fromtree',
+            'from': '0004000000000000000000000000000000000000',
+            'files': [{'file': 'a', 'lines': 10}],
+            'order': 0,
+        }
+        revert_of_old = {
+            'sha': '0189000000000000000000000000000000000000',
+            'subject': 'Revert "[nrf fromtree] modify a more and add to b"',
+            'reverts': '0188000000000000000000000000000000000000',
+            'files': [{'file': 'a', 'lines': 10}],
+            'order': 1,
+        }
+        partial_reverted = {
+            'sha': '0188000000000000000000000000000000000000',
+            'subject': 'modify a more and add to b',
+            'sauce': 'nrf fromtree',
+            'from': '0004000000000000000000000000000000000000',
+            'files': [{'file': 'a', 'lines': 10}],
+            'order': 2,
+        }
+        repo.get_blamed_upstream_shas = lambda commit, paths: [
+            '0004000000000000000000000000000000000000'
+        ]
+        cmd.repo = repo
+        cmd.upstream_log = repo.get_upstream_log()
+        cmd.downstream_log = [partial_active, revert_of_old, partial_reverted]
+        cmd.upstream_file_index = cmd._build_file_index_(cmd.upstream_log)
+        cmd.downstream_file_index = cmd._build_file_index_(cmd.downstream_log)
+        cmd.fromtree_log = []
+        cmd.revert_log = []
+
+        pr_commit = repo.get_upstream_pr_log(1)[1]
+        cmd._resolve_cherry_pick_conflict_(pr_commit, ['b'])
+
+        self.assertEqual(
+            [commit['sha'] for commit in cmd.fromtree_log],
+            ['0004000000000000000000000000000000000000'],
+        )
+        self.assertEqual([commit['sha'] for commit in cmd.revert_log], [partial_active['sha']])
+
 
 if __name__ == '__main__':
     unittest.main()
