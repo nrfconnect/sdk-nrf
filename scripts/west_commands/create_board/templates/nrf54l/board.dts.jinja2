@@ -130,6 +130,7 @@
 /dts-v1/;
 
 #include <nordic/{{ soc }}_{{ target['core'] }}.dtsi>
+#include <vendor/nordic/{{ soc }}_ipc_shared_ram.dtsi>
 #include "{{ board }}-pinctrl.dtsi"
 
 / {
@@ -145,8 +146,8 @@
 
 &cpuflpr_sram {
 	status = "okay";
-	reg = <0x20028000 DT_SIZE_K(96)>;
-	ranges = <0x0 0x20028000 DT_SIZE_K(96)>;
+	reg = <0x20027c00 DT_SIZE_K(96)>;
+	ranges = <0x0 0x20027c00 DT_SIZE_K(96)>;
 };
 
 &cpuflpr_rram {
@@ -175,8 +176,8 @@
 };
 
 &cpuflpr_sram {
-	reg = <0x2002f000 DT_SIZE_K(68)>;
-	ranges = <0x0 0x2002f000 DT_SIZE_K(68)>;
+	reg = <0x2002ec00 DT_SIZE_K(68)>;
+	ranges = <0x0 0x2002ec00 DT_SIZE_K(68)>;
 };
 {% endif %}
 {% endif %}
