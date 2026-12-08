@@ -1008,6 +1008,22 @@ static bool nrf_wifi_fmac_umac_needs_mgmt_key_material(unsigned int cipher_suite
 }
 #endif /* CONFIG_NRF_WIFI_USE_KMU */
 
+/**
+ * @brief Whether the cipher suite is a BIP suite, i.e. one used by the IGTK/BIGTK.
+ */
+static bool nrf_wifi_fmac_is_bip_cipher_suite(unsigned int cipher_suite)
+{
+	switch (cipher_suite) {
+	case NRF_WIFI_FMAC_CIPHER_SUITE_AES_128_CMAC:
+	case NRF_WIFI_FMAC_CIPHER_SUITE_BIP_GMAC_128:
+	case NRF_WIFI_FMAC_CIPHER_SUITE_BIP_GMAC_256:
+	case NRF_WIFI_FMAC_CIPHER_SUITE_BIP_CMAC_256:
+		return true;
+	default:
+		return false;
+	}
+}
+
 enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *dev_ctx,
 					       unsigned char if_idx,
 					       struct nrf_wifi_umac_key_info *key_info,
@@ -1081,7 +1097,12 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *dev_ctx,
 	}
 
 	if (key_info->key_type == NRF_WIFI_KEYTYPE_GROUP) {
-		vif_ctx->groupwise_cipher = key_info->cipher_suite;
+		/* The IGTK is also installed as a group key; it must not replace the
+		 * cipher of the group data key, which nrf_wifi_fmac_tkip_in_use() relies on.
+		 */
+		if (!nrf_wifi_fmac_is_bip_cipher_suite(key_info->cipher_suite)) {
+			vif_ctx->groupwise_cipher = key_info->cipher_suite;
+		}
 	} else if (key_info->key_type == NRF_WIFI_KEYTYPE_PAIRWISE) {
 		peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx,
 						    mac_addr);
@@ -1179,7 +1200,10 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_key(void *dev_ctx,
 	key_cmd->key_info.valid_fields |= NRF_WIFI_KEY_TYPE_VALID;
 
 	if (key_info->key_type == NRF_WIFI_KEYTYPE_GROUP) {
-		vif_ctx->groupwise_cipher = 0;
+		/* Deleting an IGTK/BIGTK (key index 4..7) leaves the data group key alone. */
+		if (key_info->key_idx < NRF_WIFI_FMAC_IGTK_KEY_IDX_MIN) {
+			vif_ctx->groupwise_cipher = 0;
+		}
 	} else if (key_info->key_type == NRF_WIFI_KEYTYPE_PAIRWISE) {
 		if (mac_addr) {
 			peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx,
