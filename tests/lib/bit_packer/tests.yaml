@@ -1,0 +1,11 @@
+tests:
+  nrf_audio.bit_packer_test:
+    platform_allow:
+      - native_sim/native/64
+      - qemu_cortex_m3
+    integration_platforms:
+      - native_sim/native/64
+    tags:
+      - bit_packer
+      - nrf_audio_unit_tests
+      - ci_tests_lib_bit_packer
