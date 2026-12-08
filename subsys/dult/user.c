@@ -135,6 +135,9 @@ int dult_user_register(const struct dult_user *user)
 {
 	int err;
 
+	__ASSERT_NO_MSG(!k_is_preempt_thread());
+	__ASSERT_NO_MSG(!k_is_in_isr());
+
 	err = user_struct_validate(user);
 	if (err) {
 		return err;
