@@ -125,6 +125,8 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 	enum nrf_wifi_status status = NRF_WIFI_STATUS_SUCCESS;
 	struct nrf_wifi_umac_hdr *umac_hdr = NULL;
 	struct nrf_wifi_reg *get_reg_event = NULL;
+	struct nrf_wifi_umac_event_cmd_status *cmd_status = NULL;
+	struct nrf_wifi_off_raw_tx_fmac_dev_ctx *dev_ctx_off_raw_tx = NULL;
 	unsigned char if_id = 0;
 	unsigned int event_num = 0;
 
@@ -157,6 +159,14 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 #endif /* CONFIG_NRF71_WIFI_CMD_EVENT_LOG */
 
 	switch (umac_hdr->cmd_evnt) {
+	case NRF_WIFI_UMAC_EVENT_CMD_STATUS:
+		cmd_status = (struct nrf_wifi_umac_event_cmd_status *)event_data;
+
+		if (cmd_status->cmd_id == NRF_WIFI_CMD_OFFLOAD_RAW_TX_CTRL) {
+			dev_ctx_off_raw_tx = wifi_dev_priv(fmac_dev_ctx);
+			k_sem_give(&dev_ctx_off_raw_tx->off_raw_tx_ctrl_sem);
+		}
+		break;
 	case NRF_WIFI_UMAC_EVENT_GET_REG:
 		get_reg_event = (struct nrf_wifi_reg *)event_data;
 

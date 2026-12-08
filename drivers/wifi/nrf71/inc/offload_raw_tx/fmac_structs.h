@@ -20,7 +20,9 @@
 
 #include <common/fw_if/nrf71_wifi_ctrl.h>
 #include <common/fmac_structs_common.h>
+#include <zephyr/kernel.h>
 #define NRF_WIFI_FMAC_PARAMS_RECV_TIMEOUT 2000 /* ms */
+#define NRF_WIFI_FMAC_OFF_RAW_TX_CTRL_STATUS_TIMEOUT 100 /* ms */
 
 /**
  * @brief  Structure to hold per device context information for the UMAC IF layer.
@@ -31,6 +33,7 @@
 struct nrf_wifi_off_raw_tx_fmac_dev_ctx {
 	enum nrf_wifi_cmd_status off_raw_tx_cmd_status;
 	bool off_raw_tx_cmd_done;
+	struct k_sem off_raw_tx_ctrl_sem;
 };
 
 

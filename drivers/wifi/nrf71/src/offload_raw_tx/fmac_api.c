@@ -138,6 +138,9 @@ struct nrf_wifi_fmac_dev_ctx *nrf_wifi_off_raw_tx_fmac_dev_add(struct nrf_wifi_f
 	fmac_dev_ctx->fpriv = fpriv;
 	fmac_dev_ctx->os_dev_ctx = os_dev_ctx;
 
+	off_raw_tx_fmac_dev_ctx = wifi_dev_priv(fmac_dev_ctx);
+	k_sem_init(&off_raw_tx_fmac_dev_ctx->off_raw_tx_ctrl_sem, 0, 1);
+
 	fmac_dev_ctx->op_mode = NRF_WIFI_OP_MODE_OFF_RAW_TX;
 out:
 	return fmac_dev_ctx;
@@ -289,9 +292,11 @@ out:
 	return status;
 }
 
-enum nrf_wifi_status nrf_wifi_off_raw_tx_fmac_start(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
+static enum nrf_wifi_status off_raw_tx_fmac_ctrl(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
+						 unsigned char ctrl_type)
 {
 	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
+	struct nrf_wifi_off_raw_tx_fmac_dev_ctx *dev_ctx_off_raw_tx;
 
 	if (!fmac_dev_ctx) {
 		LOG_ERR("%s: Invalid device context",
@@ -305,40 +310,35 @@ enum nrf_wifi_status nrf_wifi_off_raw_tx_fmac_start(struct nrf_wifi_fmac_dev_ctx
 		goto out;
 	}
 
-	status = umac_cmd_off_raw_tx_ctrl(fmac_dev_ctx, 1);
+	dev_ctx_off_raw_tx = wifi_dev_priv(fmac_dev_ctx);
+	k_sem_reset(&dev_ctx_off_raw_tx->off_raw_tx_ctrl_sem);
+
+	status = umac_cmd_off_raw_tx_ctrl(fmac_dev_ctx, ctrl_type);
 
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: umac_cmd_off_raw_tx_ctrl failed", __func__);
 		goto out;
 	}
+
+	if (k_sem_take(&dev_ctx_off_raw_tx->off_raw_tx_ctrl_sem,
+		       K_MSEC(NRF_WIFI_FMAC_OFF_RAW_TX_CTRL_STATUS_TIMEOUT)) != 0) {
+		LOG_ERR("%s: Timed out waiting for ctrl %u status",
+				      __func__,
+				      ctrl_type);
+		status = NRF_WIFI_STATUS_FAIL;
+	}
 out:
 	return status;
 }
 
+enum nrf_wifi_status nrf_wifi_off_raw_tx_fmac_start(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
+{
+	return off_raw_tx_fmac_ctrl(fmac_dev_ctx, 1);
+}
+
 enum nrf_wifi_status nrf_wifi_off_raw_tx_fmac_stop(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
 {
-	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
-
-	if (!fmac_dev_ctx) {
-		LOG_ERR("%s: Invalid device context",
-				      __func__);
-		goto out;
-	}
-
-	if (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_OFF_RAW_TX) {
-		LOG_ERR("%s: Invalid op mode",
-				      __func__);
-		goto out;
-	}
-
-	status = umac_cmd_off_raw_tx_ctrl(fmac_dev_ctx, 0);
-
-	if (status != NRF_WIFI_STATUS_SUCCESS) {
-		LOG_ERR("%s: umac_cmd_offload_raw_tx_ctrl failed", __func__);
-		goto out;
-	}
-out:
-	return status;
+	return off_raw_tx_fmac_ctrl(fmac_dev_ctx, 0);
 }
 
 
