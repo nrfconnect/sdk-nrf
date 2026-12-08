@@ -1223,6 +1223,10 @@ Wi-Fi samples
   * Added the :ref:`lib_nrf71_idle_power` library to the ``nrf7120dk/nrf7120/cpuapp`` board configuration, reducing the System ON idle current.
     The Station and Scan samples also suspend the console while idle between connection or scan events.
 
+* :ref:`wifi_station_sample` sample:
+
+  * Added the :option:`CONFIG_STA_SAMPLE_ULTRA_LOW_POWER` Kconfig option for the nRF71 Series, which ignores the broadcast TIM once DHCP is bound on each connection.
+
 * :ref:`wifi_p2p_sample` sample:
 
   * Added:
@@ -1337,7 +1341,12 @@ SPI drivers
 Wi-Fi drivers
 -------------
 
-* Added the :ref:`nRF71 Series Wi-Fi driver <nrf71_wifi_fw_if>` page documenting its firmware interface.
+* Added:
+
+  * The :ref:`nRF71 Series Wi-Fi driver <nrf71_wifi_fw_if>` page documenting its firmware interface.
+  * Support for receiving buffered broadcast and multicast frames in low-power RX on the nRF71 Series, without switching to normal RX.
+    It is controlled by the :kconfig:option:`CONFIG_NRF71_WIFI_LP_RX_BCAST` Kconfig option, which is enabled by default when :kconfig:option:`CONFIG_NRF71_WIFI_LP_RX_SUPPORT` is enabled.
+  * The ``nrf71_wifi_bcast_tim_ignore()`` and ``nrf71_wifi_bcast_tim_is_ignored()`` functions in :file:`include/drivers/wifi/nrf71/nrf71_wifi.h`, and the ``nrf71 util bcast_tim`` shell command, to ignore the broadcast TIM in power save for the current connection on the nRF71 Series.
 
 * Updated:
 
