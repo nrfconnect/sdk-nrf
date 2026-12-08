@@ -3906,6 +3906,80 @@ out:
 }
 #endif /* CONFIG_NRF71_WIFI_UTIL_SHELL */
 
+#ifdef CONFIG_NRF71_WIFI_STA_SUPPORT
+static struct nrf_wifi_fmac_vif_ctx *nrf_wifi_sys_fmac_bcast_tim_vif(
+	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx, unsigned char if_idx)
+{
+	struct nrf_wifi_sys_fmac_dev_ctx *sys_dev_ctx;
+	struct nrf_wifi_fmac_vif_ctx *vif_ctx;
+
+	if (!fmac_dev_ctx || (fmac_dev_ctx->op_mode != NRF_WIFI_OP_MODE_SYS) ||
+	    (if_idx >= MAX_NUM_VIFS)) {
+		return NULL;
+	}
+
+	sys_dev_ctx = wifi_dev_priv(fmac_dev_ctx);
+	vif_ctx = sys_dev_ctx->vif_ctx[if_idx];
+	if (!vif_ctx || (vif_ctx->if_type != NRF_WIFI_IFTYPE_STATION)) {
+		return NULL;
+	}
+
+	return vif_ctx;
+}
+
+enum nrf_wifi_status nrf_wifi_sys_fmac_bcast_tim_ignore(void *dev_ctx,
+							unsigned char if_idx,
+							bool ignore)
+{
+	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
+	struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx = dev_ctx;
+	struct nrf_wifi_umac_cmd_config_bcast_tim *bcast_tim_cmd = NULL;
+	struct nrf_wifi_fmac_vif_ctx *vif_ctx;
+
+	vif_ctx = nrf_wifi_sys_fmac_bcast_tim_vif(fmac_dev_ctx, if_idx);
+	if (!vif_ctx) {
+		LOG_ERR("%s: No station interface with index %d", __func__, if_idx);
+		goto out;
+	}
+
+	bcast_tim_cmd = nrf_wifi_mem_zalloc(NRF_WIFI_MEM_POOL_TYPE_CTRL,
+					    sizeof(*bcast_tim_cmd));
+	if (!bcast_tim_cmd) {
+		LOG_ERR("%s: Unable to allocate memory", __func__);
+		goto out;
+	}
+
+	bcast_tim_cmd->umac_hdr.cmd_evnt = NRF_WIFI_UMAC_CMD_CONFIG_BCAST_TIM;
+	bcast_tim_cmd->umac_hdr.ids.wdev_id = if_idx;
+	bcast_tim_cmd->umac_hdr.ids.valid_fields |= NRF_WIFI_INDEX_IDS_WDEV_ID_VALID;
+	bcast_tim_cmd->enable = ignore ? 0 : 1;
+
+	status = umac_cmd_cfg(fmac_dev_ctx,
+			      bcast_tim_cmd,
+			      sizeof(*bcast_tim_cmd));
+	if (status == NRF_WIFI_STATUS_SUCCESS) {
+		vif_ctx->bcast_tim_ignored = ignore;
+	} else {
+		LOG_ERR("%s: broadcast TIM config failed", __func__);
+	}
+out:
+	if (bcast_tim_cmd) {
+		nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, bcast_tim_cmd);
+	}
+
+	return status;
+}
+
+bool nrf_wifi_sys_fmac_bcast_tim_is_ignored(void *dev_ctx, unsigned char if_idx)
+{
+	struct nrf_wifi_fmac_vif_ctx *vif_ctx;
+
+	vif_ctx = nrf_wifi_sys_fmac_bcast_tim_vif(dev_ctx, if_idx);
+
+	return vif_ctx && vif_ctx->bcast_tim_ignored;
+}
+#endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
+
 
 #define MAX_BUFS_PER_CMD 32
 enum nrf_wifi_status nrf_wifi_fmac_prog_rx_buf_info(void *dev_ctx,

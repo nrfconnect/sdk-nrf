@@ -36,6 +36,7 @@ LOG_MODULE_DECLARE(wifi_nrf, CONFIG_NRF71_WIFI_LOG_LEVEL);
 #include <system/net_if.h>
 #include <common/mac_addr.h>
 #include <system/wifi_pm.h>
+#include <drivers/wifi/nrf71/nrf71_wifi.h>
 
 void nrf_wifi_set_iface_event_handler(void *os_vif_ctx,
 						struct nrf_wifi_umac_event_set_interface *event,
@@ -730,6 +731,99 @@ static void nrf_wifi_mcast_replay_cb(struct net_if *iface __unused,
 {
 	/* A failure is logged by the helper, the remaining groups are still programmed. */
 	(void)nrf_wifi_mcast_filter_set(user_data, &maddr->addr, true);
+}
+
+static int nrf_wifi_bcast_tim_vif_get(struct net_if *iface,
+				      struct nrf_wifi_vif_ctx_zep **vif_ctx_zep)
+{
+	struct nrf_wifi_ctx_zep *rpu_ctx_zep = &rpu_drv_priv_zep.rpu_ctx_zep;
+
+	if (!iface) {
+		return -EINVAL;
+	}
+
+	if (!rpu_ctx_zep->rpu_ctx) {
+		return -ENODEV;
+	}
+
+	for (int i = 0; i < ARRAY_SIZE(rpu_ctx_zep->vif_ctx_zep); i++) {
+		struct nrf_wifi_vif_ctx_zep *vif = &rpu_ctx_zep->vif_ctx_zep[i];
+
+		if (vif->zep_net_if_ctx != iface) {
+			continue;
+		}
+
+		if (vif->if_type != NRF_WIFI_IFTYPE_STATION) {
+			return -EINVAL;
+		}
+
+		if (vif->if_op_state != NRF_WIFI_FMAC_IF_OP_STATE_UP) {
+			return -ENODEV;
+		}
+
+		*vif_ctx_zep = vif;
+		return 0;
+	}
+
+	return -EINVAL;
+}
+
+int nrf71_wifi_bcast_tim_ignore(struct net_if *iface, bool ignore)
+{
+	struct nrf_wifi_ctx_zep *rpu_ctx_zep = &rpu_drv_priv_zep.rpu_ctx_zep;
+	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep;
+	int ret;
+
+	ret = nrf_wifi_bcast_tim_vif_get(iface, &vif_ctx_zep);
+	if (ret) {
+		return ret;
+	}
+
+	/* The firmware resets it on connect, so it must be set while connected */
+	if (net_if_is_dormant(iface)) {
+		return -ENOTCONN;
+	}
+
+	k_mutex_lock(&rpu_ctx_zep->rpu_lock, K_FOREVER);
+	if (!rpu_ctx_zep->rpu_ctx) {
+		ret = -ENODEV;
+	} else if (nrf_wifi_sys_fmac_bcast_tim_ignore(rpu_ctx_zep->rpu_ctx,
+						      vif_ctx_zep->vif_idx,
+						      ignore) != NRF_WIFI_STATUS_SUCCESS) {
+		ret = -EIO;
+	} else {
+		ret = 0;
+	}
+	k_mutex_unlock(&rpu_ctx_zep->rpu_lock);
+
+	return ret;
+}
+
+int nrf71_wifi_bcast_tim_is_ignored(struct net_if *iface, bool *ignored)
+{
+	struct nrf_wifi_ctx_zep *rpu_ctx_zep = &rpu_drv_priv_zep.rpu_ctx_zep;
+	struct nrf_wifi_vif_ctx_zep *vif_ctx_zep;
+	int ret;
+
+	if (!ignored) {
+		return -EINVAL;
+	}
+
+	ret = nrf_wifi_bcast_tim_vif_get(iface, &vif_ctx_zep);
+	if (ret) {
+		return ret;
+	}
+
+	k_mutex_lock(&rpu_ctx_zep->rpu_lock, K_FOREVER);
+	if (!rpu_ctx_zep->rpu_ctx) {
+		ret = -ENODEV;
+	} else {
+		*ignored = nrf_wifi_sys_fmac_bcast_tim_is_ignored(rpu_ctx_zep->rpu_ctx,
+								  vif_ctx_zep->vif_idx);
+	}
+	k_mutex_unlock(&rpu_ctx_zep->rpu_lock);
+
+	return ret;
 }
 #endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
 

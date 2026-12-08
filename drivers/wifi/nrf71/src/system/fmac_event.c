@@ -962,6 +962,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_AUTHENTICATE:
+		vif_ctx->bcast_tim_ignored = false;
 		if (callbk_fns->auth_resp_callbk_fn) {
 			callbk_fns->auth_resp_callbk_fn(vif_ctx->os_vif_ctx,
 							event_data,
@@ -973,6 +974,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_ASSOCIATE:
+		vif_ctx->bcast_tim_ignored = false;
 		if (callbk_fns->assoc_resp_callbk_fn) {
 			callbk_fns->assoc_resp_callbk_fn(vif_ctx->os_vif_ctx,
 							 event_data,
@@ -984,6 +986,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_DEAUTHENTICATE:
+		vif_ctx->bcast_tim_ignored = false;
 		if (callbk_fns->deauth_callbk_fn) {
 			callbk_fns->deauth_callbk_fn(vif_ctx->os_vif_ctx,
 						     event_data,
@@ -995,6 +998,7 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 		}
 		break;
 	case NRF_WIFI_UMAC_EVENT_DISASSOCIATE:
+		vif_ctx->bcast_tim_ignored = false;
 		if (callbk_fns->disassoc_callbk_fn) {
 			callbk_fns->disassoc_callbk_fn(vif_ctx->os_vif_ctx,
 						       event_data,

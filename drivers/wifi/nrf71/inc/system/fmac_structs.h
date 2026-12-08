@@ -688,6 +688,8 @@ struct nrf_wifi_fmac_vif_ctx {
 	unsigned char bssid[NRF_WIFI_ETH_ADDR_LEN];
 	/** Mode setting for the current VIF */
 	unsigned char mode;
+	/** Broadcast TIM ignored on the current connection */
+	bool bcast_tim_ignored;
 #if defined(CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT) || defined(CONFIG_NRF71_WIFI_MONITOR_SUPPORT)
 	/** Channel setting for the current VIF */
 	unsigned char channel;
