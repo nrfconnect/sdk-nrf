@@ -16,6 +16,7 @@ tests:
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
 
   benchmarks.power_consumption.counter.mcuboot:
     extra_args:
@@ -32,5 +33,7 @@ tests:
       - mcuboot_EXTRA_DTC_OVERLAY_FILE="${ZEPHYR_NRF_MODULE_DIR}/tests/benchmarks/multicore/idle_counter/boards/nrf9251dk_nrf9251_cpuapp.overlay"
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp

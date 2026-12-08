@@ -25,8 +25,10 @@ tests:
   drivers.uart.baudrate_test.uart120.fast:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - FILE_SUFFIX=uart120
     extra_configs:
@@ -40,8 +42,10 @@ tests:
   drivers.uart.baudrate_test.uart130:
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     extra_args:
       - FILE_SUFFIX=uart130
 

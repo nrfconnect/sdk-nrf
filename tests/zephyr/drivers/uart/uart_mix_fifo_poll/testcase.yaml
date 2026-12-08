@@ -18,6 +18,7 @@ tests:
       - nrf54ls05dk/nrf54ls05b/cpuapp
       - nrf54lc10dk/nrf54lc10a/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf54ls05dk/nrf54ls05b/cpuapp
 
@@ -54,8 +55,10 @@ tests:
       - CONFIG_UART_ASYNC_API=n
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
 
   nrf.extended.drivers.uart.uart_mix_poll_fifo.fast:
     harness_config:
@@ -66,8 +69,10 @@ tests:
       - CONFIG_UART_INTERRUPT_DRIVEN=y
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
 
   nrf.extended.drivers.uart.uart_mix_poll_async_api.fast:
     harness_config:
@@ -78,8 +83,10 @@ tests:
       - CONFIG_UART_ASYNC_API=y
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
 
   nrf.extended.drivers.uart.uart_mix_poll_async_api_const.fast:
     harness_config:
@@ -91,5 +98,7 @@ tests:
       - CONFIG_UART_ASYNC_API=y
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms:
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp

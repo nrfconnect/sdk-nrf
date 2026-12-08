@@ -13,9 +13,11 @@ tests:
     platform_allow: &platform_allow_common
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
     integration_platforms: &integration_platforms_common
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
   nrf.extended.drivers.uart.async_dual.busy_sim:
     platform_allow: *platform_allow_common
     integration_platforms: *integration_platforms_common
@@ -49,6 +51,7 @@ tests:
   nrf.extended.drivers.uart.async_dual.ppr.9251:
     platform_allow: &platform_nrf92_ppr
       - nrf9251dk/nrf9251/cpuppr
+      - nrf9251dk@0.1.0/nrf9251/cpuppr
     integration_platforms: *platform_nrf92_ppr
     extra_configs:
       - CONFIG_IPC_SERVICE=y

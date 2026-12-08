@@ -23,6 +23,7 @@ tests:
       - nrf54lv10dk/nrf54lv10a/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
   drivers.ppi_seq_i2c_spi.spi_timer_trigger:
     extra_args:
       - FILE_SUFFIX="spi_timer"
@@ -38,6 +39,7 @@ tests:
       - nrf54lv10dk/nrf54lv10a/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
   drivers.ppi_seq_i2c_spi.spi_timer_extra_op:
     extra_args:
       - FILE_SUFFIX="spi_timer_extra_op"
@@ -53,6 +55,7 @@ tests:
       - nrf54lv10dk/nrf54lv10a/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
   drivers.ppi_seq_i2c_spi.spi_timer_notifier:
     extra_args:
       - FILE_SUFFIX="spi_timer_notifier"
@@ -68,6 +71,7 @@ tests:
       - nrf54lv10dk/nrf54lv10a/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
   drivers.ppi_seq_i2c_spi.i2c_timer_notifier_counter:
     extra_args:
       - FILE_SUFFIX="i2c_timer_notifier_counter"
@@ -84,6 +88,7 @@ tests:
       - nrf54lv10dk/nrf54lv10a/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
   drivers.ppi_seq_i2c_spi.spi_rtc:
     extra_args:
       - FILE_SUFFIX="spi_rtc"
@@ -92,3 +97,4 @@ tests:
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
       - nrf9251dk/nrf9251/cpuapp
+      - nrf9251dk@0.1.0/nrf9251/cpuapp
