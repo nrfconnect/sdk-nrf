@@ -57,4 +57,22 @@ config STA_SAMPLE_CONNECT_RETRY_DELAY_SEC
 	  failed attempt. Supplicant remains ready across connect failures;
 	  this delay avoids tight retry loops.
 
+config STA_SAMPLE_ULTRA_LOW_POWER
+	bool "Ultra low power mode: ignore the broadcast TIM after DHCP"
+	depends on NRF71_WIFI && NRF71_WIFI_STA_SUPPORT && NET_DHCPV4
+	help
+	  Once DHCP is bound on each connection, ignore the broadcast TIM with
+	  nrf71_wifi_bcast_tim_ignore(), so the station does not wake up for
+	  buffered broadcast/multicast. Peers can then reach the device only
+	  while they have it in their ARP cache.
+
+config STA_SAMPLE_ULTRA_LOW_POWER_DELAY_SEC
+	int "Delay after DHCP before ignoring the broadcast TIM"
+	depends on STA_SAMPLE_ULTRA_LOW_POWER
+	default 0
+	range 0 300
+	help
+	  Seconds to wait after DHCP is bound, for example for DNS or service
+	  discovery.
+
 endmenu
