@@ -223,9 +223,7 @@ ZTEST(test_lpuart_stress, test_stress)
 	err = uart_rx_enable(lpuart, rx_buf, sizeof(rx_buf), 100);
 	zassert_equal(err, 0, NULL);
 
-	if (!IS_ENABLED(CONFIG_BOARD_NRF9160DK_NRF52840)) {
-		k_msleep(1000);
-	}
+	k_msleep(1000);
 
 	k_timer_start(&kill_timer, K_MSEC(1000), K_MSEC(1000));
 	k_timer_start(&wdt_timer, K_MSEC(2000), K_NO_WAIT);
