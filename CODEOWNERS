@@ -962,6 +962,7 @@
 /snippets/nrf91-modem-trace-ram/          @nrfconnect/ncs-modem
 /snippets/nrf91-modem-trace-rtt/          @nrfconnect/ncs-modem
 /snippets/nrf91-modem-trace-uart/         @nrfconnect/ncs-modem
+/snippets/nrf92-modem-trace-uart-hs/      @nrfconnect/ncs-modem
 /snippets/openthread/                     @nrfconnect/ncs-thread
 /snippets/tfm-enable-share-uart/          @nrfconnect/ncs-modem
 /snippets/wpa-supplicant-debug/           @krish2718 @sachinthegreen
