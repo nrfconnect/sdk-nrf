@@ -42,6 +42,10 @@ LOG_MODULE_REGISTER(sta, CONFIG_LOG_DEFAULT_LEVEL);
 #include <nrf71_idle_power.h>
 #endif
 
+#if defined(CONFIG_STA_SAMPLE_ULTRA_LOW_POWER)
+#include <drivers/wifi/nrf71/nrf71_wifi.h>
+#endif
+
 #define WIFI_SHELL_MODULE "wifi"
 
 #ifdef CONFIG_SAMPLE_STA_MAC_CONFIG_SUPPORT
@@ -117,6 +121,25 @@ static int cmd_wifi_status(void)
 	return 0;
 }
 
+#if defined(CONFIG_STA_SAMPLE_ULTRA_LOW_POWER)
+static void ulp_work_handler(struct k_work *work)
+{
+	int ret;
+
+	ARG_UNUSED(work);
+
+	ret = nrf71_wifi_bcast_tim_ignore(net_if_get_first_wifi(), true);
+	if (ret) {
+		LOG_ERR("Ultra low power: failed to ignore the broadcast TIM (%d)", ret);
+		return;
+	}
+
+	LOG_INF("Ultra low power: broadcast TIM ignored");
+}
+
+static K_WORK_DELAYABLE_DEFINE(ulp_work, ulp_work_handler);
+#endif /* CONFIG_STA_SAMPLE_ULTRA_LOW_POWER */
+
 static void handle_wifi_connect_result(struct net_mgmt_event_callback *cb)
 {
 	const struct wifi_status *status =
@@ -149,6 +172,10 @@ static void handle_wifi_disconnect_result(struct net_mgmt_event_callback *cb)
 {
 	const struct wifi_status *status =
 		(const struct wifi_status *) cb->info;
+
+#if defined(CONFIG_STA_SAMPLE_ULTRA_LOW_POWER)
+	k_work_cancel_delayable(&ulp_work);
+#endif /* CONFIG_STA_SAMPLE_ULTRA_LOW_POWER */
 
 	if (!context.connected) {
 		return;
@@ -202,6 +229,11 @@ static void net_mgmt_event_handler(struct net_mgmt_event_callback *cb,
 	switch (mgmt_event) {
 	case NET_EVENT_IPV4_DHCP_BOUND:
 		print_dhcp_ip(cb);
+#if defined(CONFIG_STA_SAMPLE_ULTRA_LOW_POWER)
+		/* The firmware resets the setting on every connection */
+		k_work_reschedule(&ulp_work,
+				  K_SECONDS(CONFIG_STA_SAMPLE_ULTRA_LOW_POWER_DELAY_SEC));
+#endif /* CONFIG_STA_SAMPLE_ULTRA_LOW_POWER */
 		break;
 	default:
 		break;
