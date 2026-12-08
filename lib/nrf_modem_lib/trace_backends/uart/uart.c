@@ -13,7 +13,7 @@
 LOG_MODULE_REGISTER(modem_trace_backend, CONFIG_MODEM_TRACE_BACKEND_LOG_LEVEL);
 
 #define UART_DEVICE_NODE DT_CHOSEN(nordic_modem_trace_uart)
-#define TRACE_UART_BAUD_REQUIRED 1000000
+#define TRACE_UART_BAUD_DEFAULT 1000000
 #define CHUNK_SZ CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_UART_CHUNK_SZ
 
 static const struct device *const uart_dev = DEVICE_DT_GET(UART_DEVICE_NODE);
@@ -76,10 +76,9 @@ int trace_backend_init(trace_backend_processed_cb trace_processed_cb)
 		return err;
 	}
 
-	if (uart_cfg.baudrate != TRACE_UART_BAUD_REQUIRED) {
-		LOG_ERR("Trace UART baudrate is %d but %d is required",
-			uart_cfg.baudrate, TRACE_UART_BAUD_REQUIRED);
-		return -ENOTSUP;
+	if (uart_cfg.baudrate != TRACE_UART_BAUD_DEFAULT) {
+		LOG_WRN("Trace UART baudrate is %d, trace tools expect %d by default",
+			uart_cfg.baudrate, TRACE_UART_BAUD_DEFAULT);
 	}
 
 	err = uart_err_check(uart_dev);
