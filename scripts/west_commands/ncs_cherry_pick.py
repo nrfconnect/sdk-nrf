@@ -363,13 +363,8 @@ class Repo:
         return pr_log
 
     def reset_branch(self):
-        self._checkout_ref_(self.downstream_head_sha)
-
-        if self.branch in self._get_branches_():
-            self._remove_branch_(self.branch)
-
-        self._create_branch_()
-        self._checkout_branch_()
+        # Reset the branch in place so any existing upstream tracking configuration is preserved.
+        self._run_cmd_('git', 'checkout', '-B', self.branch, self.downstream_head_sha)
         self.branch_len = 0
 
     def move_branch(self, index: int):
@@ -446,20 +441,8 @@ class Repo:
         merge_base_sha = self._get_merge_base_(self.downstream_head_sha, branch_head_sha)
         return self._parse_commit_range_(merge_base_sha, branch_head_sha)
 
-    def _create_branch_(self):
-        self._run_cmd_('git', 'branch', self.branch)
-
-    def _checkout_branch_(self):
-        self._run_cmd_('git', 'checkout', self.branch)
-
     def _get_branches_(self) -> list[str]:
         return self._run_cmd_('git', 'branch', '--format=%(refname:short)').splitlines()
-
-    def _remove_branch_(self, branch: str):
-        self._run_cmd_('git', 'branch', '-D', branch)
-
-    def _checkout_ref_(self, ref: str):
-        self._run_cmd_('git', 'checkout', ref)
 
     def _reset_to_ref_(self, ref: str):
         self._run_cmd_('git', 'reset', '--hard', ref)
