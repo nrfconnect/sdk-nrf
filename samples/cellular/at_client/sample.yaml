@@ -49,7 +49,7 @@ tests:
       - sysbuild
       - ci_samples_cellular
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
       - CONFIG_WARN_DEPRECATED=n
   sample.cellular.at_client.tracing.legacy:
     sysbuild: true
@@ -66,5 +66,5 @@ tests:
     extra_args:
       - at_client_SNIPPET=nrf91-modem-trace-uart
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
       - CONFIG_WARN_DEPRECATED=n
