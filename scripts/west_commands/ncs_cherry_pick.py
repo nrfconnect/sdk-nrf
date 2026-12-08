@@ -116,8 +116,10 @@ class Repo:
 
     def _get_blamed_shas_for_path_(self, sha: str, path: str) -> set[str]:
         try:
-            diff = self._run_cmd_('git', 'diff', '--no-color', '-U3', f'{sha}^', sha, '--', path)
-        except RuntimeError:
+            diff = self._run_cmd_(
+                'git', 'diff', '--no-color', '--no-ext-diff', '-U3', f'{sha}^', sha, '--', path
+            )
+        except (RuntimeError, UnicodeDecodeError):
             return set()
 
         line_ranges = self._get_hunk_line_ranges_(diff)
@@ -134,7 +136,7 @@ class Repo:
                 '--',
                 path,
             )
-        except RuntimeError:
+        except (RuntimeError, UnicodeDecodeError):
             return set()
 
         sha_expr = re.compile(r'^([0-9a-f]{40}) ')
