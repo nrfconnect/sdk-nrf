@@ -1201,6 +1201,34 @@ enum nrf_wifi_status nrf_wifi_fmac_req_extended_sleep(void *fmac_dev_ctx,
 						      unsigned int duration_sec);
 #endif /* CONFIG_NRF71_WIFI_UTIL_SHELL */
 
+#if defined(CONFIG_NRF71_WIFI_STA_SUPPORT) || defined(__DOXYGEN__)
+/**
+ * @brief Ignore or honor the broadcast TIM on a station interface.
+ *
+ * See nrf71_wifi_bcast_tim_ignore() in drivers/wifi/nrf71/nrf71_wifi.h.
+ *
+ * @param fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.
+ * @param if_idx Index of the station interface.
+ * @param ignore true to ignore the broadcast TIM, false to honor it.
+ *
+ * @retval NRF_WIFI_STATUS_SUCCESS On success.
+ * @retval NRF_WIFI_STATUS_FAIL On failure to execute command.
+ */
+enum nrf_wifi_status nrf_wifi_sys_fmac_bcast_tim_ignore(void *fmac_dev_ctx,
+							unsigned char if_idx,
+							bool ignore);
+
+/**
+ * @brief Get whether the broadcast TIM is ignored on a station interface.
+ *
+ * @param fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.
+ * @param if_idx Index of the station interface.
+ *
+ * @return true if it is ignored on the current connection, false otherwise.
+ */
+bool nrf_wifi_sys_fmac_bcast_tim_is_ignored(void *fmac_dev_ctx, unsigned char if_idx);
+#endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
+
 /**
  * @brief Send  Rx buffer details to firmware.
  * @param fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.

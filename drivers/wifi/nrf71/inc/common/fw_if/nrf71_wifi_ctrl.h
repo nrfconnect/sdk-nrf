@@ -158,7 +158,11 @@ enum nrf_wifi_umac_commands {
 	/** Command to enable/disable ftm responder */
 	NRF_WIFI_UMAC_CMD_FTM_RESPONDER_CONFIG,
 	/** Command to abort meas */
-	NRF_WIFI_UMAC_CMD_MEAS_ABORT
+	NRF_WIFI_UMAC_CMD_MEAS_ABORT,
+	/** Ignore/honor the broadcast TIM on one interface
+	 *  @ref nrf_wifi_umac_cmd_config_bcast_tim
+	 */
+	NRF_WIFI_UMAC_CMD_CONFIG_BCAST_TIM
 };
 
 /**
@@ -2426,6 +2430,19 @@ struct nrf_wifi_umac_cmd_set_power_save_timeout {
 	 * if timeout < 0 RPU will set timeout to 100ms
 	 */
 	signed int timeout;
+} __NRF_WIFI_PKD;
+
+/**
+ * @brief Ignore or honor the broadcast TIM in power save on a station interface.
+ *
+ *  Set back to 1 on every BSSID change and on firmware init.
+ *  TODO: the firmware keeps one setting for all station interfaces, make it per VIF.
+ */
+struct nrf_wifi_umac_cmd_config_bcast_tim {
+	/** Header nrf_wifi_umac_hdr, ids.wdev_id selects the interface */
+	struct nrf_wifi_umac_hdr umac_hdr;
+	/** 1: honor the broadcast TIM, 0: ignore it */
+	unsigned int enable;
 } __NRF_WIFI_PKD;
 
 /**

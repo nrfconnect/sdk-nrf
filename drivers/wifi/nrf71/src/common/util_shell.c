@@ -19,6 +19,7 @@
 #include <system/wifi_util.h>
 #include <system/fmac_tx.h>
 #include <common/mac_addr.h>
+#include <drivers/wifi/nrf71/nrf71_wifi.h>
 
 
 extern struct nrf_wifi_drv_priv_zep rpu_drv_priv_zep;
@@ -1076,6 +1077,67 @@ unlock_sleep:
 	return ret;
 }
 
+#ifdef CONFIG_NRF71_WIFI_STA_SUPPORT
+static int nrf_wifi_util_bcast_tim(const struct shell *sh,
+				   size_t argc,
+				   const char *argv[])
+{
+	unsigned long vif = 0;
+	struct net_if *iface;
+	bool ignore = false;
+	char *end;
+	int ret;
+
+	if (argc >= 2) {
+		if (!strcmp(argv[1], "0")) {
+			ignore = true;
+		} else if (!strcmp(argv[1], "1")) {
+			ignore = false;
+		} else {
+			shell_fprintf(sh, SHELL_ERROR, "Invalid value(%s).\n", argv[1]);
+			shell_help(sh);
+			return -ENOEXEC;
+		}
+	}
+
+	if (argc == 3) {
+		vif = strtoul(argv[2], &end, 10);
+		if ((*end != '\0') || (vif >= MAX_NUM_VIFS)) {
+			shell_fprintf(sh, SHELL_ERROR, "Invalid interface(%s).\n", argv[2]);
+			shell_help(sh);
+			return -ENOEXEC;
+		}
+	}
+
+	iface = ctx->vif_ctx_zep[vif].zep_net_if_ctx;
+	if (!iface || (ctx->vif_ctx_zep[vif].if_op_state != NRF_WIFI_FMAC_IF_OP_STATE_UP)) {
+		shell_fprintf(sh, SHELL_ERROR, "Interface %lu is not up\n", vif);
+		return -ENOEXEC;
+	}
+
+	if (argc == 1) {
+		ret = nrf71_wifi_bcast_tim_is_ignored(iface, &ignore);
+	} else {
+		ret = nrf71_wifi_bcast_tim_ignore(iface, ignore);
+	}
+
+	if (ret == -ENOTCONN) {
+		shell_fprintf(sh, SHELL_ERROR, "Interface %lu is not connected\n", vif);
+		return -ENOEXEC;
+	}
+
+	if (ret) {
+		shell_fprintf(sh, SHELL_ERROR, "bcast_tim failed (%d)\n", ret);
+		return -ENOEXEC;
+	}
+
+	shell_fprintf(sh, SHELL_INFO, "Broadcast TIM (interface %lu): %s\n", vif,
+		      ignore ? "ignored" : "honored");
+
+	return 0;
+}
+#endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
+
 static void nrf_wifi_util_dump_mac_addr_slots(const struct shell *sh, bool uicr)
 {
 	const char *block = uicr ? "UICR" : "FICR";
@@ -1254,6 +1316,15 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 		      nrf_wifi_util_req_extended_sleep,
 		      2,
 		      0),
+#ifdef CONFIG_NRF71_WIFI_STA_SUPPORT
+	SHELL_CMD_ARG(bcast_tim,
+		      NULL,
+		      "[<0|1> [<interface>]] - Ignore (0) or honor (1) the broadcast TIM\n"
+		      "for the current connection. No value: show the setting.",
+		      nrf_wifi_util_bcast_tim,
+		      1,
+		      2),
+#endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
 	SHELL_CMD_ARG(mac_addr,
 		      NULL,
 		      "Dump the MAC addresses programmed in the xICR registers\n"
