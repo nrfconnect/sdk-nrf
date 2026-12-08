@@ -118,4 +118,6 @@ Testing
 	----- Stopping transmission -----
 	----- Deinitializing nRF wifi offloaded raw tx -----
 
+   On the nRF7120E DK, when the operation band includes 6 GHz (the default :kconfig:option:`CONFIG_NRF71_WIFI_OP_BAND_ALL`), the sample additionally transmits beacons with the SSID ``nRF_wifi_off_raw_tx_3`` on 6 GHz channel 5 before stopping the transmission.
+
 #. Observe the packets that are sent out, in a sniffer capture, by filtering the packets based on their transmit MAC address or SSID.

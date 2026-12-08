@@ -22,12 +22,21 @@ config SAMPLE_OFFLOADED_RAW_TX_BEACON_INTERVAL
 	help
 	  The option sets the time Time interval (in ms) between beacon transmissions.
 
+config SAMPLE_OFFLOADED_RAW_TX_6GHZ
+	bool
+	default y
+	depends on NRF71_WIFI_6G_SUPPORT
+	depends on NRF71_WIFI_OP_BAND_ALL || NRF71_WIFI_OP_BAND_6G
+	help
+	  Transmit on 6 GHz. Enabled on nRF7120E when the operation band
+	  includes 6 GHz.
+
 choice SAMPLE_OFFLOADED_RAW_TX_BAND
 	prompt "Operating band for initial transmission"
 	default SAMPLE_OFFLOADED_RAW_TX_BAND_2GHZ
 	help
 	  Band on which the initial channel resides. Set explicitly for 6 GHz
-	  channels on nRF71, where channel numbers overlap with lower bands.
+	  channels on nRF7120E, where channel numbers overlap with lower bands.
 
 config SAMPLE_OFFLOADED_RAW_TX_BAND_AUTO
 	bool "Auto (infer from channel number)"
@@ -40,7 +49,7 @@ config SAMPLE_OFFLOADED_RAW_TX_BAND_5GHZ
 
 config SAMPLE_OFFLOADED_RAW_TX_BAND_6GHZ
 	bool "6 GHz"
-	depends on NRF71_WIFI
+	depends on SAMPLE_OFFLOADED_RAW_TX_6GHZ
 
 endchoice
 
