@@ -1104,7 +1104,6 @@ enum nrf_wifi_status rawtx_cmd_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 	struct host_rpu_msg *umac_cmd = NULL;
 	unsigned int len = 0;
 	unsigned int txq_len;
-	struct nrf_wifi_nwb *nwb = NULL;
 
 	txq_len = (unsigned int)sys_dlist_len(txq);
 
@@ -1130,12 +1129,6 @@ enum nrf_wifi_status rawtx_cmd_init(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 	status = nrf_wifi_ipc_cmd_send(fmac_dev_ctx,
 				       umac_cmd,
 				       (sizeof(*umac_cmd) + len));
-
-	while (!sys_dlist_is_empty(txq)) {
-		nwb = SYS_DLIST_PEEK_HEAD_CONTAINER(txq, nwb, queue_node);
-		sys_dlist_remove(&nwb->queue_node);
-		nrf_wifi_nbuf_free(nwb);
-	}
 out:
 	return status;
 }
