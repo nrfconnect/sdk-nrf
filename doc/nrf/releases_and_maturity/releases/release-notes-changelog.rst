@@ -1746,6 +1746,7 @@ Other libraries
   * The :ref:`lib_ironside_se_event_dispatcher` library to dispatch the events reported by IronSide SE, such as access errors and CELL domain resets, to multiple handlers in the application.
   * The :ref:`vtf_monitoring` subsystem for battery voltage, temperature, and frequency monitoring used by the nRF Wi-Fi subsystem.
   * The :ref:`lib_rtfw` proof-of-concept library for executing bounded, latency-sensitive operations in an application-core zero-latency interrupt.
+  * The :ref:`lib_bit_packer` library to pack and unpack fixed-width symbols of 1 to 8 bits into bytes, least significant bit first, most significant bit first, or with user-defined functions.
 
 * :ref:`lib_ram_pwrdn` library:
 

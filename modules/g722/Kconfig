@@ -9,3 +9,4 @@ module-str=G.722 Codec
 
 config NRF_AUDIO_SW_CODEC_G722
 	bool
+	select BIT_PACKER

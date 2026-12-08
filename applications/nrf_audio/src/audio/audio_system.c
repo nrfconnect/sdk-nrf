@@ -568,6 +568,20 @@ int audio_system_decoder_num_ch_get(void)
 	return sw_codec_cfg.decoder.num_ch;
 }
 
+int audio_system_decoder_bitrate_set(uint32_t decoder_bitrate)
+{
+	sw_codec_cfg.decoder.bitrate = decoder_bitrate;
+
+	return 0;
+}
+
+void audio_system_g722_packer_set(const struct bit_packer *encoder_packer,
+				  const struct bit_packer *decoder_packer)
+{
+	sw_codec_cfg.encoder.g722_packer = encoder_packer;
+	sw_codec_cfg.decoder.g722_packer = decoder_packer;
+}
+
 int audio_system_encoder_num_ch_set(uint32_t locations)
 {
 	if (IS_ENABLED(CONFIG_NRF_AUDIO_MONO_TO_ALL_RECEIVERS)) {
