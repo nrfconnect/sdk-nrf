@@ -3,6 +3,7 @@
 
 import importlib.util
 import subprocess
+import tempfile
 import unittest
 from argparse import Namespace
 from pathlib import Path
@@ -401,6 +402,159 @@ class TestNcsCherryPick(unittest.TestCase):
         ]
         with self.assertRaises(CommandError):
             cmd._validate_branch_log_('my-topic', unmanaged_log)
+
+    def test_find_commit_in_log_uses_patch_id(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            repo_dir = Path(tmpdir)
+
+            def git(*args: str) -> str:
+                return subprocess.check_output(['git', *args], cwd=repo_dir).decode().strip()
+
+            def commit(files: dict[str, str], msg: str) -> str:
+                for name, content in files.items():
+                    (repo_dir / name).write_text(content)
+                git('add', *files)
+                git('commit', '-q', '-m', msg)
+                return git('rev-parse', 'HEAD')
+
+            def entry(sha: str, subject: str, *paths: str, **extra) -> dict:
+                return {
+                    'sha': sha,
+                    'subject': subject,
+                    'files': [{'file': path, 'lines': 2} for path in paths],
+                    **extra,
+                }
+
+            git('init', '-q')
+            git('config', 'user.email', 'test@example.com')
+            git('config', 'user.name', 'Test User')
+            git('config', 'commit.gpgsign', 'false')
+
+            dts_base = (
+                'adc: adc@1000 {\n\tclocks = <&adc_clk>;\n\tstatus = "disabled";\n};\n\n'
+                'uart: uart@2000 {\n\tclocks = <&uart_clk>;\n\tstatus = "disabled";\n};\n'
+            )
+            base_sha = commit(
+                {'west.yml': 'rev: 0000\n', 'driver.c': 'l1\nl2\nl3\nl4\n', 'board.dtsi': dts_base},
+                'initial',
+            )
+
+            # Upstream commits: manifest bump, driver fix, and DTS power-domain property on adc.
+            up_manifest = entry(
+                commit({'west.yml': 'rev: 1111\n'}, 'manifest: update hal_nordic'),
+                'manifest: update hal_nordic',
+                'west.yml',
+            )
+            up_driver = entry(
+                commit({'driver.c': 'l1\nl2\nl3\nL4\n'}, 'drivers: update l4'),
+                'drivers: update l4',
+                'driver.c',
+            )
+            up_dts_adc = entry(
+                commit(
+                    {
+                        'board.dtsi': dts_base.replace(
+                            '\tclocks = <&adc_clk>;\n',
+                            '\tclocks = <&adc_clk>;\n\tpower-domains = <&core_domain>;\n',
+                        )
+                    },
+                    'dts: put adc on core power domain',
+                ),
+                'dts: put adc on core power domain',
+                'board.dtsi',
+            )
+
+            # Downstream: different manifest bump (same subject & line count), edited-subject
+            # cherry-pick of driver fix, and same boilerplate property added to a different node.
+            git('checkout', '-q', '-b', 'downstream', base_sha)
+            down_manifest = entry(
+                commit({'west.yml': 'rev: 2222\n'}, 'manifest: update hal_nordic'),
+                'manifest: update hal_nordic',
+                'west.yml',
+            )
+            down_driver_edited = entry(
+                commit({'driver.c': 'l1\nl2\nl3\nL4\n'}, '[nrf fromlist] drivers: edited subject'),
+                'drivers: edited subject',
+                'driver.c',
+            )
+            down_dts_uart = entry(
+                commit(
+                    {
+                        'board.dtsi': dts_base.replace(
+                            '\tclocks = <&uart_clk>;\n',
+                            '\tclocks = <&uart_clk>;\n\tpower-domains = <&core_domain>;\n',
+                        )
+                    },
+                    'dts: put uart on core power domain',
+                ),
+                'dts: put uart on core power domain',
+                'board.dtsi',
+            )
+
+            # Second downstream branch: adjacent noup edit before same-subject driver cherry-pick.
+            git('checkout', '-q', '-b', 'downstream-adjacent', base_sha)
+            commit({'driver.c': 'l1\nl2\nL3\nl4\n'}, '[nrf noup] tweak l3')
+            down_driver_adjacent = entry(
+                commit({'driver.c': 'l1\nl2\nL3\nL4\n'}, '[nrf fromlist] drivers: update l4'),
+                'drivers: update l4',
+                'driver.c',
+            )
+
+            repo = object.__new__(ncs_cherry_pick.Repo)
+            repo.cwd = str(repo_dir)
+            repo._patch_id_cache = {}
+            cmd = ncs_cherry_pick.NcsCherryPick()
+            cmd.repo = repo
+
+            downstream_log = [down_manifest, down_driver_edited, down_dts_uart]
+            with mock.patch.object(
+                repo, '_compute_patch_ids_', wraps=repo._compute_patch_ids_
+            ) as compute_mock:
+                # Matches edited-subject driver fix via prefetched -U3; rejects different manifest
+                # diff (after 1 -U0 check) and unrelated same-line DTS addition (no -U0 check).
+                self.assertEqual(
+                    cmd._filter_already_present_fromtrees_(
+                        [up_manifest, up_driver, up_dts_adc], downstream_log
+                    ),
+                    [up_manifest, up_dts_adc],
+                )
+                self.assertEqual(compute_mock.call_count, 2)
+
+                # Repeated lookup reuses both -U3 and -U0 cache entries.
+                self.assertEqual(
+                    cmd._filter_already_present_fromtrees_(
+                        [up_manifest, up_driver, up_dts_adc], downstream_log
+                    ),
+                    [up_manifest, up_dts_adc],
+                )
+                self.assertEqual(compute_mock.call_count, 2)
+
+            # Adjacent noup edit matches via -U0 when the subject matches.
+            self.assertEqual(
+                ncs_cherry_pick.find_commit_in_log(up_driver, [down_driver_adjacent], repo),
+                down_driver_adjacent,
+            )
+
+            # Conflict-adapted fromtree matches via 'from', unless it dropped an upstream file.
+            adapted = entry(
+                down_manifest['sha'],
+                'manifest: update hal_nordic',
+                'west.yml',
+                **{'from': up_manifest['sha']},
+            )
+            self.assertEqual(
+                ncs_cherry_pick.find_commit_in_log(up_manifest, [adapted], repo),
+                adapted,
+            )
+            up_with_release_notes = entry(
+                up_manifest['sha'],
+                'manifest: update hal_nordic',
+                'west.yml',
+                'doc/releases/release-notes-draft.rst',
+            )
+            self.assertIsNone(
+                ncs_cherry_pick.find_commit_in_log(up_with_release_notes, [adapted], repo)
+            )
 
 
 if __name__ == '__main__':

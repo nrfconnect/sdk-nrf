@@ -9,24 +9,155 @@ from typing import Any
 from west.commands import CommandError, WestCommand
 
 
-def find_commit_in_log(commit: dict, commit_log: list[dict]) -> dict | None:
-    for c in commit_log:
-        if commit['subject'] != c['subject']:
+def _commit_file_paths_(commit: dict) -> frozenset[str]:
+    return frozenset(file_entry['file'] for file_entry in commit['files'])
+
+
+def _build_file_path_index_(commit_log: list[dict]) -> dict[frozenset[str], list[dict]]:
+    index: dict[frozenset[str], list[dict]] = {}
+    for commit in commit_log:
+        paths = _commit_file_paths_(commit)
+        if paths:
+            index.setdefault(paths, []).append(commit)
+    return index
+
+
+def _is_direct_match_(commit: dict, candidate: dict) -> bool:
+    commit_sha = commit['sha']
+    if candidate['sha'] == commit_sha:
+        return True
+    # Only treat a cherry-pick trailer as a match when all files from the upstream commit
+    # are present; partial downstream cherry-picks that dropped files must not satisfy conflicts.
+    return candidate.get('from') == commit_sha and _commit_file_paths_(
+        commit
+    ) <= _commit_file_paths_(candidate)
+
+
+def _prefetch_patch_ids_(
+    commits: list[dict],
+    commit_log: list[dict],
+    repo: Any,
+    path_index: dict[frozenset[str], list[dict]],
+) -> None:
+    if repo is None or not commits:
+        return
+
+    known_shas: set[str] = set()
+    from_paths_by_sha: dict[str, list[frozenset[str]]] = {}
+    for log_commit in commit_log:
+        known_shas.add(log_commit['sha'])
+        if 'from' in log_commit:
+            from_paths_by_sha.setdefault(log_commit['from'], []).append(
+                _commit_file_paths_(log_commit)
+            )
+
+    to_fetch: dict[str, dict] = {}
+    for commit in commits:
+        commit_sha = commit['sha']
+        commit_paths = _commit_file_paths_(commit)
+        if commit_sha in known_shas or any(
+            commit_paths <= paths for paths in from_paths_by_sha.get(commit_sha, ())
+        ):
             continue
-
-        c_files = {(f['file'], f['lines']) for f in c['files']}
-        commit_files = {(f['file'], f['lines']) for f in commit['files']}
-
-        if c_files != commit_files:
+        candidates = path_index.get(commit_paths)
+        if not candidates:
             continue
+        to_fetch[commit_sha] = commit
+        to_fetch.update({candidate['sha']: candidate for candidate in candidates})
 
-        return c
+    if to_fetch:
+        repo.get_patch_ids(list(to_fetch.values()))
 
-    return None
+
+def _matches_by_subject_and_files_(commit: dict, candidate: dict) -> bool:
+    if commit['subject'] != candidate['subject']:
+        return False
+
+    commit_files = {(file_entry['file'], file_entry['lines']) for file_entry in commit['files']}
+    candidate_files = {
+        (file_entry['file'], file_entry['lines']) for file_entry in candidate['files']
+    }
+    return commit_files == candidate_files
 
 
-def commit_is_in_log(commit: dict, commit_log: list[dict]) -> bool:
-    return find_commit_in_log(commit, commit_log) is not None
+def _match_patch_id_(
+    commit: dict, candidates: list[dict], repo: Any, unified: int
+) -> tuple[bool, dict | None]:
+    patch_ids = repo.get_patch_ids([commit, *candidates], unified=unified)
+    commit_patch_id = patch_ids.get(commit['sha'])
+    if commit_patch_id is None:
+        return False, None
+
+    match = next(
+        (
+            candidate
+            for candidate in candidates
+            if patch_ids.get(candidate['sha']) == commit_patch_id
+        ),
+        None,
+    )
+    return True, match
+
+
+def _find_by_patch_id_(commit: dict, candidates: list[dict], repo: Any) -> tuple[bool, dict | None]:
+    # Match with standard 3-line context first so identical patches match even when the subject
+    # was edited, without colliding on unrelated boilerplate in other parts of the same file.
+    used_patch_id, match = _match_patch_id_(commit, candidates, repo, unified=3)
+    if not used_patch_id or match is not None:
+        return used_patch_id, match
+
+    # Fall back to 0-line context only when subjects match, handling adjacent downstream edits
+    # without matching unrelated changes elsewhere in the file.
+    same_subject = [
+        candidate for candidate in candidates if candidate['subject'] == commit['subject']
+    ]
+    if same_subject:
+        _, match = _match_patch_id_(commit, same_subject, repo, unified=0)
+        return True, match
+
+    return True, None
+
+
+def find_commit_in_log(
+    commit: dict,
+    commit_log: list[dict],
+    repo: Any = None,
+    path_index: dict[frozenset[str], list[dict]] | None = None,
+) -> dict | None:
+    direct_match = next(
+        (candidate for candidate in commit_log if _is_direct_match_(commit, candidate)),
+        None,
+    )
+    if direct_match is not None:
+        return direct_match
+
+    commit_paths = _commit_file_paths_(commit)
+    if not commit_paths:
+        return None
+
+    candidates = (
+        path_index.get(commit_paths, [])
+        if path_index is not None
+        else [
+            candidate for candidate in commit_log if _commit_file_paths_(candidate) == commit_paths
+        ]
+    )
+    if not candidates:
+        return None
+
+    if repo is not None:
+        used_patch_id, match = _find_by_patch_id_(commit, candidates, repo)
+        if used_patch_id:
+            return match
+
+    return next(
+        (
+            candidate
+            for candidate in candidates
+            if _matches_by_subject_and_files_(commit, candidate)
+        ),
+        None,
+    )
 
 
 def get_current_branch(cwd: str) -> str | None:
@@ -69,6 +200,7 @@ class Repo:
         self.branch_log = self._get_branch_log_()
 
         self.branch_len = 0
+        self._patch_id_cache: dict[tuple[int, str], str | None] = {}
 
     def is_clean(self) -> bool:
         return not self._get_status_()
@@ -154,6 +286,57 @@ class Repo:
             blamed.update(self._get_blamed_shas_for_path_(sha, path))
         return list(blamed)
 
+    def _compute_patch_ids_(self, shas: list[str], unified: int = 3) -> dict[str, str]:
+        diff_result = subprocess.run(
+            [
+                'git',
+                'diff-tree',
+                '--stdin',
+                '--patch',
+                '--root',
+                '--binary',
+                '--no-color',
+                '--no-ext-diff',
+                f'--unified={unified}',
+            ],
+            input=('\n'.join(shas) + '\n').encode(),
+            capture_output=True,
+            cwd=self.cwd,
+            check=False,
+        )
+        if diff_result.returncode != 0 or not diff_result.stdout:
+            return {}
+
+        patch_id_result = subprocess.run(
+            ['git', 'patch-id', '--stable'],
+            input=diff_result.stdout,
+            capture_output=True,
+            cwd=self.cwd,
+            check=False,
+        )
+        if patch_id_result.returncode != 0:
+            return {}
+
+        parsed = (line.split() for line in patch_id_result.stdout.decode().splitlines())
+        return {parts[1]: parts[0] for parts in parsed if len(parts) >= 2}
+
+    def get_patch_ids(self, commits: list[dict], unified: int = 3) -> dict[str, str | None]:
+        missing = list(
+            dict.fromkeys(
+                commit['sha']
+                for commit in commits
+                if (unified, commit['sha']) not in self._patch_id_cache
+            )
+        )
+        if missing:
+            for sha in missing:
+                self._patch_id_cache[(unified, sha)] = None
+            computed = self._compute_patch_ids_(missing, unified=unified)
+            for sha, patch_id in computed.items():
+                self._patch_id_cache[(unified, sha)] = patch_id
+
+        return {commit['sha']: self._patch_id_cache[(unified, commit['sha'])] for commit in commits}
+
     def get_upstream_pr_log(self, pr_number: int) -> list[dict]:
         pr_head_sha = self._get_remote_head_sha_(self.upstream_url, f'pull/{pr_number}/head')
         pr_base_sha = self._get_merge_base_(self.upstream_head_sha, pr_head_sha)
@@ -171,8 +354,10 @@ class Repo:
 
         # PR merge base is from before latest upmerge. Validate PR has not been merged already.
         old_upstream_log = self._parse_commit_range_(pr_base_sha, self.merge_base_sha)
+        old_path_index = _build_file_path_index_(old_upstream_log)
+        _prefetch_patch_ids_(pr_log, old_upstream_log, self, old_path_index)
         for commit in pr_log:
-            if commit_is_in_log(commit, old_upstream_log):
+            if find_commit_in_log(commit, old_upstream_log, self, old_path_index) is not None:
                 raise CommandError(f'PR number {pr_number} was merged before latest upmerge')
 
         return pr_log
@@ -829,6 +1014,11 @@ class FakeRepo:
     def get_blamed_upstream_shas(self, _commit: dict, _paths: list[str]) -> list[str]:
         return []
 
+    @staticmethod
+    def get_patch_ids(commits: list[dict], unified: int = 3) -> dict[str, str | None]:
+        del unified
+        return {commit['sha']: commit.get('patch_id') for commit in commits}
+
     def get_upstream_pr_log(self, pr_number: int) -> list[dict]:
         return self.logs[f'upstream_pr_{pr_number}']
 
@@ -1356,9 +1546,11 @@ class NcsCherryPick(WestCommand):
         self, fromlist_log: list[dict], fromtree_log: list[dict], upstream_log: list[dict]
     ) -> tuple[list[dict], list[dict]]:
         remaining_fromlist_log = []
+        path_index = _build_file_path_index_(upstream_log)
+        _prefetch_patch_ids_(fromlist_log, upstream_log, self.repo, path_index)
 
         for commit in fromlist_log:
-            similar_commit = find_commit_in_log(commit, upstream_log)
+            similar_commit = find_commit_in_log(commit, upstream_log, self.repo, path_index)
             if similar_commit is None:
                 remaining_fromlist_log.append(commit)
             else:
@@ -1369,15 +1561,24 @@ class NcsCherryPick(WestCommand):
     def _filter_already_present_fromtrees_(
         self, fromtree_log: list[dict], downstream_log: list[dict]
     ) -> list[dict]:
-        return [c for c in fromtree_log if not commit_is_in_log(c, downstream_log)]
+        path_index = _build_file_path_index_(downstream_log)
+        _prefetch_patch_ids_(fromtree_log, downstream_log, self.repo, path_index)
+        return [
+            commit
+            for commit in fromtree_log
+            if find_commit_in_log(commit, downstream_log, self.repo, path_index) is None
+        ]
 
     def _sync_downstream_fromlists_(self, downstream_log: list[dict], upstream_log: list[dict]):
-        for commit in downstream_log:
-            if commit.get('sauce') != 'nrf fromlist':
-                # Only fromlists can get out of sync.
-                continue
+        fromlists = [commit for commit in downstream_log if commit.get('sauce') == 'nrf fromlist']
+        if not fromlists:
+            return
 
-            similar_commit = find_commit_in_log(commit, upstream_log)
+        path_index = _build_file_path_index_(upstream_log)
+        _prefetch_patch_ids_(fromlists, upstream_log, self.repo, path_index)
+
+        for commit in fromlists:
+            similar_commit = find_commit_in_log(commit, upstream_log, self.repo, path_index)
             if similar_commit is not None:
                 # Fromlist has been merged and is now a fromtree. Update to fromtree.
                 commit['sauce'] = 'nrf fromtree'
@@ -1462,13 +1663,15 @@ class NcsCherryPick(WestCommand):
         blamed_shas = self.repo.get_blamed_upstream_shas(commit, unmerged_paths)
         blamed_commits = []
         if blamed_shas:
-            blamed_commits = [
-                c
-                for c in self.repo.get_log_from_upstream_shas(blamed_shas)
-                if c['sha'] not in fromtree_shas
-                and not commit_is_in_log(c, self.downstream_log)
-                and ('pr-number' in commit or c['order'] > commit['order'])
+            blamed_candidates = [
+                candidate
+                for candidate in self.repo.get_log_from_upstream_shas(blamed_shas)
+                if candidate['sha'] not in fromtree_shas
+                and ('pr-number' in commit or candidate['order'] > commit['order'])
             ]
+            blamed_commits = self._filter_already_present_fromtrees_(
+                blamed_candidates, self.downstream_log
+            )
 
         if blamed_commits:
             self.fromtree_log.extend(blamed_commits)
@@ -1488,16 +1691,16 @@ class NcsCherryPick(WestCommand):
                 touching_shas.append(c['sha'])
                 touching_commits.append(c)
 
-        # Only cherry pick commits which are not already cherry picked downstream
-        touching_commits = [
-            c for c in touching_commits if not commit_is_in_log(c, self.downstream_log)
-        ]
-
         # Only cherry pick touching commits which are older than the conflicting commit since it
         # can't depend on a commit merged after it. Note that commits from PRs always on top of
         # upstream so they are always newer than any touching commit.
         if 'pr-number' not in commit:
             touching_commits = [c for c in touching_commits if c['order'] > commit['order']]
+
+        # Only cherry pick commits which are not already cherry picked downstream
+        touching_commits = self._filter_already_present_fromtrees_(
+            touching_commits, self.downstream_log
+        )
 
         if not touching_commits:
             # No missing commits from upstream, we need to revert a conflicting
