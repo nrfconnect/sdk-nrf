@@ -1135,6 +1135,11 @@ Peripheral samples
 
   * Removed support for the nRF52 Series devices.
 
+* :ref:`lpuart_sample` sample:
+
+  * Added support for the nRF9151 DK.
+  * Removed support for the nRF9160 DK and the nRF9161 DK.
+
 * :ref:`radio_test` sample:
 
   * Added:

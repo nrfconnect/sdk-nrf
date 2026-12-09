@@ -27,7 +27,7 @@ The sample also requires the following pins to be shorted:
         - nRF21540 DK
         - nRF5340 DK pins
         - nRF54L15 DK pins
-        - nRF9160 DK pins
+        - nRF9151 DK pins
       * - Request-Response Pins
         - P0.24-P0.25
         - P0.22-P0.23
