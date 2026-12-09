@@ -126,12 +126,36 @@ enum nrf_wifi_status nrf_wifi_fmac_set_reg(struct nrf_wifi_fmac_dev_ctx *fmac_de
  * @param fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.
  * @param reg_info Pointer to the address where the regulatory domain information.
  *		   needs to be copied.
- * This function is used to get regulatory domain from the RPU.
+ * This function is used to get regulatory domain from the RPU. On success the
+ * channel list in @p reg_info is allocated and owned by the caller, who must
+ * release it with nrf_wifi_fmac_reg_info_free(). @p reg_info must be zero-initialised.
  *
  * @return Command execution status
  */
 enum nrf_wifi_status nrf_wifi_fmac_get_reg(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 					   struct nrf_wifi_fmac_reg_info *reg_info);
+
+/**
+ * @brief Release the channel list of a regulatory domain information.
+ * @param reg_info Pointer to the regulatory domain information, may have no channel list.
+ */
+void nrf_wifi_fmac_reg_info_free(struct nrf_wifi_fmac_reg_info *reg_info);
+
+/**
+ * @brief Store the channel list reported by the get regulatory event.
+ * @param fmac_dev_ctx Pointer to the UMAC IF context for a RPU WLAN device.
+ * @param chn_info Channel attributes from the event.
+ * @param num_channels Number of entries in @p chn_info.
+ * @param event_len Length of the event @p chn_info belongs to, used to validate @p num_channels.
+ *
+ * Replaces any previously stored list with a copy sized to @p num_channels.
+ *
+ * @return true on success, false if @p num_channels does not fit in the event or the copy
+ *         could not be allocated.
+ */
+bool nrf_wifi_fmac_reg_chan_info_store(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
+				       const struct nrf_wifi_get_reg_chn_info *chn_info,
+				       unsigned int num_channels, unsigned int event_len);
 
 /**
  * @brief Get the current power save information.

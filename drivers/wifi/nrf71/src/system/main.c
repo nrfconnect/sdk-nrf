@@ -542,11 +542,11 @@ void nrf_wifi_event_get_reg_zep(void *vif_ctx,
 	       &get_reg_event->nrf_wifi_alpha2,
 	       sizeof(get_reg_event->nrf_wifi_alpha2));
 
-	fmac_dev_ctx->reg_chan_count = get_reg_event->num_channels;
-	memcpy(fmac_dev_ctx->reg_chan_info,
-	       &get_reg_event->chn_info,
-	       fmac_dev_ctx->reg_chan_count *
-	       sizeof(struct nrf_wifi_get_reg_chn_info));
+	if (!nrf_wifi_fmac_reg_chan_info_store(fmac_dev_ctx, get_reg_event->chn_info,
+					       get_reg_event->num_channels,
+					       event_len)) {
+		return;
+	}
 
 	fmac_dev_ctx->alpha2_valid = true;
 }
@@ -624,9 +624,16 @@ int nrf_wifi_reg_domain(const struct device *dev,
 	}
 
 	memcpy(reg_domain->country_code, reg_domain_info.alpha2, WIFI_COUNTRY_CODE_LEN);
-	reg_domain->num_channels = reg_domain_info.reg_chan_count;
 
-	for (chan_idx = 0; chan_idx < reg_domain_info.reg_chan_count; chan_idx++) {
+	/* The caller's chan_info array holds MAX_REG_CHAN_NUM entries */
+	if (reg_domain_info.reg_chan_count > MAX_REG_CHAN_NUM) {
+		LOG_WRN("%s: Reporting %d of %u regulatory channels", __func__,
+			MAX_REG_CHAN_NUM, reg_domain_info.reg_chan_count);
+	}
+
+	reg_domain->num_channels = MIN(reg_domain_info.reg_chan_count, MAX_REG_CHAN_NUM);
+
+	for (chan_idx = 0; chan_idx < reg_domain->num_channels; chan_idx++) {
 		chan_info = &(reg_domain->chan_info[chan_idx]);
 		reg_domain_chan_info = &(reg_domain_info.reg_chan_info[chan_idx]);
 		chan_info->center_frequency = reg_domain_chan_info->center_frequency;
@@ -638,6 +645,7 @@ int nrf_wifi_reg_domain(const struct device *dev,
 
 	ret = 0;
 out:
+	nrf_wifi_fmac_reg_info_free(&reg_domain_info);
 	k_mutex_unlock(&reg_lock);
 	return ret;
 }
