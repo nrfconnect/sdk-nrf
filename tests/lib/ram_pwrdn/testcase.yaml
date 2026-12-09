@@ -18,7 +18,6 @@ tests:
         - "ram_pwrdn: TEST PASS"
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
-      - nrf52840dk/nrf52840
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
     tags:

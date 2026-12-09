@@ -11,9 +11,8 @@ common:
 tests:
   benchmarks.power_consumption.timer_waiting_16M_legacy:
     integration_platforms:
-      - nrf52840dk/nrf52840
+      - nrf5340dk/nrf5340/cpuapp
     platform_allow:
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
 
   benchmarks.power_consumption.timer_waiting_16M_nrf54l:

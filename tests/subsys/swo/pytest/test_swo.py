@@ -43,18 +43,6 @@ def test_swo_logging(dut: DeviceAdapter):
     logger.debug(f"{dut.device_config=}")
 
     SWO_CONFIG = {
-        "nrf52dk/nrf52832": {
-            "device": "nRF52832_xxAA",
-            "cpufreq": 64000000,
-            "swofreq": 1000000,
-            "args": "",
-        },
-        "nrf52840dk/nrf52840": {
-            "device": "nRF52840_xxAA",
-            "cpufreq": 64000000,
-            "swofreq": 1000000,
-            "args": "",
-        },
         "nrf5340dk/nrf5340/cpuapp": {
             "device": "nRF5340_xxAA_APP",
             "cpufreq": 64000000,

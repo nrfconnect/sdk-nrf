@@ -3,7 +3,6 @@ tests:
     sysbuild: true
     platform_allow:
       - native_sim
-      - nrf52840dk/nrf52840
       - qemu_cortex_m3
     integration_platforms:
       - native_sim

@@ -12,7 +12,6 @@ tests:
       - FILE_SUFFIX=spi_single
       - CONFIG_CPU_LOAD=y
     platform_allow: &spi_single_platform_allow
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
       - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -41,10 +40,8 @@ tests:
     extra_args:
       - CONFIG_CPU_LOAD=y
     platform_allow: &spi_quad_platform_allow
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
     integration_platforms:
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
 
   benchmarks.xspi_performance.sqspi.manual:
@@ -113,7 +110,6 @@ tests:
       - CONFIG_TEST_FIXED_OPERATION_SIZE=y
     platform_allow: *spi_quad_platform_allow
     integration_platforms:
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
     harness: pytest
     harness_config: *spi_perf_harness_cfg

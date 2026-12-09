@@ -12,7 +12,6 @@ tests:
   drivers.audio.dmic_dump_buffer:
     filter: dt_nodelabel_enabled("dmic_dev")
     platform_allow:
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
       - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -25,7 +24,6 @@ tests:
     extra_args:
       - CONFIG_TEST_STEREO_CONFIGURATION=y
     platform_allow:
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
       - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp

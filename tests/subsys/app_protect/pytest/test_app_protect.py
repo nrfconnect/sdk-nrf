@@ -18,7 +18,6 @@ from twister_harness import DeviceAdapter
 logger = logging.getLogger(__name__)
 
 DEVICEID = {
-    'nrf52840dk/nrf52840': "0x10000060",
     'nrf5340dk/nrf5340/cpuapp': "0x00FF0204",
     'nrf54h20dk/nrf54h20/cpuapp': "0x0FFFE050",  # INFO.CONFIGID
     'nrf54h20dk@0.9.0/nrf54h20/cpuapp': "0x0FFFE050",  # INFO.CONFIGID
