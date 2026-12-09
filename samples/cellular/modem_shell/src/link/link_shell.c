@@ -12,6 +12,11 @@
 #include <zephyr/shell/shell_uart.h>
 #include <zephyr/sys/sys_getopt.h>
 #include <zephyr/sys/poweroff.h>
+#if defined(CONFIG_SOC_SERIES_NRF92)
+#include <zephyr/pm/device.h>
+#include <zephyr/pm/device_runtime.h>
+#include <hal/nrf_grtc.h>
+#endif
 
 #include <nrf_modem_at.h>
 #include <modem/nrf_modem_lib.h>
@@ -29,6 +34,12 @@
 #define LINK_SHELL_EDRX_VALUE_STR_LENGTH 4
 #define LINK_SHELL_EDRX_PTW_STR_LENGTH 4
 #define LINK_SHELL_PSM_PARAM_STR_LENGTH 8
+
+#if defined(CONFIG_POWEROFF) && defined(CONFIG_SOC_SERIES_NRF92)
+#define GRTC_CC_CHANNEL DT_PROP_BY_IDX(DT_NODELABEL(grtc), owned_channels, 0)
+
+static const struct device *const console = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
+#endif
 
 enum link_shell_command {
 	LINK_CMD_STATUS = 0,
@@ -1757,9 +1768,34 @@ static int link_shell_modem(const struct shell *shell, size_t argc, char **argv)
 			operation_selected = true;
 #if defined(CONFIG_POWEROFF)
 			nrf_modem_at_printf("AT+CFUN=0");
+#if defined(CONFIG_SOC_SERIES_NRF92) && !defined(CONFIG_BOARD_REVISION_0_1_0)
+			nrf_modem_lib_systemoff();
+#else
 			nrf_modem_lib_shutdown();
+#endif
 			printk("Entering SYSTEMOFF in 1 second, wakeup only with reset\n");
 			k_sleep(K_SECONDS(1));
+#if defined(CONFIG_SOC_SERIES_NRF92)
+			/* Disable GRTC wakeup */
+			nrf_grtc_sys_counter_compare_event_disable(NRF_GRTC, GRTC_CC_CHANNEL);
+
+			/* Suspend console */
+			do {
+				enum pm_device_state state;
+				int ret;
+
+				ret = pm_device_state_get(console, &state);
+				if (ret) {
+					break;
+				}
+
+				if (state != PM_DEVICE_STATE_ACTIVE) {
+					break;
+				}
+
+				pm_device_runtime_put(console);
+			} while (1);
+#endif /* CONFIG_SOC_SERIES_NRF92 */
 			sys_poweroff();
 #else
 			mosh_error("Enable CONFIG_POWEROFF for SYSTEMOFF support");
