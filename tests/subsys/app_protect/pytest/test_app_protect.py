@@ -6,10 +6,8 @@
 
 import logging
 import re
-import socket
 import subprocess
 import time
-from contextlib import closing
 
 import psutil
 import pytest
@@ -48,15 +46,6 @@ def _kill(proc):
         logger.debug("Process was successfully killed.")
     except Exception as e:
         logger.exception(f"Could not kill process - {e}")
-
-
-# get free port
-# bind to port 0 and get free port from system
-def find_free_port():
-    with closing(socket.socket(socket.AF_INET, socket.SOCK_STREAM)) as s:
-        s.bind(("", 0))
-        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        return s.getsockname()[1]
 
 
 def print_output(stdouts, stderrs):
@@ -191,7 +180,6 @@ def test_002_nrfutil_device_protection_set_all(setup_test):
     dut = setup_test
     PLATFORM = dut.device_config.platform
     SEGGER_ID = dut.device_config.id
-    BUILD_DIR = str(dut.device_config.build_dir)
     LOG_TIMEOUT = 10.0
 
     if "nrf54h20" in PLATFORM:
@@ -246,19 +234,39 @@ def test_002_nrfutil_device_protection_set_all(setup_test):
         regex=expected,
     )
 
-    gdb_port = find_free_port()
-
     ### Check that debug access port is closed
-    cmd = (
-        f"west attach -d {BUILD_DIR} --no-rebuild --"
-        f" --dev-id {SEGGER_ID} --gdb-port {gdb_port} --domain app_protect"
-    )
-    unexpected = r"LOG_INF\(.* counter, CONFIG_BOARD_TARGET\);"
+    # J-Link based tools (west attach) silently mass erase a protected device
+    # on connect, so nrfutil is used as it reports the closed access port instead.
+    cmd = f"nrfutil device read --address {DEVICEID[PLATFORM]} --serial-number {SEGGER_ID}"
+    expected = r"access port is currently closed"
     run_communicate_check(
         cmd=cmd,
-        input="b main.c:17\nc\ndisconnect\nq\n",
-        regex=unexpected,
-        regex_found=False,
+        input=None,
+        regex=expected,
+    )
+
+    ### Check that the device was not unlocked or erased
+    cmd = f"nrfutil device protection-get --serial-number {SEGGER_ID}"
+    expected = r"access status: Debug access is currently disabled \(status value: All\)"
+    run_communicate_check(
+        cmd=cmd,
+        input=None,
+        regex=expected,
+    )
+
+    dut.clear_buffer()
+
+    cmd = f"nrfutil device reset --reset-kind RESET_PIN --serial-number {SEGGER_ID}"
+    expected = r".*"
+    run_communicate_check(
+        cmd=cmd,
+        input=None,
+        regex=expected,
+    )
+
+    dut.readlines_until(
+        regex=r'.*west_flash: 3: Hello from',
+        timeout=LOG_TIMEOUT,
     )
 
 
