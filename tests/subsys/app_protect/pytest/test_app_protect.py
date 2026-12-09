@@ -256,7 +256,12 @@ def test_002_nrfutil_device_protection_set_all(setup_test):
     unexpected = r"LOG_INF\(.* counter, CONFIG_BOARD_TARGET\);"
     run_communicate_check(
         cmd=cmd,
-        input="b main.c:17\nc\ndisconnect\nq\n",
+        input="b main.c:17\nc\n"
+        # J-Link removes hardware breakpoints only when the target resumes.
+        # Breakpoints left armed survive reflashing and fault the next test.
+        # Give the GDB server time to exit on its own after disconnect. If
+        # west terminates it while the target runs, the probe can hang.
+        "delete\ncontinue &\ndisconnect\nshell sleep 1\nq\n",
         regex=unexpected,
         regex_found=False,
     )
