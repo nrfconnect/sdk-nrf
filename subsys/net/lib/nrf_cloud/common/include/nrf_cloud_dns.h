@@ -26,6 +26,19 @@ extern "C" {
 typedef int (*nrf_cloud_connect_host_cb)(struct sockaddr *const addr, void *user_data);
 
 /**
+ * @brief Map a PDP context ID (CID) to the PDN ID currently used by the modem.
+ *
+ * The mapping can change when the modem re-attaches, so it should be done each time a
+ * connection is made. Uses the AT%XGETPDNID command.
+ *
+ * @param cid PDP context ID. CID 0 is the default context and maps to PDN ID 0 without
+ *	      querying the modem.
+ *
+ * @return The PDN ID (0 to UINT8_MAX) on success, otherwise a negative error code.
+ */
+int nrf_cloud_pdn_id_get(uint8_t cid);
+
+/**
  * @brief Repeatedly use getaddrinfo to try first IPv6, then IPv4 addresses for a given hostname.
  * Calls the provided callback for each address found.
  * The callback should attempt to connect a socket to the provided address, and return either

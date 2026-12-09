@@ -19,7 +19,6 @@
 #else
 #include <zephyr/net/socket.h>
 #endif
-#include <modem/lte_lc.h>
 #include <zephyr/random/random.h>
 #if defined(CONFIG_NRF_MODEM_LIB)
 #include <nrf_socket.h>
@@ -189,41 +188,38 @@ static int add_creds(void)
 
 int nrf_cloud_coap_pdn_context_id_set(uint8_t pdn_context_id)
 {
-	int pdn_id;
-
 	k_mutex_lock(&internal_transfer_mut, K_FOREVER);
 	if (internal_cc.initialized && (internal_cc.sock >= 0)) {
 		k_mutex_unlock(&internal_transfer_mut);
 		return -EBUSY;
 	}
+
+	/* The CID is mapped to a PDN ID on every connect, since the mapping can
+	 * change when the modem re-attaches.
+	 */
+	internal_cc.pdn_cid = pdn_context_id;
 	k_mutex_unlock(&internal_transfer_mut);
 
-#if defined(CONFIG_NRF_MODEM_LIB) && defined(CONFIG_LTE_LC_PDN_MODULE)
-	pdn_id = lte_lc_pdn_id_get(pdn_context_id);
+	return 0;
+}
+
+/** Map the configured CID to the PDN ID currently used by the modem. */
+static int nrf_cloud_coap_pdn_id_resolve(struct nrf_cloud_coap_client *const client)
+{
+	client->pdn_id = 0;
+
+	if (client->pdn_cid == 0) {
+		return 0;
+	}
+
+	int pdn_id = nrf_cloud_pdn_id_get(client->pdn_cid);
+
 	if (pdn_id < 0) {
-		LOG_ERR("CID %u lookup failed: %d", pdn_context_id, pdn_id);
+		LOG_ERR("CID %u lookup failed: %d", client->pdn_cid, pdn_id);
 		return pdn_id;
 	}
-	if (pdn_id > UINT8_MAX) {
-		LOG_ERR("PDN %d invalid for CID %u", pdn_id, pdn_context_id);
-		return -ERANGE;
-	}
-#else
-	if (pdn_context_id != 0) {
-		return -ENOTSUP;
-	}
-	pdn_id = 0;
-#endif
 
-	k_mutex_lock(&internal_transfer_mut, K_FOREVER);
-	if (internal_cc.initialized && internal_cc.sock >= 0) {
-		k_mutex_unlock(&internal_transfer_mut);
-		return -EBUSY;
-	}
-
-	internal_cc.pdn_id = (uint8_t)pdn_id;
-	k_mutex_unlock(&internal_transfer_mut);
-
+	client->pdn_id = (uint8_t)pdn_id;
 	return 0;
 }
 
@@ -957,6 +953,11 @@ int nrf_cloud_coap_transport_connect(struct nrf_cloud_coap_client *const client)
 	struct zsock_addrinfo hints = {
 		.ai_socktype = SOCK_DGRAM
 	};
+	err = nrf_cloud_coap_pdn_id_resolve(client);
+	if (err) {
+		return err;
+	}
+
 	sock = nrf_cloud_connect_host(host_name, port, client->pdn_id, &hints,
 				      &nrf_cloud_coap_connect_host_cb, client);
 

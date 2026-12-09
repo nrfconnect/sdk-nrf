@@ -30,7 +30,9 @@ struct nrf_cloud_coap_client {
 	struct coap_client cc;
 	/** Connected DTLS socket; -1 when no socket is open. */
 	int sock;
-	/** PDN ID to bind sockets to; zero selects the default PDN. */
+	/** PDP context ID selected by the application; zero selects the default PDN. */
+	uint8_t pdn_cid;
+	/** PDN ID that @c pdn_cid mapped to at the latest connect; zero for the default PDN. */
 	uint8_t pdn_id;
 	/** True after the CoAP client has been initialized. */
 	bool initialized;

@@ -132,8 +132,9 @@ int nrf_cloud_coap_init(void);
 /**
  * @brief Select the LTE PDP context for future nRF Cloud CoAP connections.
  *
- * Set before connecting. The context ID maps to the PDN ID used by DNS and
- * socket binding. Context ID 0 selects the default context.
+ * Set before connecting. The context ID is stored and mapped to the PDN ID used by DNS and
+ * socket binding each time a connection is made, so that re-attaches of the modem are handled.
+ * Context ID 0 selects the default context.
  * The function fails if the internal CoAP client already has an open socket.
  *
  * @param pdn_context_id LTE PDP context ID, such as the ID returned by
@@ -141,9 +142,10 @@ int nrf_cloud_coap_init(void);
  *
  * @return 0 on success.
  * @retval -EBUSY The CoAP socket is open.
- * @retval -ENOTSUP A non-default context was requested without nRF modem and
- *         LTE LC PDN support.
- * @retval <0 The LTE LC API failed to map the context ID to a PDN ID.
+ *
+ * The context ID is mapped to a PDN ID with the ``AT%XGETPDNID`` AT command, so no LTE link
+ * control library is needed. A failure to map the context ID is reported by
+ * @ref nrf_cloud_coap_connect.
  */
 int nrf_cloud_coap_pdn_context_id_set(uint8_t pdn_context_id);
 
