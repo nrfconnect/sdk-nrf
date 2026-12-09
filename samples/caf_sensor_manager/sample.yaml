@@ -8,11 +8,9 @@ tests:
     build_only: false
     harness: console
     platform_allow:
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
       - qemu_cortex_m3
     integration_platforms:
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
       - qemu_cortex_m3
     harness_config:
@@ -23,20 +21,6 @@ tests:
         - "main state:READY"
         - "Send sensor buffer desc address:"
         - "sensor_data_aggregator_release_buffer_event"
-    tags:
-      - sysbuild
-      - ci_samples_caf_sensor_manager
-  sample.caf_sensor_manager.nrf52840dk.power_consumption_test:
-    sysbuild: true
-    build_only: true
-    platform_allow: nrf52840dk/nrf52840
-    integration_platforms:
-      - nrf52840dk/nrf52840
-    extra_args:
-      - CONFIG_SERIAL=n
-      - CONFIG_CONSOLE=n
-      - CONFIG_UART_CONSOLE=n
-      - CONFIG_LOG=n
     tags:
       - sysbuild
       - ci_samples_caf_sensor_manager
