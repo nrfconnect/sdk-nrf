@@ -459,8 +459,12 @@ Then, complete the following steps:
 
 1. Create a new version of the sample by increasing the ``PATCHLEVEL`` value in the :ncs-file:`/samples/wifi/nrf_cloud/VERSION` file.
 #. Build the sample again, but do not program it.
-#. Upload the :file:`build/nrf_cloud/zephyr/zephyr.signed.bin` file as a new release and deploy it to your device, using the `nRF Cloud`_ portal or the `Memfault CLI tool`_.
+#. Upload the :file:`build/nrf_cloud/zephyr/zephyr.signed.bin` file as a new release using the `nRF Cloud`_ portal or the `Memfault CLI tool`_.
    See the `Memfault OTA Integration Guide`_ for details.
+#. Activate the release on the cohort of your device.
+   A cohort is a group of devices and each device belongs to exactly one cohort (``default`` at creation).
+   To update only some devices, move them to a separate cohort first.
+   See `Memfault: Cohorts`_, `Memfault: Add a device to a cohort`_, and `Memfault: Activating a Release`_ for details.
 #. Wait for the device to check for updates.
    The first check runs within :kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_INTERVAL_SECS` seconds plus one minute after the device connects to nRF Cloud.
    To check for updates immediately, press the second button (see :ref:`wifi_nrf_cloud_memfault_buttons`).
