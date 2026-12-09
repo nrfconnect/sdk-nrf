@@ -6,14 +6,50 @@
 
 /* Internal net lib utils for nrf_cloud. */
 
+#include <stdlib.h>
+#include <string.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/net/conn_mgr_monitor.h>
 #include <zephyr/net/socket_ncs.h>
+#if defined(CONFIG_NRF_MODEM_LIB)
+#include <nrf_modem_at.h>
+#endif
 
 #include "nrf_cloud_dns.h"
 
 LOG_MODULE_REGISTER(nrf_cloud_dns, CONFIG_NRF_CLOUD_LOG_LEVEL);
+
+int nrf_cloud_pdn_id_get(uint8_t cid)
+{
+	/* The default PDN always has PDN ID 0. */
+	if (cid == 0) {
+		return 0;
+	}
+
+#if defined(CONFIG_NRF_MODEM_LIB)
+	char req[sizeof("AT%XGETPDNID=255")];
+	uint16_t pdn_id;
+	int err;
+
+	snprintf(req, sizeof(req), "AT%%XGETPDNID=%u", cid);
+
+	err = nrf_modem_at_scanf(req, "%%XGETPDNID: %hu", &pdn_id);
+
+	if (err != 1) {
+		LOG_ERR("Failed to read PDN ID for CID %u: %d", cid, err);
+		return err >= 0 ? -ENOEXEC : err;
+	}
+	if (pdn_id > UINT8_MAX) {
+		LOG_ERR("PDN ID %u invalid for CID %u", pdn_id, cid);
+		return -ERANGE;
+	}
+
+	return (int)pdn_id;
+#else
+	return -ENOTSUP;
+#endif
+}
 
 static int nrf_cloud_try_addresses(const char *const host_name, uint16_t port, uint8_t pdn_id,
 				   struct zsock_addrinfo *hints,
