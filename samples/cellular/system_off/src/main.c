@@ -101,9 +101,13 @@ int main(void)
 		printf("State retention disabled\n");
 	}
 
-	ret = nrf_modem_lib_shutdown();
+	if (IS_ENABLED(CONFIG_BOARD_REVISION_0_1_0)) {
+		ret = nrf_modem_lib_shutdown();
+	} else {
+		ret = nrf_modem_lib_systemoff();
+	}
 	if (ret < 0) {
-		printf("Failed to shutdown modem library: %d\n", ret);
+		printf("Failed to prepare modem for System OFF: %d\n", ret);
 		return ret;
 	}
 
