@@ -1,0 +1,177 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/*
+ * Landing page and top-level structure of the nrfxlib API reference.
+ *
+ * The groups defined in the nrfxlib headers are placed under the categories
+ * below using @addtogroup and @ingroup, without modifying the headers.
+ * @addtogroup creates an empty group without any warning if the name does not
+ * exist, so check the generated topics after renaming or removing a group in
+ * nrfxlib. A new top-level group in nrfxlib must be added here, otherwise it is
+ * listed at the top level of the topics.
+ */
+
+/**
+@mainpage Introduction
+
+nrfxlib is a repository that contains RTOS-independent libraries and modules
+to be used with Nordic Semiconductor SoCs.
+Select a library to see its API reference.
+
+- @ref nrfxlib_crypto
+- @ref nrfxlib_gzll
+- @ref nrfxlib_lc3
+- @ref nrfxlib_modem
+- @ref nrfxlib_mpsl
+- @ref nrfxlib_nfc
+- @ref nrfxlib_802154
+- @ref nrf_dm
+- @ref nrf_fuel_gauge
+- @ref nrf_rpc
+- @ref nrfxlib_softperipheral
+- @ref nrfxlib_sdc
+*/
+
+/**
+@defgroup nrfxlib_crypto Cryptographic libraries
+@brief Cryptographic backends for nRF Security and the bootloader crypto library.
+
+@defgroup nrfxlib_gzll Gazell Link Layer
+@brief Gazell Link Layer for proprietary 2.4 GHz wireless communication.
+
+@defgroup nrfxlib_lc3 Low Complexity Communication Codec (LC3)
+@brief LC3 audio codec and its translation layer.
+
+@defgroup nrfxlib_modem Modem library
+@brief Interfaces to the nRF91 Series modem.
+
+@defgroup nrfxlib_mpsl Multiprotocol Service Layer (MPSL)
+@brief Services for single and multiprotocol implementations.
+
+@defgroup nrfxlib_nfc NFC libraries
+@brief NFC Type 2 Tag and Type 4 Tag libraries.
+
+@defgroup nrfxlib_802154 nRF 802.15.4 Radio Driver
+@brief IEEE 802.15.4 radio driver.
+
+@defgroup nrfxlib_softperipheral Soft peripherals
+@brief Peripherals emulated on the Fast Lightweight Peripheral Processor (FLPR).
+
+@defgroup nrfxlib_sdc SoftDevice Controller
+@brief Bluetooth LE Controller for Nordic Semiconductor devices.
+*/
+
+/** @addtogroup nrf_cc310_bl nrf_cc310_bl APIs
+    @ingroup nrfxlib_crypto */
+/** @addtogroup nrf_cc310_bl_ecdsa_verify_common
+    @ingroup nrf_cc310_bl */
+/** @addtogroup nrf_cc310_bl_ecdsa_verify_secp256r1
+    @ingroup nrf_cc310_bl */
+/** @addtogroup nrf_cc310_bl_hash_common
+    @ingroup nrf_cc310_bl */
+/** @addtogroup nrf_cc310_bl_hash_sha256
+    @ingroup nrf_cc310_bl */
+/** @addtogroup crys_error
+    @ingroup nrf_cc310_bl */
+/** @addtogroup ssi_pal_types
+    @ingroup nrf_cc310_bl */
+/** @addtogroup nrf_cc3xx_platform
+    @ingroup nrfxlib_crypto */
+/** @addtogroup ocrypto
+    @ingroup nrfxlib_crypto */
+
+/** @addtogroup gzll_api
+    @ingroup nrfxlib_gzll */
+/** @addtogroup gzll_constants
+    @ingroup nrfxlib_gzll */
+/** @addtogroup gzll_glue
+    @ingroup nrfxlib_gzll */
+
+/** @addtogroup LC3 LC3 codec API
+    @ingroup nrfxlib_lc3 */
+/** @addtogroup LC3_translation LC3 translation layer
+    @ingroup nrfxlib_lc3 */
+
+/** @addtogroup nrf_modem
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_at
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_bootloader
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_delta_dfu
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_dect
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_dect_clock_sync
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_dect_phy
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_gnss
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_os
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_os_rpc
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_rs_capture
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_softsim
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_toolchain
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_trace
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_modem_wifi_scan
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_socket
+    @ingroup nrfxlib_modem */
+/** @addtogroup nrf_gai_errors
+    @ingroup nrf_socket */
+/** @addtogroup nrf_errno
+    @ingroup nrfxlib_modem */
+
+/** @addtogroup mpsl
+    @ingroup nrfxlib_mpsl */
+/** @addtogroup mpsl_asserts
+    @ingroup nrfxlib_mpsl */
+/** @addtogroup nrf_errno_api
+    @ingroup nrfxlib_mpsl */
+
+/** @addtogroup nfc_t2t
+    @ingroup nrfxlib_nfc */
+/** @addtogroup nfc_t4t
+    @ingroup nrfxlib_nfc */
+/** @addtogroup nfc_api NFC platform
+    @ingroup nrfxlib_nfc */
+/** @addtogroup nrf_nfc_errno
+    @ingroup nrfxlib_nfc */
+
+/** @addtogroup nrf_802154
+    @ingroup nrfxlib_802154 */
+/** @addtogroup nrf_802154_calls
+    @ingroup nrf_802154 */
+/** @addtogroup nrf_802154_data
+    @ingroup nrf_802154 */
+/** @addtogroup nrf_802154_irq
+    @ingroup nrf_802154 */
+
+/** @addtogroup nrf_sqspi
+    @ingroup nrfxlib_softperipheral */
+/** @addtogroup nrf_qspi2_hal
+    @ingroup nrf_sqspi */
+/** @addtogroup nrf_semmc
+    @ingroup nrfxlib_softperipheral */
+/** @addtogroup nrf_emmc_hal
+    @ingroup nrf_semmc */
+/** @addtogroup nrf_scan
+    @ingroup nrfxlib_softperipheral */
+/** @addtogroup nrf_can_hal
+    @ingroup nrf_scan */
+
+/** @addtogroup sdc
+    @ingroup nrfxlib_sdc */
+/** @addtogroup sdc_asserts
+    @ingroup nrfxlib_sdc */
