@@ -14,6 +14,7 @@
 #include <fota_download_util.h>
 #include "nrf_cloud_download.h"
 #include "nrf_cloud_fota.h"
+#include "nrf_cloud_dns.h"
 
 LOG_MODULE_REGISTER(nrf_cloud_fota_poll, CONFIG_NRF_CLOUD_FOTA_POLL_LOG_LEVEL);
 
@@ -442,7 +443,7 @@ static int update_job_status(struct nrf_cloud_fota_poll_ctx *ctx)
 	return err;
 }
 
-static int start_download(void)
+static int start_download(int pdn_id)
 {
 	static int sec_tag;
 	int ret = 0;
@@ -490,13 +491,14 @@ static int start_download(void)
 					? ctx_ptr->fragment_size
 					: CONFIG_NRF_CLOUD_FOTA_DOWNLOAD_FRAGMENT_SIZE;
 
+
 	struct nrf_cloud_download_data cloud_dl = {
 		.type = NRF_CLOUD_DL_TYPE_FOTA,
 		.host = job.host,
 		.path = job.path,
 		.dl_host_conf = {.sec_tag_list = &sec_tag,
 				 .sec_tag_count = (sec_tag != SEC_TAG_TLS_INVALID ? 1 : 0),
-				 .pdn_id = 0,
+				 .pdn_id = pdn_id,
 				 .range_override = range_override},
 		.fota = {.expected_type = ctx_ptr->img_type,
 			 .img_sz = job.file_size,
@@ -664,10 +666,24 @@ int nrf_cloud_fota_poll_process(struct nrf_cloud_fota_poll_ctx *ctx)
 		return -EAGAIN;
 	}
 
+	/* The CID to PDN ID mapping can change on re-attach, so map it for every download.
+	 * Do it before reporting DOWNLOADING; the PDN may not be up yet, so let the caller retry.
+	 */
+	uint8_t cid = ctx->pdn_context_id ?
+		ctx->pdn_context_id : nrf_cloud_coap_pdn_context_id_get();
+	int pdn_id = nrf_cloud_pdn_id_get(cid);
+
+	if (pdn_id < 0) {
+		LOG_ERR("Failed to map CID %u to a PDN ID: %d", cid, pdn_id);
+		nrf_cloud_coap_fota_job_free(&job);
+		return -ENETUNREACH;
+	}
+
+
 	fota_status_callback(ctx, NRF_CLOUD_FOTA_DOWNLOADING);
 
 	/* Start the FOTA download process and wait for completion (or timeout) */
-	err = start_download();
+	err = start_download(pdn_id);
 	if (err) {
 		LOG_ERR("Failed to start FOTA download");
 		nrf_cloud_coap_fota_job_free(&job);

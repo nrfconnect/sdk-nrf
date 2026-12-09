@@ -518,7 +518,9 @@ nRF Cloud integration
 
 * Added:
 
-  * The :c:func:`nrf_cloud_coap_pdn_context_id_set` API to select an LTE PDP context for future nRF Cloud CoAP connections. The context ID is mapped to a PDN ID with an AT command on every connection, for DNS lookups and socket binding, and does not require the :ref:`lte_lc_readme` library.
+  * The :c:func:`nrf_cloud_coap_pdn_context_id_set` function to select an LTE PDP context for future nRF Cloud CoAP connections.
+    The context ID is mapped to a PDN ID with an AT command on every connection for DNS lookups and socket binding.
+  * The :c:member:`nrf_cloud_fota_poll_ctx.pdn_context_id` member to select the LTE PDP context used by the FOTA polling helpers of the :ref:`lib_nrf_cloud` library to download firmware images.
 
 CoreMark integration
 --------------------
