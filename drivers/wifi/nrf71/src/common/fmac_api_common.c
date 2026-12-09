@@ -28,9 +28,19 @@ void nrf_wifi_fmac_deinit(struct nrf_wifi_fmac_priv *fpriv)
 }
 
 
+/* Drop the channel list stored from the get regulatory event, if any. */
+static void nrf_wifi_fmac_reg_chan_info_drop(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
+{
+	nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, fmac_dev_ctx->reg_chan_info);
+	fmac_dev_ctx->reg_chan_info = NULL;
+	fmac_dev_ctx->reg_chan_count = 0;
+}
+
 void nrf_wifi_fmac_dev_rem(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
 {
 	nrf_wifi_ipc_close(fmac_dev_ctx);
+
+	nrf_wifi_fmac_reg_chan_info_drop(fmac_dev_ctx);
 
 	nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, fmac_dev_ctx);
 }
@@ -57,6 +67,12 @@ enum nrf_wifi_status nrf_wifi_fmac_ver_get(struct nrf_wifi_fmac_dev_ctx *fmac_de
 }
 
 
+/* Serializes get regulatory requests: the response is stored in the shared device context */
+static K_MUTEX_DEFINE(reg_get_lock);
+
+/* Longest the get regulatory event handler waits for the heap, in milliseconds */
+#define REG_CHAN_INFO_ALLOC_TIMEOUT_MS 100
+
 enum nrf_wifi_status nrf_wifi_fmac_get_reg(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 					   struct nrf_wifi_fmac_reg_info *reg_info)
 {
@@ -67,10 +83,12 @@ enum nrf_wifi_status nrf_wifi_fmac_get_reg(struct nrf_wifi_fmac_dev_ctx *fmac_de
 	if (!fmac_dev_ctx || !reg_info) {
 		LOG_ERR("%s: Invalid parameters",
 				      __func__);
-		goto err;
+		return NRF_WIFI_STATUS_FAIL;
 	}
 
 	LOG_DBG("%s: Get regulatory information", __func__);
+
+	k_mutex_lock(&reg_get_lock, K_FOREVER);
 
 	get_reg_cmd = nrf_wifi_mem_zalloc(NRF_WIFI_MEM_POOL_TYPE_CTRL, sizeof(*get_reg_cmd));
 
@@ -84,7 +102,7 @@ enum nrf_wifi_status nrf_wifi_fmac_get_reg(struct nrf_wifi_fmac_dev_ctx *fmac_de
 	get_reg_cmd->umac_hdr.ids.valid_fields = 0;
 
 	fmac_dev_ctx->alpha2_valid = false;
-	fmac_dev_ctx->reg_chan_info = reg_info->reg_chan_info;
+	fmac_dev_ctx->reg_get_failed = false;
 
 	status = umac_cmd_cfg(fmac_dev_ctx,
 			      get_reg_cmd,
@@ -97,11 +115,12 @@ enum nrf_wifi_status nrf_wifi_fmac_get_reg(struct nrf_wifi_fmac_dev_ctx *fmac_de
 
 	do {
 		k_msleep(100);
-	} while (count++ < 100 && !fmac_dev_ctx->alpha2_valid);
+	} while (count++ < 100 && !fmac_dev_ctx->alpha2_valid && !fmac_dev_ctx->reg_get_failed);
 
 	if (!fmac_dev_ctx->alpha2_valid) {
 		LOG_ERR("%s: Failed to get regulatory information",
 				      __func__);
+		status = NRF_WIFI_STATUS_FAIL;
 		goto err;
 	}
 
@@ -109,14 +128,72 @@ enum nrf_wifi_status nrf_wifi_fmac_get_reg(struct nrf_wifi_fmac_dev_ctx *fmac_de
 			      fmac_dev_ctx->alpha2,
 			      sizeof(reg_info->alpha2));
 
+	/* The caller takes over the channel list */
 	reg_info->reg_chan_count = fmac_dev_ctx->reg_chan_count;
+	reg_info->reg_chan_info = fmac_dev_ctx->reg_chan_info;
+	fmac_dev_ctx->reg_chan_count = 0;
+	fmac_dev_ctx->reg_chan_info = NULL;
 
 	status = NRF_WIFI_STATUS_SUCCESS;
 err:
+	if (status != NRF_WIFI_STATUS_SUCCESS) {
+		nrf_wifi_fmac_reg_chan_info_drop(fmac_dev_ctx);
+	}
+
 	if (get_reg_cmd) {
 		nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, get_reg_cmd);
 	}
+
+	k_mutex_unlock(&reg_get_lock);
 	return status;
+}
+
+void nrf_wifi_fmac_reg_info_free(struct nrf_wifi_fmac_reg_info *reg_info)
+{
+	if (!reg_info) {
+		return;
+	}
+
+	nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, reg_info->reg_chan_info);
+	reg_info->reg_chan_info = NULL;
+	reg_info->reg_chan_count = 0;
+}
+
+bool nrf_wifi_fmac_reg_chan_info_store(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
+				       const struct nrf_wifi_get_reg_chn_info *chn_info,
+				       unsigned int num_channels, unsigned int event_len)
+{
+	size_t hdr_len = offsetof(struct nrf_wifi_reg, chn_info);
+
+	nrf_wifi_fmac_reg_chan_info_drop(fmac_dev_ctx);
+
+	/* num_channels comes from the firmware: check it fits in the event before copying */
+	if (event_len < hdr_len ||
+	    num_channels > (event_len - hdr_len) / sizeof(*chn_info)) {
+		LOG_ERR("%s: %u channels do not fit in a %u byte event", __func__,
+			num_channels, event_len);
+		/* Let the waiting get_reg fail now instead of timing out */
+		fmac_dev_ctx->reg_get_failed = true;
+		return false;
+	}
+
+	if (!num_channels) {
+		return true;
+	}
+
+	fmac_dev_ctx->reg_chan_info = nrf_wifi_mem_alloc_timeout(NRF_WIFI_MEM_POOL_TYPE_CTRL,
+		num_channels * sizeof(*chn_info), K_MSEC(REG_CHAN_INFO_ALLOC_TIMEOUT_MS));
+	if (!fmac_dev_ctx->reg_chan_info) {
+		LOG_ERR("%s: Unable to allocate memory for %u channels within %u ms", __func__,
+			num_channels, REG_CHAN_INFO_ALLOC_TIMEOUT_MS);
+		fmac_dev_ctx->reg_get_failed = true;
+		return false;
+	}
+
+	nrf_wifi_mem_cpy(fmac_dev_ctx->reg_chan_info, chn_info, num_channels * sizeof(*chn_info));
+	fmac_dev_ctx->reg_chan_count = num_channels;
+
+	return true;
 }
 
 enum nrf_wifi_status nrf_wifi_fmac_stats_reset(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
@@ -289,6 +366,8 @@ enum nrf_wifi_status nrf_wifi_fmac_set_reg(struct nrf_wifi_fmac_dev_ctx *fmac_de
 	}
 
 out:
+	nrf_wifi_fmac_reg_info_free(&cur_reg_info);
+
 	if (set_reg_cmd) {
 		nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, set_reg_cmd);
 	}

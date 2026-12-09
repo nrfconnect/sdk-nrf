@@ -97,16 +97,6 @@ struct nrf_wifi_fmac_fw_chunk_info {
 	unsigned int dest_addr;
 };
 
-/* Maximum number of channels supported in a regulatory
- * currently set to 42 as hardware supports 2.4GHz and 5GHz.
- * In 2.4 GHz band maximum 14 channels and
- * in 5 GHz band maximum 28 channels are supported.
- * Maximum number of channels will change if more number
- * of channels are enabled in different bands or
- * different bands are supported in hardware.
- */
-#define MAX_NUM_REG_CHANELS 67
-
 /**
  * @brief Structure to hold Regulatory parameter data.
  *
@@ -118,8 +108,11 @@ struct nrf_wifi_fmac_reg_info {
 	bool force;
 	/** Regulatory channels count*/
 	unsigned int reg_chan_count;
-	/** Regulatory channel attributes */
-	struct nrf_wifi_get_reg_chn_info reg_chan_info[MAX_NUM_REG_CHANELS];
+	/**
+	 * Regulatory channel attributes, @c reg_chan_count entries.
+	 * Allocated by nrf_wifi_fmac_get_reg(), release with nrf_wifi_fmac_reg_info_free().
+	 */
+	struct nrf_wifi_get_reg_chn_info *reg_chan_info;
 };
 
 /**
@@ -190,11 +183,13 @@ struct nrf_wifi_fmac_dev_ctx {
 	bool fw_deinit_done;
 	/** Alpha2 valid. */
 	bool alpha2_valid;
+	/** Storing the regulatory channel list failed */
+	bool reg_get_failed;
 	/** Alpha2 country code, last byte is reserved for null character. */
 	unsigned char alpha2[3];
 	/** Regulatory channels count*/
 	unsigned int reg_chan_count;
-	/** Regulatory channel attributes */
+	/** Regulatory channel attributes, allocated on the get regulatory event */
 	struct nrf_wifi_get_reg_chn_info *reg_chan_info;
 	/** To determine if event is solicited or not */
 	bool waiting_for_reg_event;

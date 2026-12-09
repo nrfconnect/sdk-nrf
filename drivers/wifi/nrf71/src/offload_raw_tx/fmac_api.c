@@ -289,6 +289,7 @@ enum nrf_wifi_status nrf_wifi_off_raw_tx_fmac_conf(
 
 	status = NRF_WIFI_STATUS_SUCCESS;
 out:
+	nrf_wifi_fmac_reg_info_free(&reg_domain_info);
 	return status;
 }
 

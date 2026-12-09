@@ -51,7 +51,8 @@ void nrf_wifi_mem_get_heaps(struct k_heap **ctrl, struct k_heap **data)
 	}
 }
 
-void *nrf_wifi_mem_alloc(enum nrf_wifi_mem_pool_type pool_type, size_t size)
+void *nrf_wifi_mem_alloc_timeout(enum nrf_wifi_mem_pool_type pool_type, size_t size,
+				 k_timeout_t timeout)
 {
 	size_t size_aligned = WORD_ALIGNED(size);
 	struct k_heap *pool;
@@ -62,7 +63,12 @@ void *nrf_wifi_mem_alloc(enum nrf_wifi_mem_pool_type pool_type, size_t size)
 		pool = wifi_ctrl_pool;
 	}
 
-	return k_heap_aligned_alloc(pool, WORD_SIZE, size_aligned, K_FOREVER);
+	return k_heap_aligned_alloc(pool, WORD_SIZE, size_aligned, timeout);
+}
+
+void *nrf_wifi_mem_alloc(enum nrf_wifi_mem_pool_type pool_type, size_t size)
+{
+	return nrf_wifi_mem_alloc_timeout(pool_type, size, K_FOREVER);
 }
 
 void *nrf_wifi_mem_zalloc(enum nrf_wifi_mem_pool_type pool_type, size_t size)

@@ -2301,6 +2301,7 @@ int nrf_wifi_supp_get_country(void *if_priv, char *alpha2)
 
 	memcpy(alpha2, reg_domain_info.alpha2, NRF_WIFI_COUNTRY_CODE_LEN);
 out:
+	nrf_wifi_fmac_reg_info_free(&reg_domain_info);
 	k_mutex_unlock(&vif_ctx_zep->vif_lock);
 	return status;
 }

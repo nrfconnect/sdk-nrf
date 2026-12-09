@@ -53,6 +53,18 @@ void nrf_wifi_mem_get_heaps(struct k_heap **ctrl, struct k_heap **data);
 void *nrf_wifi_mem_alloc(enum nrf_wifi_mem_pool_type pool_type, size_t size);
 
 /**
+ * @brief Allocate memory from a driver heap pool, waiting at most a given time.
+ *
+ * @param pool_type Pool to allocate from.
+ * @param size Number of bytes to allocate.
+ * @param timeout Maximum time to wait for the heap, K_NO_WAIT to not wait.
+ *
+ * @return Pointer to the allocated memory on success, NULL on failure or timeout.
+ */
+void *nrf_wifi_mem_alloc_timeout(enum nrf_wifi_mem_pool_type pool_type, size_t size,
+				 k_timeout_t timeout);
+
+/**
  * @brief Allocate zero-initialized memory from a driver heap pool.
  *
  * @param pool_type Pool to allocate from.

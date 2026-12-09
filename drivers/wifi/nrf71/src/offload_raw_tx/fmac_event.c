@@ -9,6 +9,7 @@
  * Offloaded raw TX modefor the FMAC IF Layer of the Wi-Fi driver.
  */
 
+#include <common/fmac_api_common.h>
 #include <common/mem_mgmt.h>
 #include <common/fw_if/nrf71_wifi_ctrl.h>
 #include <offload_raw_tx/fmac_structs.h>
@@ -174,12 +175,12 @@ static enum nrf_wifi_status umac_event_ctrl_process(struct nrf_wifi_fmac_dev_ctx
 				      &get_reg_event->nrf_wifi_alpha2,
 				      sizeof(get_reg_event->nrf_wifi_alpha2));
 
-		fmac_dev_ctx->reg_chan_count = get_reg_event->num_channels;
-
-		nrf_wifi_mem_cpy(fmac_dev_ctx->reg_chan_info,
-				      &get_reg_event->chn_info,
-				      fmac_dev_ctx->reg_chan_count *
-				      sizeof(struct nrf_wifi_get_reg_chn_info));
+		if (!nrf_wifi_fmac_reg_chan_info_store(fmac_dev_ctx,
+						       get_reg_event->chn_info,
+						       get_reg_event->num_channels,
+						       event_len)) {
+			break;
+		}
 
 		fmac_dev_ctx->alpha2_valid = true;
 		break;
