@@ -2,7 +2,7 @@ name: Twister nightly mac
 
 on:
   schedule:
-    - cron: "42 20 * * *"
+    - cron: "18 18 * * *"
   workflow_dispatch:
   push:
     tags:
