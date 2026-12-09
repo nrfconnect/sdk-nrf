@@ -1,0 +1,50 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ *
+ * NSIB + MCUboot s0/s1 + application slot layout for nRF54LM20 Dongle.
+ */
+
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+
+&cpuapp_rram {
+	partitions {
+		b0_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "nsib";
+			reg = <0x0 DT_SIZE_K(30)>;
+		};
+
+		s0_partition: boot_partition: partition@8000 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x8000 DT_SIZE_K(88)>;
+		};
+
+		s1_partition: partition@1e000 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot_s1";
+			reg = <0x1e000 DT_SIZE_K(88)>;
+		};
+
+		slot0_partition: partition@34000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x34000 DT_SIZE_K(932)>;
+		};
+
+		storage_partition: partition@1ed000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x1ed000 DT_SIZE_K(64)>;
+		};
+	};
+};
+
+/ {
+	/delete-node/ nordic-tz-secure;
+	/delete-node/ nordic-tz-nonsecure;
+};

@@ -109,6 +109,26 @@ Building and running
 
 .. include:: /includes/ipc_radio_conf.txt
 
+NSIB and MCUboot on the nRF54LM20 Dongle
+========================================
+
+The dongle can use the same NSIB + upgradable MCUboot layout and USB CDC
+serial recovery mode as :ref:`mcuboot_serial_recovery_sample` (single
+application slot, PIN reset, boot mode retention, upgradable MCUboot s0/s1).
+
+Build for the dongle with the ``nsib`` configuration suffix:
+
+.. code-block:: console
+
+   west build -b nrf54lm20dongle/nrf54lm20b/cpuapp samples/bluetooth/central_uart --sysbuild -- \
+     -DFILE_SUFFIX=nsib
+
+Flash the full sysbuild output (use ``west flash --erase`` when switching from
+the default partition layout).
+
+Enter MCUboot serial recovery with the dongle recovery button + reset; use USB
+CDC SMP the same way as in the MCUboot serial recovery sample.
+
 .. _central_uart_testing:
 
 Testing
