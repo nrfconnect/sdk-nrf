@@ -37,6 +37,14 @@
 #if DT_NODE_EXISTS(DT_NODELABEL(mram_controller))
 #include <hal/nrf_mramc.h>
 #endif /* DT_NODE_EXISTS(DT_NODELABEL(mram_controller)) */
+
+#if IS_ENABLED(CONFIG_MPSL_NRF71_ANTSW)
+#include <soc_nrf_common.h>
+#include <hal/nrf_gpio.h>
+
+#define ANTSW_NODE     DT_COMPAT_GET_ANY_STATUS_OKAY(nordic_nrf71_antsw)
+#define ANTSW_SEL_PSEL NRF_DT_GPIOS_TO_PSEL(ANTSW_NODE, sel_gpios)
+#endif /* IS_ENABLED(CONFIG_MPSL_NRF71_ANTSW) */
 #endif /* IS_ENABLED(CONFIG_MPSL_LOW_LATENCY_CALLBACKS) */
 
 /* Include SoC-specific parameters for MPSL init.
@@ -541,6 +549,10 @@ static int32_t mpsl_lib_init_internal(void)
 	  __ASSERT(result_out == 0, "tfm_platform_mem_write32 failed %i\n", result_out);
 #endif
 
+#if IS_ENABLED(CONFIG_MPSL_NRF71_ANTSW)
+	nrf_gpio_pin_clear(ANTSW_SEL_PSEL);
+#endif /* IS_ENABLED(CONFIG_MPSL_NRF71_ANTSW) */
+
 	return 0;
 }
 
@@ -698,6 +710,11 @@ void mpsl_low_latency_acquire_callback(void)
 	mpsl_constlat_request();
 #endif /* defined(CONFIG_MPSL_LOW_LATENCY_CONSTLAT) */
 
+#if IS_ENABLED(CONFIG_MPSL_NRF71_ANTSW)
+	nrf_gpio_pin_control_select(ANTSW_SEL_PSEL,
+				    (nrf_gpio_pin_sel_t)GPIO_PIN_CNF_CTRLSEL_ANTSWC);
+#endif /* IS_ENABLED(CONFIG_MPSL_NRF71_ANTSW) */
+
 #if !IS_ENABLED(CONFIG_TRUSTED_EXECUTION_NONSECURE)
 #if IS_ENABLED(CONFIG_NRF_SYS_EVENT_IRQ_LATENCY)
 	int event_handle;
@@ -733,6 +750,10 @@ void mpsl_low_latency_release_callback(void)
 #if defined(CONFIG_MPSL_LOW_LATENCY_CONSTLAT)
 	mpsl_constlat_release();
 #endif /* defined(CONFIG_MPSL_LOW_LATENCY_CONSTLAT) */
+
+#if IS_ENABLED(CONFIG_MPSL_NRF71_ANTSW)
+	nrf_gpio_pin_control_select(ANTSW_SEL_PSEL, NRF_GPIO_PIN_SEL_GPIO);
+#endif /* IS_ENABLED(CONFIG_MPSL_NRF71_ANTSW) */
 
 #if !IS_ENABLED(CONFIG_TRUSTED_EXECUTION_NONSECURE)
 #if IS_ENABLED(CONFIG_NRF_SYS_EVENT_IRQ_LATENCY)

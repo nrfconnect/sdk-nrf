@@ -144,6 +144,17 @@ config MPSL_LOW_LATENCY_CONSTLAT
 	  This option makes the MPSL low latency callbacks request constant latency mode.
 	  This is required for radio operation on the nRF54L Series and nRF71 Series.
 
+config MPSL_NRF71_ANTSW
+	bool "nRF71 antenna switch control (Wi-Fi, short-range)"
+	depends on SOC_SERIES_NRF71
+	depends on MPSL_LOW_LATENCY_CALLBACKS
+	depends on DT_HAS_NORDIC_NRF71_ANTSW_ENABLED
+	depends on !TRUSTED_EXECUTION_NONSECURE
+	default y
+	help
+	  Use the ANTSWC peripheral to arbitrate access to the shared 2.4 GHz
+	  antenna between Wi-Fi and short-range protocols.
+
 config MPSL_RRAM_LOW_LATENCY_MODE_IDLE
 	bool "Use RRAM Idle mode during low-latency acquire"
 	depends on MPSL_LOW_LATENCY_CALLBACKS && !NRF_SYS_EVENT_IRQ_LATENCY
