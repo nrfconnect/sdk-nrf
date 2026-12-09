@@ -83,6 +83,12 @@ struct nrf_cloud_fota_poll_ctx {
 	 * Used if @kconfig{CONFIG_NRF_CLOUD_FOTA_SMP} is enabled.
 	 */
 	void *smp_reset_cb;
+
+	/** PDP context ID (CID) used to download firmware images. The CID is mapped to a PDN ID
+	 *  each time a download is started. If set to 0, the CID set with
+	 *  @ref nrf_cloud_coap_pdn_context_id_set is used.
+	 */
+	uint8_t pdn_context_id;
 };
 
 /**
