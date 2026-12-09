@@ -275,7 +275,8 @@ In the |NCS|, the settings subsystem with ZMS/NVS backend is selected as the def
 For networks where power loss must not open a replay window, consider using EMDS instead of the settings subsystem for RPL persistence.
 See :ref:`emds_readme`.
 The RPL can also be stored in a dedicated ZMS partition, which does not use the settings subsystem.
-See :ref:`ug_bt_mesh_rpl_zms`.
+See :ref:`ug_bt_mesh_rpl_zms`, and :ref:`ug_bt_mesh_rpl_zms_sizing` for the partition sizing and write endurance estimates of that storage mode.
+The estimates on this page apply to the Settings-based storage.
 
 .. important::
 

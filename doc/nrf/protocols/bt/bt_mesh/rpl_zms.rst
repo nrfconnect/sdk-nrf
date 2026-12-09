@@ -113,6 +113,105 @@ On flash that requires an explicit erase, round the partition size up to a whole
    In these cases, :c:func:`bt_mesh_rpl_init` returns ``-EACCES``.
    See :ref:`ug_bt_mesh_rpl_zms_errors`.
 
+.. _ug_bt_mesh_rpl_zms_sizing:
+
+Sizing the RPL partition and write endurance
+********************************************
+
+The Bluetooth Mesh stack persists RPL entries through power cycles so that replay protection remains effective after a device reboot.
+The RPL is small but updated often, so the write endurance of the partition, and not its capacity, usually decides how large ``rpl_partition`` must be.
+The estimates on this page apply to the nRF54L Series devices, and the sector size is the 4 KiB flash page size.
+
+**Per-entry storage footprint**
+
+Each pair of consecutive RPL entries is stored in a single 16 B ZMS entry (ATE), so the RPL occupies ``ceil(occupied_slots / 2) x 16`` B.
+With all slots occupied, this is 256 B when the :kconfig:option:`CONFIG_BT_MESH_CRPL` Kconfig option is set to ``32``, and 2,048 B when it is set to ``255``.
+
+**Write endurance**
+
+The write endurance of a ZMS partition is limited by the RRAM erase-block cycle count (10,000 cycles for each 16 byte wordline on nRF54L Series devices, see `nRF54L15 RRAM programming parameters`_).
+ZMS rotates through all sectors of the partition, so all sectors wear at the same rate.
+For more details, see the :ref:`ZMS documentation <zephyr:zms_api>`.
+
+The lifetime of the partition can be estimated as follows:
+
+.. code-block:: none
+
+   usable_per_sector   = sector_size - 5 x ate_size
+   valid_rpl_footprint = ceil(occupied_slots / 2) x 16
+   gc_copy_per_sector  = valid_rpl_footprint / (sector_count - 1)
+   net_writable        = sector_count x (usable_per_sector - gc_copy_per_sector)
+   flushes_per_cycle   = net_writable / bytes_per_flush
+   total_flushes       = 10,000 x flushes_per_cycle
+   lifetime            = total_flushes x store_timeout
+
+* ``usable_per_sector`` is the space of a sector available for entries.
+  ZMS reserves five ATEs (``ate_size`` is 16 B) in each sector for its header and delete entries.
+* ``gc_copy_per_sector`` is the part of each sector that is used by the valid entries that garbage collection copies forward.
+  The estimate assumes the worst case, where none of the RPL entries is updated before garbage collection reaches it, so all of them are copied once for each rotation through the partition.
+* ``net_writable`` is the amount of new data that can be written during one rotation of the empty sector through the partition.
+* ``sector_count`` is the number of ZMS sectors in the partition (for example 8 for a 32 KB partition with 4 KiB sectors).
+* ``bytes_per_flush`` equals the number of dirty entries written for each store event multiplied by 16 bytes (one ATE for each entry).
+
+The number of dirty entries for each flush on a mesh node is bounded by the number of distinct source nodes that send a message within one store-timeout window to that node.
+The store timeout is set by the :kconfig:option:`CONFIG_BT_MESH_RPL_STORE_TIMEOUT` Kconfig option.
+The number of dirty entries can be estimated as follows:
+
+.. code-block:: none
+
+   dirty_entries_per_flush = ceil(message_rate_msg_per_s x store_timeout_s)
+
+For a light bulb (or a mesh node) receiving messages at an average rate of 0.1 msg/s with a 30 s store timeout:
+
+``ceil(0.1 x 30) = 3`` dirty entries for each flush, so ``bytes_per_flush = 3 x 16 = 48 B``
+
+Here, it is assumed that all messages are from distinct source nodes and hence all are counted as dirty entries.
+It is also assumed that the dirty entries are stored in distinct pairs, so each of them is written as a separate 16 B ATE.
+If the entries share pairs, fewer writes are needed.
+
+The estimate does not include the completion of half-filled pairs while the RPL fills, nor the rewrite of the partition at an IV Index update.
+These account for a very small share of the writes.
+The backup partition is written only at an IV Index update, so its wear can be ignored.
+
+**Example (CRPL = 255, all slots occupied, 32 KB partition):**
+
+.. code-block:: none
+
+   usable_per_sector   = 4,096 − 5 × 16 = 4,016 B
+   valid_rpl_footprint = 128 × 16 = 2,048 B
+   gc_copy_per_sector  = 2,048 / 7 = 292.6 B
+   net_writable        = 8 × (4,016 − 292.6) = 29,787 B
+   flushes_per_cycle   = 29,787 / 48 = 620.6
+   total_flushes       = 10,000 × 620.6 = 6,205,714
+   lifetime            = 6,205,714 × 30 s = 186,171,429 s = 2,154.8 d (5.90 yr)
+
+**RPL write endurance (ZMS, all slots occupied, 0.1 msg/s, 30 s store timeout)**
+
+.. list-table::
+   :header-rows: 1
+   :widths: auto
+
+   * - Partition size
+     - Endurance for CRPL = 32 (yr)
+     - Endurance for CRPL = 255 (yr)
+   * - 32 KB
+     - 6.31
+     - 5.90
+   * - 64 KB
+     - 12.67
+     - 12.29
+   * - 72 KB
+     - 14.26
+     - 13.89
+   * - 128 KB
+     - 25.40
+     - 25.03
+
+At a fixed message rate, the estimated lifetime is largely independent of the :kconfig:option:`CONFIG_BT_MESH_RPL_STORE_TIMEOUT` Kconfig option, because a longer timeout collects more dirty entries for each flush.
+A longer timeout extends the lifetime only when it lets several updates of the same pair be written as one.
+
+Validate the lifetime for your RPL occupancy, traffic, and partition layout.
+
 .. _ug_bt_mesh_rpl_zms_init:
 
 Initializing the RPL storage in the application
