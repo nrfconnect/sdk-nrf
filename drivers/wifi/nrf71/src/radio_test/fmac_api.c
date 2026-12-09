@@ -155,6 +155,7 @@ enum nrf_wifi_status nrf_wifi_rt_fmac_dev_init(
 	unsigned int vtf_buffer_start_address)
 {
 	enum nrf_wifi_status status = NRF_WIFI_STATUS_FAIL;
+	struct nrf_wifi_rt_fmac_dev_ctx *rt_dev_ctx = NULL;
 
 	if (!fmac_dev_ctx) {
 		LOG_ERR("%s: Invalid device context",
@@ -167,6 +168,12 @@ enum nrf_wifi_status nrf_wifi_rt_fmac_dev_init(
 				      __func__);
 		goto out;
 	}
+
+	rt_dev_ctx = wifi_dev_priv(fmac_dev_ctx);
+
+	nrf_wifi_mem_cpy(&rt_dev_ctx->tx_pwr_ctrl_params,
+			      tx_pwr_ctrl_params,
+			      sizeof(rt_dev_ctx->tx_pwr_ctrl_params));
 
 	status = nrf_wifi_ipc_open(fmac_dev_ctx);
 
@@ -288,6 +295,10 @@ enum nrf_wifi_status nrf_wifi_rt_fmac_radio_test_init(struct nrf_wifi_fmac_dev_c
 			      params->rf_params_addr,
 			      sizeof(unsigned int) * NUM_WIFI_PARAMS);
 	init_params.vtf_buffer_addr =  params->vtf_buffer_addr;
+
+	nrf_wifi_mem_cpy(&init_params.tx_pwr_ctrl_params,
+			      &rt_dev_ctx->tx_pwr_ctrl_params,
+			      sizeof(init_params.tx_pwr_ctrl_params));
 
 	nrf_wifi_mem_cpy(&init_params.chan,
 			      &params->chan,

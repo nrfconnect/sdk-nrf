@@ -55,6 +55,8 @@ struct nrf_wifi_rt_fmac_dev_ctx {
 	 *  2=gain fail (high), 3=gain fail (low), 4=gain fail (timeout))
 	 */
 	unsigned char xo_tune_status;
+	/** Antenna gain sent at init, repeated in every radio test init. */
+	struct nrf_wifi_tx_pwr_ctrl_params tx_pwr_ctrl_params;
 };
 
 
