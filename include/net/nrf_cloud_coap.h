@@ -150,6 +150,14 @@ int nrf_cloud_coap_init(void);
 int nrf_cloud_coap_pdn_context_id_set(uint8_t pdn_context_id);
 
 /**
+ * @brief Get the LTE PDP context ID set with @ref nrf_cloud_coap_pdn_context_id_set.
+ *
+ * @return The PDP context ID; 0 for the default context.
+ */
+uint8_t nrf_cloud_coap_pdn_context_id_get(void);
+
+
+/**
  * @brief Connect to and obtain authorization to access the nRF Cloud CoAP server.
  * The full DTLS handshake is performed, and on success, a connection ID (CID) is
  * obtained. The CID allows the connection to be paused with @ref nrf_cloud_coap_pause and resumed

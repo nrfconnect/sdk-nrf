@@ -203,6 +203,11 @@ int nrf_cloud_coap_pdn_context_id_set(uint8_t pdn_context_id)
 	return 0;
 }
 
+uint8_t nrf_cloud_coap_pdn_context_id_get(void)
+{
+	return internal_cc.pdn_cid;
+}
+
 /** Map the configured CID to the PDN ID currently used by the modem. */
 static int nrf_cloud_coap_pdn_id_resolve(struct nrf_cloud_coap_client *const client)
 {
@@ -220,6 +225,25 @@ static int nrf_cloud_coap_pdn_id_resolve(struct nrf_cloud_coap_client *const cli
 	}
 
 	client->pdn_id = (uint8_t)pdn_id;
+	return 0;
+}
+
+static int nrf_cloud_coap_pdn_id_apply(int sock, uint8_t pdn_id)
+{
+	if (pdn_id == 0) {
+		return 0;
+	}
+
+#if defined(CONFIG_NRF_MODEM_LIB)
+	uint32_t pdn = pdn_id;
+	int err = zsock_setsockopt(sock, SOL_SOCKET, SO_BINDTOPDN, &pdn, sizeof(pdn));
+
+	if (err) {
+		err = -errno;
+		LOG_ERR("Failed to bind CoAP socket to PDN %u: %d", pdn, err);
+		return err;
+	}
+#endif
 	return 0;
 }
 
@@ -875,17 +899,9 @@ static int nrf_cloud_coap_connect_host_cb(struct sockaddr *const addr, void *use
 
 	LOG_DBG("sock = %d", sock);
 
-	if (client->pdn_id != 0) {
-#if defined(CONFIG_NRF_MODEM_LIB)
-		uint32_t pdn_id = client->pdn_id;
-
-		err = zsock_setsockopt(sock, SOL_SOCKET, SO_BINDTOPDN, &pdn_id, sizeof(pdn_id));
-		if (err) {
-			err = -errno;
-			LOG_ERR("Failed to bind CoAP socket to PDN %u: %d", pdn_id, err);
-			goto out;
-		}
-#endif
+	err = nrf_cloud_coap_pdn_id_apply(sock, client->pdn_id);
+	if (err) {
+		goto out;
 	}
 
 	err = nrfc_dtls_setup(sock);
@@ -1137,6 +1153,18 @@ int nrf_cloud_coap_transport_resume(struct nrf_cloud_coap_client *const client)
 
 	k_mutex_lock(&client->mutex, K_FOREVER);
 	if (client->cid_saved) {
+		err = nrf_cloud_coap_pdn_id_resolve(client);
+		if (err) {
+			k_mutex_unlock(&client->mutex);
+			return err;
+		}
+
+		err = nrf_cloud_coap_pdn_id_apply(client->sock, client->pdn_id);
+		if (err) {
+			k_mutex_unlock(&client->mutex);
+			return err;
+		}
+
 		err = nrfc_dtls_session_load(client->sock);
 		client->cid_saved = false;
 		client->paused = false;
