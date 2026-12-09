@@ -7,27 +7,6 @@ devices:
   status: community
 - soc: nrf51824
   status: community
-- soc: nrf52805
-  status: maintenance
-  release: "3.4"
-- soc: nrf52810
-  status: maintenance
-  release: "3.4"
-- soc: nrf52811
-  status: maintenance
-  release: "3.4"
-- soc: nrf52820
-  status: maintenance
-  release: "3.4"
-- soc: nrf52832
-  status: maintenance
-  release: "3.4"
-- soc: nrf52833
-  status: maintenance
-  release: "3.4"
-- soc: nrf52840
-  status: maintenance
-  release: "3.4"
 - soc: nrf5340
   status: active
 - soc: nrf54h20

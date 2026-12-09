@@ -13,12 +13,8 @@ tests:
   sample.peripheral.lpuart:
     sysbuild: true
     platform_allow:
-      - nrf52dk/nrf52832
-      - nrf52833dk/nrf52833
-      - nrf52840dk/nrf52840
       - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
-      - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -51,11 +47,8 @@ tests:
   sample.peripheral.lpuart.debug:
     sysbuild: true
     platform_allow:
-      - nrf52833dk/nrf52833
-      - nrf52840dk/nrf52840
       - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
-      - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -70,7 +63,7 @@ tests:
       - nrf7120dk/nrf7120e/cpuapp/ns
       - nrf7120dk/nrf7120e/cpuapp
     integration_platforms:
-      - nrf52840dk/nrf52840
+      - nrf5340dk/nrf5340/cpuapp
     extra_configs:
       - CONFIG_ASSERT=y
       - CONFIG_CONSOLE=y
@@ -104,12 +97,8 @@ tests:
       - nrf54ls05dk/nrf54ls05b/cpuapp
       - nrf54lv10dk/nrf54lv10a/cpuapp
     platform_allow:
-      - nrf52dk/nrf52832
-      - nrf52833dk/nrf52833
-      - nrf52840dk/nrf52840
       - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
-      - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -140,12 +129,8 @@ tests:
       - CONFIG_LOG=y
       - CONFIG_NRF_SW_LPUART_LOG_LEVEL_DBG=y
     integration_platforms:
-      - nrf52dk/nrf52832
-      - nrf52833dk/nrf52833
-      - nrf52840dk/nrf52840
       - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
-      - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -153,12 +138,8 @@ tests:
       - nrf54ls05dk/nrf54ls05b/cpuapp
       - nrf54lv10dk/nrf54lv10a/cpuapp
     platform_allow:
-      - nrf52dk/nrf52832
-      - nrf52833dk/nrf52833
-      - nrf52840dk/nrf52840
       - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
-      - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
