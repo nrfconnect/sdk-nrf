@@ -1788,6 +1788,8 @@ Other libraries
     * The :c:func:`dult_user_is_associated` and :c:func:`dult_is_any_associated` functions for checking the DULT association state.
     * The :c:func:`dult_bt_adv_data_fill` function and the :c:struct:`dult_bt_adv_data` structure for serializing the DULT location-enabled advertising payload.
     * The :c:struct:`dult_bt_anos_cb` callback structure and the :c:func:`dult_bt_anos_cb_register` function that let a network layered on top of DULT override the default separated-state access gate for the Accessory Information operations.
+    * The :kconfig:option:`CONFIG_DULT_BT_ANOS_HIDDEN_MODE` Kconfig option for hiding the accessory non-owner service (ANOS) when no DULT user is registered.
+      See the :ref:`ug_dult_anos_hidden_mode` section of the :ref:`ug_dult` guide for details.
     * Support for the optional ``Get_Network_Version`` operation through the new ``network_version`` field of the :c:struct:`dult_user` structure.
     * The :kconfig:option:`CONFIG_DULT_ACCESSORY_TYPE_SMALL` and :kconfig:option:`CONFIG_DULT_ACCESSORY_TYPE_LARGE` Kconfig options for declaring the accessory size.
       The declared size controls whether the mandatory accessory capabilities are enforced during the DULT user registration.
