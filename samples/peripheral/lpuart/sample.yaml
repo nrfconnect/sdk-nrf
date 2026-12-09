@@ -16,7 +16,7 @@ tests:
       - nrf52dk/nrf52832
       - nrf52833dk/nrf52833
       - nrf52840dk/nrf52840
-      - nrf9160dk/nrf9160/ns
+      - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
       - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
@@ -33,7 +33,7 @@ tests:
       - nrf7120dk/nrf7120e/cpuapp/ns
       - nrf7120dk/nrf7120e/cpuapp
     integration_platforms:
-      - nrf9160dk/nrf9160/ns
+      - nrf9151dk/nrf9151/ns
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -53,7 +53,7 @@ tests:
     platform_allow:
       - nrf52833dk/nrf52833
       - nrf52840dk/nrf52840
-      - nrf9160dk/nrf9160/ns
+      - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
       - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
@@ -96,7 +96,7 @@ tests:
     extra_configs:
       - CONFIG_NRF_SW_LPUART_INT_DRIVEN=y
     integration_platforms:
-      - nrf9160dk/nrf9160/ns
+      - nrf9151dk/nrf9151/ns
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -107,7 +107,7 @@ tests:
       - nrf52dk/nrf52832
       - nrf52833dk/nrf52833
       - nrf52840dk/nrf52840
-      - nrf9160dk/nrf9160/ns
+      - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
       - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
@@ -143,7 +143,7 @@ tests:
       - nrf52dk/nrf52832
       - nrf52833dk/nrf52833
       - nrf52840dk/nrf52840
-      - nrf9160dk/nrf9160/ns
+      - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
       - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
@@ -156,7 +156,7 @@ tests:
       - nrf52dk/nrf52832
       - nrf52833dk/nrf52833
       - nrf52840dk/nrf52840
-      - nrf9160dk/nrf9160/ns
+      - nrf9151dk/nrf9151/ns
       - nrf5340dk/nrf5340/cpuapp
       - nrf21540dk/nrf52840
       - nrf54l15dk/nrf54l05/cpuapp
