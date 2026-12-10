@@ -5,6 +5,7 @@
  */
 #include <stdint.h>
 #include <string.h>
+#include <nrf_security_mem_helpers.h>
 #include <psa/crypto.h>
 #include <cracen/statuscodes.h>
 #include <sxsymcrypt/blkcipher.h>
@@ -76,6 +77,7 @@ psa_status_t cracen_cmac_derive_subkeys(cracen_mac_operation_t *operation, uint8
 						      empty_block, L);
 
 	if (status != PSA_SUCCESS) {
+		safe_memzero(L, sizeof(L));
 		return status;
 	}
 
@@ -88,6 +90,7 @@ psa_status_t cracen_cmac_derive_subkeys(cracen_mac_operation_t *operation, uint8
 	if (k1[0] & AES_CMAC_MSB) {
 		k2[SX_BLKCIPHER_AES_BLK_SZ - 1] ^= CMAC_CONSTANT_RB;
 	}
+	safe_memzero(L, sizeof(L));
 	return PSA_SUCCESS;
 }
 
@@ -171,6 +174,9 @@ psa_status_t cracen_sw_cmac_finish(cracen_mac_operation_t *operation)
 	psa_status = PSA_SUCCESS;
 exit:
 	sx_hw_release(&operation->cmac.cipher.dma);
+	safe_memzero(k1, sizeof(k1));
+	safe_memzero(k2, sizeof(k2));
+	safe_memzero(last_block, sizeof(last_block));
 	return psa_status;
 }
 

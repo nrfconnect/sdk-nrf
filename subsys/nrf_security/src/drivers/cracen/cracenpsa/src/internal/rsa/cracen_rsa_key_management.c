@@ -307,8 +307,10 @@ psa_status_t cracen_import_rsa_key(const psa_key_attributes_t *attributes, const
 		return PSA_ERROR_BUFFER_TOO_SMALL;
 	}
 
-	/* We copy the key to the internal buffer first, then validate it. */
-	memcpy(key_buffer, data, data_length);
+	/* We copy the key to the internal buffer first, then validate it. data and key_buffer
+	 * can be the same buffer.
+	 */
+	memmove(key_buffer, data, data_length);
 
 	psa_status_t status = silex_statuscodes_to_psa(cracen_signature_get_rsa_key(
 		&rsakey, is_public_key, key_type == PSA_KEY_TYPE_RSA_KEY_PAIR, key_buffer,

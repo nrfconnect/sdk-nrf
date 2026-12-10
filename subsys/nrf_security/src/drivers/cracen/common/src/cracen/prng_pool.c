@@ -12,6 +12,8 @@
 #include <cracen/hardware.h>
 #include <zephyr/kernel.h>
 #include <nrf_security_mutexes.h>
+#include <nrf_security_mem_helpers.h>
+#include <string.h>
 
 /* We want to avoid reserving excessive RAM and invoking
  * the PRNG too often. 32 was arbitrarily chosen here
@@ -30,29 +32,39 @@ static uint32_t prng_pool[PRNG_POOL_SIZE];
 static uint32_t prng_pool_remaining;
 
 
+/* Protects the pool only. It is never held while another mutex is taken. */
 NRF_SECURITY_MUTEX_DEFINE(cracen_prng_pool_mutex);
 
 int cracen_prng_value_from_pool(uint32_t *prng_value)
 {
-	int status = SX_OK;
-
 	nrf_security_mutex_lock(cracen_prng_pool_mutex);
 
-	if (prng_pool_remaining == 0) {
-		psa_status_t psa_status =
-			cracen_get_random(NULL, (uint8_t *)prng_pool, sizeof(prng_pool));
+	while (prng_pool_remaining == 0) {
+		uint32_t refill[PRNG_POOL_SIZE];
+		psa_status_t psa_status = PSA_ERROR_CORRUPTION_DETECTED;
+
+		/* The PRNG takes other mutexes, so generate the refill without the pool mutex. */
+		nrf_security_mutex_unlock(cracen_prng_pool_mutex);
+
+		psa_status = cracen_get_random(NULL, (uint8_t *)refill, sizeof(refill));
 		if (psa_status != PSA_SUCCESS) {
-			status = SX_ERR_UNKNOWN_ERROR;
-			goto exit;
+			safe_memzero(refill, sizeof(refill));
+			return SX_ERR_UNKNOWN_ERROR;
 		}
 
-		prng_pool_remaining = PRNG_POOL_SIZE;
+		nrf_security_mutex_lock(cracen_prng_pool_mutex);
+
+		/* Another thread can have refilled the pool in the meantime. */
+		if (prng_pool_remaining == 0) {
+			memcpy(prng_pool, refill, sizeof(prng_pool));
+			prng_pool_remaining = PRNG_POOL_SIZE;
+		}
+		safe_memzero(refill, sizeof(refill));
 	}
 
 	*prng_value = prng_pool[prng_pool_remaining - 1];
 	prng_pool_remaining--;
 
-exit:
 	nrf_security_mutex_unlock(cracen_prng_pool_mutex);
-	return status;
+	return SX_OK;
 }

@@ -136,6 +136,10 @@ psa_status_t cracen_xof_setup(cracen_xof_operation_t *operation, psa_algorithm_t
 		return status;
 	}
 
+#if defined(PSA_NEED_CRACEN_AES_MMO_ZIGBEE)
+	/* Internal callers do not zero the operation. */
+	operation->hash_op.is_aes_mmo = false;
+#endif
 	operation->hash_op.has_saved_state = false;
 	operation->prev_squeezed = 0;
 	operation->pool_offset = 0;

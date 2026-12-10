@@ -145,6 +145,7 @@ psa_status_t cracen_sw_aes_cbc_update(cracen_cipher_operation_t *operation, cons
 	psa_status_t status = PSA_SUCCESS;
 	size_t bytes_written = 0;
 	size_t remaining_input;
+	size_t required_output;
 	const uint8_t *current_input;
 	uint8_t *current_output;
 
@@ -159,7 +160,15 @@ psa_status_t cracen_sw_aes_cbc_update(cracen_cipher_operation_t *operation, cons
 		return PSA_SUCCESS;
 	}
 
-	if (output == NULL || output_size < input_length + operation->unprocessed_input_bytes) {
+	/* Only whole blocks are output, and CBC-PKCS7 decrypt keeps the last one for finish */
+	required_output = input_length + operation->unprocessed_input_bytes;
+	if (operation->dir == CRACEN_DECRYPT && operation->alg == PSA_ALG_CBC_PKCS7 &&
+	    (required_output % SX_BLKCIPHER_AES_BLK_SZ) == 0) {
+		required_output -= SX_BLKCIPHER_AES_BLK_SZ;
+	}
+	required_output -= required_output % SX_BLKCIPHER_AES_BLK_SZ;
+
+	if ((output == NULL && required_output != 0) || output_size < required_output) {
 		return PSA_ERROR_BUFFER_TOO_SMALL;
 	}
 

@@ -213,29 +213,29 @@ static psa_status_t cracen_get_confirmation_keys(cracen_spake2p_operation_t *ope
 
 	status = cracen_get_ZV(operation, Z, V);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	status = cracen_update_hash_with_length(&operation->hash_op, Z, CRACEN_P256_POINT_SIZE,
 						UNCOMPRESSED_POINT_TYPE);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 	status = cracen_update_hash_with_length(&operation->hash_op, V, CRACEN_P256_POINT_SIZE,
 						UNCOMPRESSED_POINT_TYPE);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 	status = cracen_update_hash_with_length(&operation->hash_op, operation->w0,
 						CRACEN_P256_KEY_SIZE, 0);
 	if (status != PSA_SUCCESS) {
-		return status;
+		goto exit;
 	}
 
 	status = cracen_hash_finish(&operation->hash_op, V, sizeof(V), &hash_len);
 	if (status != PSA_SUCCESS) {
 		cracen_hash_abort(&operation->hash_op);
-		return status;
+		goto exit;
 	}
 
 	if (operation->alg == PSA_ALG_SPAKE2P_MATTER) {
@@ -487,10 +487,12 @@ static psa_status_t cracen_write_key_share(cracen_spake2p_operation_t *operation
 
 	status = cracen_get_random(NULL, xs, sizeof(xs));
 	if (status != PSA_SUCCESS) {
+		safe_memzero(xs, sizeof(xs));
 		return status;
 	}
 
 	status = cracen_p256_reduce(operation, operation->xy, xs, sizeof(xs));
+	safe_memzero(xs, sizeof(xs));
 
 	if (status != PSA_SUCCESS) {
 		return status;

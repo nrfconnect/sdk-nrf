@@ -704,7 +704,9 @@ psa_status_t cracen_aead_finish(cracen_aead_operation_t *operation, uint8_t *cip
 
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
 
-	if (operation->ad_finished && (ciphertext_size < operation->unprocessed_input_bytes)) {
+	/* Check before anything is fed, so that no key is left prepared */
+	if (tag_size < operation->tag_size ||
+	    (operation->ad_finished && (ciphertext_size < operation->unprocessed_input_bytes))) {
 		return PSA_ERROR_BUFFER_TOO_SMALL;
 	}
 
@@ -880,6 +882,12 @@ psa_status_t cracen_aead_encrypt(const psa_key_attributes_t *attributes, const u
 
 	status = setup(&operation, CRACEN_ENCRYPT, attributes, key_buffer, key_buffer_size, alg);
 	if (status != PSA_SUCCESS) {
+		goto error_exit;
+	}
+
+	/* Check before anything is fed, so that no key is left prepared */
+	if (ciphertext_size - plaintext_length < operation.tag_size) {
+		status = PSA_ERROR_BUFFER_TOO_SMALL;
 		goto error_exit;
 	}
 

@@ -194,10 +194,17 @@ static psa_status_t initialize_cbc_mac(cracen_aead_operation_t *operation,
 	cracen_sw_ccm_context_t *ccm_ctx = &operation->sw_ccm_ctx;
 	uint8_t b0[SX_BLKCIPHER_AES_BLK_SZ];
 	uint8_t ad_length[CCM_AAD_LEN_ENC_MAX_SZ];
+	size_t length_field_size;
 	psa_status_t status;
 
 	if (ccm_ctx->cbc_mac_initialized) {
 		return PSA_SUCCESS;
+	}
+	/* The message length must fit in the length field, which also sizes the counter */
+	length_field_size = CCM_Q_LEN_FROM_NONCE(operation->nonce_length);
+	if (length_field_size < sizeof(operation->plaintext_length) &&
+	    (operation->plaintext_length >> (length_field_size * 8)) != 0) {
+		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 	format_ccm_b0(b0, operation->nonce_length, operation->nonce, operation->plaintext_length,
 		      operation->ad_length, operation->tag_size);

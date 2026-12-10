@@ -12,6 +12,7 @@
 #include <cracen/statuscodes.h>
 #include <cracen_psa.h>
 #include <cracen/common.h>
+#include <nrf_security_mem_helpers.h>
 
 extern const uint8_t cracen_N3072[384];
 
@@ -44,6 +45,15 @@ psa_status_t cracen_import_srp_key(const psa_key_attributes_t *attributes, const
 			return PSA_ERROR_INVALID_ARGUMENT;
 		}
 		if (cracen_be_cmp(key_buffer, cracen_N3072, sizeof(cracen_N3072), 0) >= 0) {
+			return PSA_ERROR_INVALID_ARGUMENT;
+		}
+		/* v = 1 or v = N - 1 lets a client pass with A = 1 and no password */
+		if (constant_memcmp_is_zero(key_buffer, data_length - 1) &&
+		    key_buffer[data_length - 1] == 1) {
+			return PSA_ERROR_INVALID_ARGUMENT;
+		}
+		if (constant_memcmp(key_buffer, cracen_N3072, data_length - 1) == 0 &&
+		    key_buffer[data_length - 1] == cracen_N3072[data_length - 1] - 1) {
 			return PSA_ERROR_INVALID_ARGUMENT;
 		}
 		break;

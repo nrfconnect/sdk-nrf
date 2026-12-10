@@ -77,6 +77,19 @@ typedef uint64_t psa_drv_slot_number_t;
  */
 #define CRACEN_PSA_GET_KMU_SLOT(key_id) ((key_id)&0xff)
 
+/** @brief Check whether a PSA key ID is the canonical ID of a KMU key.
+ *
+ * The canonical ID is the one built by @ref PSA_KEY_ID_FROM_CRACEN_KMU_SLOT from the usage
+ * scheme and the slot of the key ID, with the reserved bits (8-11) cleared.
+ *
+ * @param[in] key_id PSA key ID.
+ *
+ * @return True if the key ID is the canonical ID for its usage scheme and slot.
+ */
+#define CRACEN_PSA_KMU_KEY_ID_IS_CANONICAL(key_id)                                              \
+	((key_id) == PSA_KEY_ID_FROM_CRACEN_KMU_SLOT(CRACEN_PSA_GET_KEY_USAGE_SCHEME(key_id),   \
+						     CRACEN_PSA_GET_KMU_SLOT(key_id)))
+
 /** @brief Key usage schemes for KMU metadata.
  *
  * Defines how keys stored in KMU are handled and used by the CRACEN driver.

@@ -89,6 +89,9 @@ psa_status_t cracen_hash_setup(cracen_hash_operation_t *operation, psa_algorithm
 
 		return PSA_SUCCESS;
 	}
+
+	/* Internal callers do not zero the operation. */
+	operation->is_aes_mmo = false;
 #endif
 
 	psa_status = cracen_hash_get_algo(alg, &operation->sx_hash_algo);

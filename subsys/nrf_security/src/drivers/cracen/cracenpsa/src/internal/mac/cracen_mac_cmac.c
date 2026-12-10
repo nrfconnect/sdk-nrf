@@ -74,6 +74,10 @@ psa_status_t cracen_cmac_setup(cracen_mac_operation_t *operation,
 	}
 
 	sx_status = sx_mac_create_aescmac(&operation->cmac.ctx, &operation->cmac.keyref);
+	if (sx_status == SX_OK) {
+		/* Clean the key now. Update and finish prepare it again before the first job. */
+		sx_status = sx_mac_free(&operation->cmac.ctx);
+	}
 	sx_hw_release(&operation->cmac.ctx.dma);
 	if (sx_status != SX_OK) {
 		return silex_statuscodes_to_psa(sx_status);

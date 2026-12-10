@@ -227,6 +227,51 @@ This section describes the changes related to the build and configuration system
      All boards and applications must now use DTS partitioning.
      For details about porting from |NCS| 3.3, see the :ref:`migration_partitions` page.
 
+Security
+========
+
+This section describes the changes related to security.
+
+.. toggle::
+
+   * PSA core lite (:kconfig:option:`CONFIG_PSA_CORE_LITE`), used by the bootloaders on the nRF54L Series devices:
+
+     * The core now checks the policy of a key before it uses the key.
+       An operation returns ``PSA_ERROR_NOT_PERMITTED`` in the following cases:
+
+       * If the key does not have the usage flag for the operation.
+       * If the algorithm of the key does not permit the requested algorithm.
+
+       Previously, the key policy was not checked.
+     * The core now rejects a key that is already provisioned to the Key Management Unit (KMU) with an unsuitable policy.
+       A policy is unsuitable if it does not match the way the bootloader uses the key.
+       A bootloader built with the |NCS| v3.5.0 or later cannot verify an image with such a key, and the device does not boot that image.
+       Keys provisioned with the ``west ncs-provision`` command as described in :ref:`ug_kmu_provisioning_overview` are not affected.
+       Before you update a bootloader on devices in the field, check the metadata of the keys that you provisioned with your own tools.
+       The keys must meet the following requirements:
+
+       * An Ed25519 key that |NSIB| or MCUboot uses to verify an image must have the ``PSA_KEY_USAGE_VERIFY_MESSAGE`` usage flag and the ``PSA_ALG_PURE_EDDSA`` algorithm.
+         A key provisioned with ``PSA_ALG_ED25519PH`` is rejected.
+       * An ECDSA key that MCUboot uses to verify an image must have the ``PSA_KEY_USAGE_VERIFY_HASH`` usage flag and the ``PSA_ALG_ECDSA`` algorithm.
+       * An AES key that is used to unwrap another key must have the ``PSA_KEY_USAGE_UNWRAP`` usage flag and the ``PSA_ALG_KW`` algorithm.
+
+       If a key does not meet the requirements, provision a key with the correct policy to another KMU slot that the bootloader uses.
+       Do this before you update the bootloader.
+       The policy of a provisioned key cannot be changed.
+
+   * KMU keys used through the CRACEN driver, with both the full PSA core and PSA core lite:
+
+     * A KMU key can now only be used through its canonical key ID.
+       The ``PSA_KEY_ID_FROM_CRACEN_KMU_SLOT()`` macro builds this key ID from the usage scheme that the key was provisioned with and the KMU slot.
+       Bits 8 to 11 of the key ID are reserved and must be zero.
+       Using a KMU key with a key ID that has another usage scheme or a reserved bit set returns an error.
+       The error is ``PSA_ERROR_INVALID_HANDLE`` with the full PSA core, and ``PSA_ERROR_DOES_NOT_EXIST`` with PSA core lite.
+       With the full PSA core, importing a key to the KMU with a key ID that is not of that form returns ``PSA_ERROR_INVALID_ARGUMENT``.
+       An example is a key ID with a reserved bit set.
+       Before you update an application or a bootloader on devices in the field, check the key IDs that it uses for KMU keys.
+       Make sure that it uses the canonical key ID of each KMU key.
+       The key ID must have the usage scheme and the slot that the key was provisioned with.
+
 Samples and applications
 ========================
 

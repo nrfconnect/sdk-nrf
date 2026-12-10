@@ -27,6 +27,7 @@
 static int users;
 
 NRF_SECURITY_MUTEX_DEFINE(cracen_mutex);
+NRF_SECURITY_MUTEX_DEFINE(cracen_init_mutex);
 
 LOG_MODULE_REGISTER(cracen, CONFIG_CRACEN_LOG_LEVEL);
 
@@ -133,11 +134,15 @@ int cracen_init(void)
 {
 	psa_status_t status = PSA_SUCCESS;
 	int err = 0;
+	bool kmu_initialized = false;
 
 	static uint32_t cracen_initialized = CRACEN_NOT_INITIALIZED;
 
+	nrf_security_mutex_lock(cracen_init_mutex);
+
 	if (cracen_initialized == CRACEN_INITIALIZED) {
 		/* cracen_init has already succeeded */
+		nrf_security_mutex_unlock(cracen_init_mutex);
 		return 0;
 	}
 
@@ -164,6 +169,7 @@ int cracen_init(void)
 			status = PSA_ERROR_HARDWARE_FAILURE;
 			goto exit;
 		}
+		kmu_initialized = true;
 	}
 
 #if defined(CONFIG_CRACEN_KMU_PROTECTED_RAM)
@@ -178,11 +184,20 @@ int cracen_init(void)
 #endif /* CONFIG_CRACEN_KMU_PROTECTED_RAM */
 
 exit:
+	if (IS_ENABLED(CONFIG_NRFX_KMU) || IS_ENABLED(CONFIG_BUILD_WITH_TFM)) {
+		/* Let a later cracen_init call initialize the KMU driver again */
+		if (status != PSA_SUCCESS && kmu_initialized) {
+			nrfx_kmu_uninit();
+		}
+	}
+
 	cracen_release();
 
 	if (status == PSA_SUCCESS) {
 		cracen_initialized = CRACEN_INITIALIZED;
 	}
+
+	nrf_security_mutex_unlock(cracen_init_mutex);
 
 	return status;
 }

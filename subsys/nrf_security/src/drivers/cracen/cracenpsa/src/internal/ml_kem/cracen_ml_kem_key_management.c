@@ -99,7 +99,7 @@ psa_status_t cracen_import_ml_kem_private_key(const psa_key_attributes_t *attrib
 		return status;
 	}
 
-	memcpy(key_buffer, data, data_length);
+	memmove(key_buffer, data, data_length);
 
 	*key_bits = bits;
 	*key_buffer_length = data_length;
@@ -125,7 +125,7 @@ psa_status_t cracen_import_ml_kem_public_key(const psa_key_attributes_t *attribu
 		return status;
 	}
 
-	memcpy(key_buffer, data, data_length);
+	memmove(key_buffer, data, data_length);
 
 	/* Check the copy, not data: data is the caller's buffer, which must be read only once. */
 	if (!cracen_ml_kem_check_encapsulation_key(cracen_ml_kem_params_get(bits), key_buffer)) {

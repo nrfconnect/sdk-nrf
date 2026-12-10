@@ -16,6 +16,7 @@
  */
 
 /* Copied from mbed TLS, modified to contain GF(2^128) operation only */
+#include <string.h>
 #include <tf_psa_crypto_common.h>
 #include "gcm_ext.h"
 
@@ -41,11 +42,10 @@ static inline void gcm_gen_table_rightshift(uint64_t dst[2], const uint64_t src[
 int gcm_ext_gen_table(const uint8_t *h, uint64_t H[16][2])
 {
 	int i, j;
-	const uint64_t *u64h = (const uint64_t *)h;
 
 	/* GCM_EXT_HTABLE_SIZE/2 = 1000 corresponds to 1 in GF(2^128) */
-	H[GCM_EXT_HTABLE_SIZE/2][0] = u64h[0];
-	H[GCM_EXT_HTABLE_SIZE/2][1] = u64h[1];
+	/* h may not be 8-byte aligned */
+	memcpy(H[GCM_EXT_HTABLE_SIZE/2], h, sizeof(H[GCM_EXT_HTABLE_SIZE/2]));
 
 	/* 0 corresponds to 0 in GF(2^128) */
 	H[0][0] = 0;

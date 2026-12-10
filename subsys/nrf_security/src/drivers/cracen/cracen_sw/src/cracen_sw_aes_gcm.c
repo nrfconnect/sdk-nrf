@@ -89,6 +89,10 @@ static psa_status_t setup(cracen_aead_operation_t *operation, enum cipher_operat
 
 	safe_memzero(&operation->sw_gcm_ctx, sizeof(operation->sw_gcm_ctx));
 
+	if (psa_get_key_type(attributes) != PSA_KEY_TYPE_AES) {
+		return PSA_ERROR_NOT_SUPPORTED;
+	}
+
 	tag_size = PSA_AEAD_TAG_LENGTH(PSA_KEY_TYPE_AES, PSA_BYTES_TO_BITS(key_buffer_size), alg);
 	if (!is_tag_length_valid(tag_size)) {
 		return PSA_ERROR_INVALID_ARGUMENT;
@@ -125,6 +129,7 @@ static psa_status_t initialize_gcm_h(cracen_aead_operation_t *operation,
 		gcm_ext_gen_table(h, gcm_ctx->h_table);
 		gcm_ctx->ghash_initialized = true;
 	}
+	safe_memzero(h, sizeof(h));
 	return status;
 }
 

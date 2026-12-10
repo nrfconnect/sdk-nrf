@@ -59,7 +59,7 @@ static psa_status_t tls12_input_bytes(cracen_key_derivation_operation_t *operati
 			size_t other_secret_length = operation->tls12.secret_length;
 			/* Other secret not provided - plain PSK. */
 			if (other_secret_length == 0) {
-				memset(operation->tls12.secret, 0, data_length);
+				memset(operation->tls12.secret + 2, 0, data_length);
 				other_secret_length = data_length;
 			}
 			operation->tls12.secret[0] = other_secret_length >> 8;
