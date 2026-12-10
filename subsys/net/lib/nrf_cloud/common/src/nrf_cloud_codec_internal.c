@@ -3099,11 +3099,12 @@ int nrf_cloud_ground_fix_url_encode(char *buf, size_t size, const char *base,
 	} while (0)
 	__ASSERT_NO_MSG(base != NULL);
 	/* Calculate space for longest possible string.
-	 * For example: loc/ground_fix?doReply=false&fallback=false&hiConf=false
+	 * For example: loc/ground_fix?doReply=false&fallback=false&hiConf=false&dist=4294967295
 	 */
 	size_t max_size = strlen(base) + 1 + sizeof(NRF_CLOUD_LOCATION_JSON_KEY_DOREPLY "=false&") +
 			  sizeof(NRF_CLOUD_LOCATION_JSON_KEY_FALLBACK "=false&") +
-			  sizeof(NRF_CLOUD_LOCATION_JSON_KEY_HICONF "=false") + 1;
+			  sizeof(NRF_CLOUD_LOCATION_JSON_KEY_HICONF "=false&") +
+			  sizeof(NRF_CLOUD_LOCATION_JSON_KEY_DIST "=4294967295") + 1;
 
 	if (buf == NULL) {
 		LOG_DBG("URL buf size=%zd", max_size);
@@ -3137,6 +3138,11 @@ int nrf_cloud_ground_fix_url_encode(char *buf, size_t size, const char *base,
 	if (config->hi_conf != NRF_CLOUD_LOCATION_HICONF_DEFAULT) {
 		snprintk(p, size, "%c%s=%s", sep, NRF_CLOUD_LOCATION_JSON_KEY_HICONF,
 			 config->hi_conf ? "true" : "false");
+		ADJ(p, size);
+		sep = '&';
+	}
+	if (config->dist != NRF_CLOUD_LOCATION_DIST_DEFAULT) {
+		snprintk(p, size, "%c%s=%u", sep, NRF_CLOUD_LOCATION_JSON_KEY_DIST, config->dist);
 		ADJ(p, size);
 	}
 	LOG_DBG("URL=%s", buf);

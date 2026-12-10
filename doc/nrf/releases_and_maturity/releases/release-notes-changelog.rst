@@ -1615,6 +1615,10 @@ Libraries for networking
       Previously, when ``SO_KEEPOPEN`` was in use, a send could block indefinitely when the modem send buffer was full, for example, after losing LTE coverage.
       The default timeout is 20 seconds.
 
+    * The ``dist`` field to the :c:struct:`nrf_cloud_location_config` structure.
+      It sets the maximum distance between the Wi-Fi and cellular locations in a CoAP location request.
+      If the distance is exceeded, nRF Cloud returns the cellular location.
+
   * Updated:
 
     * The logging of location requests that nRF Cloud cannot resolve (error code ``40410``).
