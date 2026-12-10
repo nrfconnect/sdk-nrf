@@ -18,14 +18,19 @@
 #define HFCLK_REQUESTED_FREQUENCY MHZ(128)
 #endif
 
-#if defined(CONFIG_USB_DEVICE_STACK) && !defined(CONFIG_BOARD_THINGY91X_NRF5340_CPUAPP)
+#if (defined(CONFIG_USB_DEVICE_STACK) || defined(CONFIG_SAMPLE_WIFI_USBD)) && \
+	!defined(CONFIG_BOARD_THINGY91X_NRF5340_CPUAPP)
 #define USES_USB_ETH 1
 #else
 #define USES_USB_ETH 0
 #endif
 
 #if USES_USB_ETH
+#if defined(CONFIG_USB_DEVICE_STACK)
 #include <zephyr/usb/usb_device.h>
+#elif defined(CONFIG_SAMPLE_WIFI_USBD)
+#include "wifi_sample_usbd.h"
+#endif
 #endif
 
 #if USES_USB_ETH || defined(CONFIG_SLIP)
@@ -38,7 +43,11 @@ int init_usb(void)
 {
 	int ret;
 
+#ifdef CONFIG_USB_DEVICE_STACK
 	ret = usb_enable(NULL);
+#elif defined(CONFIG_SAMPLE_WIFI_USBD)
+	ret = wifi_usbd_init();
+#endif
 	if (ret != 0) {
 		printk("Cannot enable USB (%d)", ret);
 		return ret;
@@ -61,11 +70,15 @@ int main(void)
 	init_usb();
 
 	/* Redirect static IP address to netusb*/
+#ifdef CONFIG_USB_DEVICE_STACK
 	const struct device *usb_dev = device_get_binding("eth_netusb");
+#elif defined(CONFIG_SAMPLE_WIFI_USBD)
+	const struct device *usb_dev = device_get_binding("cdc_ecm_eth0");
+#endif
 	struct net_if *iface = net_if_lookup_by_dev(usb_dev);
 
 	if (!iface) {
-		printk("Cannot find network interface: %s", "eth_netusb");
+		printk("Cannot find USB network interface");
 		return -1;
 	}
 

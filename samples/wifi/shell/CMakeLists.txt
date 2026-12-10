@@ -19,4 +19,12 @@ target_sources_ifdef(CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT app PRIVATE src/wifi
 target_sources_ifdef(CONFIG_NRF70_PROMISC_DATA_RX app PRIVATE src/wifi_promiscuous_shell.c)
 target_sources_ifdef(CONFIG_NRF71_WIFI_PROMISCUOUS_SUPPORT app PRIVATE src/wifi_promiscuous_shell.c)
 
+target_include_directories_ifdef(CONFIG_SAMPLE_WIFI_USBD
+  app PRIVATE ${ZEPHYR_NRF_MODULE_DIR}/samples/wifi/common/src
+)
+
+target_sources_ifdef(CONFIG_SAMPLE_WIFI_USBD
+  app PRIVATE ${ZEPHYR_NRF_MODULE_DIR}/samples/wifi/common/src/wifi_sample_usbd.c
+)
+
 target_sources(app PRIVATE src/main.c)
