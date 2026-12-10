@@ -6,6 +6,7 @@
 
 /* Ownership tests for the shadow delta/transform decoders: after the caller
  * frees the input object and the decoded data, nothing may remain allocated.
+ * Also tests the query string built by the ground fix URL encoder.
  */
 
 #include <zephyr/ztest.h>
@@ -137,4 +138,70 @@ ZTEST(nrf_cloud_shadow_decode, test_delta_error_no_leak)
 
 	nrf_cloud_obj_shadow_delta_free(&delta);
 	zassert_equal(live_allocs, 0, "%d allocation(s) leaked", live_allocs);
+}
+
+#define GROUND_FIX_BASE "loc/ground-fix"
+
+static void ground_fix_url_check(const struct nrf_cloud_location_config *config,
+				 const char *expected)
+{
+	int size = nrf_cloud_ground_fix_url_encode(NULL, 0, GROUND_FIX_BASE, config);
+
+	zassert_true(size > 0);
+
+	char url[size];
+
+	zassert_ok(nrf_cloud_ground_fix_url_encode(url, size, GROUND_FIX_BASE, config));
+	zassert_str_equal(url, expected);
+}
+
+ZTEST_SUITE(nrf_cloud_ground_fix_url, NULL, NULL, NULL, NULL, NULL);
+
+ZTEST(nrf_cloud_ground_fix_url, test_dist_zero_omitted)
+{
+	const struct nrf_cloud_location_config config = {
+		.do_reply = false,
+		.fallback = NRF_CLOUD_LOCATION_FALLBACK_DEFAULT,
+		.hi_conf = NRF_CLOUD_LOCATION_HICONF_DEFAULT,
+		.dist = 0,
+	};
+
+	ground_fix_url_check(&config, GROUND_FIX_BASE "?doReply=false");
+}
+
+ZTEST(nrf_cloud_ground_fix_url, test_dist_only)
+{
+	const struct nrf_cloud_location_config config = {
+		.do_reply = NRF_CLOUD_LOCATION_DOREPLY_DEFAULT,
+		.fallback = NRF_CLOUD_LOCATION_FALLBACK_DEFAULT,
+		.hi_conf = NRF_CLOUD_LOCATION_HICONF_DEFAULT,
+		.dist = 10000,
+	};
+
+	ground_fix_url_check(&config, GROUND_FIX_BASE "?dist=10000");
+}
+
+ZTEST(nrf_cloud_ground_fix_url, test_dist_with_hi_conf)
+{
+	const struct nrf_cloud_location_config config = {
+		.do_reply = NRF_CLOUD_LOCATION_DOREPLY_DEFAULT,
+		.fallback = NRF_CLOUD_LOCATION_FALLBACK_DEFAULT,
+		.hi_conf = true,
+		.dist = 500,
+	};
+
+	ground_fix_url_check(&config, GROUND_FIX_BASE "?hiConf=true&dist=500");
+}
+
+ZTEST(nrf_cloud_ground_fix_url, test_dist_max_fits_reported_size)
+{
+	const struct nrf_cloud_location_config config = {
+		.do_reply = false,
+		.fallback = false,
+		.hi_conf = true,
+		.dist = UINT32_MAX,
+	};
+
+	ground_fix_url_check(&config, GROUND_FIX_BASE
+			     "?doReply=false&fallback=false&hiConf=true&dist=4294967295");
 }

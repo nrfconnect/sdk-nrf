@@ -109,6 +109,12 @@ struct nrf_cloud_location_config {
 	 *  if the cloud cannot provide a higher accuracy response.
 	 */
 	bool fallback;
+	/** Maximum distance in meters between the Wi-Fi and cellular locations.
+	 *  If the request contains both Wi-Fi and cellular data and the two locations
+	 *  are further apart than this, nRF Cloud returns the cellular location.
+	 *  Set to 0 to use the nRF Cloud default. Used by nrf_cloud_coap_location_get().
+	 */
+	uint32_t dist;
 };
 
 /** Omit the timing advance value when submitting a location request */
