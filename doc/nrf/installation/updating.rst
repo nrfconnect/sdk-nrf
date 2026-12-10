@@ -42,10 +42,10 @@ Depending on your preferred development method, you can start the correct CLI to
    .. group-tab:: Command line
 
       Use the command for your operating system with the ``--ncs-version`` corresponding to the version of the |NCS| you are working with.
-      With the example values, the following command starts the command line environment for the latest release (|release|):
+      With the example values, the following command starts the command line environment for the latest release (|release_stable|):
 
       .. nrfutil-command::
-         :values: version=|release|
+         :values: version=|release_stable|
          :values-windows: shell_option=--terminal
          :values-linux: shell_option=--shell
          :values-macos: shell_option=--shell
@@ -91,13 +91,13 @@ Use the method corresponding to the way you installed the |NCS|, as described in
 
          .. toggle::
 
-            To switch to release |release| of the |NCS|, enter the following commands in the ``ncs/nrf`` directory:
+            To switch to release |release_stable| of the |NCS|, enter the following commands in the ``ncs/nrf`` directory:
 
             .. parsed-literal::
                :class: highlight
 
                git fetch origin
-               git checkout |release|
+               git checkout |release_stable|
                west update
 
       **Example: Switching to a revision (SHA, branch, or tag)**
