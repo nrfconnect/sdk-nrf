@@ -1716,7 +1716,6 @@ NCSIDB-1336: Zigbee Router device cannot rejoin after missing Network Key update
              zigbee_led_status_update(bufid, ZIGBEE_NETWORK_STATE_LED);
 
 
-
              switch (sig) {
 
      case ZB_NLME_STATUS_INDICATION:
@@ -2682,10 +2681,10 @@ OCT-3752: CIS, USB, return audio is of very poor quality
 .. rst-class:: v3-4-3 v3-4-2 v3-4-1 v3-4-0
 
 OCT-3754: Tuning of audio TX timing on headset side
-  The target lead time NRF_AUDIO_TX_TGT_LEAD_TIME_US is the same limit as when the TX prints warnings.
+  The target lead time :kconfig:option:`CONFIG_NRF_AUDIO_BT_TX_LEAD_TIME_TGT_US` is the same limit as when the TX prints warnings.
   Sending data to ``bt_le_audio_tx`` at this limit will cause log messages and possible audible artefacts.
 
-  **Workaround:** Ensure that data is submitted no later than NRF_AUDIO_TX_TGT_LEAD_TIME_US.
+  **Workaround:** Ensure that data is submitted no later than :kconfig:option:`CONFIG_NRF_AUDIO_BT_TX_LEAD_TIME_TGT_US`.
 
 .. rst-class:: v3-4-3 v3-4-2 v3-4-1 v3-4-0
 

@@ -13,17 +13,17 @@ rsource "bt_management/Kconfig"
 #----------------------------------------------------------------------------#
 menu "Bluetooth audio"
 
-if NRF_AUDIO_TRANSPORT_BIS
+if NRF_AUDIO_BT_TRANSPORT_BIS
 
 rsource "bt_stream/broadcast/Kconfig"
 
-endif # NRF_AUDIO_TRANSPORT_BIS
+endif # NRF_AUDIO_BT_TRANSPORT_BIS
 
-if NRF_AUDIO_TRANSPORT_CIS
+if NRF_AUDIO_BT_TRANSPORT_CIS
 
 rsource "bt_stream/unicast/Kconfig"
 
-endif # NRF_AUDIO_TRANSPORT_CIS
+endif # NRF_AUDIO_BT_TRANSPORT_CIS
 
 rsource "bt_stream/bt_le_audio_tx/Kconfig"
 
@@ -56,13 +56,13 @@ config NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_VALUE
 
 choice NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE
 	prompt "Preferred BT audio sink sample rate"
-	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_16KHZ if NRF_AUDIO_BAP_BROADCAST_16_2_1
-	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_16KHZ if NRF_AUDIO_BAP_BROADCAST_16_2_2
-	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_16KHZ if NRF_AUDIO_BAP_UNICAST_16_2_1
+	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_16KHZ if NRF_AUDIO_BT_BAP_BROADCAST_16_2_1
+	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_16KHZ if NRF_AUDIO_BT_BAP_BROADCAST_16_2_2
+	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_16KHZ if NRF_AUDIO_BT_BAP_UNICAST_16_2_1
 	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_24KHZ if NRF_AUDIO_STREAM_BIDIRECTIONAL
-	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_24KHZ if NRF_AUDIO_BAP_BROADCAST_24_2_1
-	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_24KHZ if NRF_AUDIO_BAP_BROADCAST_24_2_2
-	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_24KHZ if NRF_AUDIO_BAP_UNICAST_24_2_1
+	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_24KHZ if NRF_AUDIO_BT_BAP_BROADCAST_24_2_1
+	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_24KHZ if NRF_AUDIO_BT_BAP_BROADCAST_24_2_2
+	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_24KHZ if NRF_AUDIO_BT_BAP_UNICAST_24_2_1
 	default NRF_AUDIO_BT_PREF_SINK_SAMPLE_RATE_48KHZ
 	help
 	  Select the preferred sample rate to stream if there are more than one to choose from.
@@ -93,9 +93,9 @@ config NRF_AUDIO_BT_PREF_SOURCE_SAMPLE_RATE_VALUE
 
 choice NRF_AUDIO_BT_PREF_SOURCE_SAMPLE_RATE
 	prompt "Preferred BT audio source sample rate"
-	default NRF_AUDIO_BT_PREF_SOURCE_SAMPLE_RATE_16KHZ if NRF_AUDIO_BAP_UNICAST_16_2_1
+	default NRF_AUDIO_BT_PREF_SOURCE_SAMPLE_RATE_16KHZ if NRF_AUDIO_BT_BAP_UNICAST_16_2_1
 	default NRF_AUDIO_BT_PREF_SOURCE_SAMPLE_RATE_24KHZ if NRF_AUDIO_STREAM_BIDIRECTIONAL
-	default NRF_AUDIO_BT_PREF_SOURCE_SAMPLE_RATE_24KHZ if NRF_AUDIO_BAP_UNICAST_24_2_1
+	default NRF_AUDIO_BT_PREF_SOURCE_SAMPLE_RATE_24KHZ if NRF_AUDIO_BT_BAP_UNICAST_24_2_1
 	default NRF_AUDIO_BT_PREF_SOURCE_SAMPLE_RATE_48KHZ
 	help
 	  Select the preferred sample rate to stream if there are more than one to choose from.
@@ -157,8 +157,8 @@ rsource "bt_content_control/Kconfig"
 #----------------------------------------------------------------------------#
 menu "Log levels"
 
-module = NRF_AUDIO_BT_BLE
-module-str = ble
+module = NRF_AUDIO_BT
+module-str = nrf_audio_bt
 source "subsys/logging/Kconfig.template.log_config"
 
 module = NRF_AUDIO_BT_TX
@@ -170,7 +170,7 @@ endmenu # Log levels
 #----------------------------------------------------------------------------#
 menu "Testing"
 
-config NRF_AUDIO_BT_TESTING_BLE_ADDRESS_RANDOM
+config NRF_AUDIO_BT_TESTING_ADDRESS_RANDOM
 	bool "Random address and bonding clear on every restart [EXPERIMENTAL]"
 	select EXPERIMENTAL
 	help
