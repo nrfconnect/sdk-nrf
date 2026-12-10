@@ -24,6 +24,15 @@ menuconfig NRF71_WIFI
 
 if NRF71_WIFI
 
+config NRF71_WIFI_FW_STATS_SHM_RESERVE
+	bool "Reserve GDRAM for firmware statistics (RAM2)"
+	default y
+	help
+	  Reserves 96 KiB at 0x200C0000 (devicetree nrf71_wifi_fw_stats_shm)
+	  for LMAC/firmware statistics. The linker holds this range so the
+	  host image does not use it. The host driver must not read or write
+	  this memory.
+
 # IPC overrides
 config IPC_SERVICE_BACKEND_ICMSG
 	default y

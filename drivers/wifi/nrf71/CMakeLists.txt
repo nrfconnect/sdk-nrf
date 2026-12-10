@@ -113,3 +113,18 @@ zephyr_library_sources_ifdef(CONFIG_NRF71_WIFI_UTIL_SHELL
 zephyr_library_sources_ifdef(CONFIG_NRF71_WIFI_DEBUG_SHELL
   src/common/debug_shell.c
 )
+
+if(CONFIG_NRF71_WIFI_FW_STATS_SHM_RESERVE)
+  dt_nodelabel(nrf71_wifi_fw_stats_path NODELABEL nrf71_wifi_fw_stats_shm)
+  if(nrf71_wifi_fw_stats_path)
+    dt_reg_addr(nrf71_wifi_fw_stats_addr PATH ${nrf71_wifi_fw_stats_path})
+    dt_reg_size(nrf71_wifi_fw_stats_size PATH ${nrf71_wifi_fw_stats_path})
+    zephyr_linker_section(
+      NAME .nrf71_wifi_fw_stats_shm
+      GROUP NOINIT_REGION
+      ADDRESS ${nrf71_wifi_fw_stats_addr}
+      MIN_SIZE ${nrf71_wifi_fw_stats_size}
+      NOINPUT
+    )
+  endif()
+endif()
