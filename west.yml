@@ -148,7 +148,7 @@ manifest:
     - name: nrfxlib
       repo-path: sdk-nrfxlib
       path: nrfxlib
-      revision: 396cd22251d64619c52cec1c582aebe28fabfe13
+      revision: 7cba02f05ddf9da2e3d84db6342b43c7a23fca18
     - name: trusted-firmware-m
       repo-path: sdk-trusted-firmware-m
       path: modules/tee/tf-m/trusted-firmware-m
@@ -203,7 +203,7 @@ manifest:
           upstream-sha: 1be6ca7253133a21a1e9fe0fbb4656e17d63a936
           compare-by-default: false
     - name: libmodem
-      revision: 4ac4cf80b9ccbece824eb4ebc8c57336bed06c5a
+      revision: 76e18c2b9a3d06468a32b805d387043946f828d5
       groups:
         - libmodem
     - name: openthread
