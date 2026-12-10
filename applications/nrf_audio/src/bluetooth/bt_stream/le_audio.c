@@ -14,7 +14,7 @@
 #include <../subsys/bluetooth/audio/cap_internal.h>
 
 #include <zephyr/logging/log.h>
-LOG_MODULE_REGISTER(le_audio, CONFIG_NRF_AUDIO_BT_BLE_LOG_LEVEL);
+LOG_MODULE_REGISTER(le_audio, CONFIG_NRF_AUDIO_BLE_LOG_LEVEL);
 
 int le_audio_metadata_populate(struct audio_metadata *meta, const struct bt_bap_stream *stream,
 			       const struct bt_iso_recv_info *info,

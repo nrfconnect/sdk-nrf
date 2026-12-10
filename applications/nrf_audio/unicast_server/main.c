@@ -29,9 +29,9 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_REGISTER(main, CONFIG_NRF_AUDIO_MAIN_LOG_LEVEL);
 
-BUILD_ASSERT(CONFIG_NRF_AUDIO_BT_CONCURRENT_RX_STREAMS_MAX <=
+BUILD_ASSERT(CONFIG_NRF_AUDIO_BLE_CONCURRENT_RX_STREAMS_MAX <=
 	     CONFIG_NRF_AUDIO_DECODE_CHANNELS_MAX);
-BUILD_ASSERT(CONFIG_NRF_AUDIO_BT_CONCURRENT_TX_STREAMS_MAX <=
+BUILD_ASSERT(CONFIG_NRF_AUDIO_BLE_CONCURRENT_TX_STREAMS_MAX <=
 	     CONFIG_NRF_AUDIO_ENCODE_CHANNELS_MAX);
 
 ZBUS_SUBSCRIBER_DEFINE(button_evt_sub, CONFIG_NRF_AUDIO_BUTTON_MSG_SUB_QUEUE_SIZE);
@@ -91,7 +91,7 @@ static void button_msg_sub_thread(void)
 
 		switch (msg.button_pin) {
 		case BUTTON_PLAY_PAUSE:
-			if (!IS_ENABLED(CONFIG_NRF_AUDIO_CONTENT_CTRL_MEDIA)) {
+			if (!IS_ENABLED(CONFIG_NRF_AUDIO_BLE_CONTENT_CTRL_MEDIA)) {
 				LOG_WRN("Play/pause not supported");
 				break;
 			}
@@ -462,7 +462,7 @@ static int ext_adv_populate(struct bt_data *ext_adv_buf, size_t ext_adv_buf_size
 	int ret;
 	size_t ext_adv_buf_cnt = 0;
 
-	NET_BUF_SIMPLE_DEFINE_STATIC(uuid_buf, CONFIG_NRF_AUDIO_EXT_ADV_UUID_BUF_MAX);
+	NET_BUF_SIMPLE_DEFINE_STATIC(uuid_buf, CONFIG_NRF_AUDIO_BLE_EXT_ADV_UUID_BUF_MAX);
 
 	ext_adv_buf[ext_adv_buf_cnt].type = BT_DATA_UUID16_SOME;
 	ext_adv_buf[ext_adv_buf_cnt].data = uuid_buf.data;
@@ -483,7 +483,7 @@ static int ext_adv_populate(struct bt_data *ext_adv_buf, size_t ext_adv_buf_size
 	}
 
 	ret = bt_mgmt_manufacturer_uuid_populate(&uuid_buf,
-						 CONFIG_NRF_AUDIO_DEVICE_MANUFACTURER_ID);
+						 CONFIG_NRF_AUDIO_BLE_DEVICE_MANUFACTURER_ID);
 	if (ret) {
 		LOG_ERR("Failed to add adv data with manufacturer ID: %d", ret);
 		return ret;
@@ -544,7 +544,7 @@ int main(void)
 {
 	int ret;
 	enum bt_audio_location location;
-	static struct bt_data ext_adv_buf[CONFIG_NRF_AUDIO_EXT_ADV_BUF_MAX];
+	static struct bt_data ext_adv_buf[CONFIG_NRF_AUDIO_BLE_EXT_ADV_BUF_MAX];
 
 	LOG_DBG("Main started");
 

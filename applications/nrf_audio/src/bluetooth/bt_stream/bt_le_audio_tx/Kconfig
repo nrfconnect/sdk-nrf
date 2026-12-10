@@ -1,14 +1,14 @@
 menu "BT LE Audio TX"
 
-config NRF_AUDIO_TX_LEAD_TIME_TGT_US
+config NRF_AUDIO_BLE_TX_LEAD_TIME_TGT_US
 	int
 	default 2500
-	range NRF_AUDIO_TX_LEAD_TIME_MIN_US 10000
+	range NRF_AUDIO_BLE_TX_LEAD_TIME_MIN_US 10000
 	help
 	  Do not change this value unless you know what you are doing.
 	  Target lead time to send data to controller before it sends the next SDU on air.
 
-config NRF_AUDIO_TX_LEAD_TIME_MIN_US
+config NRF_AUDIO_BLE_TX_LEAD_TIME_MIN_US
 	int
 	default 2000
 	help
@@ -22,7 +22,7 @@ config NRF_AUDIO_TX_LEAD_TIME_MIN_US
 	  which is caused by e.g. variable LC3 encoding time.
 	  Modules may use this value in different ways.
 
-config NRF_AUDIO_TX_LEAD_TIME_BASE_US
+config NRF_AUDIO_BLE_TX_LEAD_TIME_BASE_US
 	int
 	default 4700
 	help

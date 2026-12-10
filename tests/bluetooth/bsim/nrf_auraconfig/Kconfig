@@ -11,12 +11,12 @@ rsource "$(ZEPHYR_NRF_MODULE_DIR)/applications/nrf_audio/src/utils/Kconfig"
 
 #----------------------------------------------------------------------------#
 
-config NRF_AUDIO_TRANSPORT_BIS
+config NRF_AUDIO_BLE_TRANSPORT_BIS
 	bool "Use BIS (Broadcast Isochronous Stream)"
 
 config NRF_AURACONFIG
 	bool "nRF Auraconfig [EXPERIMENTAL]"
-	depends on NRF_AUDIO_TRANSPORT_BIS
+	depends on NRF_AUDIO_BLE_TRANSPORT_BIS
 	select EXPERIMENTAL
 	default y
 

@@ -489,6 +489,9 @@ nRF Audio (formerly nRF5340 Audio)
 
   * The :file:`audio_datapath.c` to use the new audio rate control API.
   * The local application kconfigs to prefix ``NRF_AUDIO_*``, to signify that they belong to the nRF Audio application.
+  * The Kconfig options defined in the nRF Audio Bluetooth source directory to consistently use the ``NRF_AUDIO_BLE_`` prefix.
+    This includes the options that previously used the ``NRF_AUDIO_BT_`` prefix or no Bluetooth-specific prefix, and the log level options of the Bluetooth modules.
+    See the :ref:`migration guide <migration_3.5>` for the list of changes.
 
 nRF Desktop
 -----------
