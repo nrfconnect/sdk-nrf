@@ -19,7 +19,7 @@ LOG_MODULE_REGISTER(l2_wifi_mgr_conn);
 #define WIFI_SHELL_MGMT_EVENTS (NET_EVENT_WIFI_CONNECT_RESULT | \
 				NET_EVENT_WIFI_DISCONNECT_RESULT)
 
-#define WPA_SUPP_EVENTS (NET_EVENT_SUPPLICANT_READY | NET_EVENT_SUPPLICANT_IFACE_ADDED)
+#define WPA_SUPP_EVENTS (NET_EVENT_SUPPLICANT_IFACE_ADDED)
 
 static struct net_mgmt_event_callback net_l2_mgmt_cb;
 static struct net_mgmt_event_callback net_wpa_supp_cb;
@@ -27,8 +27,6 @@ int connection_status;
 
 int net_l2_wifi_connect(struct conn_mgr_conn_binding *const binding);
 int net_l2_wifi_disconnect(struct conn_mgr_conn_binding *const binding);
-
-K_SEM_DEFINE(wpa_supp_ready_sem, 0, 1);
 
 /* Delayable work used to handle Wi-Fi connection timeouts. */
 static void wifi_conn_work_handler(struct k_work *work);
@@ -108,9 +106,6 @@ static void wpa_supp_event_handler(struct net_mgmt_event_callback *cb,
 				    uint64_t mgmt_event, struct net_if *iface)
 {
 	switch (mgmt_event) {
-	case NET_EVENT_SUPPLICANT_READY:
-		k_sem_give(&wpa_supp_ready_sem);
-		break;
 	case NET_EVENT_SUPPLICANT_IFACE_ADDED:
 		if (iface == wifi_iface && atomic_get(&connect_pending)) {
 			/* Supplicant interface added, queue connect request */
@@ -137,8 +132,8 @@ static void wifi_conn_req_work_handler(struct k_work *work)
 
 	ARG_UNUSED(work);
 
-	/* On admin-up (e.g. after RPU recovery) the supplicant re-adds the iface
-	 * asynchronously; connecting before that fails with -ENOTSUP.
+	/* The supplicant adds the iface asynchronously, at boot and on admin-up
+	 * (e.g. after RPU recovery); connecting before that fails with -ENOTSUP.
 	 */
 	if (wifi_nm_get_instance_iface(wifi_iface) == NULL) {
 		LOG_DBG("Supplicant not ready on iface, deferring connect");
@@ -197,6 +192,11 @@ void net_l2_wifi_init(struct conn_mgr_conn_binding *const binding)
 	int ret;
 	int persistent;
 
+	/* Must not wait for the supplicant: conn_mgr holds its monitor lock
+	 * during init(). Connect requests wait for SUPPLICANT_IFACE_ADDED.
+	 */
+	wifi_iface = binding->iface;
+
 	net_mgmt_init_event_callback(&net_l2_mgmt_cb,
 				     net_l2_wifi_mgmt_event_handler,
 				     WIFI_SHELL_MGMT_EVENTS);
@@ -206,9 +206,6 @@ void net_l2_wifi_init(struct conn_mgr_conn_binding *const binding)
 				     wpa_supp_event_handler,
 				     WPA_SUPP_EVENTS);
 	net_mgmt_add_event_callback(&net_wpa_supp_cb);
-
-	k_sem_take(&wpa_supp_ready_sem, K_FOREVER);
-	wifi_iface = binding->iface;
 
 	if (!IS_ENABLED(CONFIG_L2_WIFI_CONNECTIVITY_AUTO_CONNECT)) {
 		ret = conn_mgr_if_set_flag(wifi_iface, CONN_MGR_IF_NO_AUTO_CONNECT, true);
