@@ -1366,6 +1366,16 @@ NCSDK-34404: Possible increased current consumption in NFC applications on the n
 
   **Affected platforms:** nRF54H20, nRF54L05, nRF54L10, nRF54L15
 
+.. rst-class:: v3-4-3 v3-4-2 v3-4-1 v3-4-0
+
+NCSIDB-1966: NFC initialization fails on nRF54L15 DK non-secure builds
+  NFC does not initialize when building for the ``nrf54l15dk/nrf54l15/cpuapp/ns`` board target.
+  TF-M enables the :kconfig:option:`CONFIG_TFM_NFCT_PINS_AS_GPIOS` Kconfig option because its default configuration does not account for the ``nordic,nrf-nfct-v2`` devicetree compatibility on nRF54L Series devices.
+
+  **Affected platforms:** nRF54L15
+
+  **Workaround:** Update the ``TFM_NFCT_PINS_AS_GPIOS`` default in :file:`modules/trusted-firmware-m/Kconfig` to also check ``DT_HAS_NORDIC_NRF_NFCT_V2_ENABLED``.
+
 Thread
 ======
 
