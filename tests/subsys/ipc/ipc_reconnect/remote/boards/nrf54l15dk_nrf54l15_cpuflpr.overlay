@@ -6,8 +6,8 @@
 
 &ipc0 {
 	compatible = "zephyr,ipc-icmsg";
-	ranges;
 	/delete-property/ tx-blocks;
 	/delete-property/ rx-blocks;
 	unbound = "enable";
+	dcache-alignment = <32>;
 };

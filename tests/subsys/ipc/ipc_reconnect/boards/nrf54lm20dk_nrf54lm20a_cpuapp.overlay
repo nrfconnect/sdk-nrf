@@ -6,9 +6,6 @@
 
 &ipc0 {
 	compatible = "zephyr,ipc-icmsg";
-	ranges;
-	/delete-property/ tx-blocks;
-	/delete-property/ rx-blocks;
 	unbound = "enable";
 	/delete-property/ tx-blocks;
 	/delete-property/ rx-blocks;
