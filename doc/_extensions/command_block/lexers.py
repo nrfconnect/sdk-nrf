@@ -3,7 +3,7 @@ Copyright (c) 2026 Nordic Semiconductor ASA
 
 SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 
-Pygments lexers that mark placeholders such as ``<serial_number>`` in ``nrfutil-command`` blocks.
+Pygments lexers that mark placeholders such as ``<serial_number>`` in command blocks.
 
 Each lexer highlights like its base lexer and emits the placeholders as the ``PLACEHOLDER`` token,
 which the HTML formatter renders as ``<span class="ge ge-Placeholder">``. The ``ge`` class makes
@@ -47,17 +47,17 @@ class _PlaceholderMixin:
 
 
 class ConsoleLexer(_PlaceholderMixin, BashSessionLexer):
-    name = "nrfutil-command console"
+    name = "command-block console"
     aliases = []
 
 
 class ShellLexer(_PlaceholderMixin, BashLexer):
-    name = "nrfutil-command shell"
+    name = "command-block shell"
     aliases = []
 
 
 class NoneLexer(_PlaceholderMixin, TextLexer):
-    name = "nrfutil-command none"
+    name = "command-block none"
     aliases = []
 
     def __init__(self, **options):
@@ -66,7 +66,7 @@ class NoneLexer(_PlaceholderMixin, TextLexer):
         super().__init__(**options)
 
 
-# The languages of nrfutil-command blocks whose placeholders are marked, and their lexers
+# The languages of command blocks whose placeholders are marked, and their lexers
 LEXERS: dict[str, type[Lexer]] = {
     "console": ConsoleLexer,
     "shell": ShellLexer,
@@ -79,4 +79,4 @@ LEXERS: dict[str, type[Lexer]] = {
 
 def language(name: str) -> str:
     """The name under which the lexer of the language is registered with Sphinx."""
-    return f"nrfutil-{name}"
+    return f"command-{name}"

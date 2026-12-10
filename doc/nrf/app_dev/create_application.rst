@@ -249,26 +249,23 @@ Use the following steps depending on the application type:
          This creates your own copy of the template repository.
          In the copy of the repository, the :file:`app` directory contains the template application that you can start modifying.
       #. |open_terminal_window_with_environment|
-      #. Initialize the repository with the repository name and path you have chosen for your manifest repository (*your-name/your-application* and *your-app-workspace*, respectively).
-         *your-app-workspace* corresponds to :file:`ncs/` in the :ref:`workspace application structure <create_application_types_workspace>`.
+      #. Initialize the repository with the repository name and path you have chosen for your manifest repository (``<your-name/your-application>`` and ``<your-app-workspace>``, respectively).
+         ``<your-app-workspace>`` corresponds to :file:`ncs/` in the :ref:`workspace application structure <create_application_types_workspace>`.
          Use the following command pattern:
 
-         .. parsed-literal::
-            :class: highlight
+         .. west-command::
 
-            west init -m https:\ //github.com/*your-name/your-application* *your-app-workspace*
+            west init -m https://github.com/<your-name/your-application> <your-app-workspace>
 
-      #. Go to the *your-app-workspace* directory using the following command pattern:
+      #. Go to the ``<your-app-workspace>`` directory using the following command pattern:
 
-         .. parsed-literal::
-            :class: highlight
+         .. code-block:: console
 
-            cd *your-app-workspace*
+            cd <your-app-workspace>
 
       #. Run the following west command to download the contents of the |NCS|:
 
-         .. code-block::
-            :class: highlight
+         .. west-command::
 
             west update
 
@@ -290,10 +287,9 @@ Use the following steps depending on the application type:
 
       #. Export a :ref:`Zephyr CMake package <zephyr:cmake_pkg>` by running the following command from the main directory of your |NCS| repository copied during :ref:`installation`:
 
-         .. code-block::
-            :class: highlight
+         .. west-command::
 
-             west zephyr-export
+            west zephyr-export
 
          This allows CMake to automatically load the boilerplate code required for building |NCS| applications.
 

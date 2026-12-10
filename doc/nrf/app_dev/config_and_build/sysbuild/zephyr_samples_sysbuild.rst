@@ -39,10 +39,9 @@ Use one of the following command patterns to build a sample with the :zephyr:cod
 
     .. group-tab:: west
 
-       .. parsed-literal::
-          :class: highlight
+       .. west-command::
 
-          west build -b *board_target* -- -DSB_CONFIG_NETCORE_HCI_IPC=y
+          west build -b <board_target> -- -DSB_CONFIG_NETCORE_HCI_IPC=y
 
     .. group-tab:: CMake
 

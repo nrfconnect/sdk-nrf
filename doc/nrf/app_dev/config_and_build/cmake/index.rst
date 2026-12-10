@@ -128,7 +128,7 @@ This is how you can specify them:
 
       For example, to build the :ref:`location_sample` sample for the nRF9161 DK with the nRF7002 EK Wi-Fi support, the command would look like follows:
 
-      .. code-block::
+      .. west-command::
 
          west build -p -b nrf9161dk/nrf9161/ns -- -DSHIELD=nrf7002ek -DEXTRA_CONF_FILE=overlay-nrf7002ek-wifi-scan-only.conf
 
@@ -162,10 +162,9 @@ Examples of commands
 
             For example, you can replace the *selected_build_type* variable to build the ``release`` firmware for ``nrf52840dk/nrf52840`` by running the following command in the project directory:
 
-            .. parsed-literal::
-              :class: highlight
+            .. west-command::
 
-              west build -b nrf52840dk/nrf52840 -d build_nrf52840dk_nrf52840 -- -DCONF_FILE=prj_release.conf
+               west build -b nrf52840dk/nrf52840 -d build_nrf52840dk_nrf52840 -- -DCONF_FILE=prj_release.conf
 
             The ``build_nrf52840dk_nrf52840`` parameter specifies the output directory for the build files.
         ..

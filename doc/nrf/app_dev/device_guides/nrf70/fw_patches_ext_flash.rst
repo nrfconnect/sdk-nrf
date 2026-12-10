@@ -121,9 +121,9 @@ For example, to build the :ref:`wifi_shell_sample` sample for the nRF5340 DK wit
 With west
 ^^^^^^^^^
 
-.. code-block:: console
+.. west-command::
 
-    west build -p -b nrf5340dk/nrf5340/cpuapp samples/wifi/shell -- -Dshell_SHIELD=nrf7002ek -Dshell_SNIPPET="nrf70-fw-patch-ext-flash"
+   west build -p -b nrf5340dk/nrf5340/cpuapp samples/wifi/shell -- -Dshell_SHIELD=nrf7002ek -Dshell_SNIPPET="nrf70-fw-patch-ext-flash"
 
 With CMake
 ^^^^^^^^^^
@@ -143,9 +143,9 @@ With west
 
 No changes are needed to the programming command:
 
-.. code-block:: console
+.. west-command::
 
-    west flash
+   west flash
 
 With other tools
 ^^^^^^^^^^^^^^^^

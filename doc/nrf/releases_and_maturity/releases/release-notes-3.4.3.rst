@@ -72,7 +72,7 @@ To verify the downloaded archive against the public key, complete the following 
 
 #. Verify the SBOM:
 
-   .. code-block:: console
+   .. west-command::
 
       west ncs-sbom --verify-spdx ./ncs-sbom-v3.4.3.spdx --verify-key ./sbom-key.pub
 

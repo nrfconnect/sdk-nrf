@@ -55,14 +55,13 @@ To generate the test project and run the unit tests, locate the directory with t
 
    .. group-tab:: west
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west build -b *board_target* -t run
+         west build -b <board_target> -t run
 
       The ``-t run`` parameter tells west to run the default test target.
       For example, to run the unit test on :zephyr:board:`native_sim` board, use the following command:
 
-      .. code-block:: console
+      .. west-command::
 
          west build -b native_sim -t run

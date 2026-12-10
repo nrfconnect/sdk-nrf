@@ -160,10 +160,9 @@ Once you have an unprovisioned SoC, upload keys to the board by running one of t
 
    .. tab:: west
 
-      .. parsed-literal::
-        :class: highlight
+      .. west-command::
 
-          west ncs-provision upload -k ed25519.pem -k ed25519-1.pem -k ed25519-2.pem --keyname UROT_PUBKEY
+         west ncs-provision upload -k ed25519.pem -k ed25519-1.pem -k ed25519-2.pem --keyname UROT_PUBKEY
 
       * Parameter ``-k (-–key)`` specifies the private key PEM files to be provisioned to the SoC.
         You can specify up to three keys.
@@ -223,10 +222,9 @@ Once you have an unprovisioned SoC, upload keys to the board by running one of t
 
       To provision one key to the board, run the following command:
 
-      .. parsed-literal::
-        :class: highlight
+      .. west-command::
 
-          west ncs-provision upload -k ed25519.pem --keyname UROT_PUBKEY
+         west ncs-provision upload -k ed25519.pem --keyname UROT_PUBKEY
 
    .. tab:: nRF Util
 

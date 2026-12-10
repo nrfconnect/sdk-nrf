@@ -58,7 +58,7 @@ Connect the nRF7002 EB to the **P9** connector on Thingy:53.
 To build for the nRF7002 EB with Thingy:53, use the ``thingy53/nrf5340/cpuapp`` board target with the CMake ``SHIELD`` variable set to ``nrf7002eb``.
 For example, you can use the following command when building on the command line:
 
-.. code-block::
+.. west-command::
 
    west build -b thingy53/nrf5340/cpuapp -- -DSHIELD=nrf7002eb
 
@@ -156,16 +156,15 @@ To build and program the source code from the command line, complete the followi
    This is needed to make sure that you have the required version of the |NCS| repository.
 #. Get the rest of the dependencies using west:
 
-   .. code-block:: console
+   .. west-command::
 
       west update
 
 #. Build the sample or application code as follows:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
-      west build -b *board_target* -d *destination_directory_name*
+      west build -b <board_target> -d <destination_directory_name>
 
    The board target should be ``thingy53/nrf5340/cpuapp`` or ``thingy53/nrf5340/cpuapp/ns`` when building samples for the application core.
    The image for ``thingy53/nrf5340/cpunet`` will be built automatically.
@@ -185,7 +184,7 @@ To build and program the source code from the command line, complete the followi
       (On the Thingy:53, move the power switch **SW1** to the **ON** position.)
    #. Use the following command to program the sample or application to the device:
 
-      .. code-block:: console
+      .. west-command::
 
          west flash
 

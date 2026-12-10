@@ -223,3 +223,21 @@ Check in pull requests
 The documentation build workflow installs nRF Util and sets the ``NRFUTIL_COMMAND_CHECK`` CMake option to ``ON``.
 Warnings from the check fail the build, including the warning that the build cannot generate the snapshot.
 The workflow caches the snapshot between builds.
+
+.. _doc_build_west_commands:
+
+West command examples
+=====================
+
+The documentation build does not check the west commands in ``west-command`` directives, described in :ref:`doc_styleguide_west_commands`.
+It links each example to the documentation of its first west command that is listed in the :file:`doc/_extensions/west_command/refs.yml` file.
+The build treats a line as a command if it starts with ``west``, optionally preceded by a ``$`` or ``>`` prompt.
+
+The file maps each command to a label, which the build resolves like the ``:ref:`` role.
+Labels with the ``zephyr:`` prefix resolve to the Zephyr documentation built with the |NCS| documentation.
+An option can map a command to another label.
+For example, ``west flash --domain`` links to the section about multi-domain flashing.
+
+If a label does not exist, the build reports an undefined label warning at the example, and the example has no button.
+This happens, for example, when a Zephyr update renames a label.
+To fix the warning, update the label in the :file:`refs.yml` file.

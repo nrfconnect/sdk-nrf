@@ -46,13 +46,12 @@ The build system uses this file to set the :kconfig:option:`CONFIG_MCUBOOT_IMGTO
 
 The following command shows how to enable downgrade prevention and override the signed application version for a single build:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* *application* -- \\
-   -DSB_CONFIG_BOOTLOADER_MCUBOOT=y \\
-   -DSB_CONFIG_MCUBOOT_MODE_OVERWRITE_ONLY=y \\
-   -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\\"0.1.2\\+3\\" \\
+   west build -b <board_target> <application> -- \
+   -DSB_CONFIG_BOOTLOADER_MCUBOOT=y \
+   -DSB_CONFIG_MCUBOOT_MODE_OVERWRITE_ONLY=y \
+   -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\"0.1.2\+3\" \
    -Dmcuboot_CONFIG_MCUBOOT_DOWNGRADE_PREVENTION=y
 
 .. note::

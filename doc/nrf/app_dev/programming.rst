@@ -55,7 +55,7 @@ If you want to change the runner used by ``west flash``, you can use one of the 
 
 * Specify the runner for a single command:
 
-  .. code-block::
+  .. west-command::
 
      west flash -r nrfjprog
 
@@ -65,7 +65,7 @@ For ``-r nrfjprog``, you need the archived `nRF Command Line Tools`_.
 
 To see which runners are available for your board, run the following command:
 
-.. code-block::
+.. west-command::
 
    west flash --context
 
@@ -114,7 +114,7 @@ Programming without ``--erase``
 
   To erase only the areas of flash memory that are required for programming the new application, use the following command:
 
-  .. code-block:: console
+  .. west-command::
 
      west flash
 
@@ -137,7 +137,7 @@ Programming with ``--recover``
 
   Use the following command to recover your device:
 
-  .. code-block:: console
+  .. west-command::
 
      west flash --recover
 

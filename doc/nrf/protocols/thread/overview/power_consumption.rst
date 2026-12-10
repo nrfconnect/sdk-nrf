@@ -22,19 +22,18 @@ The measurement setup consists of the following:
 
 The leader board is flashed with the regular :ref:`Thread CLI sample <ot_cli_sample>` firmware.
 
-.. code-block::
+.. west-command::
 
    cd ncs/nrf/samples/openthread/cli/
    west build -b nrf54l15dk/nrf54l15/cpuapp -- -Dcli_SNIPPET="ot-ci;ot-logging"
 
 The DUT board is flashed with the :ref:`Thread CLI sample low power mode <ot_cli_sample_low_power>` firmware.
-In the build command below, replace *board_target* with the board target name of the DUT.
+In the build command below, replace ``<board_target>`` with the board target name of the DUT.
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    cd ncs/nrf/samples/openthread/cli/
-   west build -b *board_target* -- -Dcli_SNIPPET="ot-ci" -DEXTRA_CONF_FILE=extra_conf/low_power.conf
+   west build -b <board_target> -- -Dcli_SNIPPET="ot-ci" -DEXTRA_CONF_FILE=extra_conf/low_power.conf
 
 After the Thread network is enabled on the leader, the child is configured with the desired parameters.
 Once attached to the network, the child device will switch to sleep mode (disabling all peripherals except RTC) and wake up according to its configuration:

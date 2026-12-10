@@ -857,9 +857,9 @@ KRKNWK-19846: Wrong command for the internal configuration build in the Matter T
 
   **Workaround:** Use the following command to build the sample for the nRF54L15 DK with support for Matter OTA DFU and DFU over Bluetooth SMP, and using internal MRAM only:
 
-  .. code-block:: console
+  .. west-command::
 
-    west build -p -b nrf54l15dk/nrf54l15/cpuapp -- -DCONFIG_CHIP_DFU_OVER_BT_SMP=y -DFILE_SUFFIX=internal
+     west build -p -b nrf54l15dk/nrf54l15/cpuapp -- -DCONFIG_CHIP_DFU_OVER_BT_SMP=y -DFILE_SUFFIX=internal
 
 .. rst-class:: v3-0-1 v3-0-0 v2-9-0
 
@@ -7471,10 +7471,9 @@ NCSDK-19156: Building SPM for other boards than ``nrf5340dk_nrf5340_cpuapp`` and
 
   #. Add the overlay file as a build argument to SPM:
 
-     .. parsed-literal::
-       :class: highlight
+     .. west-command::
 
-       west build -- -Dspm_DTC_OVERLAY_FILE=systick_enabled.overlay
+        west build -- -Dspm_DTC_OVERLAY_FILE=systick_enabled.overlay
 
 .. rst-class:: v2-2-0 v2-1-4 v2-1-3 v2-1-2 v2-1-1 v2-1-0 v2-0-2 v2-0-1 v2-0-0 v1-9-2 v1-9-1 v1-9-0 v1-8-0 v1-7-1 v1-7-0 v1-6-1 v1-6-0 v1-5-2 v1-5-1 v1-5-0 v1-4-2 v1-4-1 v1-4-0 v1-3-2 v1-3-1 v1-3-0
 

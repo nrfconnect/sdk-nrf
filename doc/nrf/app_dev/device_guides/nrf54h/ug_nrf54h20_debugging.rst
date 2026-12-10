@@ -51,13 +51,25 @@ To debug early boot issues, you can trigger a reset while keeping the cores in a
 This approach allows time to attach the debugger.
 The cores can then be started individually.
 
-The following example demonstrates how to debug the early boot phase on the application core:
+To debug the early boot phase on the application core, complete the following steps:
 
-.. nrfutil-command:: shell
+1. Reset the device and keep the cores halted:
 
-  nrfutil device reset --reset-kind RESET_VIA_SECDOM
-  nrfutil device go --core Network
-  west attach
+   .. nrfutil-command:: shell
+
+      nrfutil device reset --reset-kind RESET_VIA_SECDOM
+
+#. Start the radio core:
+
+   .. nrfutil-command:: shell
+
+      nrfutil device go --core Network
+
+#. Attach the debugger to the application core:
+
+   .. west-command:: shell
+
+      west attach
 
 Using GDB as an external debugger
 *********************************

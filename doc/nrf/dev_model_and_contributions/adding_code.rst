@@ -99,13 +99,12 @@ You have two different options to create your own repository, as discussed in th
 * `Creating your own manifest repository from scratch`_
 
 Once you have your new manifest repository hosted online, you can use it with west the same way you use the `sdk-nrf`_ repository when getting the source code (for example, with the :ref:`command line <dm-wf-get-ncs>`) and later :ref:`updating it <dm-wf-update-ncs>`.
-You just need to replace ``sdk-nrf`` and ``nrf`` with the repository name and path you have chosen for your manifest repository (*your-name/your-application* and *your-app-workspace*, respectively), as shown in the following code:
+You just need to replace ``sdk-nrf`` and ``nrf`` with the repository name and path you have chosen for your manifest repository (``<your-name/your-application>`` and ``<your-app-workspace>``, respectively), as shown in the following code:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west init -m https:\ //github.com/*your-name/your-application* *your-app-worskpace*
-   cd *your-app-workspace*
+   west init -m https://github.com/<your-name/your-application> <your-app-workspace>
+   cd <your-app-workspace>
    west update
 
 After that, to modify the |NCS| version associated with your app, change the ``revision`` value in the manifest file to the `sdk-nrf`_ Git tag, SHA, or the branch you want to use, save the file, and run ``west update``.

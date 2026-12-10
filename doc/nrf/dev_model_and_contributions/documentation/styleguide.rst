@@ -236,6 +236,33 @@ The check does not cover commands in Windows and macOS tabs, because it uses the
 If a command must not be checked, add the ``:no-validate:`` option to the directive.
 For more information about the check, see :ref:`doc_build_nrfutil_commands`.
 
+.. _doc_styleguide_west_commands:
+
+West commands
+=============
+
+Use the ``west-command`` directive for examples of west commands.
+The directive renders the example like the ``nrfutil-command`` directive.
+It supports the same placeholders, substitutions, and options, except for ``:no-validate:`` and ``:os:``.
+Instead of checking the commands, it adds a button that opens the documentation of the first west command in the example.
+
+See the following example:
+
+.. code-block:: none
+
+   .. west-command::
+
+      west build -b <board_target> -p
+
+The button opens the Zephyr documentation of a Zephyr command, such as ``west build``.
+For an |NCS| command, such as ``west ncs-sbom``, it opens the |NCS| documentation.
+The :file:`doc/_extensions/west_command/refs.yml` file lists the documentation page of each command.
+If a command is missing from the file, the example has no button.
+For more information about the links, see :ref:`doc_build_west_commands`.
+
+The example can also include commands that prepare the west commands, such as ``cd``.
+Do not link to the documentation of the west command in the text around the example, because the button links to it.
+
 Kconfig |gl|
 ************
 

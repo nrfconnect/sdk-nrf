@@ -85,10 +85,9 @@ Set the following options in the same way for the :ref:`ipc_radio` or :ref:`ble_
 To keep all the above configuration options in sync, you can create a snippet with an overlay file that is shared between the application and network core.
 Then, you can invoke build command like this:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -S my_snippet
+   west build -b <board_target> -S my_snippet
 
 For more details, see the :ref:`zephyr:snippets` documentation.
 
@@ -101,9 +100,9 @@ If you use a custom board, you need to create a custom snippet with a similar co
 
 Build the application using the following command:
 
-.. code-block:: console
+.. west-command::
 
-   west build -b *board_name* -S nordic-bt-rpc -- -DSB_CONFIG_NETCORE_IPC_RADIO=y -DSB_CONFIG_NETCORE_IPC_RADIO_BT_RPC=y
+   west build -b <board_name> -S nordic-bt-rpc -- -DSB_CONFIG_NETCORE_IPC_RADIO=y -DSB_CONFIG_NETCORE_IPC_RADIO_BT_RPC=y
 
 .. note::
    The samples that support the Bluetooth Low Energy RPC use the :makevar:`FILE_SUFFIX` variable along with :makevar:`SNIPPET` to adjust the selection and configuration of the network and radio core firmware.

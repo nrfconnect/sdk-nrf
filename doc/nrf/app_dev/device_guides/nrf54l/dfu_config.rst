@@ -32,22 +32,19 @@ To configure and build firmware using NSIB and MCUboot, complete the following s
 
 #. Build the firmware with the following configurations:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
-      west build -b *board_target* -p -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_SECURE_BOOT_APPCORE=y
+      west build -b <board_target> -p -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DSB_CONFIG_SECURE_BOOT_APPCORE=y
 
 #. Provision the device and upload the key:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
       west ncs-provision upload -k ./build/GENERATED_NON_SECURE_SIGN_KEY_PRIVATE.pem -s nrf54l15 --keyname BL_PUBKEY
 
 #. Flash the firmware onto the device:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
       west flash
 
@@ -60,15 +57,13 @@ To build with MCUboot only, complete the following steps:
 
 #. Build the firmware:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
       west build -b nrf54l15dk/nrf54l15/cpuapp -p -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y
 
 #. Flash the firmware onto the device:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
       west flash
 

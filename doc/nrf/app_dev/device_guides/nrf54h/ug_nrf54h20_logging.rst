@@ -73,7 +73,9 @@ Configuring logging
 
 To show the logs for a given domain in the UART output, you must enable the STM for both the application core (as the ETR buffer processing proxy) and that domain's CPU.
 To do so, use the :ref:`zephyr:nordic-log-stm` snippet when building the application for the related cores:
-For example, the following command uses the snippet when building for the application core::
+For example, the following command uses the snippet when building for the application core:
+
+.. west-command::
 
    west build -b nrf54h20dk/nrf54h20/cpuapp -S nordic-log-stm
 
@@ -134,7 +136,9 @@ Configuring logging
 
 To show the logs for a given domain in the UART output, you must enable the STM for both the application core (as the ETR buffer processing proxy) and that domain's CPU.
 To do so, use the :ref:`zephyr:nordic-log-stm-dict` snippet when building the application for the related cores.
-For example, the following command uses the snippet when building for the application core::
+For example, the following command uses the snippet when building for the application core:
+
+.. west-command::
 
    west build -b nrf54h20dk/nrf54h20/cpuapp -S nordic-log-stm-dict
 

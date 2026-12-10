@@ -25,7 +25,7 @@ These settings are temporary and will remain enabled until you clean the build p
 
 For example, you can temporarily assign custom project configurations for both the bootloaders and a sample application as follows:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp zephyr/samples/hello_world -- \
    -Db0_FILE_SUFFIX=immutable \
@@ -41,7 +41,7 @@ You can use Kconfig fragments specific to bootloaders to set temporary configura
 
 For example, you can assign the :file:`my-custom-fragment.conf` fragment to the |NSIB|, which uses the image name of ``b0``, as follows:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp zephyr/samples/hello_world -- \
    -DSB_CONFIG_SECURE_BOOT_APPCORE=y \
@@ -50,7 +50,7 @@ For example, you can assign the :file:`my-custom-fragment.conf` fragment to the 
 
 In the same way, you can replace ``b0`` with ``mcuboot`` to apply the :file:`my-custom-fragment.conf` fragment to the MCUboot image:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp zephyr/samples/hello_world -- \
    -DSB_CONFIG_SECURE_BOOT_APPCORE=y \

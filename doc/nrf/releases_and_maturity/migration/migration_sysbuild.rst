@@ -656,19 +656,17 @@ See the following command patterns for building with sysbuild for different use 
 
         West can build a specific project using sysbuild with the following command:
 
-        .. parsed-literal::
-           :class: highlight
+        .. west-command::
 
-           west build -b *board_target* --sysbuild *app_path*
+           west build -b <board_target> --sysbuild <app_path>
 
     .. group-tab:: west (child/parent image)
 
         West can build a specific project using child/parent image with the following command:
 
-        .. parsed-literal::
-           :class: highlight
+        .. west-command::
 
-           west build -b *board_target* --no-sysbuild *app_path*
+           west build -b <board_target> --no-sysbuild <app_path>
 
         .. note::
 

@@ -723,7 +723,7 @@ Several changes have been made to migrate the :ref:`coremark_sample` sample to t
   The ``coremark_SNIPPET`` argument is set to make the application core start the PPR core.
   Alternatively, you can build the sample from the :file:`sample.yaml` file using the following command:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf54h20dk/nrf54h20/cpuapp -T sample.benchmark.coremark_ppr .
 

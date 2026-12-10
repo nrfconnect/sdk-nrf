@@ -41,7 +41,7 @@ Initialize from the add-on manifest
 
 Complete the following steps to create a new workspace with the `Matter Add-on`_ as the manifest repository:
 
-.. parsed-literal::
+.. west-command::
 
    west init -m https://github.com/nrfconnect/ncs-matter --mr <release>
    cd ncs-matter
@@ -51,14 +51,14 @@ Replace <release> with the add-on release tag that matches your target |NCS| ver
 
 Alternatively, if you already cloned the add-on repository locally:
 
-.. code-block:: console
+.. west-command::
 
    west config manifest.path ncs-matter
    west update
 
 To get back to the |NCS| manifest, run:
 
-.. code-block:: console
+.. west-command::
 
    west config manifest.path nrf
    west update
@@ -71,13 +71,13 @@ The board target and sysbuild configuration options remain the same as in the |N
 
 For example, to build the Matter template sample for the ``nrf54l15dk/nrf54l15/cpuapp`` board target:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp ncs-matter/samples/template
 
 Compare this with the former path:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp nrf/samples/matter/template
 

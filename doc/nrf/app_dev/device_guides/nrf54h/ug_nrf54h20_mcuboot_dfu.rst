@@ -38,15 +38,13 @@ To configure the :zephyr:code-sample:`hello_world` sample for using MCUboot, fol
 
 #. Build the firmware:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
       west build -b nrf54h20dk/nrf54h20/cpuapp -p -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y
 
 #. Program the firmware onto the device:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
       west flash
 
@@ -109,10 +107,10 @@ The following additional build flavors are also available:
 
 You can build and flash the selected flavor of the :ref:`nrf_smp_svr_sample` sample with the following commands:
 
-.. code-block:: console
+.. west-command::
 
-    west build -b nrf54h20dk/nrf54h20/cpuapp -T ./sample.dfu.smp_svr.bt.nrf54h20dk
-    west flash
+   west build -b nrf54h20dk/nrf54h20/cpuapp -T ./sample.dfu.smp_svr.bt.nrf54h20dk
+   west flash
 
 .. _ug_nrf54h_developing_ble_fota_steps_testing:
 

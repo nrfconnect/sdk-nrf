@@ -85,9 +85,9 @@ To complete the build, do the following:
 
       This option automatically programs the PPR core with :ref:`dedicated bootstrapping firmware <vpr_ppr_nrf54h20_initiating>`.
 
-      To build and flash both images, run the following command to perform a :ref:`pristine build <zephyr:west-building>`:
+      To build and flash both images, run the following command to perform a pristine build:
 
-      .. code-block:: console
+      .. west-command::
 
          west build -p -b nrf54h20dk/nrf54h20/cpuppr
          west flash
@@ -97,9 +97,9 @@ To complete the build, do the following:
       If your application involves creating custom images for both the application core and the PPR core, disable the VPR bootstrapping sample by setting the :kconfig:option:`SB_CONFIG_VPR_LAUNCHER` option to ``n`` when building for the PPR target.
       For more details, see :ref:`how to configure Kconfig <configuring_kconfig>`.
 
-      To build and flash both images, run the following command to perform a :ref:`pristine build <zephyr:west-building>`:
+      To build and flash both images, run the following command to perform a pristine build:
 
-      .. code-block:: console
+      .. west-command::
 
          west build -p -b nrf54h20dk/nrf54h20/cpuppr -- -DSB_CONFIG_VPR_LAUNCHER=n
          west flash
@@ -137,19 +137,19 @@ Depending on the method you select, complete the following steps:
       1. |open_terminal_window_with_environment|
       #. Build the application core image, and based on your build target, include the appropriate snippet:
 
-         .. code-block:: console
+         .. west-command::
 
             west build -p -b nrf54h20dk/nrf54h20/cpuapp -S nordic-ppr --no-sysbuild
 
       #. Program the application core image by running the ``west flash`` command :ref:`without --erase <programming_params_no_erase>`.
 
-         .. code-block:: console
+         .. west-command::
 
             west flash
 
       #. Build the PPR core image:
 
-         .. code-block:: console
+         .. west-command::
 
             west build -p -b nrf54h20dk/nrf54h20/cpuppr --no-sysbuild
 
@@ -157,6 +157,6 @@ Depending on the method you select, complete the following steps:
 
       #. Once the PPR core image is successfully built, program it by running the ``west flash`` command :ref:`without --erase <programming_params_no_erase>`.
 
-         .. code-block:: console
+         .. west-command::
 
             west flash
