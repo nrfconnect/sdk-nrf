@@ -316,7 +316,6 @@ enum nrf_wifi_status nrf_wifi_fmac_set_reg(struct nrf_wifi_fmac_dev_ctx *fmac_de
 		goto out;
 	}
 
-	fmac_dev_ctx->reg_set_status = false;
 	LOG_DBG("%s: Waiting for regulatory domain change event", __func__);
 	while (!fmac_dev_ctx->reg_set_status && count++ <= max_count) {
 		k_msleep(100);
