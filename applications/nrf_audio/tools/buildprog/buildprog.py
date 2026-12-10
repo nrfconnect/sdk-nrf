@@ -246,6 +246,7 @@ def __build_module(build_config, options, cleaned_folders, requested_cores, sirk
     # (raw dest_folder.exists() would wrongly skip these for a leftover
     # pre-migration per-core directory, breaking the fresh configure).
     if not __is_configured(dest_folder):
+        west_str = west_str + f"-DAPP_DIR={TARGET_AUDIO_FOLDER.as_posix()} "
         west_str = west_str + device_flag + overlay_flag
 
     print("Run: " + west_str)
