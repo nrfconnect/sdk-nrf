@@ -1,7 +1,7 @@
 .. _nrf_audio_app_configuration:
 
 Configuring the nRF Audio applications
-##########################################
+######################################
 
 .. contents::
    :local:
@@ -59,9 +59,9 @@ See :ref:`nrf_audio_app_overview_modes` for detailed information about these mod
 
 The transport mode is selected using the following Kconfig options:
 
-* (Default mode) :option:`CONFIG_NRF_AUDIO_TRANSPORT_CIS` - Enables CIS mode for clients and servers (unicast applications).
+* (Default mode) :option:`CONFIG_NRF_AUDIO_BT_TRANSPORT_CIS` - Enables CIS mode for clients and servers (unicast applications).
   With this option enabled, you can configure application Kconfig options specific to unicast communication (see :ncs-file:`/applications/nrf_audio/src/bluetooth/bt_stream/unicast/Kconfig`).
-* :option:`CONFIG_NRF_AUDIO_TRANSPORT_BIS` - Enables BIS mode for `Auracast™`_ sources and sinks (broadcast applications).
+* :option:`CONFIG_NRF_AUDIO_BT_TRANSPORT_BIS` - Enables BIS mode for `Auracast™`_ sources and sinks (broadcast applications).
   With this option enabled, you can configure application Kconfig options specific to broadcast communication (see :ncs-file:`/applications/nrf_audio/src/bluetooth/bt_stream/broadcast/Kconfig`).
 
 The transport mode selection automatically configures the appropriate Bluetooth stack components and audio processing modules.
@@ -86,7 +86,7 @@ Enabling the Auracast™ (broadcast) mode
 =======================================
 
 If you want to work with `Auracast™`_ (broadcast) sources and sinks, build the :ref:`broadcast source <nrf_audio_broadcast_source_app>` and :ref:`broadcast sink <nrf_audio_broadcast_sink_app>` applications.
-Their :ref:`application-specific overlay files <nrf_audio_app_building_config_files>` set the :option:`CONFIG_NRF_AUDIO_TRANSPORT_BIS` Kconfig option to ``y``, so you do not need to set it in the :ncs-file:`/applications/nrf_audio/prj.conf` file.
+Their :ref:`application-specific overlay files <nrf_audio_app_building_config_files>` set the :option:`CONFIG_NRF_AUDIO_BT_TRANSPORT_BIS` Kconfig option to ``y``, so you do not need to set it in the :ncs-file:`/applications/nrf_audio/prj.conf` file.
 
 .. _nrf_audio_app_configuration_select_bis_two_gateways:
 
@@ -96,8 +96,8 @@ Enabling the BIS mode with two gateways
 In addition to the standard BIS mode with one gateway, you can also add a second gateway device.
 The BIS headsets can then switch between the two gateways and receive the audio stream from one of the two gateways.
 
-To configure the second gateway, set the :option:`CONFIG_NRF_AUDIO_USE_BROADCAST_NAME_ALT` Kconfig option to ``y`` in the :ncs-file:`/applications/nrf_audio/prj.conf` file.
-You can provide an alternative name to the second gateway using the :option:`CONFIG_NRF_AUDIO_BROADCAST_NAME_ALT` or use the default alternative name.
+To configure the second gateway, set the :option:`CONFIG_NRF_AUDIO_BT_USE_BROADCAST_NAME_ALT` Kconfig option to ``y`` in the :ncs-file:`/applications/nrf_audio/prj.conf` file.
+You can provide an alternative name to the second gateway using the :option:`CONFIG_NRF_AUDIO_BT_BROADCAST_NAME_ALT` or use the default alternative name.
 
 You build each BIS gateway separately using the normal procedures from :ref:`nrf_audio_app_building`.
 After building the first gateway, configure the required Kconfig options for the second gateway and build the second gateway firmware.
@@ -257,7 +257,7 @@ Configuring Bluetooth LE Audio
 The nRF Audio application introduces application-specific configuration options related to Bluetooth LE Audio.
 These options configure the Bluetooth stack components described in :ref:`nrf_audio_app_overview_architecture`.
 
-See :ref:`nrf_audio_app_config_audio_app_options` for options starting with ``CONFIG_NRF_AUDIO_*``.
+See :ref:`nrf_audio_app_config_audio_app_options` for options starting with ``CONFIG_NRF_AUDIO_BT_*``.
 
 .. _nrf_audio_app_configuration_power_measurements:
 
