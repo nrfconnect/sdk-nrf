@@ -205,6 +205,29 @@ Button presses are ignored until the sample is connected to nRF Cloud.
 
 .. note::
    Button actions are disabled on the ``nrf7002dk/nrf5340/cpuapp/ns``, ``nrf54lm20dk/nrf54lm20a/cpuapp/ns``, and ``nrf54lm20dk/nrf54lm20b/cpuapp/ns`` board targets.
+   Use the :ref:`wifi_nrf_cloud_memfault_shell` instead.
+
+.. _wifi_nrf_cloud_memfault_shell:
+
+Memfault shell
+==============
+
+When built with the CoAP transport, the sample also includes the Memfault shell (:kconfig:option:`CONFIG_MEMFAULT_SHELL`).
+It is available on all board targets.
+Run the ``mflt help`` command to list all commands.
+The following commands are useful with this sample:
+
+* ``mflt test heartbeat`` - Captures a metrics heartbeat.
+* ``mflt post_chunks`` - Posts all pending Memfault chunks.
+* ``mflt get_latest_release`` - Checks for a FOTA update and downloads it, if available.
+* ``mflt test help`` - Lists the commands that trigger test faults.
+  Run the ``mflt test assert`` or ``mflt test busfault`` command to trigger a crash, which is uploaded as a coredump after the reboot.
+
+.. note::
+   On ``/ns`` board targets, TF-M handles HardFaults, so Memfault does not capture a coredump for them.
+   The ``mflt test hardfault`` command only records the reboot.
+
+See `Memfault Demo CLI`_ for details.
 
 .. _wifi_nrf_cloud_fota:
 
@@ -217,7 +240,7 @@ The :ncs-file:`/samples/wifi/nrf_cloud/coap.conf` file enables it with the :opti
 * Uses nRF Cloud CoAP as the download transport for Memfault (:kconfig:option:`CONFIG_MEMFAULT_USE_NRF_CLOUD_COAP`) and Memfault's FOTA Download backend (:kconfig:option:`CONFIG_MEMFAULT_ZEPHYR_FOTA_BACKEND_NCS`).
 * Confirms the running image at startup (see :ncs-file:`/samples/wifi/nrf_cloud/src/memfault_fota_support.c`), so MCUboot does not roll back after a successful FOTA update reboot.
 * Checks for updates on the Memfault periodic-upload timer (:kconfig:option:`CONFIG_MEMFAULT_PERIODIC_FOTA_CHECK`).
-* Lets you trigger a FOTA check on demand with a button press (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+* Lets you trigger a FOTA check on demand with a button press or a shell command (see :ref:`wifi_nrf_cloud_memfault_buttons` and :ref:`wifi_nrf_cloud_memfault_shell`).
 * Reboots automatically (through the sample's reboot helper) to apply a downloaded update.
 
 This sample intentionally uses only Memfault's FOTA mechanism, and not nRF Cloud's native FOTA job-polling API, for application updates.
@@ -446,6 +469,7 @@ Then, complete the following steps:
 
 By default, the device sends the first heartbeat report after one hour of uptime.
 To see data sooner while testing, press the first button to capture a heartbeat and upload the pending data (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+Alternatively, run the ``mflt test heartbeat`` and ``mflt post_chunks`` commands (see :ref:`wifi_nrf_cloud_memfault_shell`).
 You can also reduce the values of the :kconfig:option:`CONFIG_MEMFAULT_METRICS_HEARTBEAT_INTERVAL_SECS` and :kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_INTERVAL_SECS` Kconfig options.
 Memfault might throttle devices that upload too often, which is shown as ``Device Reporting Throttled`` in the **Processing Log** tab.
 
@@ -467,7 +491,7 @@ Then, complete the following steps:
    See `Memfault: Cohorts`_, `Memfault: Add a device to a cohort`_, and `Memfault: Activating a Release`_ for details.
 #. Wait for the device to check for updates.
    The first check runs within :kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_INTERVAL_SECS` seconds plus one minute after the device connects to nRF Cloud.
-   To check for updates immediately, press the second button (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+   To check for updates immediately, press the second button (see :ref:`wifi_nrf_cloud_memfault_buttons`) or run the ``mflt get_latest_release`` command.
    You can also reduce the value of this option.
 #. Observe that the sample downloads the update and reboots to apply it:
 
