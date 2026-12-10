@@ -8,6 +8,7 @@
 #include <zephyr/logging/log.h>
 #include <dk_buttons_and_leds.h>
 #include <memfault/metrics/metrics.h>
+#include <memfault/core/log.h>
 #include <memfault/ports/zephyr/http.h>
 #if defined(CONFIG_SAMPLE_MEMFAULT_FOTA)
 #include <memfault/ports/zephyr/fota.h>
@@ -67,8 +68,9 @@ static void post_chunks(void)
 {
 	ssize_t rv;
 
-	/* Capture the metrics collected so far into a heartbeat now and post it */
+	/* Capture the metrics and logs collected so far and post them */
 	memfault_metrics_heartbeat_debug_trigger();
+	memfault_log_trigger_collection();
 
 	LOG_INF("Posting Memfault chunks");
 

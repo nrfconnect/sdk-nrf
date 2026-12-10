@@ -161,7 +161,9 @@ By default, the sample reports the following data:
 * Coredumps on crash (:kconfig:option:`CONFIG_MEMFAULT_FAULT_HANDLER_RETURN`).
   Coredumps are stored in RAM and uploaded after the reboot (:kconfig:option:`CONFIG_MEMFAULT_RAM_BACKED_COREDUMP`).
   The ``nrf7002dk/nrf5340/cpuapp/ns`` board target reduces the coredump size to fit in RAM (see :ncs-file:`/samples/wifi/nrf_cloud/boards/nrf7002dk_nrf5340_cpuapp_ns.conf`).
-* Recent log lines, captured along with coredumps (:kconfig:option:`CONFIG_MEMFAULT_LOGGING_ENABLE`).
+* Recent log lines at the info level and higher (:kconfig:option:`CONFIG_MEMFAULT_LOGGING_ENABLE`), in a 2 kB RAM buffer (:kconfig:option:`CONFIG_MEMFAULT_LOGGING_RAM_SIZE`).
+  The logs are captured along with coredumps and uploaded with each periodic upload (:kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_LOGS`).
+  See `Memfault: Logging`_ for details.
 * Heartbeat metrics, collected every :kconfig:option:`CONFIG_MEMFAULT_METRICS_HEARTBEAT_INTERVAL_SECS` seconds (one hour by default).
   The sample uses the built-in |NCS| metrics (:kconfig:option:`CONFIG_MEMFAULT_NCS_USE_DEFAULT_METRICS`) and does not define custom metrics.
   These include the following:
@@ -196,7 +198,7 @@ Memfault button actions
 The periodic-upload timer fires only once in :kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_INTERVAL_SECS`, and metrics heartbeats are only captured once in :kconfig:option:`CONFIG_MEMFAULT_METRICS_HEARTBEAT_INTERVAL_SECS` (one hour by default).
 To show how an application can drive Memfault on demand, the sample also uses the following DK buttons (:option:`CONFIG_SAMPLE_MEMFAULT_BUTTONS`, see the :ncs-file:`/samples/wifi/nrf_cloud/src/memfault_buttons.c` file) to trigger these actions:
 
-* First button (``sw0`` devicetree alias) - Captures a metrics heartbeat (:c:func:`memfault_metrics_heartbeat_debug_trigger`) and posts all pending Memfault chunks (:c:func:`memfault_zephyr_port_post_data_return_size`).
+* First button (``sw0`` devicetree alias) - Captures a metrics heartbeat (:c:func:`memfault_metrics_heartbeat_debug_trigger`) and the recent logs (:c:func:`memfault_log_trigger_collection`), and posts all pending Memfault chunks (:c:func:`memfault_zephyr_port_post_data_return_size`).
 * Second button (``sw1`` devicetree alias) - Checks for a FOTA update (:c:func:`memfault_zephyr_fota_start`), requires :ref:`wifi_nrf_cloud_fota` to be enabled.
 
 Depending on the DK, these buttons are labeled as **Button 1** and **Button 2**, or **Button 0** and **Button 1**.
@@ -218,6 +220,7 @@ Run the ``mflt help`` command to list all commands.
 The following commands are useful with this sample:
 
 * ``mflt test heartbeat`` - Captures a metrics heartbeat.
+* ``mflt test log_capture`` - Captures the recent logs.
 * ``mflt post_chunks`` - Posts all pending Memfault chunks.
 * ``mflt get_latest_release`` - Checks for a FOTA update and downloads it, if available.
 * ``mflt test help`` - Lists the commands that trigger test faults.
@@ -462,14 +465,15 @@ Then, complete the following steps:
    * **Reboots** - Reboot events with reboot reasons and software versions.
    * **Reports** - Heartbeat reports.
      Click :guilabel:`Expand All` to view the metric values of each report.
-   * **Timeline** - Metrics and reboots over time.
+   * **Log Files** - Logs uploaded by the device.
+   * **Timeline** - Metrics, reboots and logs over time.
 
    Coredumps from crashes are grouped as issues under **Monitoring** > **Issues**.
    Fleet-wide data is shown under **Fleet** > **Dashboards**.
 
-By default, the device sends the first heartbeat report after one hour of uptime.
-To see data sooner while testing, press the first button to capture a heartbeat and upload the pending data (see :ref:`wifi_nrf_cloud_memfault_buttons`).
-Alternatively, run the ``mflt test heartbeat`` and ``mflt post_chunks`` commands (see :ref:`wifi_nrf_cloud_memfault_shell`).
+By default, the device sends the first heartbeat report and logs after one hour of uptime.
+To see data sooner while testing, press the first button to capture a heartbeat and the logs, and upload the pending data (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+Alternatively, run the ``mflt test heartbeat``, ``mflt test log_capture``, and ``mflt post_chunks`` commands (see :ref:`wifi_nrf_cloud_memfault_shell`).
 You can also reduce the values of the :kconfig:option:`CONFIG_MEMFAULT_METRICS_HEARTBEAT_INTERVAL_SECS` and :kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_INTERVAL_SECS` Kconfig options.
 Memfault might throttle devices that upload too often, which is shown as ``Device Reporting Throttled`` in the **Processing Log** tab.
 
