@@ -219,12 +219,7 @@ Onboarding
 Devices must be `onboarded <nRF Cloud Onboarding_>`_ to your nRF Cloud account before they can connect.
 Onboarding uses the :file:`onboard.csv` file created during :ref:`provisioning <nrf_cloud_preconnect_provisioning>`, which can contain one or more devices (see :ref:`nrf_cloud_preconnect_inputs`).
 
-You can onboard the devices in one of the following ways.
-
-Onboarding with the nrfcloud CLI
-================================
-
-To onboard the devices from the command line, run the ``nrfcloud`` command of the Memfault CLI with the :file:`onboard.csv` file:
+To onboard the devices, run the ``nrfcloud`` command of the Memfault CLI with the :file:`onboard.csv` file:
 
 .. parsed-literal::
    :class: highlight
@@ -235,10 +230,3 @@ Where ``NRFCLOUD_OAT`` holds an organization auth token (OAT), and ``NRFCLOUD_OR
 See the `nRF Cloud device onboarding prerequisites`_ for how to get these values.
 Creating an OAT requires the Organization Admin role.
 Store the token securely, as it grants organization admin access to the API.
-
-Onboarding with the nRF Cloud portal
-====================================
-
-To onboard the devices from the nRF Cloud portal, go to the **Devices** section, select **Add devices**, and follow the instructions.
-Supply your :file:`onboard.csv` file when prompted.
-See `nRF Cloud Utils onboarding`_ for the CSV format, if you need to create the file manually.
