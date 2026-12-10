@@ -60,6 +60,8 @@ The following table lists the UART instances used on each board:
 
    * - Board target
      - HCI UART
+   * - ``nrf5340dk/nrf5340/cpunet``
+     - ``uart0``
    * - ``nrf54h20dk/nrf54h20/cpurad``
      - ``uart135``
    * - ``nrf54l15dk/nrf54l05/cpuapp``, ``nrf54l15dk/nrf54l10/cpuapp``, ``nrf54l15dk/nrf54l15/cpuapp``
@@ -74,6 +76,10 @@ The following table lists the UART instances used on each board:
      - ``uart20``
    * - ``nrf7120dk/nrf7120/cpuapp``
      - ``uart20``
+
+.. note::
+   On the nRF5340 DK, the sample runs on the network core.
+   Sysbuild builds and programs the :ref:`nrf5340_empty_app_core` sample on the application core, which starts the network core and forwards the UART pins to it.
 
 Configuration
 *************
