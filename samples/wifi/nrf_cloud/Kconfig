@@ -220,6 +220,8 @@ config SAMPLE_MEMFAULT_BUTTONS
 	  waiting for the Memfault SDK's periodic upload timer:
 	  The first button (sw0) captures a metrics heartbeat and posts all pending chunks.
 	  The second button (sw1) checks for a FOTA update (requires SAMPLE_MEMFAULT_FOTA).
+	  The third button (sw2), if present, reports a trace event (requires
+	  SAMPLE_MEMFAULT_TRACE_EVENTS).
 
 config SAMPLE_MEMFAULT_BUTTONS_THREAD_STACK_SIZE
 	int "Memfault buttons thread stack size (bytes)"
@@ -228,6 +230,15 @@ config SAMPLE_MEMFAULT_BUTTONS_THREAD_STACK_SIZE
 	help
 	  Sets the stack size (in bytes) for the thread that runs the
 	  button-triggered Memfault actions.
+
+config SAMPLE_MEMFAULT_TRACE_EVENTS
+	bool "Report Memfault trace events"
+	default y
+	depends on MEMFAULT
+	help
+	  Reports a Memfault trace event when downloading a FOTA update fails,
+	  and when the trace button is pressed (if SAMPLE_MEMFAULT_BUTTONS is
+	  enabled).
 
 endif
 

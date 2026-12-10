@@ -164,6 +164,14 @@ By default, the sample reports the following data:
 * Recent log lines at the info level and higher (:kconfig:option:`CONFIG_MEMFAULT_LOGGING_ENABLE`), in a 2 kB RAM buffer (:kconfig:option:`CONFIG_MEMFAULT_LOGGING_RAM_SIZE`).
   The logs are captured along with coredumps and uploaded with each periodic upload (:kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_LOGS`).
   See `Memfault: Logging`_ for details.
+* Trace events (:option:`CONFIG_SAMPLE_MEMFAULT_TRACE_EVENTS`), with a short log message.
+  The sample defines the following trace reasons in the :ncs-file:`/samples/wifi/nrf_cloud/config/memfault_trace_reason_user_config.def` file:
+
+  * ``fota_download_failed`` - Downloading a FOTA update failed.
+  * ``button_pressed`` - The third button was pressed (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+
+  Trace events are disabled on the ``nrf7002dk/nrf5340/cpuapp/ns`` board target to save RAM.
+  See `Memfault: Trace events`_ for details.
 * Heartbeat metrics, collected every :kconfig:option:`CONFIG_MEMFAULT_METRICS_HEARTBEAT_INTERVAL_SECS` seconds (one hour by default).
   The sample uses the built-in |NCS| metrics (:kconfig:option:`CONFIG_MEMFAULT_NCS_USE_DEFAULT_METRICS`) and does not define custom metrics.
   These include the following:
@@ -200,8 +208,10 @@ To show how an application can drive Memfault on demand, the sample also uses th
 
 * First button (``sw0`` devicetree alias) - Captures a metrics heartbeat (:c:func:`memfault_metrics_heartbeat_debug_trigger`) and the recent logs (:c:func:`memfault_log_trigger_collection`), and posts all pending Memfault chunks (:c:func:`memfault_zephyr_port_post_data_return_size`).
 * Second button (``sw1`` devicetree alias) - Checks for a FOTA update (:c:func:`memfault_zephyr_fota_start`), requires :ref:`wifi_nrf_cloud_fota` to be enabled.
+* Third button (``sw2`` devicetree alias) - Reports a ``button_pressed`` trace event (:c:macro:`MEMFAULT_TRACE_EVENT_WITH_LOG`), requires the :option:`CONFIG_SAMPLE_MEMFAULT_TRACE_EVENTS` Kconfig option to be enabled.
+  The event is uploaded with the next periodic upload or when you press the first button.
 
-Depending on the DK, these buttons are labeled as **Button 1** and **Button 2**, or **Button 0** and **Button 1**.
+Depending on the DK, these buttons are labeled as **Button 1** to **Button 3**, or **Button 0** to **Button 2**.
 The sample logs the labels of the buttons at startup.
 Button presses are ignored until the sample is connected to nRF Cloud.
 
@@ -221,6 +231,7 @@ The following commands are useful with this sample:
 
 * ``mflt test heartbeat`` - Captures a metrics heartbeat.
 * ``mflt test log_capture`` - Captures the recent logs.
+* ``mflt test trace`` - Reports a test trace event.
 * ``mflt post_chunks`` - Posts all pending Memfault chunks.
 * ``mflt get_latest_release`` - Checks for a FOTA update and downloads it, if available.
 * ``mflt test help`` - Lists the commands that trigger test faults.
@@ -453,7 +464,7 @@ To test :ref:`wifi_nrf_cloud_memfault`, build and program the sample with the :n
 Then, complete the following steps:
 
 1. Upload the :file:`build/nrf_cloud/zephyr/zephyr.elf` file as a symbol file, using the `Memfault Dashboards`_ (**Software** > **Symbol Files**) or the `Memfault CLI tool`_.
-   Memfault needs the symbol file to decode metrics and coredumps.
+   Memfault needs the symbol file to decode metrics, trace events, and coredumps.
    It matches the symbol file to the firmware running on the device by its GNU build ID, so you do not need to link it to the device.
    Upload a new symbol file every time you rebuild the sample.
    See `Memfault: Upload a symbol file`_ for details.
@@ -466,9 +477,9 @@ Then, complete the following steps:
    * **Reports** - Heartbeat reports.
      Click :guilabel:`Expand All` to view the metric values of each report.
    * **Log Files** - Logs uploaded by the device.
-   * **Timeline** - Metrics, reboots and logs over time.
+   * **Timeline** - Metrics, reboots, logs, and trace events over time.
 
-   Coredumps from crashes are grouped as issues under **Monitoring** > **Issues**.
+   Coredumps and trace events are grouped as issues under **Monitoring** > **Issues**.
    Fleet-wide data is shown under **Fleet** > **Dashboards**.
 
 By default, the device sends the first heartbeat report and logs after one hour of uptime.

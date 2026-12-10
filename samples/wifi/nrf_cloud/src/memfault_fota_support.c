@@ -12,6 +12,7 @@
 #include "memfault_fota_support.h"
 #include "cloud_connection.h"
 #include "sample_reboot.h"
+#include "trace_events.h"
 
 LOG_MODULE_REGISTER(memfault_fota_support, CONFIG_WIFI_NRF_CLOUD_LOG_LEVEL);
 
@@ -28,6 +29,7 @@ void memfault_fota_download_callback(const struct fota_download_evt *evt)
 		break;
 	case FOTA_DOWNLOAD_EVT_ERROR:
 		LOG_ERR("FOTA download failed, cause: %d", evt->cause);
+		TRACE_EVENT(fota_download_failed, "FOTA download failed, cause: %d", evt->cause);
 		break;
 	case FOTA_DOWNLOAD_EVT_CANCELLED:
 		LOG_ERR("FOTA download cancelled");

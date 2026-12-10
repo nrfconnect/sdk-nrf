@@ -1,0 +1,6 @@
+/* Application-specific Memfault trace reasons.
+ * See https://docs.nrfcloud.com/docs/mcu/trace-events for details.
+ */
+
+MEMFAULT_TRACE_REASON_DEFINE(button_pressed)
+MEMFAULT_TRACE_REASON_DEFINE(fota_download_failed)
