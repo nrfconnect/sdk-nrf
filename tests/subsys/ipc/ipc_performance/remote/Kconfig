@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Nordic Semiconductor ASA
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+
+config TEST_ACTIVE_SLEEP_LOOP_TIME_MS
+    int "Active and sleep state loop time in [ms]"
+    default 1000
+
+config TEST_REQUESTED_CPU_LOAD
+    int "Requested CPU load in [%]"
+    default 0
+
+source "Kconfig.zephyr"
