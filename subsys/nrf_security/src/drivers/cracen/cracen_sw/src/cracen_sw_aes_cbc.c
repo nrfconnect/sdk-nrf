@@ -14,6 +14,7 @@
 #include <sxsymcrypt/internal.h>
 #include <sxsymcrypt/keyref.h>
 #include <cracen/statuscodes.h>
+#include <zephyr/sys/__assert.h>
 #include <zephyr/sys/util.h>
 
 #include <cracen_psa_primitives.h>
@@ -68,85 +69,101 @@ psa_status_t cracen_sw_aes_cbc_set_iv(cracen_cipher_operation_t *operation, cons
 	return PSA_SUCCESS;
 }
 
-static psa_status_t cbc_encrypt_block(cracen_cipher_operation_t *operation, const uint8_t *input,
-				      uint8_t *output)
+/* Longest CBC job in bytes. The DMA limit is 16 MiB, so any multiple of 16 up to that works;
+ * a longer update runs as several jobs.
+ */
+#define CBC_MAX_JOB_SZ (1u << 16)
+
+static psa_status_t cbc_blocks(cracen_cipher_operation_t *operation, const uint8_t *input,
+			       uint8_t *output, size_t length)
+{
+	return cracen_sw_aes_cbc_blocks(&operation->cipher, &operation->keyref,
+					operation->dir == CRACEN_DECRYPT, operation->iv, input,
+					output, length);
+}
+
+/* One block for finish(), reserving CRACEN for the call */
+static psa_status_t cbc_finish_block(cracen_cipher_operation_t *operation, const uint8_t *input,
+				     uint8_t *output)
 {
 	psa_status_t status;
-	uint8_t block_to_encrypt[SX_BLKCIPHER_AES_BLK_SZ];
-	size_t output_len;
 
-	/* The plaintext is xored with the previously encrypted block.
-	 * for the first block the IV is used.
-	 */
-	memcpy(block_to_encrypt, input, SX_BLKCIPHER_AES_BLK_SZ);
-	cracen_xorbytes((char *)block_to_encrypt, (const char *)operation->iv,
-			SX_BLKCIPHER_AES_BLK_SZ);
-
-	status = cracen_sw_aes_ecb_encrypt(&operation->cipher, &operation->keyref, block_to_encrypt,
-					   SX_BLKCIPHER_AES_BLK_SZ, output, SX_BLKCIPHER_AES_BLK_SZ,
-					   &output_len);
+	status = silex_statuscodes_to_psa(
+		sx_hw_reserve(&operation->cipher.dma, SX_HW_RESERVE_CM_ENABLED));
 	if (status != PSA_SUCCESS) {
-		goto exit;
+		return status;
 	}
 
-	memcpy(operation->iv, output, SX_BLKCIPHER_AES_BLK_SZ);
-
-exit:
-	/* Clear sensitive data from memory */
-	safe_memzero(block_to_encrypt, sizeof(block_to_encrypt));
-
+	status = cbc_blocks(operation, input, output, SX_BLKCIPHER_AES_BLK_SZ);
+	sx_hw_release(&operation->cipher.dma);
 	return status;
 }
 
-static psa_status_t cbc_decrypt_block(cracen_cipher_operation_t *operation, const uint8_t *input,
-				      uint8_t *output)
+/* Runs the blocks that update() outputs, with CRACEN reserved by the caller */
+static psa_status_t cbc_update_blocks(cracen_cipher_operation_t *operation, bool keep_last,
+				      const uint8_t *input, size_t input_length, uint8_t *output)
 {
 	psa_status_t status;
-	size_t output_len;
-	uint8_t decrypted_block[SX_BLKCIPHER_AES_BLK_SZ];
-	uint8_t next_iv[SX_BLKCIPHER_AES_BLK_SZ];
+	size_t whole_length;
 
-	/* CBC decryption is just the reverse of encryption.
-	 * So the block is decrypted first and then XORed with the previous ciphertext block
-	 */
-	memcpy(next_iv, input, SX_BLKCIPHER_AES_BLK_SZ);
-	status = cracen_sw_aes_ecb_decrypt(&operation->cipher, &operation->keyref, input,
-					   SX_BLKCIPHER_AES_BLK_SZ, decrypted_block,
-					   SX_BLKCIPHER_AES_BLK_SZ, &output_len);
-	if (status != PSA_SUCCESS) {
-		goto exit;
+	/* Complete the buffered block and run it */
+	if (operation->unprocessed_input_bytes > 0) {
+		size_t fill = MIN(input_length,
+				  SX_BLKCIPHER_AES_BLK_SZ - operation->unprocessed_input_bytes);
+
+		memcpy(operation->unprocessed_input + operation->unprocessed_input_bytes, input,
+		       fill);
+		operation->unprocessed_input_bytes += fill;
+		input += fill;
+		input_length -= fill;
+
+		/* update() buffers input that completes no block to output, so the block is
+		 * full here, and CBC-PKCS7 decrypt has more input after it to keep instead.
+		 */
+		__ASSERT_NO_MSG(operation->unprocessed_input_bytes == SX_BLKCIPHER_AES_BLK_SZ);
+		__ASSERT_NO_MSG(!keep_last || input_length > 0);
+
+		status = cbc_blocks(operation, operation->unprocessed_input, output,
+				    SX_BLKCIPHER_AES_BLK_SZ);
+		if (status != PSA_SUCCESS) {
+			return status;
+		}
+		output += SX_BLKCIPHER_AES_BLK_SZ;
+		operation->unprocessed_input_bytes = 0;
 	}
 
-	/* XOR with the previous ciphertext block (current IV) */
-	memcpy(output, decrypted_block, SX_BLKCIPHER_AES_BLK_SZ);
-	cracen_xorbytes((char *)output, (const char *)operation->iv, SX_BLKCIPHER_AES_BLK_SZ);
+	/* Whole blocks go straight from input to output */
+	whole_length = input_length - (input_length % SX_BLKCIPHER_AES_BLK_SZ);
+	if (keep_last && whole_length == input_length && whole_length > 0) {
+		whole_length -= SX_BLKCIPHER_AES_BLK_SZ;
+	}
 
-	memcpy(operation->iv, next_iv, SX_BLKCIPHER_AES_BLK_SZ);
+	while (whole_length > 0) {
+		size_t job_length = MIN(whole_length, CBC_MAX_JOB_SZ);
 
-exit:
-	/* Clear sensitive data from memory */
-	safe_memzero(decrypted_block, sizeof(decrypted_block));
-	safe_memzero(next_iv, sizeof(next_iv));
+		status = cbc_blocks(operation, input, output, job_length);
+		if (status != PSA_SUCCESS) {
+			return status;
+		}
+		input += job_length;
+		output += job_length;
+		input_length -= job_length;
+		whole_length -= job_length;
+	}
 
-	return status;
-}
+	memcpy(operation->unprocessed_input, input, input_length);
+	operation->unprocessed_input_bytes = input_length;
 
-static psa_status_t process_block(cracen_cipher_operation_t *operation, const uint8_t *input,
-				  uint8_t *output)
-{
-	return (operation->dir == CRACEN_ENCRYPT) ? cbc_encrypt_block(operation, input, output)
-						  : cbc_decrypt_block(operation, input, output);
+	return PSA_SUCCESS;
 }
 
 psa_status_t cracen_sw_aes_cbc_update(cracen_cipher_operation_t *operation, const uint8_t *input,
 				      size_t input_length, uint8_t *output, size_t output_size,
 				      size_t *output_length)
 {
-	psa_status_t status = PSA_SUCCESS;
-	size_t bytes_written = 0;
-	size_t remaining_input;
-	const uint8_t *current_input;
-	uint8_t *current_output;
+	psa_status_t status;
+	size_t required_output;
+	bool keep_last;
 
 	*output_length = 0;
 
@@ -163,46 +180,35 @@ psa_status_t cracen_sw_aes_cbc_update(cracen_cipher_operation_t *operation, cons
 		return PSA_ERROR_BUFFER_TOO_SMALL;
 	}
 
-	remaining_input = input_length;
-	current_input = input;
-	current_output = output;
+	/* Only whole blocks are output, and CBC-PKCS7 decrypt keeps the last one for finish */
+	keep_last = operation->dir == CRACEN_DECRYPT && operation->alg == PSA_ALG_CBC_PKCS7;
+	required_output = input_length + operation->unprocessed_input_bytes;
+	if (keep_last && (required_output % SX_BLKCIPHER_AES_BLK_SZ) == 0) {
+		required_output -= SX_BLKCIPHER_AES_BLK_SZ;
+	}
+	required_output -= required_output % SX_BLKCIPHER_AES_BLK_SZ;
 
-	while (remaining_input > 0) {
-		const uint8_t *block = current_input;
-		size_t bytes_to_copy = SX_BLKCIPHER_AES_BLK_SZ - operation->unprocessed_input_bytes;
-
-		/* Buffer an incomplete block, and keep the last block of a CBC_PKCS7 decryption
-		 * for finish().
-		 */
-		if (remaining_input < bytes_to_copy ||
-		    (remaining_input == bytes_to_copy && operation->dir == CRACEN_DECRYPT &&
-		     operation->alg == PSA_ALG_CBC_PKCS7)) {
-			memcpy(operation->unprocessed_input + operation->unprocessed_input_bytes,
-			       current_input, remaining_input);
-			operation->unprocessed_input_bytes += remaining_input;
-			break;
-		}
-
-		/* Complete the buffered partial block from previous updates */
-		if (operation->unprocessed_input_bytes > 0) {
-			memcpy(operation->unprocessed_input + operation->unprocessed_input_bytes,
-			       current_input, bytes_to_copy);
-			block = operation->unprocessed_input;
-		}
-
-		status = process_block(operation, block, current_output);
-		if (status != PSA_SUCCESS) {
-			return status;
-		}
-
-		current_input += bytes_to_copy;
-		current_output += SX_BLKCIPHER_AES_BLK_SZ;
-		remaining_input -= bytes_to_copy;
-		bytes_written += SX_BLKCIPHER_AES_BLK_SZ;
-		operation->unprocessed_input_bytes = 0;
+	/* Input that does not complete a block to output is only buffered */
+	if (required_output == 0) {
+		memcpy(operation->unprocessed_input + operation->unprocessed_input_bytes, input,
+		       input_length);
+		operation->unprocessed_input_bytes += input_length;
+		return PSA_SUCCESS;
 	}
 
-	*output_length = bytes_written;
+	status = silex_statuscodes_to_psa(
+		sx_hw_reserve(&operation->cipher.dma, SX_HW_RESERVE_CM_ENABLED));
+	if (status != PSA_SUCCESS) {
+		return status;
+	}
+
+	status = cbc_update_blocks(operation, keep_last, input, input_length, output);
+	sx_hw_release(&operation->cipher.dma);
+	if (status != PSA_SUCCESS) {
+		return status;
+	}
+
+	*output_length = required_output;
 	return PSA_SUCCESS;
 }
 
@@ -252,7 +258,7 @@ static psa_status_t finish_pkcs7_encrypt(cracen_cipher_operation_t *operation, u
 
 	memset(operation->unprocessed_input + operation->unprocessed_input_bytes, padding, padding);
 
-	status = cbc_encrypt_block(operation, operation->unprocessed_input, temp_output);
+	status = cbc_finish_block(operation, operation->unprocessed_input, temp_output);
 	if (status != PSA_SUCCESS) {
 		goto exit;
 	}
@@ -275,7 +281,7 @@ static psa_status_t finish_pkcs7_decrypt(cracen_cipher_operation_t *operation, u
 		return PSA_ERROR_INVALID_ARGUMENT;
 	}
 
-	status = cbc_decrypt_block(operation, operation->unprocessed_input, decrypted_block);
+	status = cbc_finish_block(operation, operation->unprocessed_input, decrypted_block);
 	if (status != PSA_SUCCESS) {
 		goto exit;
 	}
@@ -309,7 +315,7 @@ static psa_status_t finish_no_padding(cracen_cipher_operation_t *operation, uint
 		return PSA_ERROR_BUFFER_TOO_SMALL;
 	}
 
-	status = process_block(operation, operation->unprocessed_input, temp_output);
+	status = cbc_finish_block(operation, operation->unprocessed_input, temp_output);
 	if (status != PSA_SUCCESS) {
 		goto exit;
 	}
