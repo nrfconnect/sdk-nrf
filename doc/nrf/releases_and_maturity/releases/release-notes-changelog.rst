@@ -1457,6 +1457,9 @@ Modem libraries
   * Removed the ``CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_PARTITION_SIZE`` Kconfig option, because the flash trace backend did not use it.
     The size of the ``modem_trace`` devicetree partition defines the space used for the modem traces.
 
+  * Fixed an issue where sockets could not be used from user-mode threads when the :kconfig:option:`CONFIG_USERSPACE` Kconfig option was enabled.
+    The socket contexts are now kernel objects, so a socket is granted to the thread that creates it, also when it is created within a system call.
+
 * :ref:`lib_location` library:
 
   * Added runtime configuration of the following Wi-Fi scan parameters to the :c:struct:`location_wifi_config` structure:
