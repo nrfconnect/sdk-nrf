@@ -569,6 +569,7 @@
 /samples/bluetooth/channel_classification/ @nrfconnect/ncs-dragoon
 /samples/bluetooth/channel_sounding/      @nrfconnect/ncs-dragoon
 /samples/bluetooth/conn_time_sync/        @nrfconnect/ncs-dragoon
+/samples/bluetooth/decision_based_adv_filtering/ @nrfconnect/ncs-dragoon
 /samples/bluetooth/direction_finding_central/ @nrfconnect/ncs-dragoon
 /samples/bluetooth/direction_finding_connectionless_rx/ @nrfconnect/ncs-dragoon
 /samples/bluetooth/direction_finding_connectionless_tx/ @nrfconnect/ncs-dragoon
@@ -705,6 +706,7 @@
 /samples/bluetooth/channel_sounding/ipt_initiator/*.rst @nrfconnect/ncs-dragoon-doc
 /samples/bluetooth/channel_sounding/ipt_reflector/*.rst @nrfconnect/ncs-dragoon-doc
 /samples/bluetooth/conn_time_sync/*.rst   @nrfconnect/ncs-dragoon-doc
+/samples/bluetooth/decision_based_adv_filtering/*.rst @nrfconnect/ncs-dragoon-doc
 /samples/bluetooth/direction_finding_central/*.rst @nrfconnect/ncs-dragoon-doc
 /samples/bluetooth/direction_finding_connectionless_rx/*.rst @nrfconnect/ncs-dragoon-doc
 /samples/bluetooth/direction_finding_connectionless_tx/*.rst @nrfconnect/ncs-dragoon-doc
