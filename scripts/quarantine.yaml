@@ -45,6 +45,7 @@
   platforms:
     - nrf9251dk/nrf9251/cpuppr
     - nrf9251dk@0.1.0/nrf9251/cpuppr
+    - nrf9251dk@0.5.0/nrf9251/cpuppr
   comment: "Overflow"
 
 - scenarios:
