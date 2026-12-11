@@ -85,9 +85,34 @@ int nrf_modem_lib_bootloader_init(void);
  *
  * @note The modem must be put in minimal function mode before being shut down.
  *
+ * On nRF92 Series devices, the cellcore is reset,
+ * and the function returns when IronSide SE has reported the cellcore reset.
+ *
  * @return int Zero on success, non-zero otherwise.
  */
 int nrf_modem_lib_shutdown(void);
+
+#if defined(CONFIG_SOC_SERIES_NRF92) || defined(__DOXYGEN__)
+/**
+ * @brief Request the modem to enter system off and shutdown the Modem library.
+ *
+ * Unlike @ref nrf_modem_lib_shutdown(), the modem enters system off instead of the cellcore
+ * being reset.
+ * The callbacks defined with @ref NRF_MODEM_LIB_ON_SHUTDOWN are invoked before the request.
+ * Re-initialize the Modem library with @ref nrf_modem_lib_init() after the system off.
+ *
+ * @note The modem must be put in minimal function mode before requesting system off.
+ *
+ * Returns when the modem has signaled system off. On errors, the Modem library is
+ * shutdown regardless.
+ *
+ * @retval Zero on success.
+ * @retval -NRF_EPERM The Modem library is not initialized in normal mode.
+ * @retval -NRF_ETIMEDOUT The modem did not signal system off in time.
+ * @retval -NRF_EIO The modem faulted.
+ */
+int nrf_modem_lib_systemoff(void);
+#endif
 
 /**
  * @brief Modem library dfu callback struct.
