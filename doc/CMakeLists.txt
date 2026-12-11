@@ -37,6 +37,7 @@ separate_arguments(SPHINXOPTS_EXTRA)
 find_package(Python 3.8)
 set(DOXYGEN_SKIP_DOT True)
 find_package(Doxygen 1.12.0 REQUIRED)
+find_package(Git REQUIRED)
 
 find_program(SPHINXBUILD sphinx-build)
 if(NOT SPHINXBUILD)
@@ -354,7 +355,28 @@ add_docset(mcuboot "3.4.3")
 #-------------------------------------------------------------------------------
 # docset: nrfx
 
-add_doxygen_docset(nrfx ${ZEPHYR_HAL_NORDIC_MODULE_DIR} "4.7.1" STANDALONE)
+execute_process(
+  COMMAND ${GIT_EXECUTABLE} fetch --tags
+  WORKING_DIRECTORY ${ZEPHYR_HAL_NORDIC_MODULE_DIR}
+  OUTPUT_QUIET
+  ERROR_QUIET
+)
+execute_process(
+  COMMAND ${GIT_EXECUTABLE} describe --tags --match "nrfx-*" --abbrev=0
+  WORKING_DIRECTORY ${ZEPHYR_HAL_NORDIC_MODULE_DIR}
+  OUTPUT_VARIABLE NRFX_VERSION
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  ERROR_QUIET
+)
+if("${NRFX_VERSION}" STREQUAL "")
+  message(WARNING "Couldn't resolve nrfx version")
+  set(NRFX_VERSION "unknown")
+else()
+  # drop the nrfx- prefix
+  string(SUBSTRING "${NRFX_VERSION}" 5 -1 NRFX_VERSION)
+endif()
+
+add_doxygen_docset(nrfx ${ZEPHYR_HAL_NORDIC_MODULE_DIR} "${NRFX_VERSION}" STANDALONE)
 
 #-------------------------------------------------------------------------------
 # docset: tfm
