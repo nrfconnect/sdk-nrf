@@ -93,6 +93,32 @@ int audio_system_config_set(uint32_t encoder_sample_rate_hz, uint32_t encoder_bi
 int audio_system_encoder_num_ch_set(uint32_t locations);
 
 /**
+ * @brief	Set the bit rate of the decoder.
+ *
+ * @details	Only G.722 needs this, because it has more than one bit rate, which sets the size of
+ *		the encoded frames. Call it before @ref audio_system_start.
+ *
+ * @param[in]	decoder_bitrate	Bit rate of the decoder.
+ *
+ * @return	0 for success, error otherwise.
+ */
+int audio_system_decoder_bitrate_set(uint32_t decoder_bitrate);
+
+struct bit_packer;
+
+/**
+ * @brief	Set the G.722 packers of the encoder and the decoder.
+ *
+ * @details	A bit rate below 64000 needs the packer of that bit rate, which the codec uses when
+ *it is initialized. Call it before @ref audio_system_start, with NULL for 64000.
+ *
+ * @param[in]	encoder_packer	Packer of the encoder bit rate, or NULL.
+ * @param[in]	decoder_packer	Packer of the decoder bit rate, or NULL.
+ */
+void audio_system_g722_packer_set(const struct bit_packer *encoder_packer,
+				  const struct bit_packer *decoder_packer);
+
+/**
  * @brief	Decode data and then add it to TX FIFO buffer.
  *
  * @param[in]	audio_frame	Pointer to the audio data.

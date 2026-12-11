@@ -24,7 +24,7 @@ endif()
 if(NOT g722_west_result STREQUAL "0" OR NOT EXISTS "${g722_dir}/g722_encode.c"
   OR NOT EXISTS "${g722_dir}/g722_decode.c"
 )
-  message(WARNING "G.722 library unavailable; codec tests will be skipped")
+  message(WARNING "G.722 library unavailable; the codec tests use a stand-in codec")
   set(g722_available n)
 else()
   set(g722_available y)
@@ -41,20 +41,24 @@ target_include_directories(app PRIVATE
   ${audio_app}/src/utils/macros
 )
 
+target_sources(app PRIVATE src/main.c)
+
 if(g722_available)
   target_sources(app PRIVATE
-    src/main.c
     ${g722_dir}/g722_encode.c
     ${g722_dir}/g722_decode.c
   )
   target_include_directories(app PRIVATE ${g722_dir})
-  target_link_libraries(app PRIVATE
-    -Wl,--wrap=g722_encoder_new
-    -Wl,--wrap=g722_decoder_new
-    -Wl,--wrap=g722_encoder_destroy
-    -Wl,--wrap=g722_decoder_destroy
-    -Wl,--wrap=sample_rate_converter_open
-  )
 else()
-  target_sources(app PRIVATE src/unavailable.c)
+  # A stand-in codec, so that the frame handling and the packers are still tested.
+  target_sources(app PRIVATE src/fake_g722.c)
+  target_compile_definitions(app PRIVATE G722_FAKE_LIB)
 endif()
+
+target_link_libraries(app PRIVATE
+  -Wl,--wrap=g722_encoder_new
+  -Wl,--wrap=g722_decoder_new
+  -Wl,--wrap=g722_encoder_destroy
+  -Wl,--wrap=g722_decoder_destroy
+  -Wl,--wrap=sample_rate_converter_open
+)
