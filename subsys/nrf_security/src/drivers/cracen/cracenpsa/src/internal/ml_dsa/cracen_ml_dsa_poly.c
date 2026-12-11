@@ -60,7 +60,7 @@ static const int32_t zetas[] = {
  * |r| <= 6283008 < q. Costs one shift and one multiplication, unlike the
  * 64-bit division library call the % operator needs on Cortex-M.
  */
-static int32_t reduce32(int32_t a)
+static ALWAYS_INLINE int32_t reduce32(int32_t a)
 {
 	int32_t t = (a + (1 << 22)) >> 23;
 
@@ -99,25 +99,151 @@ static int32_t montgomery_mul(int32_t a, int32_t b)
 #endif
 }
 
+/* Radix-4 Cooley-Tukey butterfly: layer (2 * len), then layer len. */
+static ALWAYS_INLINE void ntt_bfly4(int32_t *p, uint32_t len, int32_t zeta_0, int32_t zeta_1,
+				    int32_t zeta_2)
+{
+	int32_t a = p[0];
+	int32_t b = p[len];
+	int32_t c = p[2 * len];
+	int32_t d = p[3 * len];
+	int32_t t;
+
+	/** Lazy reduction: |t| < q, so each of the 8 layers grows
+	 *  the coefficient bound by at most q. With |input| < q the
+	 *  output stays below 9q, well within int32.
+	 */
+
+	/* Layer 2 * len. */
+	t = montgomery_mul(zeta_0, c);
+	c = a - t;
+	a = a + t;
+
+	t = montgomery_mul(zeta_0, d);
+	d = b - t;
+	b = b + t;
+
+	/* Layer len. */
+	t = montgomery_mul(zeta_1, b);
+	b = a - t;
+	a = a + t;
+
+	t = montgomery_mul(zeta_2, d);
+	d = c - t;
+	c = c + t;
+
+	p[0] = a;
+	p[len] = b;
+	p[2 * len] = c;
+	p[3 * len] = d;
+}
+
+/* Radix-4 pass for an even len, two butterflies per iteration. */
+static ALWAYS_INLINE void ntt_pass(int32_t *w, uint32_t len)
+{
+	uint32_t k = ML_DSA_POLY_COEFFS_COUNT / (4 * len);
+
+	for (uint32_t start = 0; start < ML_DSA_POLY_COEFFS_COUNT; start += 4 * len) {
+		/** zeta_0 belongs to the (2 * len) layer. Its two (len) layer
+		 *  sub-blocks always sit at table indices 2k and 2k + 1, since the
+		 *  zetas are stored in bit-reversed order.
+		 */
+		int32_t zeta_0 = zetas[k];
+		int32_t zeta_1 = zetas[2 * k];
+		int32_t zeta_2 = zetas[2 * k + 1];
+
+		k++;
+
+		for (uint32_t j = start; j < start + len; j += 2) {
+			ntt_bfly4(&w[j], len, zeta_0, zeta_1, zeta_2);
+			ntt_bfly4(&w[j + 1], len, zeta_0, zeta_1, zeta_2);
+		}
+	}
+}
+
 void cracen_ml_dsa_ntt(ml_dsa_poly_vector_t *vec)
 {
 	int32_t *w = vec->coeffs;
-	uint8_t k = 1;
+	uint32_t k = ML_DSA_POLY_COEFFS_COUNT / 4;
 
-	for (uint32_t len = 128; len >= 1; len >>= 1) {
-		for (uint32_t start = 0; start < ML_DSA_POLY_COEFFS_COUNT; start += 2 * len) {
-			int32_t zeta = zetas[k++];
+	/** Radix-4: two Cooley-Tukey layers are merged into one pass over the
+	 *  coefficients. A group of four coefficients is loaded once, both layers are
+	 *  applied in registers and the group is stored once. The multiplication and
+	 *  addition counts are the same as for two radix-2 layers, but the eight
+	 *  layers now cost four passes worth of load/store traffic instead of eight.
+	 *  Each pass has a constant len, so offsets and zeta indices are immediates.
+	 */
+	ntt_pass(w, 64);
+	ntt_pass(w, 16);
+	ntt_pass(w, 4);
 
-			for (uint32_t j = start; j < start + len; j++) {
-				int32_t t = montgomery_mul(zeta, w[j + len]);
+	/* Last pass (len 1): two groups per iteration, each with its own zetas. */
+	for (uint32_t start = 0; start < ML_DSA_POLY_COEFFS_COUNT; start += 8) {
+		ntt_bfly4(&w[start], 1, zetas[k], zetas[2 * k], zetas[2 * k + 1]);
+		ntt_bfly4(&w[start + 4], 1, zetas[k + 1], zetas[2 * k + 2], zetas[2 * k + 3]);
 
-				/** Lazy reduction: |t| < q, so each of the 8 stages grows
-				 *  the coefficient bound by at most q. With |input| < q the
-				 *  output stays below 9q, well within int32.
-				 */
-				w[j + len] = w[j] - t;
-				w[j] = w[j] + t;
-			}
+		k += 2;
+	}
+}
+
+/* Radix-4 Gentleman-Sande butterfly: layer len, then layer (2 * len).
+ * With reduce set, the input coefficients are reduced as they are loaded.
+ */
+static ALWAYS_INLINE void ntt_inv_bfly4(int32_t *p, uint32_t len, int32_t zeta_0, int32_t zeta_1,
+					int32_t zeta_2, bool reduce)
+{
+	int32_t a = p[0];
+	int32_t b = p[len];
+	int32_t c = p[2 * len];
+	int32_t d = p[3 * len];
+	int32_t t;
+
+	if (reduce) {
+		a = reduce32(a);
+		b = reduce32(b);
+		c = reduce32(c);
+		d = reduce32(d);
+	}
+
+	/* Layer len. */
+	t = a;
+	a = t + b;
+	b = montgomery_mul(zeta_1, t - b);
+
+	t = c;
+	c = t + d;
+	d = montgomery_mul(zeta_2, t - d);
+
+	/* Layer 2 * len. */
+	t = a;
+	a = t + c;
+	c = montgomery_mul(zeta_0, t - c);
+
+	t = b;
+	b = t + d;
+	d = montgomery_mul(zeta_0, t - d);
+
+	p[0] = a;
+	p[len] = b;
+	p[2 * len] = c;
+	p[3 * len] = d;
+}
+
+/* Inverse radix-4 pass for an even len, two butterflies per iteration. */
+static ALWAYS_INLINE void ntt_inv_pass(int32_t *w, uint32_t len)
+{
+	uint32_t k = ML_DSA_POLY_COEFFS_COUNT / (2 * len) - 1;
+
+	for (uint32_t start = 0; start < ML_DSA_POLY_COEFFS_COUNT; start += 4 * len) {
+		int32_t zeta_0 = -zetas[k];
+		int32_t zeta_1 = -zetas[2 * k + 1];
+		int32_t zeta_2 = -zetas[2 * k];
+
+		k--;
+
+		for (uint32_t j = start; j < start + len; j += 2) {
+			ntt_inv_bfly4(&w[j], len, zeta_0, zeta_1, zeta_2, false);
+			ntt_inv_bfly4(&w[j + 1], len, zeta_0, zeta_1, zeta_2, false);
 		}
 	}
 }
@@ -125,34 +251,32 @@ void cracen_ml_dsa_ntt(ml_dsa_poly_vector_t *vec)
 void cracen_ml_dsa_ntt_inversed(ml_dsa_poly_vector_t *vec)
 {
 	int32_t *w = vec->coeffs;
-	uint8_t k = ML_DSA_POLY_COEFFS_COUNT - 1;
+	uint32_t k = ML_DSA_POLY_COEFFS_COUNT / 2 - 1;
 	/* (256^(-1) * R^2) mod q. The final Montgomery multiplication by this factor
 	 * both applies the 1/256 scaling of the inverse NTT and cancels the R^(-1)
 	 * factor that cracen_ml_dsa_multiply_ntt() leaves on every coefficient.
 	 */
 	const int32_t inv_256_r2_mont = 41978;
 
-	/** The butterflies below skip modular reduction, which doubles the coefficient
-	 *  bound per stage (256x overall), so bring the lazily-reduced input into
-	 *  (-q, q) first: 256 * q still fits int32.
+	/** The butterflies skip modular reduction, which doubles the coefficient
+	 *  bound per stage (256x overall), so the first pass (len 1) brings the
+	 *  lazily-reduced input into (-q, q) as it loads it: 256 * q still fits int32.
 	 */
-	for (uint32_t j = 0; j < ML_DSA_POLY_COEFFS_COUNT; j++) {
-		w[j] = reduce32(w[j]);
+	for (uint32_t start = 0; start < ML_DSA_POLY_COEFFS_COUNT; start += 8) {
+		ntt_inv_bfly4(&w[start], 1, -zetas[k], -zetas[2 * k + 1], -zetas[2 * k], true);
+		ntt_inv_bfly4(&w[start + 4], 1, -zetas[k - 1], -zetas[2 * k - 1], -zetas[2 * k - 2],
+			      true);
+
+		k -= 2;
 	}
 
-	for (uint32_t len = 1; len < ML_DSA_POLY_COEFFS_COUNT; len <<= 1) {
-		for (uint32_t start = 0; start < ML_DSA_POLY_COEFFS_COUNT; start += 2 * len) {
-			int32_t zeta = -zetas[k--];
-
-			for (uint32_t j = start; j < start + len; j++) {
-				int32_t t = w[j];
-
-				w[j] = t + w[j + len];
-				w[j + len] = t - w[j + len];
-				w[j + len] = montgomery_mul(zeta, w[j + len]);
-			}
-		}
-	}
+	/** Radix-4, mirroring cracen_ml_dsa_ntt(): the (len) and (2 * len) Gentleman-Sande
+	 *  layers are applied to a group of four coefficients held in registers, halving
+	 *  the number of passes over the coefficients.
+	 */
+	ntt_inv_pass(w, 4);
+	ntt_inv_pass(w, 16);
+	ntt_inv_pass(w, 64);
 
 	for (uint32_t j = 0; j < ML_DSA_POLY_COEFFS_COUNT; j++) {
 		int32_t t = montgomery_mul(inv_256_r2_mont, w[j]);
