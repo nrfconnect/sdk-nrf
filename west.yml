@@ -144,7 +144,7 @@ manifest:
     - name: oberon-psa-crypto
       path: modules/crypto/oberon-psa-crypto
       repo-path: sdk-oberon-psa-crypto
-      revision: 2e87fdd61cdd411d2e4ac5b369f909584bae624b
+      revision: pull/51/head
     - name: nrfxlib
       repo-path: sdk-nrfxlib
       path: nrfxlib
@@ -152,7 +152,7 @@ manifest:
     - name: trusted-firmware-m
       repo-path: sdk-trusted-firmware-m
       path: modules/tee/tf-m/trusted-firmware-m
-      revision: 5936bbeb87dfa738558eca8b81a45be8968203fb
+      revision: ecea0aa8c89d1dad7051e996e71e4c5208ef86e7
     - name: psa-arch-tests
       repo-path: sdk-psa-arch-tests
       path: modules/tee/tf-m/psa-arch-tests
