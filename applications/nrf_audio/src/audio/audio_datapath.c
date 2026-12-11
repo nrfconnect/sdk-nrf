@@ -884,7 +884,7 @@ static void audio_datapath_just_in_time_check_and_adjust(uint32_t tx_sync_ts_us,
 
 	if (print_count % 100 == 0) {
 		LOG_DBG("JIT diff: %lld us. Target: %d", diff,
-			CONFIG_NRF_AUDIO_TX_LEAD_TIME_TGT_US);
+			CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_TGT_US);
 	}
 
 	print_count++;
@@ -897,8 +897,8 @@ static void audio_datapath_just_in_time_check_and_adjust(uint32_t tx_sync_ts_us,
 	 * whilst allowing for some jitter in the system.
 	 */
 
-	if (!IN_RANGE(diff, CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US,
-		      CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US + (BLK_PERIOD_US * 6))) {
+	if (!IN_RANGE(diff, CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_MIN_US,
+		      CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_MIN_US + (BLK_PERIOD_US * 6))) {
 		/* Drop next block to help with just-in-time */
 		atomic_set(&drop_next_block, true);
 		LOG_DBG("Dropped block to align with connection interval");
@@ -1185,7 +1185,7 @@ int audio_datapath_init(void)
 		ctrl_blk.pres_comp.enabled = true;
 	}
 
-	ctrl_blk.pres_comp.pres_delay_us = CONFIG_NRF_AUDIO_BT_PRESENTATION_DELAY_US;
+	ctrl_blk.pres_comp.pres_delay_us = CONFIG_NRF_AUDIO_BLE_PRESENTATION_DELAY_US;
 
 	return 0;
 }

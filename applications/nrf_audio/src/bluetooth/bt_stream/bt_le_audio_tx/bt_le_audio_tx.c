@@ -17,15 +17,15 @@
 #include "current_time.h"
 
 #include <zephyr/logging/log.h>
-LOG_MODULE_REGISTER(bt_le_audio_tx, CONFIG_NRF_AUDIO_BT_TX_LOG_LEVEL);
+LOG_MODULE_REGISTER(bt_le_audio_tx, CONFIG_NRF_AUDIO_BLE_TX_LOG_LEVEL);
 
 ZBUS_CHAN_DEFINE(sdu_ref_chan, struct sdu_ref_msg, NULL, NULL, ZBUS_OBSERVERS_EMPTY,
 		 ZBUS_MSG_INIT(0));
 
 #define HANDLE_INVALID 0xFFFF
 
-BUILD_ASSERT(CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US > HCI_ISO_TX_SDU_ARRIVAL_MARGIN_US,
-	"CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US <= HCI_ISO_TX_SDU_ARRIVAL_MARGIN_US");
+BUILD_ASSERT(CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_MIN_US > HCI_ISO_TX_SDU_ARRIVAL_MARGIN_US,
+	"CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_MIN_US <= HCI_ISO_TX_SDU_ARRIVAL_MARGIN_US");
 
 /* Maximum allowed time deviation for calling tx_send.
  * E.g. 0.2 = 20 % deviation from the common interval
@@ -671,7 +671,7 @@ int bt_le_audio_tx_send(struct bt_le_audio_tx_ctx *ctx, struct net_buf const *co
 		 * BLE master clock. I2S or asynchronous USB will not have this issue.
 		 */
 
-		if (time_diff_us < CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US) {
+		if (time_diff_us < CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_MIN_US) {
 			/* If the diff is below the margin:
 			 *	Data provided too slow. Increase TS by
 			 *	an extra interval, get one empty SDU on air per location.
@@ -679,23 +679,23 @@ int bt_le_audio_tx_send(struct bt_le_audio_tx_ctx *ctx, struct net_buf const *co
 			LOG_INF("Data provided too slow. May happen for sync USB. time_diff_us:"
 				" %d(not in range : %u - %u) ",
 				time_diff_us,
-				(uint32_t)(CONFIG_NRF_AUDIO_TX_LEAD_TIME_BASE_US +
+				(uint32_t)(CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_BASE_US +
 					 common_interval_us),
-				(uint32_t) CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US);
+				(uint32_t) CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_MIN_US);
 
 			ctx->ts_ctlr_esti_us += common_interval_us;
 			ctx->last_data_status = STATUS_UNDERRUN_EMPTY_SDU_ON_AIR;
 
 		} else if (time_diff_us >
-			   (CONFIG_NRF_AUDIO_TX_LEAD_TIME_BASE_US + common_interval_us)) {
+			   (CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_BASE_US + common_interval_us)) {
 
 			/* Data provided too fast. Will need to flush this data */
 			LOG_INF("Data provided too fast. May happen for sync USB. time_diff_us: "
 				" %d (not in range: %u - %u)",
 				time_diff_us,
-				(uint32_t)(CONFIG_NRF_AUDIO_TX_LEAD_TIME_BASE_US +
+				(uint32_t)(CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_BASE_US +
 				common_interval_us),
-				(uint32_t) CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US);
+				(uint32_t) CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_MIN_US);
 			ctx->ts_ctlr_esti_us -= common_interval_us;
 			ctx->last_data_status = STATUS_OVERRUN_FLUSHED;
 			goto finalize;

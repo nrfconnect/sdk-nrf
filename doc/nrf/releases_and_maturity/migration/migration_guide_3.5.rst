@@ -261,6 +261,62 @@ Bluetooth Fast Pair samples
 
      If your application is based on one of these samples and targets an nRF52 or nRF53 Series device, continue using the |NCS| v3.4.0 release or migrate your design to a supported nRF54L Series device.
 
+.. _nrf_audio_migration_3.5:
+
+nRF Audio
+---------
+
+.. toggle::
+
+   * The Kconfig options defined in the :file:`applications/nrf_audio/src/bluetooth` directory now all use the ``NRF_AUDIO_BLE_`` prefix.
+     If you set any of these options in your own :file:`prj.conf` files, overlays, build scripts or Kconfig files, update them as follows.
+     Options that still use the old names are silently ignored by the build system.
+     Assignments using the old names in :file:`prj.conf` files or configuration overlays cause undefined-symbol warnings and abort configuration.
+
+     .. list-table::
+        :header-rows: 1
+
+        * - Old option name pattern
+          - New option name pattern
+        * - ``CONFIG_NRF_AUDIO_TRANSPORT_BIS``, ``CONFIG_NRF_AUDIO_TRANSPORT_CIS``, ``CONFIG_NRF_AUDIO_TRANSPORT_MODE``
+          - ``CONFIG_NRF_AUDIO_BLE_TRANSPORT_BIS``, ``CONFIG_NRF_AUDIO_BLE_TRANSPORT_CIS``, ``CONFIG_NRF_AUDIO_BLE_TRANSPORT_MODE``
+        * - ``CONFIG_NRF_AUDIO_BT_*``
+          - ``CONFIG_NRF_AUDIO_BLE_*``
+        * - ``CONFIG_NRF_AUDIO_BROADCAST_*``, ``CONFIG_NRF_AUDIO_BAP_*``, ``CONFIG_NRF_AUDIO_USE_BROADCAST_*``
+          - ``CONFIG_NRF_AUDIO_BLE_BROADCAST_*``, ``CONFIG_NRF_AUDIO_BLE_BAP_*``, ``CONFIG_NRF_AUDIO_BLE_USE_BROADCAST_*``
+        * - ``CONFIG_NRF_AUDIO_AURACAST``, ``CONFIG_NRF_AUDIO_BITRATE_BROADCAST_SRC``, ``CONFIG_NRF_AUDIO_SCAN_DELEGATOR``
+          - ``CONFIG_NRF_AUDIO_BLE_AURACAST``, ``CONFIG_NRF_AUDIO_BLE_BITRATE_BROADCAST_SRC``, ``CONFIG_NRF_AUDIO_BLE_SCAN_DELEGATOR``
+        * - ``CONFIG_NRF_AUDIO_SET_IDENTITY_RESOLVING_KEY*``
+          - ``CONFIG_NRF_AUDIO_BLE_SET_IDENTITY_RESOLVING_KEY*``
+        * - ``CONFIG_NRF_AUDIO_PRES_DLY_*``, ``CONFIG_NRF_AUDIO_PRES_DELAY_SRCH_*``, ``CONFIG_NRF_AUDIO_PREFERRED_*_PRES_DLY_US``
+          - ``CONFIG_NRF_AUDIO_BLE_PRES_DLY_*``, ``CONFIG_NRF_AUDIO_BLE_PRES_DELAY_SRCH_*``, ``CONFIG_NRF_AUDIO_BLE_PREFERRED_*_PRES_DLY_US``
+        * - ``CONFIG_NRF_AUDIO_PAC_REC_PRINT``, ``CONFIG_NRF_AUDIO_CODEC_CAP_COUNT_MAX``
+          - ``CONFIG_NRF_AUDIO_BLE_PAC_REC_PRINT``, ``CONFIG_NRF_AUDIO_BLE_CODEC_CAP_COUNT_MAX``
+        * - ``CONFIG_NRF_AUDIO_TX_LEAD_TIME_*``
+          - ``CONFIG_NRF_AUDIO_BLE_TX_LEAD_TIME_*``
+        * - ``CONFIG_NRF_AUDIO_VOL_*``
+          - ``CONFIG_NRF_AUDIO_BLE_VOL_*``
+        * - ``CONFIG_NRF_AUDIO_CONTENT_CTRL_MEDIA``
+          - ``CONFIG_NRF_AUDIO_BLE_CONTENT_CTRL_MEDIA``
+        * - ``CONFIG_NRF_AUDIO_EXT_ADV_*``, ``CONFIG_NRF_AUDIO_DEVICE_MANUFACTURER_ID``
+          - ``CONFIG_NRF_AUDIO_BLE_EXT_ADV_*``, ``CONFIG_NRF_AUDIO_BLE_DEVICE_MANUFACTURER_ID``
+        * - ``CONFIG_NRF_AUDIO_MGMT_ADV_STACK_SIZE``, ``CONFIG_NRF_AUDIO_MGMT_ADV_WQ_PRIO``
+          - ``CONFIG_NRF_AUDIO_BLE_MGMT_ADV_STACK_SIZE``, ``CONFIG_NRF_AUDIO_BLE_MGMT_ADV_WQ_PRIO``
+        * - ``CONFIG_NRF_AUDIO_GATEWAY_SCAN_MODE``, ``CONFIG_NRF_AUDIO_SCAN_MODE_*``
+          - ``CONFIG_NRF_AUDIO_BLE_GATEWAY_SCAN_MODE``, ``CONFIG_NRF_AUDIO_BLE_SCAN_MODE_*``
+        * - ``CONFIG_NRF_AUDIO_MGMT_CONNECT_BY*``
+          - ``CONFIG_NRF_AUDIO_BLE_MGMT_CONNECT_BY*``
+        * - ``CONFIG_NRF_AUDIO_CONNECT_TO_BT_ADDR_LE_STR``
+          - ``CONFIG_NRF_AUDIO_BLE_CONNECT_TO_ADDR_LE_STR``
+        * - ``CONFIG_NRF_AUDIO_BT_TESTING_BLE_ADDRESS_RANDOM``
+          - ``CONFIG_NRF_AUDIO_BLE_TESTING_ADDRESS_RANDOM``
+        * - ``CONFIG_NRF_AUDIO_BT_BLE_LOG_*``, ``CONFIG_NRF_AUDIO_BT_TX_LOG_*``
+          - ``CONFIG_NRF_AUDIO_BLE_LOG_*``, ``CONFIG_NRF_AUDIO_BLE_TX_LOG_*``
+        * - ``CONFIG_NRF_AUDIO_<MODULE>_LOG_*`` for ``MGMT``, ``MGMT_ADV``, ``MGMT_SCAN``, ``CONTENT_CTRL``, ``CONTENT_CTRL_MEDIA``, ``RENDERING_AND_CAPTURE``, ``VOL``, ``BROADCAST_SOURCE``, ``BROADCAST_SINK``, ``UNICAST_SERVER``, ``UNICAST_CLIENT`` and ``SERVER_STORE``
+          - ``CONFIG_NRF_AUDIO_BLE_<MODULE>_LOG_*``
+
+     The ``CONFIG_NRF_AUDIO_BLE_ACL_*`` options are unchanged.
+
 .. _matter_migration_3.5:
 
 Matter

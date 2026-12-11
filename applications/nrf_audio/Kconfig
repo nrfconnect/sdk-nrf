@@ -22,15 +22,15 @@ config NRF_AUDIO_DEV
 	  as a HEADSET device.
 	  Setting to 2 will compile as a GATEWAY.
 
-choice NRF_AUDIO_TRANSPORT_MODE
+choice NRF_AUDIO_BLE_TRANSPORT_MODE
 	prompt "Choose BIS or CIS for ISO transport"
-	default NRF_AUDIO_TRANSPORT_CIS if NRF_AUDIO_WALKIE_TALKIE_DEMO
-	default NRF_AUDIO_TRANSPORT_CIS
+	default NRF_AUDIO_BLE_TRANSPORT_CIS if NRF_AUDIO_WALKIE_TALKIE_DEMO
+	default NRF_AUDIO_BLE_TRANSPORT_CIS
 
-config NRF_AUDIO_TRANSPORT_BIS
+config NRF_AUDIO_BLE_TRANSPORT_BIS
 	bool "Use BIS (Broadcast Isochronous Stream)"
 
-config NRF_AUDIO_TRANSPORT_CIS
+config NRF_AUDIO_BLE_TRANSPORT_CIS
 	bool "Use CIS (Connected Isochronous Stream)"
 
 endchoice
