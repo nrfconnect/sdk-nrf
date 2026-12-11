@@ -148,10 +148,11 @@ void nrf_wifi_fmac_reg_info_free(struct nrf_wifi_fmac_reg_info *reg_info);
  * @param num_channels Number of entries in @p chn_info.
  * @param event_len Length of the event @p chn_info belongs to, used to validate @p num_channels.
  *
- * Replaces any previously stored list with a copy sized to @p num_channels.
+ * Replaces any previously stored list with a copy sized to @p num_channels. The copy is
+ * discarded if no nrf_wifi_fmac_get_reg() call is waiting for it any more.
  *
- * @return true on success, false if @p num_channels does not fit in the event or the copy
- *         could not be allocated.
+ * @return true if the list was stored, false if @p num_channels does not fit in the event, the
+ *         copy could not be allocated or nobody is waiting for it.
  */
 bool nrf_wifi_fmac_reg_chan_info_store(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				       const struct nrf_wifi_get_reg_chn_info *chn_info,
