@@ -40,6 +40,16 @@ config MCUBOOT_MANIFEST_UPDATES
 	  If the second option is selected, all updates must contain an update
 	  for image 0.
 
+config NCS_BOOT_SERIAL_SECONDARY_MCUBOOT_IMAGE_UPDATE
+	bool
+	depends on BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP
+	default y if BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP
+	select SECURE_BOOT_APPCORE
+	select SECURE_BOOT_GENERATE_DEFAULT_KMU_KEYFILE
+	help
+	  NSIB + s0/s1 MCUboot configuration with MCUboot updatable via serial
+	  recovery.
+
 if MCUBOOT_MANIFEST_UPDATES
 
 config MCUBOOT_MANIFEST_IMAGE_INDEX
@@ -245,8 +255,9 @@ config BOOT_SIGNATURE_TYPE_PURE
 
 config BOOT_IMG_HASH_ALG_SHA512
 	bool "Use SHA512 for image hash calculation"
-	depends on BOOT_SIGNATURE_TYPE_ED25519
-	default y if SOC_SERIES_NRF54L || SOC_SERIES_NRF54H || SOC_SERIES_NRF71 || SOC_SERIES_NRF92
+	default y if BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP && BOOT_SIGNATURE_TYPE_NONE
+	default y if BOOT_SIGNATURE_TYPE_ED25519 && \
+		     (SOC_SERIES_NRF54L || SOC_SERIES_NRF54H || SOC_SERIES_NRF71 || SOC_SERIES_NRF92)
 	help
 	  The image hash will be calculated using SHA512 algorithm.
 
