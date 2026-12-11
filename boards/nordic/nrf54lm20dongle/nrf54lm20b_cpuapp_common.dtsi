@@ -47,8 +47,8 @@
 };
 
 &vregmain {
-	status = "okay";
 	regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+	status = "okay";
 };
 
 &gpregret1 {
@@ -56,8 +56,8 @@
 
 	boot_mode0: boot_mode@0 {
 		compatible = "zephyr,retention";
-		status = "okay";
 		reg = <0x0 0x1>;
+		status = "okay";
 	};
 };
 
