@@ -11,7 +11,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 The sample also requires a second device that acts as the remote target.
 The device must run an SMP server over Bluetooth LE, such as another development kit running the :zephyr:code-sample:`smp-svr` sample with the Bluetooth LE SMP transport enabled.

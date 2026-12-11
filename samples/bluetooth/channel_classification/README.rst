@@ -10,7 +10,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 You can use any combination of the development kits mentioned in this sample in your testing setup.
 

@@ -11,7 +11,7 @@ Requirements
 
 The sample supports the following device:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 Building and running
 ********************

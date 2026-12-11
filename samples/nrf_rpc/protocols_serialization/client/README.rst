@@ -12,7 +12,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 To test the sample, you also need another device running the :ref:`Protocols serialization server <nrf_rpc_protocols_serialization_server>` sample.
 
@@ -64,7 +64,7 @@ Optional configuration files shipped with this sample:
 * :ncs-file:`/samples/nrf_rpc/protocols_serialization/client/coex.conf` - Enables ``coex`` shell commands for controlling the :ref:`MPSL software coexistence <nrfxlib:mpsl_cx>` implementation on the server device.
   Use together with the :ncs-file:`/samples/nrf_rpc/protocols_serialization/client/coex.overlay` file (pass it via :makevar:`EXTRA_DTC_OVERLAY_FILE`).
 
-For automated testing, CI builds might add global snippets such as ``ci-shell`` and ``zperf`` together with the configuration fragments above (see the :ncs-file:`sample.yaml` file).
+For automated testing, CI builds might add global snippets such as ``ci-shell`` and ``zperf`` together with the configuration fragments above (see the :ncs-file:`tests.yaml` file).
 
 Building and running
 ********************

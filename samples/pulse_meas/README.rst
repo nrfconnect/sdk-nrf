@@ -14,7 +14,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 It also requires a pulse source connected to the GPIO pins configured in the board overlay.
 

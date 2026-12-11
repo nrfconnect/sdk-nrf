@@ -12,7 +12,7 @@ Requirements
 
 The sample supports the following development kits:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 To run this sample, you must use two compatible development kits, one programmed with the Central application, and the other with the Peripheral application.
 

@@ -11,7 +11,7 @@ Requirements
 
 The sample supports the following development kits for testing the network status:
 
-.. table-from-sample-yaml::
+.. table-from-tests-yaml::
 
 Optionally, you can use one or more compatible development kits programmed with this sample or another :ref:`Thread sample <openthread_samples>` for :ref:`testing communication or diagnostics <ot_cli_sample_testing_multiple>` and :ref:`thread_ot_commissioning_configuring_on-mesh`.
 
