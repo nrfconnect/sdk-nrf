@@ -1,0 +1,50 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Link each stage after the released transport header, which the test adds outside the NSIB-signed payload. */
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&cpuapp_rram {
+	partitions {
+		b0_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "nsib";
+			reg = <0x0 0x7800>;
+		};
+
+		s0_partition: boot_partition: partition@8800 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x8800 0x10800>;
+		};
+
+		s1_partition: partition@19800 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot_s1";
+			reg = <0x19800 0x10800>;
+		};
+
+		slot0_partition: partition@2a000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x2a000 0x9d000>;
+		};
+
+		slot1_partition: partition@c7000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0xc7000 0x9d000>;
+		};
+	};
+};
+
+/ {
+	/delete-node/ nordic-tz-secure;
+	/delete-node/ nordic-tz-nonsecure;
+};

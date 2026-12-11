@@ -1,0 +1,1 @@
+rsource "../../../../../../samples/dfu/smp_svr_mini_boot/Kconfig.sysbuild"

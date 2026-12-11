@@ -1,0 +1,7 @@
+#include "layout.dtsi"
+
+/ {
+	chosen {
+		zephyr,code-partition = &fw_loader_partition;
+	};
+};

@@ -1,0 +1,18 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# Same KMU, key and signature defaults as the NCS v3.3.0 single_slot sample.
+config MCUBOOT_SIGNATURE_USING_KMU
+	default y if SOC_SERIES_NRF54L
+
+config MCUBOOT_GENERATE_DEFAULT_KEY_FILE
+	default y if SOC_SERIES_NRF54L
+
+choice BOOT_SIGNATURE_TYPE
+	default BOOT_SIGNATURE_TYPE_ED25519 if SOC_SERIES_NRF54L
+endchoice
+
+source "share/sysbuild/Kconfig"
