@@ -71,6 +71,9 @@ Because the configuration survives a reset, a host can check the first value at 
    After a reset the module returns to System OFF rather than to normal operation.
    Disable System OFF with ``AT%SYSOFF=0`` before you change the UART configuration.
 
+   The UART baud rate set by ``AT+IPR`` does not survive a reset unless you save it with ``AT%UARTSAVE``.
+   If the stored baud rate is above 9600 bps, the module can return to System OFF after a reset with a UART that cannot wake it.
+
 .. _ug_nrf93m1_power_optimization_config:
 
 Configuring power saving
@@ -201,6 +204,8 @@ Apply them once during provisioning, and check that each returns ``OK`` before c
    AT+IPR=9600
    OK
    <change the host or terminal UART to 9600 bps>
+   AT%UARTSAVE
+   OK
    AT%MODULECFG="ledMode",0
    OK
    AT%MODULECFG="logCtrl",0
@@ -214,8 +219,12 @@ Apply them once during provisioning, and check that each returns ``OK`` before c
    AT%SIMCFG="SimPresenceDetect",0
    OK
 
-Order matters for the first command.
+Order matters for the first two commands.
 ``AT+IPR=9600`` takes effect immediately, so the host UART must change to 9600 bps before the remaining commands are sent.
+``AT+IPR`` changes only the active UART configuration, so the module returns to the stored baud rate after a reset.
+``AT%UARTSAVE`` stores the active baud rate and flow control settings in flash, so UART1 starts at 9600 bps after a reset.
+Send it only after the host has switched to 9600 bps and the module responds, so that you do not store a baud rate the host cannot use.
+See :ref:`ug_nrf93m1_interfaces_at_uartsave`.
 
 The following settings remove wake sources:
 
@@ -303,6 +312,13 @@ Before you start any power measurements or use the power management commands, co
 
       Serial Terminal with 9600 baud configurations
 
+#. Optionally, save the baud rate to flash so that the module keeps 9600 bps after a reset:
+
+   .. code-block:: console
+
+      AT%UARTSAVE
+      OK
+
 #. Configure the module for optimal power usage:
 
    .. code-block:: console
@@ -341,6 +357,8 @@ Before changing baud rate to values above 9600, make sure ``%SYSOFF`` is disable
    AT%SYSOFF=0 // Disable System OFF mode
    OK
    AT+IPR=115200 // Baudrate now can be set to any value
+   OK
+   AT%UARTSAVE // (optional) Save the baud rate so that it survives a reset
    OK
 
 To reset the module completely, use ``AT%FACTORYRESET``:
