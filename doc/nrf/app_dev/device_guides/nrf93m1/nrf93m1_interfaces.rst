@@ -146,7 +146,32 @@ See :ref:`ug_nrf93m1_at_commands` for command handling patterns.
 
 UART1 runs at 115200 bps by default.
 Set the baud rate using the ``AT+IPR`` command, from 600 bps up to 3 Mbps, or use ``AT+IPR=0`` to enable autobauding.
+Set the flow control using the ``AT+IFC`` command.
 See the `nRF93M1 AT Commands Reference Guide`_ for the serial settings.
+
+.. _ug_nrf93m1_interfaces_at_uartsave:
+
+Saving the UART configuration
+=============================
+
+The ``AT+IPR`` and ``AT+IFC`` commands, and the baud rate changes made by the ``AT+CMUX`` command, change only the active UART configuration.
+They do not write the configuration to flash, so after a reset UART1 reverts to the stored settings.
+
+To store the active baud rate and flow control settings in flash, use the Nordic-proprietary ``AT%UARTSAVE`` command after the host has switched to the new settings and can communicate with the module:
+
+.. code-block:: console
+
+   AT+IPR=9600
+   OK
+   <change the host or terminal UART to 9600 bps>
+   AT%UARTSAVE
+   OK
+
+The saved settings are then applied every time the module starts.
+
+.. note::
+   In earlier modem firmware versions, ``AT+IPR``, ``AT+IFC``, and ``AT+CMUX`` wrote the UART configuration to flash immediately.
+   If your host software depends on these settings surviving a reset, add ``AT%UARTSAVE`` after you change them.
 
 UART0 is dedicated to the modem trace output, a proprietary binary stream that you capture with Nordic cellular monitoring tools, using nRF Util.
 The default baud rate is 3 Mbps, and the port supports up to 6 Mbps.
@@ -269,6 +294,8 @@ Knowing the states helps when you debug a connection that does not come up:
 #. It runs an initialization chat script over plain AT, disabling echo and querying IMEI, model, and firmware version.
    CMUX is not active yet.
 #. It sends ``AT+CMUX`` to switch the module into multiplexed mode, then opens DLCI 1 and DLCI 2.
+   A baud rate change made by ``AT+CMUX`` is not saved, and the module returns to the stored UART settings after a reset.
+   See :ref:`ug_nrf93m1_interfaces_at_uartsave`.
 #. It configures the APN with ``AT+CGDCONT`` on DLCI 1 and dials.
 #. PPP attaches to DLCI 1, AT monitoring moves to DLCI 2, and the driver brings the network carrier up once ``+CEREG`` reports registration.
 
