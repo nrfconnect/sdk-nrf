@@ -264,7 +264,7 @@ manifest:
     - name: hostap
       repo-path: sdk-hostap
       path: modules/lib/hostap
-      revision: 01bb2114e295e615007391df6eba5c0dcfb5e154
+      revision: 536acd3947fcfbfb2a0e9336238e11defc4a635b
   # West-related configuration for the nrf repository.
   self:
     # This repository should be cloned to ncs/nrf.
