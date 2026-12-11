@@ -148,7 +148,7 @@ manifest:
     - name: nrfxlib
       repo-path: sdk-nrfxlib
       path: nrfxlib
-      revision: 7cba02f05ddf9da2e3d84db6342b43c7a23fca18
+      revision: pull/2423/head
     - name: trusted-firmware-m
       repo-path: sdk-trusted-firmware-m
       path: modules/tee/tf-m/trusted-firmware-m
@@ -167,7 +167,7 @@ manifest:
       # Only for internal Nordic development
       repo-path: dragoon.git
       remote: dragoon
-      revision: 11688773f932575fc20a3d660106fbe76b2efa5a
+      revision: a7daa5e5cf116269c5d80ad5319f7ba1c7def3bf
       groups:
         - dragoon
     - name: cjson
