@@ -4974,6 +4974,17 @@ MCUboot
 
 The issues in this section are related to :ref:`MCUboot <mcuboot_wrapper>`.
 
+.. rst-class:: v3-3-0
+
+NCSDK-43011: Rollback after a smaller RADIO image update can disable Bluetooth on nRF54H20
+  On nRF54H20 devices retaining the NCS v3.3.0 MCUboot bootloader and using swap-using-move, rollback after an unconfirmed update to a smaller RADIO image can restore the old APP but leave the new RADIO active.
+  HCI IPC initialization then fails, disabling Bluetooth, including BLE SMP DFU.
+
+  **Affected platforms:** nRF54H20
+
+  **Workaround:** Pad the replacement RADIO image so its size is at least the currently installed RADIO image size rounded up to the swap erase-sector boundary.
+  Ensure that the padded image fits in the secondary slot.
+
 .. rst-class:: v3-4-1 v3-4-0 v3-3-5 v3-3-4 v3-3-3 v3-3-2 v3-3-1 v3-3-0 v3-2-6 v3-2-5 v3-2-4 v3-2-3 v3-2-2 v3-2-1 v3-2-0
 
 NCSDK-41559: MCUboot repeatedly enters serial recovery after a bootloader recovery request
