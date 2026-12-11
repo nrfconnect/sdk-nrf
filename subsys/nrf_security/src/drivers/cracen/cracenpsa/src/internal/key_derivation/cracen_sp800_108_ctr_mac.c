@@ -205,9 +205,12 @@ psa_status_t cracen_sp800_108_ctr_mac_input_key(cracen_key_derivation_operation_
 {
 	psa_key_type_t key_type = psa_get_key_type(attributes);
 
+	/* A key agreement chained onto the KDF hands its shared secret over as a DERIVE key, so
+	 * both MAC variants accept that type as well as their own.
+	 */
 	if (IS_ENABLED(PSA_NEED_CRACEN_SP800_108_COUNTER_CMAC) &&
-	    operation->alg == PSA_ALG_SP800_108_COUNTER_CMAC &&
-	    key_type != PSA_KEY_TYPE_AES) {
+	    operation->alg == PSA_ALG_SP800_108_COUNTER_CMAC && key_type != PSA_KEY_TYPE_AES &&
+	    key_type != PSA_KEY_TYPE_DERIVE) {
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
