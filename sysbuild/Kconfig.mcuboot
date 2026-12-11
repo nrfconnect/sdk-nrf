@@ -40,6 +40,16 @@ config MCUBOOT_MANIFEST_UPDATES
 	  If the second option is selected, all updates must contain an update
 	  for image 0.
 
+config NCS_BOOT_SERIAL_SECONDARY_MCUBOOT_IMAGE_UPDATE
+	bool
+	depends on BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP
+	default y if BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP
+	select SECURE_BOOT_APPCORE
+	select SECURE_BOOT_GENERATE_DEFAULT_KMU_KEYFILE
+	help
+	  NSIB + s0/s1 MCUboot configuration with MCUboot updatable via serial
+	  recovery.
+
 if MCUBOOT_MANIFEST_UPDATES
 
 config MCUBOOT_MANIFEST_IMAGE_INDEX
