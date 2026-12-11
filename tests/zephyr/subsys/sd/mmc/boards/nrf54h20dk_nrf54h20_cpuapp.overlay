@@ -14,8 +14,8 @@
 	semmc_default: semmc_default {
 		group1 {
 			psels = <NRF_PSEL(SP_PIN, 7, 0)>; /* CLK */
-			nordic,drive-mode = <NRF_DRIVE_E0E1>;
 			bias-pull-down;
+			nordic,drive-mode = <NRF_DRIVE_E0E1>;
 		};
 
 		group2 {
@@ -24,8 +24,8 @@
 				<NRF_PSEL(SP_PIN, 7, 3)>, /* D2 */
 				<NRF_PSEL(SP_PIN, 7, 4)>, /* D3 */
 				<NRF_PSEL(SP_PIN, 7, 5)>; /* CMMD */
-			nordic,drive-mode = <NRF_DRIVE_E0E1>;
 			bias-pull-up;
+			nordic,drive-mode = <NRF_DRIVE_E0E1>;
 		};
 	};
 
@@ -59,24 +59,24 @@
 / {
 	soc {
 		softperiph_ram: memory@2f890000 {
-			reg = <0x2f890000 0x4140>;
-			ranges = <0 0x2f890000 0x4140>;
+			reg = <0x2f890000 0x4600>;
+			ranges = <0 0x2f890000 0x4600>;
 			#address-cells = <1>;
 			#size-cells = <1>;
 
 			semmc: semmc@3f40 {
 				compatible = "nordic,nrf-semmc";
+				reg = <0x4400 0x200>;
 				#address-cells = <1>;
 				#size-cells = <0>;
-				reg = <0x3f40 0x200>;
-				zephyr,pm-device-runtime-auto;
 				memory-regions = <&semmc_buffers>;
+				zephyr,pm-device-runtime-auto;
 			};
 		};
 
-		semmc_buffers: memory@2f894140 {
+		semmc_buffers: memory@2f894600 {
 			compatible = "zephyr,memory-region", "mmio-sram";
-			reg = <0x2f894140 0x4000>;
+			reg = <0x2f894600 0x4000>;
 			#memory-region-cells = <0>;
 			zephyr,memory-region = "SEMMC_BUFFERS";
 			zephyr,memory-attr = <DT_MEM_CACHEABLE>;
