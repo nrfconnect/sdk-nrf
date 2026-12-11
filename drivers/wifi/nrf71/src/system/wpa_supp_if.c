@@ -2122,6 +2122,8 @@ int nrf_wifi_supp_get_capa(void *if_priv, struct wpa_driver_capa *capa)
 	/* TODO: Get these from RPU*/
 	/* Use SME */
 	capa->flags = 0;
+	/* Scan path accepts up to NRF_WIFI_MAX_IE_LEN of extra IEs */
+	capa->max_probe_req_ie_len = NRF_WIFI_MAX_IE_LEN;
 	capa->flags |= WPA_DRIVER_FLAGS_SME;
 	capa->flags |= WPA_DRIVER_FLAGS_SAE;
 	capa->flags |= WPA_DRIVER_FLAGS_SET_KEYS_AFTER_ASSOC_DONE;
