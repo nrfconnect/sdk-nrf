@@ -50,10 +50,11 @@ The following known issues affect |ISE|.
 
 .. page-filter::
   :name: ise-versions
-  :default: v23-8-3-36
+  :default: v23-8-4-37
   :container: dl/dt
-  :tags: [("v23-8-3-36", "v23.8.3+36"), ("v23-8-0-33", "v23.8.0+33"), ("v23-7-0-30", "v23.7.0+30"), ("v23-6-0-29", "v23.6.0+29"), ("v23-5-0-28", "v23.5.0+28")]
+  :tags: [("v23-8-4-37", "v23.8.4+37"), ("v23-8-3-36", "v23.8.3+36"), ("v23-8-0-33", "v23.8.0+33"), ("v23-7-0-30", "v23.7.0+30"), ("v23-6-0-29", "v23.6.0+29"), ("v23-5-0-28", "v23.5.0+28")]
 
+  v23-8-4-37  v23.8.4+37
   v23-8-3-36  v23.8.3+36
   v23-8-0-33  v23.8.0+33
   v23-7-0-30  v23.7.0+30
@@ -92,7 +93,7 @@ SE1: Some MRAM corruption scenarios are not detected by |ISE|
 
 .. _ug_nrf54h20_ironside_se_snapshot_limitation_se2:
 
-.. rst-class:: v23-8-3-36 v23-8-0-33 v23-7-0-30 v23-6-0-29
+.. rst-class:: v23-8-4-37 v23-8-3-36 v23-8-0-33 v23-7-0-30 v23-6-0-29
 
 SE2: Initial provisioning clears SICR snapshot regions
   Initial provisioning clears configurable snapshot regions that were programmed directly in SICR before |ISE| was provisioned.
@@ -106,7 +107,7 @@ SE2: Initial provisioning clears SICR snapshot regions
 
 .. _ug_nrf54h20_ironside_se_snapshot_limitation_se3:
 
-.. rst-class:: v23-8-3-36 v23-8-0-33 v23-7-0-30 v23-6-0-29 v23-5-0-28
+.. rst-class:: v23-8-4-37 v23-8-3-36 v23-8-0-33 v23-7-0-30 v23-6-0-29 v23-5-0-28
 
 SE3: Updating |ISE| Recovery triggers snapshot recovery
   Updating the :ref:`IronSide SE Recovery component <ug_nrf54h20_ironside_se_deliverables>` on a snapshot-enabled device unintentionally triggers snapshot recovery and restores the device to its pre-update state.
@@ -118,7 +119,7 @@ SE3: Updating |ISE| Recovery triggers snapshot recovery
 
 .. _ug_nrf54h20_ironside_se_snapshot_limitation_se4:
 
-.. rst-class:: v23-8-3-36 v23-8-0-33 v23-7-0-30
+.. rst-class:: v23-8-4-37 v23-8-3-36 v23-8-0-33 v23-7-0-30
 
 SE4: An even UICR snapshot region count causes a boot loop
   When an even number of snapshot regions is configured through ``UICR.SNAPSHOT_REGIONS``, snapshot recovery is triggered unintentionally, and the device enters a boot loop.
@@ -135,6 +136,19 @@ nRF54H20 IronSide SE binaries changelog
 ***************************************
 
 The following sections provide detailed lists of changes by component.
+
+IronSide Secure Enclave (IronSide SE) v23.8.4+37
+================================================
+
+Updated
+-------
+
+* Miscellaneous performance improvements.
+
+Fixed
+-----
+
+* EdDSA issues.
 
 IronSide Secure Enclave (IronSide SE) v23.8.3+36
 ================================================
