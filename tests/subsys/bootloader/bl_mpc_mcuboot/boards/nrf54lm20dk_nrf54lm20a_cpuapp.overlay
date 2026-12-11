@@ -1,0 +1,8 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* The nRF54LM20A and the nRF54LM20B have the same partitions. */
+#include "nrf54lm20dk_nrf54lm20b_cpuapp.overlay"

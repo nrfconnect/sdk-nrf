@@ -284,6 +284,24 @@ config MCUBOOT_BOOTCONF_LOCK_WRITES
 	  flash bootconf.hex to program UICR BOOTCONF for the MCUboot partition size.
 	  This protects the bootloader from writes starting at reset.
 
+config BL_MPC_MCUBOOT
+	bool "Lock MPC protection of the MCUboot slots before hand-off"
+	depends on SOC_NRF54L05_CPUAPP || SOC_NRF54L10_CPUAPP || SOC_NRF54L15_CPUAPP || \
+		SOC_NRF54LM20A_CPUAPP || SOC_NRF54LM20B_CPUAPP || \
+		SOC_NRF54LV10A_CPUAPP || SOC_NRF54LC10A_CPUAPP
+	help
+	  Enable CONFIG_BL_MPC_MCUBOOT in MCUboot, which locks MPC00 protection
+	  of the slots, the storage partition and the FICR, UICR and SICR
+	  before hand-off. Also enable boot requests with the retention backend
+	  in MCUboot and in every updateable image, because the application
+	  cannot write the booted slot to confirm the image.
+	  The devicetrees of MCUboot and of the application need the same
+	  nrf,bootloader-request zephyr,retention node, with a prefix and a
+	  checksum, in a retained RAM area outside zephyr,sram. Add it to both
+	  devicetrees.
+	  A pending boot request is lost on power loss, so reboot soon after
+	  confirming an image or selecting a slot.
+
 config MCUBOOT_SIGNATURE_USING_ITS
 	bool "Use ITS stored keys for signature verification [EXPERIMENTAL]"
 	depends on SOC_SERIES_NRF54H || SOC_SERIES_NRF92

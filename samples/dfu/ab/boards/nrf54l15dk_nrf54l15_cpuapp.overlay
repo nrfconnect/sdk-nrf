@@ -19,19 +19,24 @@
 
 		retainedmem {
 			compatible = "zephyr,retained-ram";
-			status = "okay";
 			#address-cells = <1>;
 			#size-cells = <1>;
+			status = "okay";
 
 			boot_request: boot_request@0 {
 				compatible = "zephyr,retention";
-				status = "okay";
 				reg = <0x0 0x10>;
 				prefix = [0b 01];
 				checksum = <4>;
+				status = "okay";
 			};
 		};
 	};
+};
+
+/* Keep the boot request area out of zephyr,sram of all images. */
+&cpuapp_sram_app {
+	reg = <0x60 (DT_SIZE_K(256) - 0x70)>;
 };
 
 /delete-node/ &boot_partition;
@@ -43,26 +48,26 @@
 	partitions {
 		boot_partition: partition@0 {
 			compatible = "zephyr,mapped-partition";
-			label = "mcuboot";
 			reg = <0x0 0x10800>;
+			label = "mcuboot";
 		};
 
 		slot0_partition: partition@11000 {
 			compatible = "zephyr,mapped-partition";
-			label = "image-0";
 			reg = <0x11000 0xb3000>;
+			label = "image-0";
 		};
 
 		slot1_partition: partition@c4000 {
 			compatible = "zephyr,mapped-partition";
-			label = "image-1";
 			reg = <0xc4000 0xb3000>;
+			label = "image-1";
 		};
 
 		littlefs_storage: storage_partition: partition@177000 {
 			compatible = "zephyr,mapped-partition";
-			label = "littlefs-storage";
 			reg = <0x177000 0x6000>;
+			label = "littlefs-storage";
 		};
 	};
 };

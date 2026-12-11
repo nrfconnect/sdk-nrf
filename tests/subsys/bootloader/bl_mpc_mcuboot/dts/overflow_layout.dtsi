@@ -1,0 +1,45 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Three read-only partitions with gaps between them need more overrides than the nRF54L15 has.
+ * The last 32 KB of slot 1 are freed for them.
+ */
+&slot1_partition {
+	reg = <0xc2000 DT_SIZE_K(680)>;
+};
+
+&cpuapp_rram {
+	partitions {
+		ro_a: partition@16c000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x16c000 DT_SIZE_K(4)>;
+			label = "ro_a";
+		};
+
+		ro_b: partition@16e000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x16e000 DT_SIZE_K(4)>;
+			label = "ro_b";
+		};
+
+		ro_c: partition@170000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x170000 DT_SIZE_K(4)>;
+			label = "ro_c";
+		};
+	};
+};
+
+/ {
+	chosen {
+		nordic,mpc-partitions = &mpc_partitions;
+	};
+
+	mpc_partitions: mpc-partitions {
+		compatible = "nordic,mpc-partitions";
+		ro-partitions = <&ro_a &ro_b &ro_c>;
+	};
+};

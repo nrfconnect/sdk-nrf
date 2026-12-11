@@ -1,0 +1,29 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "../dts/user_parts_layout.dtsi"
+
+/* Memory of the FICR, which the MPC protects together with the UICR and SICR. */
+&cpuapp_rram {
+	partitions {
+		info_part: partition@ffc000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0xffc000 0x1000>;
+			label = "info_part";
+		};
+	};
+};
+
+/ {
+	chosen {
+		nordic,mpc-partitions = &mpc_partitions;
+	};
+
+	mpc_partitions: mpc-partitions {
+		compatible = "nordic,mpc-partitions";
+		rw-partitions = <&info_part>;
+	};
+};
