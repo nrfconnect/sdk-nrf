@@ -42,7 +42,6 @@ tests:
       - nrf5340dk/nrf5340/cpuapp
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     tags:
       - ci_build
       - sysbuild
@@ -57,10 +56,8 @@ tests:
       - CONFIG_NET_CONNECTION_MANAGER=n
     integration_platforms:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     tags:
       - ci_build
       - sysbuild
@@ -70,10 +67,9 @@ tests:
     build_only: true
     extra_args: SHIELD=nrf7002ek_nrf7001
     integration_platforms:
-      - nrf52840dk/nrf52840
+      - nrf5340dk/nrf5340/cpuapp
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     tags:
       - ci_build
       - sysbuild
@@ -259,10 +255,8 @@ tests:
       - SB_CONFIG_WIFI_PATCHES_EXT_FLASH_XIP=y
     integration_platforms:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     tags:
       - ci_build
       - sysbuild
@@ -275,10 +269,8 @@ tests:
       - shell_SNIPPET=nrf70-fw-patch-ext-flash
     integration_platforms:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     tags:
       - ci_build
       - sysbuild

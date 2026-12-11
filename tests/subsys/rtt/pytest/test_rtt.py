@@ -39,12 +39,6 @@ def test_rtt_logging(dut: DeviceAdapter):
     EXPECTED = rf"log_rtt: \d+: Hello from {PLATFORM}"
 
     SWD_CONFIG = {
-        'nrf52dk/nrf52832': {
-            'device': 'nRF52832_xxAA',
-        },
-        'nrf52840dk/nrf52840': {
-            'device': 'nRF52840_xxAA',
-        },
         'nrf5340dk/nrf5340/cpuapp': {
             'device': 'nRF5340_xxAA_APP',
         },

@@ -2,13 +2,9 @@ tests:
   app_event_manager.core:
     sysbuild: true
     platform_allow:
-      - nrf52dk/nrf52832
-      - nrf52840dk/nrf52840
       - nrf9151dk/nrf9151/ns
       - qemu_cortex_m3
     integration_platforms:
-      - nrf52dk/nrf52832
-      - nrf52840dk/nrf52840
       - nrf9151dk/nrf9151/ns
       - qemu_cortex_m3
     tags:
@@ -19,13 +15,9 @@ tests:
     sysbuild: true
     extra_args: OVERLAY_CONFIG=overlay-event_size.conf
     platform_allow:
-      - nrf52dk/nrf52832
-      - nrf52840dk/nrf52840
       - nrf9151dk/nrf9151/ns
       - qemu_cortex_m3
     integration_platforms:
-      - nrf52dk/nrf52832
-      - nrf52840dk/nrf52840
       - nrf9151dk/nrf9151/ns
       - qemu_cortex_m3
     tags:

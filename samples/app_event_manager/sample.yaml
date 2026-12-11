@@ -18,21 +18,15 @@ tests:
     build_only: false
     platform_allow:
       - qemu_cortex_m3
-      - nrf52dk/nrf52832
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
       - nrf5340dk/nrf5340/cpuapp/ns
       - nrf9151dk/nrf9151/ns
-      - nrf21540dk/nrf52840
       - nrf54h20dk/nrf54h20/cpuapp
     integration_platforms:
       - qemu_cortex_m3
-      - nrf52dk/nrf52832
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
       - nrf5340dk/nrf5340/cpuapp/ns
       - nrf9151dk/nrf9151/ns
-      - nrf21540dk/nrf52840
       - nrf54h20dk/nrf54h20/cpuapp
     tags:
       - sysbuild
@@ -42,21 +36,15 @@ tests:
     build_only: false
     platform_allow:
       - qemu_cortex_m3
-      - nrf52dk/nrf52832
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
       - nrf5340dk/nrf5340/cpuapp/ns
       - nrf9151dk/nrf9151/ns
-      - nrf21540dk/nrf52840
       - nrf54h20dk/nrf54h20/cpuapp
     integration_platforms:
       - qemu_cortex_m3
-      - nrf52dk/nrf52832
-      - nrf52840dk/nrf52840
       - nrf5340dk/nrf5340/cpuapp
       - nrf5340dk/nrf5340/cpuapp/ns
       - nrf9151dk/nrf9151/ns
-      - nrf21540dk/nrf52840
       - nrf54h20dk/nrf54h20/cpuapp
     extra_configs:
       - CONFIG_SHELL=y

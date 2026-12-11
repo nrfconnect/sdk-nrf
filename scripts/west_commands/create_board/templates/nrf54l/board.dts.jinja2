@@ -129,7 +129,8 @@
 {% if not target['xip'] %}
 /dts-v1/;
 
-#include <nordic/{{ soc }}_{{ target['core'] }}.dtsi>
+#include <vendor/nordic/{{ soc }}_{{ target['core'] }}.dtsi>
+#include <vendor/nordic/{{ soc }}_ipc_shared_ram.dtsi>
 #include "{{ board }}-pinctrl.dtsi"
 
 / {
@@ -141,12 +142,6 @@
 		zephyr,flash = &cpuflpr_rram;
 		zephyr,sram = &cpuflpr_sram;
 	};
-};
-
-&cpuflpr_sram {
-	status = "okay";
-	reg = <0x20028000 DT_SIZE_K(96)>;
-	ranges = <0x0 0x20028000 DT_SIZE_K(96)>;
 };
 
 &cpuflpr_rram {

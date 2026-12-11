@@ -17,7 +17,6 @@ config TEST_MAX_BUFFER_SIZE
 config TEST_SPI_LATENCY_SHORT_XFER_OVERHEAD_US
 	int "Short transfer overhead time for SPI latency measurement"
 	default 50 if SPI_RTIO
-	default 40 if SOC_SERIES_NRF52
 	default 23
 	help
 	  SPI driver takes semaphore after starting the transfer. Timeout is set and context is
@@ -38,7 +37,6 @@ config TEST_SPI_LATENCY_BASE_OVERHEAD_US
 	default 235 if SPI_RTIO && (SOC_NRF9251_CPUPPR || SOC_NRF54H20_CPUPPR)
 	default 170 if SPI_RTIO
 	default 140 if SOC_NRF9251_CPUPPR || SOC_NRF54H20_CPUPPR
-	default 77 if SOC_SERIES_NRF52
 	default 70 if SOC_NRF5340_CPUAPP
 	default 50 if SOC_NRF54LS05B_CPUAPP || SOC_NRF54LS05A_CPUAPP
 	default 45 if SOC_NRF7120 || SOC_NRF7120E

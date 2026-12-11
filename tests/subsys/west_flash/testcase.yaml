@@ -5,8 +5,6 @@ common:
     pytest_root:
       - "pytest/test_west_flash.py"
   platform_allow:
-    - nrf52dk/nrf52832
-    - nrf52840dk/nrf52840
     - nrf5340dk/nrf5340/cpuapp
     - nrf5340dk/nrf5340/cpuapp/ns
     - nrf5340dk/nrf5340/cpunet

@@ -7,10 +7,6 @@
 name: coverage_support
 
 boards:
-  nrf52840dk/nrf52840:
-    append:
-      EXTRA_CONF_FILE: boards/nrf52840dk_nrf52840.conf
-      EXTRA_DTC_OVERLAY_FILE: boards/nrf52840dk_nrf52840.overlay
   nrf5340dk/nrf5340/cpuapp:
     append:
       EXTRA_CONF_FILE: boards/nrf5340dk_nrf5340_cpuapp.conf

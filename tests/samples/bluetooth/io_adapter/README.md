@@ -1,6 +1,8 @@
 # Overview
 
-The  IO Adapter application provides a shell interface for controlling buttons and monitoring LEDs on DevKits using the nRF52840-DK board as IO Adapter controller. It serves as a bridge between test automation systems and the DevKits by providing a standardized way to interact with the board's GPIO pins.
+The IO Adapter application provides a shell interface for controlling buttons and monitoring LEDs on DevKits from a dedicated controller board. It serves as a bridge between test automation systems and the DevKits by providing a standardized way to interact with GPIO pins.
+
+GPIO port/pin assignments in `src/main.c` match the **nRF52840 DK (PCA10056)** IO-adapter wiring. ``tests.yaml`` is kept for the Bluetooth samples lab build (``ble_samples``); nRF52 boards are quarantined in NCS Twister on ``main``, so use this app from the lab when you have controller hardware that matches that map.
 
 ## Table of Contents
 
@@ -36,13 +38,13 @@ The  IO Adapter application provides a shell interface for controlling buttons a
 
 # Requirements
 
-- nRF52840-DK board
+- Controller board with GPIO routing as in `src/main.c` (reference: nRF52840 DK)
 - nRF Connect SDK (NCS)
 - Serial terminal for shell access
 
 # Building and Running
 
-1. Build the application:
+1. Build the application for a board compatible with the GPIO map (reference build target):
    ```bash
    west build -p -b nrf52840dk/nrf52840
    ```

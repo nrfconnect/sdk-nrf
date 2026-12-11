@@ -11,8 +11,6 @@ common:
     - nrf5340dk/nrf5340/cpuapp/ns
     - nrf9151dk/nrf9151
     - nrf9151dk/nrf9151/ns
-    - nrf52840dk/nrf52840
-    - nrf21540dk/nrf52840
     - nrf54l15dk/nrf54l15/cpuapp
     - nrf54l15dk/nrf54l15/cpuapp/ns
     - nrf54lm20dk/nrf54lm20a/cpuapp
@@ -28,8 +26,6 @@ common:
     - nrf5340dk/nrf5340/cpuapp/ns
     - nrf9151dk/nrf9151
     - nrf9151dk/nrf9151/ns
-    - nrf52840dk/nrf52840
-    - nrf21540dk/nrf52840
     - nrf54l15dk/nrf54l15/cpuapp
     - nrf54l15dk/nrf54l15/cpuapp/ns
     - nrf54lm20dk/nrf54lm20a/cpuapp
