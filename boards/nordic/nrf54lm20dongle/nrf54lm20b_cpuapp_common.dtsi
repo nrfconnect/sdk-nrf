@@ -24,7 +24,7 @@
 
 	aliases {
 		mcuboot-button0 = &dfu_button;
-		mcuboot-led0 = &led0_green;
+		mcuboot-led0 = &led0_red;
 	};
 };
 
@@ -131,4 +131,12 @@ zephyr_udc0: &usbhs {
 		compatible = "zephyr,cdc-acm-uart";
 		label = "nRF54LM20 Dongle MCUmgr";
 	};
+};
+
+&uicr {
+	compatible = "nordic,nrf-uicr";
+	reg = <0xffd000 0x1000>;
+	ranges = <0x0 0xffd000 0x1000>;
+	#address-cells = <1>;
+	#size-cells = <1>;
 };
