@@ -94,6 +94,29 @@ psa_status_t cracen_sw_aes_ecb_decrypt(struct sxblkcipher *blkciph, const struct
 psa_status_t cracen_sw_aes_primitive(struct sxblkcipher *blkciph, const struct sxkeyref *key,
 				     const uint8_t *input, uint8_t *output);
 
+/** @brief AES-CBC encryption or decryption of whole blocks in one CRACEN job.
+ *
+ * Runs the blocks as a single-part AES-CBC job with @p iv as IV, and then sets
+ * @p iv to the last ciphertext block, the IV for the blocks that follow. CRACEN
+ * must be reserved by the caller, as for cracen_sw_aes_primitive().
+ *
+ * @param blkciph Block cipher struct.
+ * @param key The AES key reference.
+ * @param decrypt Decrypt instead of encrypt.
+ * @param iv CBC IV (16 bytes), updated in place.
+ * @param input Input.
+ * @param output Output, may be the same as @p input.
+ * @param length Number of bytes, a non-zero multiple of 16.
+ *
+ * @retval PSA_SUCCESS The operation completed successfully.
+ * @retval PSA_ERROR_INVALID_ARGUMENT @p length is not a non-zero multiple of the block size.
+ * @retval PSA_ERROR_HARDWARE_FAILURE The CRACEN hardware operation failed.
+ *
+ */
+psa_status_t cracen_sw_aes_cbc_blocks(struct sxblkcipher *blkciph, const struct sxkeyref *key,
+				      bool decrypt, uint8_t *iv, const uint8_t *input,
+				      uint8_t *output, size_t length);
+
 /** @brief AES-CTR encryption or decryption of a byte stream.
  *
  * Uses up the buffered keystream block first, then runs whole blocks with up to

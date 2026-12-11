@@ -17,14 +17,16 @@
 
 LOG_MODULE_DECLARE(cracen, CONFIG_CRACEN_LOG_LEVEL);
 
-/* One AES job on a reserved CRACEN, ECB or, when iv is set, CBC encryption */
+/* One AES job on a reserved CRACEN, ECB or, when iv is set, CBC */
 static psa_status_t aes_job(struct sxblkcipher *blkciph, const struct sxkeyref *key,
 			    bool decrypt, const uint8_t *iv, const uint8_t *input, uint8_t *output,
 			    size_t length)
 {
 	int sx_status;
 
-	if (iv != NULL) {
+	if (iv != NULL && decrypt) {
+		sx_status = sx_blkcipher_create_aescbc_dec(blkciph, key, iv);
+	} else if (iv != NULL) {
 		sx_status = sx_blkcipher_create_aescbc_enc(blkciph, key, iv);
 	} else if (decrypt) {
 		sx_status = sx_blkcipher_create_aesecb_dec(blkciph, key);
@@ -98,6 +100,33 @@ psa_status_t cracen_sw_aes_primitive(struct sxblkcipher *blkciph, const struct s
 				     const uint8_t *input, uint8_t *output)
 {
 	return aes_job(blkciph, key, false, NULL, input, output, SX_BLKCIPHER_AES_BLK_SZ);
+}
+
+psa_status_t cracen_sw_aes_cbc_blocks(struct sxblkcipher *blkciph, const struct sxkeyref *key,
+				      bool decrypt, uint8_t *iv, const uint8_t *input,
+				      uint8_t *output, size_t length)
+{
+	/* The next IV is the last ciphertext block, which an in-place decryption overwrites */
+	uint8_t next_iv[SX_BLKCIPHER_AES_BLK_SZ];
+	psa_status_t status;
+
+	if (length == 0 || (length % SX_BLKCIPHER_AES_BLK_SZ) != 0) {
+		return PSA_ERROR_INVALID_ARGUMENT;
+	}
+
+	if (decrypt) {
+		memcpy(next_iv, &input[length - SX_BLKCIPHER_AES_BLK_SZ], SX_BLKCIPHER_AES_BLK_SZ);
+	}
+
+	/* Single-part CBC reads the IV as part of the job, so no context is saved */
+	status = aes_job(blkciph, key, decrypt, iv, input, output, length);
+	if (status != PSA_SUCCESS) {
+		return status;
+	}
+
+	memcpy(iv, decrypt ? next_iv : &output[length - SX_BLKCIPHER_AES_BLK_SZ],
+	       SX_BLKCIPHER_AES_BLK_SZ);
+	return PSA_SUCCESS;
 }
 
 /* output = input XOR keystream, a word at a time when all are aligned */
@@ -218,14 +247,11 @@ psa_status_t cracen_sw_cbc_mac_update(struct sxblkcipher *blkciph, const struct 
 			length -= num_blocks * SX_BLKCIPHER_AES_BLK_SZ;
 		}
 
-		/* Single-part CBC reads the IV as part of the job, so no context is saved */
-		status = aes_job(blkciph, key, false, mac_state, blocks, chain,
-				 num_blocks * SX_BLKCIPHER_AES_BLK_SZ);
+		status = cracen_sw_aes_cbc_blocks(blkciph, key, false, mac_state, blocks, chain,
+						  num_blocks * SX_BLKCIPHER_AES_BLK_SZ);
 		if (status != PSA_SUCCESS) {
 			goto exit;
 		}
-		memcpy(mac_state, &chain[(num_blocks - 1) * SX_BLKCIPHER_AES_BLK_SZ],
-		       SX_BLKCIPHER_AES_BLK_SZ);
 		if (blocks == partial) {
 			*partial_len = 0;
 		}
