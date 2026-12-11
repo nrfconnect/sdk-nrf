@@ -116,6 +116,7 @@ Two host-side settings need attention:
   Without it, high baud rates lose data.
 * Match ``current-speed`` to the module's configured baud rate.
   If you lower the module baud rate with ``AT+IPR`` for power reasons, the host must follow.
+  Save the new baud rate with ``AT%UARTSAVE``, otherwise the module returns to the stored baud rate after a reset and no longer matches ``current-speed``.
 
 .. _ug_nrf93m1_building_programming:
 
