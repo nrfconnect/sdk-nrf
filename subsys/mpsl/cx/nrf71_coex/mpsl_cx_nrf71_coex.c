@@ -79,9 +79,10 @@ BUILD_ASSERT(RX_REQUEST_IPCT_CH != RX_RELEASE_IPCT_CH && TX_REQUEST_IPCT_CH != T
 
 #define REQUEST_LEAD_TIME 0U
 
-#define SR_RX_CLIENT   DT_PROP(CX_NODE, rx_client)
-#define SR_TX_CLIENT   DT_PROP(CX_NODE, tx_client)
-#define CCCONF_SR_MODE 0U
+#define SR_RX_CLIENT DT_PROP(CX_NODE, rx_client)
+#define SR_TX_CLIENT DT_PROP(CX_NODE, tx_client)
+
+#define CCCONF_WIFI_CLIENT 0U
 
 #define SHARED_LNA_REG  (*(volatile uint32_t *)(DT_REG_ADDR(DT_NODELABEL(radio)) + 0x740UL))
 #define SHARED_LNA_MASK BIT(15)
@@ -171,14 +172,20 @@ static bool prio_resolve(const struct nrf71_sr_coex_pti_range *range, uint8_t le
 	return true;
 }
 
-static void ccconf_priority_set(uint8_t client, uint8_t pti)
+static uint32_t ccconf_wifi_mode_get(void)
+{
+	return (NRF_COEXC->CCCONF[CCCONF_WIFI_CLIENT] & COEXC_CCCONF_MODE_Msk) >>
+	       COEXC_CCCONF_MODE_Pos;
+}
+
+static void ccconf_set(uint8_t client, uint8_t pti, uint32_t mode)
 {
 	NRF_COEXC->CCCONF[client] =
 		((pti << COEXC_CCCONF_PRIORITY_Pos) & COEXC_CCCONF_PRIORITY_Msk) |
-		((CCCONF_SR_MODE << COEXC_CCCONF_MODE_Pos) & COEXC_CCCONF_MODE_Msk);
+		((mode << COEXC_CCCONF_MODE_Pos) & COEXC_CCCONF_MODE_Msk);
 }
 
-static void sr_priority_apply(mpsl_cx_op_map_t ops, bool critical)
+static void coexc_config_apply(mpsl_cx_op_map_t ops, bool critical)
 {
 	const uint8_t kind = critical ? PRIO_CRITICAL : PRIO_NORMAL;
 	union sr_prio_table table;
@@ -189,12 +196,15 @@ static void sr_priority_apply(mpsl_cx_op_map_t ops, bool critical)
 
 	table.atomic = atomic_get(&sr_prio);
 
+	/* The request should match the current Wi-Fi band. */
+	uint32_t wifi_mode = ccconf_wifi_mode_get();
+
 	if (ops & MPSL_CX_OP_RX) {
-		ccconf_priority_set(SR_RX_CLIENT, table.prio[kind][SR_RX]);
+		ccconf_set(SR_RX_CLIENT, table.prio[kind][SR_RX], wifi_mode);
 	}
 
 	if (ops & MPSL_CX_OP_TX) {
-		ccconf_priority_set(SR_TX_CLIENT, table.prio[kind][SR_TX]);
+		ccconf_set(SR_TX_CLIENT, table.prio[kind][SR_TX], wifi_mode);
 	}
 }
 
@@ -268,7 +278,7 @@ static int32_t request(const mpsl_cx_request_t *p_req_params)
 	clients_release(prev_clients & ~clients);
 
 	/* Split the MPSL CX priority range in half to determine the COEXC activity type. */
-	sr_priority_apply(clients, p_req_params->prio > (UINT8_MAX / 2));
+	coexc_config_apply(clients, p_req_params->prio > (UINT8_MAX / 2));
 
 	if (new_clients & MPSL_CX_OP_RX) {
 		nrf_ipct_int_enable(COEXC_IPCT, COEXC_IPCT_INT_GROUP, RX_IPCT_CH_MASK);
