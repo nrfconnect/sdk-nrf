@@ -2,10 +2,10 @@ tests:
   lib.fprotect.sys_init_fprotect:
     sysbuild: true
     platform_allow:
-      - nrf9160dk/nrf9160
+      - nrf9151dk/nrf9151
       - nrf5340dk/nrf5340/cpuapp
     integration_platforms:
-      - nrf9160dk/nrf9160
+      - nrf9151dk/nrf9151
       - nrf5340dk/nrf5340/cpuapp
     ignore_faults: true
     tags:

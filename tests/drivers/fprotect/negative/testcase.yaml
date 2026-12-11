@@ -1,7 +1,7 @@
 common:
   ignore_faults: true
   platform_allow:
-    - nrf9160dk/nrf9160
+    - nrf9151dk/nrf9151
     - nrf5340dk/nrf5340/cpuapp
   tags:
     - fprotect
@@ -16,7 +16,7 @@ tests:
       - secure_boot
       - sysbuild
     integration_platforms:
-      - nrf9160dk/nrf9160
+      - nrf9151dk/nrf9151
       - nrf5340dk/nrf5340/cpuapp
   drivers.fprotect.negative_and_hw_crypto:
     sysbuild: true
@@ -30,11 +30,11 @@ tests:
     platform_exclude:
       - nrf5340dk/nrf5340/cpuapp
     integration_platforms:
-      - nrf9160dk/nrf9160
+      - nrf9151dk/nrf9151
   drivers.fprotect.negative.standalone:
     sysbuild: false
     extra_configs:
       - CONFIG_SECURE_BOOT=n
     integration_platforms:
-      - nrf9160dk/nrf9160
+      - nrf9151dk/nrf9151
       - nrf5340dk/nrf5340/cpuapp
