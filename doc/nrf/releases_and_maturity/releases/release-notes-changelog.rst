@@ -799,6 +799,11 @@ Debug samples
 
   * Removed support for the nRF9160 DK, the nRF9161 DK, and the Thingy:91.
 
+* :ref:`ppi_trace_sample`:
+
+  * Added support for the nRF9151 DK.
+  * Removed support for the nRF9160 DK.
+
 DFU samples
 -----------
 
