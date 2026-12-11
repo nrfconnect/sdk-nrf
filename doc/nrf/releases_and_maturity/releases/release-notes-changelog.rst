@@ -1322,12 +1322,14 @@ Other samples
 
     * :ref:`app_event_manager_sample`
     * :ref:`app_event_manager_profiling_tracer_sample`
+    * :ref:`nrf_profiler_sample`
 
 * Removed support for the nRF9160 DK and the nRF9161 DK from the following samples:
 
   * :ref:`app_event_manager_sample`
   * :ref:`app_event_manager_profiling_tracer_sample`
   * :ref:`hw_id_sample`
+  * :ref:`nrf_profiler_sample`
 
 Drivers
 =======
