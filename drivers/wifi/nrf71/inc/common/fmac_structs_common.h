@@ -185,6 +185,8 @@ struct nrf_wifi_fmac_dev_ctx {
 	bool alpha2_valid;
 	/** Storing the regulatory channel list failed */
 	bool reg_get_failed;
+	/** A get regulatory request is waiting for its event, protected by the reg chan lock */
+	bool reg_get_pending;
 	/** Alpha2 country code, last byte is reserved for null character. */
 	unsigned char alpha2[3];
 	/** Regulatory channels count*/

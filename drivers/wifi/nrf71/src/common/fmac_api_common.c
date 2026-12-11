@@ -28,12 +28,20 @@ void nrf_wifi_fmac_deinit(struct nrf_wifi_fmac_priv *fpriv)
 }
 
 
+/*
+ * Protects reg_chan_info, reg_chan_count and reg_get_pending between the event handler and the
+ * caller. Only held for pointer updates, never while waiting or allocating.
+ */
+static K_MUTEX_DEFINE(reg_chan_info_lock);
+
 /* Drop the channel list stored from the get regulatory event, if any. */
 static void nrf_wifi_fmac_reg_chan_info_drop(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
 {
+	k_mutex_lock(&reg_chan_info_lock, K_FOREVER);
 	nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, fmac_dev_ctx->reg_chan_info);
 	fmac_dev_ctx->reg_chan_info = NULL;
 	fmac_dev_ctx->reg_chan_count = 0;
+	k_mutex_unlock(&reg_chan_info_lock);
 }
 
 void nrf_wifi_fmac_dev_rem(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
@@ -104,6 +112,11 @@ enum nrf_wifi_status nrf_wifi_fmac_get_reg(struct nrf_wifi_fmac_dev_ctx *fmac_de
 	fmac_dev_ctx->alpha2_valid = false;
 	fmac_dev_ctx->reg_get_failed = false;
 
+	nrf_wifi_fmac_reg_chan_info_drop(fmac_dev_ctx);
+	k_mutex_lock(&reg_chan_info_lock, K_FOREVER);
+	fmac_dev_ctx->reg_get_pending = true;
+	k_mutex_unlock(&reg_chan_info_lock);
+
 	status = umac_cmd_cfg(fmac_dev_ctx,
 			      get_reg_cmd,
 			      sizeof(*get_reg_cmd));
@@ -129,14 +142,21 @@ enum nrf_wifi_status nrf_wifi_fmac_get_reg(struct nrf_wifi_fmac_dev_ctx *fmac_de
 			      sizeof(reg_info->alpha2));
 
 	/* The caller takes over the channel list */
+	k_mutex_lock(&reg_chan_info_lock, K_FOREVER);
+	fmac_dev_ctx->reg_get_pending = false;
 	reg_info->reg_chan_count = fmac_dev_ctx->reg_chan_count;
 	reg_info->reg_chan_info = fmac_dev_ctx->reg_chan_info;
 	fmac_dev_ctx->reg_chan_count = 0;
 	fmac_dev_ctx->reg_chan_info = NULL;
+	k_mutex_unlock(&reg_chan_info_lock);
 
 	status = NRF_WIFI_STATUS_SUCCESS;
 err:
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
+		/* Stop accepting the list, and free one the handler published meanwhile */
+		k_mutex_lock(&reg_chan_info_lock, K_FOREVER);
+		fmac_dev_ctx->reg_get_pending = false;
+		k_mutex_unlock(&reg_chan_info_lock);
 		nrf_wifi_fmac_reg_chan_info_drop(fmac_dev_ctx);
 	}
 
@@ -159,13 +179,23 @@ void nrf_wifi_fmac_reg_info_free(struct nrf_wifi_fmac_reg_info *reg_info)
 	reg_info->reg_chan_count = 0;
 }
 
+/* Fail the get regulatory request waiting for the event, if there is one */
+static void nrf_wifi_fmac_reg_get_fail(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
+{
+	k_mutex_lock(&reg_chan_info_lock, K_FOREVER);
+	if (fmac_dev_ctx->reg_get_pending) {
+		fmac_dev_ctx->reg_get_failed = true;
+	}
+	k_mutex_unlock(&reg_chan_info_lock);
+}
+
 bool nrf_wifi_fmac_reg_chan_info_store(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				       const struct nrf_wifi_get_reg_chn_info *chn_info,
 				       unsigned int num_channels, unsigned int event_len)
 {
 	size_t hdr_len = offsetof(struct nrf_wifi_reg, chn_info);
-
-	nrf_wifi_fmac_reg_chan_info_drop(fmac_dev_ctx);
+	struct nrf_wifi_get_reg_chn_info *copy = NULL;
+	bool pending;
 
 	/* num_channels comes from the firmware: check it fits in the event before copying */
 	if (event_len < hdr_len ||
@@ -173,27 +203,39 @@ bool nrf_wifi_fmac_reg_chan_info_store(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ct
 		LOG_ERR("%s: %u channels do not fit in a %u byte event", __func__,
 			num_channels, event_len);
 		/* Let the waiting get_reg fail now instead of timing out */
-		fmac_dev_ctx->reg_get_failed = true;
+		nrf_wifi_fmac_reg_get_fail(fmac_dev_ctx);
 		return false;
 	}
 
-	if (!num_channels) {
-		return true;
+	/* Allocate and copy outside the lock, so the caller is never blocked behind the heap */
+	if (num_channels) {
+		copy = nrf_wifi_mem_alloc_timeout(NRF_WIFI_MEM_POOL_TYPE_CTRL,
+			num_channels * sizeof(*chn_info), K_MSEC(REG_CHAN_INFO_ALLOC_TIMEOUT_MS));
+		if (!copy) {
+			LOG_ERR("%s: Unable to allocate memory for %u channels within %u ms",
+				__func__, num_channels, REG_CHAN_INFO_ALLOC_TIMEOUT_MS);
+			nrf_wifi_fmac_reg_get_fail(fmac_dev_ctx);
+			return false;
+		}
+
+		nrf_wifi_mem_cpy(copy, chn_info, num_channels * sizeof(*chn_info));
 	}
 
-	fmac_dev_ctx->reg_chan_info = nrf_wifi_mem_alloc_timeout(NRF_WIFI_MEM_POOL_TYPE_CTRL,
-		num_channels * sizeof(*chn_info), K_MSEC(REG_CHAN_INFO_ALLOC_TIMEOUT_MS));
-	if (!fmac_dev_ctx->reg_chan_info) {
-		LOG_ERR("%s: Unable to allocate memory for %u channels within %u ms", __func__,
-			num_channels, REG_CHAN_INFO_ALLOC_TIMEOUT_MS);
-		fmac_dev_ctx->reg_get_failed = true;
-		return false;
+	/* Publish only if get_reg is still waiting; it clears the flag under this lock */
+	k_mutex_lock(&reg_chan_info_lock, K_FOREVER);
+	pending = fmac_dev_ctx->reg_get_pending;
+	if (pending) {
+		nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, fmac_dev_ctx->reg_chan_info);
+		fmac_dev_ctx->reg_chan_info = copy;
+		fmac_dev_ctx->reg_chan_count = num_channels;
+	}
+	k_mutex_unlock(&reg_chan_info_lock);
+
+	if (!pending) {
+		nrf_wifi_mem_free(NRF_WIFI_MEM_POOL_TYPE_CTRL, copy);
 	}
 
-	nrf_wifi_mem_cpy(fmac_dev_ctx->reg_chan_info, chn_info, num_channels * sizeof(*chn_info));
-	fmac_dev_ctx->reg_chan_count = num_channels;
-
-	return true;
+	return pending;
 }
 
 enum nrf_wifi_status nrf_wifi_fmac_stats_reset(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx)
