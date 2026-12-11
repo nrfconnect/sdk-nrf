@@ -19,6 +19,7 @@ tests:
       - nrf54lm20dk/nrf54lm20a/cpuapp
       - nrf54lv10dk/nrf54lv10a/cpuapp
       - nrf54h20dk/nrf54h20/cpuapp
+      - nrf9251dk/nrf9251/cpuapp
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
     extra_args:
@@ -34,10 +35,14 @@ tests:
   sample.vpr_offloading.flpr:
     extra_args:
       - vpr_offloading_SNIPPET=nordic-flpr
+      - platform:nrf9251:vpr_offloading_EXTRA_DTC_OVERLAY_FILE=nrf9251dk_nrf9251_cpuapp_flpr.overlay
+      - SB_CONFIG_PPRCORE_NONE=y
+      - SB_CONFIG_FLPRCORE_REMOTE=y
     platform_allow: &offloading_flpr_platforms
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54lm20dk/nrf54lm20a/cpuapp
       - nrf54lv10dk/nrf54lv10a/cpuapp
+      - nrf9251dk/nrf9251/cpuapp
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
 
@@ -46,6 +51,7 @@ tests:
       - vpr_offloading_SNIPPET=nordic-ppr
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
+      - nrf9251dk/nrf9251/cpuapp
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
 

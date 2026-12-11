@@ -1,0 +1,39 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* uart120 and spi120 are one peripheral (0x8e6000). The FLPR devicetree enables both.
+ * It builds because CONFIG_SERIAL=n, but turning on FLPR logging later would conflict.
+ */
+&uart120 {
+	/delete-property/ hw-flow-control;
+};
+
+/ {
+	aliases {
+		remote-temp-monitor-ipc = &cpuapp_cpuflpr_ipc;
+		remote-led-control-ipc = &cpuapp_cpuflpr_ipc;
+		led0 = &led0;
+	};
+};
+
+/* GPIO ports are used without GPIOTE interrupts on the VPR. */
+&gpio1 {
+	status = "okay";
+	/delete-property/ gpiote-instance;
+};
+
+&gpio2 {
+	status = "okay";
+	/delete-property/ gpiote-instance;
+};
+
+app_spi: &spi120 {
+	pinctrl-0 = <&spi120_default>;
+	pinctrl-1 = <&spi120_sleep>;
+	pinctrl-names = "default", "sleep";
+	cs-gpios = <&gpio1 6 GPIO_ACTIVE_LOW>;
+	status = "okay";
+};
