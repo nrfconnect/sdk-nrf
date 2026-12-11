@@ -244,6 +244,11 @@ notfound_urls_prefix = "/nRF_Connect_SDK/doc/{}/nrf/".format(
 # Options for sphinx_sitemap ---------------------------------------------------
 
 sitemap_url_scheme = "{link}"
+sitemap_excludes = [
+    "404.html",
+    "search.html",
+    "genindex.html",
+]
 
 # -- Options for zephyr.gh_utils -----------------------------------------------
 
