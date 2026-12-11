@@ -167,9 +167,17 @@ def __other_core(core: Core) -> Core:
 
 
 def __is_configured(dest_folder) -> bool:
-    """True if dest_folder is an actual sysbuild root, not just an empty
-    or stale (e.g. leftover pre-migration per-core) directory."""
-    return (dest_folder / "CMakeCache.txt").is_file()
+    """True if dest_folder is an actual, fully configured sysbuild root, not
+    just an empty or stale (e.g. leftover pre-migration per-core or
+    half-configured) directory. domains.yaml is written at the end of the
+    sysbuild configure step, so it is missing after a failed configure."""
+    return ((dest_folder / "CMakeCache.txt").is_file()
+            and (dest_folder / "domains.yaml").is_file())
+
+
+def __is_half_configured(dest_folder) -> bool:
+    """True if a configure started in dest_folder but never completed."""
+    return (dest_folder / "CMakeCache.txt").is_file() and not __is_configured(dest_folder)
 
 
 def __domain_hex_path(dest_folder, core: Core):
@@ -240,12 +248,21 @@ def __build_module(build_config, options, cleaned_folders, requested_cores, sirk
         cleaned_folders.add(dest_folder)
         build_cmd += " --pristine"
 
+    # A failed configure leaves CMakeCache.txt behind without domains.yaml.
+    # West would then skip configuring and fail with a misleading
+    # "domain not found" error, so start over from a clean folder.
+    if __is_half_configured(dest_folder):
+        also_build_other_core = __confirm_pristine_shared_wipe(build_config, dest_folder, requested_cores)
+        print(f"Removing half-configured build folder {dest_folder}")
+        shutil.rmtree(dest_folder)
+
     west_str = f"{build_cmd} -d {dest_folder} "
 
     # Only add compiler flags if the folder isn't already configured
     # (raw dest_folder.exists() would wrongly skip these for a leftover
     # pre-migration per-core directory, breaking the fresh configure).
     if not __is_configured(dest_folder):
+        west_str = west_str + f"-DAPP_DIR={TARGET_AUDIO_FOLDER.as_posix()} "
         west_str = west_str + device_flag + overlay_flag
 
     print("Run: " + west_str)
