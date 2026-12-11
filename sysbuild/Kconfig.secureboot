@@ -308,6 +308,17 @@ config SECURE_BOOT_SIGNATURE_TYPE_NONE
 
 endchoice
 
+config SECURE_BOOT_SIGNATURE_ED25519_DIGEST
+	bool "Ed25519 over SHA-512 digest of the image"
+	depends on SECURE_BOOT_SIGNATURE_TYPE_ED25519 && SECURE_BOOT_APPCORE_SIGNATURE_TYPE_HARDWARE
+	help
+	  Verify the Ed25519 signature over the SHA-512 digest of the image instead of over the
+	  image itself. This allows signing with digest-only signers, such as HSMs or KMS services.
+
+	  The signature format is fixed once the bootloader is provisioned. Images signed in a
+	  different mode are rejected, so do not change this option for devices in the field.
+	  By default, the signature is verified over the whole image.
+
 config SECURE_BOOT_NETWORK_BOARD_TARGET_CPUCLUSTER
 	string
 	default "cpunet" if SOC_NRF5340_CPUAPP
@@ -358,6 +369,9 @@ config SECURE_BOOT_SIGNING_COMMAND
 
 	  The command must calculate the signature over the contents of the <file> and write the
 	  signature to stdout. The signature must be in DER format.
+
+	  With SECURE_BOOT_SIGNATURE_ED25519_DIGEST, <file> is the 64-byte SHA-512 digest of the
+	  image and the output must be a raw 64-byte Ed25519 signature.
 
 config SECURE_BOOT_SIGNING_PUBLIC_KEY
 	string

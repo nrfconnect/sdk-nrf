@@ -220,6 +220,22 @@ See the description of :kconfig:option:`SB_CONFIG_SECURE_BOOT_SIGNING_COMMAND` f
    If the custom signing command uses its own options or arguments, it is recommended to define the string in a :file:`sysbuild.conf` file to avoid tracking backslashes.
    Like public key paths, environment variables are not expanded when using them in a command string set from the file.
 
+Signing the image digest with Ed25519
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+By default, |NSIB| verifies the Ed25519 signature over the whole image.
+Some HSMs and KMS services can only sign a digest or limit the size of the signed message.
+On the nRF54L Series devices, you can use these signers by enabling the :kconfig:option:`SB_CONFIG_SECURE_BOOT_SIGNATURE_ED25519_DIGEST` Kconfig option in addition to the options described.
+|NSIB| then verifies the Ed25519 signature over the SHA-512 digest of the image, which is the same scheme that MCUboot uses by default for Ed25519.
+When the :kconfig:option:`SB_CONFIG_BOOT_SIGNATURE_TYPE_PURE` Kconfig option is enabled MCUboot verifies the signature over the image itself.
+The signing command receives the file with the 64-byte digest and must write the raw 64-byte Ed25519 signature to stdout.
+
+.. caution::
+
+   The signature format is fixed once |NSIB| is provisioned on a device.
+   Images signed in a different mode are rejected.
+   The default Ed25519 configuration, without :kconfig:option:`SB_CONFIG_SECURE_BOOT_SIGNATURE_ED25519_DIGEST`, keeps verifying the signature over the whole image.
+
 .. _ug_bootloader_adding_sysbuild_immutable_mcuboot:
 
 Adding MCUboot as an immutable bootloader
@@ -424,7 +440,7 @@ The following are the DFU steps for updating the firmware loader image.
    The installer carries out the necessary actions to copy the firmware loader to its designated location in the device's memory.
    Parameters such as the number of bytes to copy are determined based on the MCUboot header and TLV information of the new firmware loader image (included in the installer package).
 #. Request firmware loader entrance: After the copy is completed, the installer requests firmware loader entrance by the configured method.
-#. Entry into DFU mode: MCUBoot validates the newly installed firmware loader image and starts it.
+#. Entry into DFU mode: MCUboot validates the newly installed firmware loader image and starts it.
    The device enters DFU mode, ready to receive additional images.
 
 After a successful firmware loader update, the main application must be updated again, as it was previously replaced by the installer image.
