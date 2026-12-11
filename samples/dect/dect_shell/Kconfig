@@ -135,6 +135,30 @@ rsource "Kconfig.native_tls"
 
 endmenu # Nordic DECT NR+ Shell config
 
+configdefault NET_SOCKETS_SERVICE_STACK_SIZE
+	default 4096
+
+configdefault DNS_RESOLVER_MAX_SERVERS
+	default 2
+
+configdefault DNS_SERVER1
+	default "2001:4860:4860::8888"
+
+configdefault DNS_SERVER2
+	default "2001:4860:4860::8844"
+
+configdefault NET_SOCKETS_DNS_TIMEOUT
+	default 13000
+
+configdefault NET_SOCKETS_DNS_BACKOFF_INTERVAL
+	default 4000
+
+configdefault AT_SHELL_CMD_RESPONSE_MAX_LEN
+	default 2701
+
+configdefault AT_SHELL_CMD_MODE
+	default y
+
 menu "Zephyr Kernel"
 source "Kconfig.zephyr"
 endmenu

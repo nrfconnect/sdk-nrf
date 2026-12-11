@@ -65,6 +65,12 @@ config BT_MAX_CONN
 	default 4 if IPC_RADIO_802154
 	default 16 if !IPC_RADIO_802154
 
+configdefault BT_GATT_DYNAMIC_DB
+	default y if IPC_RADIO_BT_RPC
+
+configdefault BT_SMP
+	default y if IPC_RADIO_BT_RPC
+
 endif # IPC_RADIO_BT
 
 module = IPC_RADIO

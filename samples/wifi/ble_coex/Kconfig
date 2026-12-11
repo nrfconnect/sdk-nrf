@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
+configdefault BT_CTLR_DATA_LENGTH_MAX
+	default 251
+
 source "Kconfig.zephyr"
 
 menu "Nordic Coex sample"

@@ -79,6 +79,15 @@ endif # COAP_SAMPLE_DTLS
 
 endmenu
 
+# Data plane heap of the Wi-Fi driver, used by wifi.conf builds. The nRF70 and nRF71
+# drivers each have their own symbol, and only one of them exists in a given build.
+# A snippet that sets the heap size, such as nrf70-wifi on the nRF54L15, takes precedence.
+configdefault NRF_WIFI_DATA_HEAP_SIZE
+	default 65536
+
+configdefault NRF71_WIFI_DATA_HEAP_SIZE
+	default 65536
+
 menu "Zephyr Kernel"
 source "Kconfig.zephyr"
 endmenu

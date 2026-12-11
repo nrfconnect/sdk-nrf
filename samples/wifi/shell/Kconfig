@@ -30,6 +30,52 @@ config NET_PKT_BUF_RX_DATA_POOL_SIZE
 
 endif
 
+configdefault NET_IF_UNICAST_IPV6_ADDR_COUNT
+	default 4
+
+configdefault NET_IF_MCAST_IPV6_ADDR_COUNT
+	default 5
+
+configdefault L2_WIFI_CONNECTIVITY
+	default y
+
+configdefault NET_CONNECTION_MANAGER_MONITOR_STACK_SIZE
+	default 5000
+
+choice WIFI_NM_WPA_SUPPLICANT_LOG_LEVEL_CHOICE
+	default WIFI_NM_WPA_SUPPLICANT_LOG_LEVEL_INF
+endchoice
+
+configdefault FLASH_PAGE_LAYOUT
+	default y
+
+configdefault FLASH_MAP
+	default y
+
+choice SETTINGS_BACKEND
+	default SETTINGS_NVS
+endchoice
+
+configdefault ZVFS_POLL_MAX
+	default 12
+
+configdefault CACHE_MANAGEMENT
+	default y if NET_ZPERF && SPEED_OPTIMIZATIONS
+
+# Cut RAM on the nRF7002 DK. The DNS resolver is disabled in the scan-only builds.
+configdefault DNS_RESOLVER_AI_MAX_ENTRIES
+	default 2 if BOARD_NRF7002DK_NRF5340_CPUAPP
+
+# Debugging. STACK_SENTINEL depends on !MPU_STACK_GUARD, so it is not available on
+# SoCs that guard stacks with the MPU (nRF52840).
+configdefault STACK_SENTINEL
+	default y
+
+# The nRF52840 DK builds have no use for the flash driver. Builds that need it, such as
+# those running the nRF70 firmware patches from external flash, select it.
+configdefault FLASH
+	default n if BOARD_NRF52840DK_NRF52840
+	default y
 
 source "Kconfig.zephyr"
 

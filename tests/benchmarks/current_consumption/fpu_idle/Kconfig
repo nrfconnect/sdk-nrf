@@ -7,4 +7,7 @@
 config TEST_FPU_EXCEPTION
 	bool "Enable testing with FPU exception"
 
+configdefault PM
+	default y
+
 source "Kconfig.zephyr"

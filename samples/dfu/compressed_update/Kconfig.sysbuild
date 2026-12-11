@@ -1,0 +1,11 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# Use hci_ipc as the network core image on SoCs that have one.
+config NRF_DEFAULT_BLUETOOTH
+	default y
+
+source "share/sysbuild/Kconfig"

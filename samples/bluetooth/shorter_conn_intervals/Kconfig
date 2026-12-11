@@ -1,0 +1,14 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# Controller settings. They apply where the SoftDevice Controller is part of this
+# image; on boards that run it in the ipc_radio image, these symbols do not exist here.
+
+# Ensure the default event length is shorter than the minimum interval
+configdefault BT_CTLR_SDC_MAX_CONN_EVENT_LEN_DEFAULT
+	default 750
+
+source "Kconfig.zephyr"

@@ -10,4 +10,13 @@ config NRF_DEFAULT_IPC_RADIO
 config NETCORE_IPC_RADIO_IEEE802154
 	default y if SOC_SERIES_NRF53
 
+config OPENTHREAD_SAMPLE_BLE
+	bool "Bluetooth LE multiprotocol support"
+	help
+	  Use Bluetooth LE together with OpenThread. On SoCs with a network core,
+	  this enables HCI serialization for Bluetooth in the ipc_radio image.
+
+config NETCORE_IPC_RADIO_BT_HCI_IPC
+	default y if OPENTHREAD_SAMPLE_BLE
+
 source "share/sysbuild/Kconfig"
