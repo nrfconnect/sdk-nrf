@@ -548,6 +548,16 @@ iperf_udp_accept(struct iperf_test *test)
      */
     s = test->prot_listener;
 
+#if defined(CONFIG_NRF_IPERF3_INTEGRATION)
+    /*
+     * recvfrom() does not necessarily fill in every field of the peer
+     * address, e.g. Zephyr leaves sin6_scope_id untouched. Zero it so that no
+     * stack garbage is passed on to connect() below, which validates the scope
+     * ID of link-local peers.
+     */
+    memset(&sa_peer, 0, sizeof(sa_peer));
+#endif /* CONFIG_NRF_IPERF3_INTEGRATION */
+
     /*
      * Grab the UDP packet sent by the client.  From that we can extract the
      * client's address, and then use that information to bind the remote side
