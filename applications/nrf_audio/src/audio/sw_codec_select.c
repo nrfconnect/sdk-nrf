@@ -25,6 +25,16 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_REGISTER(sw_codec_select, CONFIG_NRF_AUDIO_SW_CODEC_SELECT_LOG_LEVEL);
 
+/* One frame at the application sample rate, or a conversion to it, must fit in one call to the
+ * sample rate converter (720 samples for 15 ms at 48 kHz).
+ */
+#if defined(CONFIG_SAMPLE_RATE_CONVERTER)
+BUILD_ASSERT(CONFIG_SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX >=
+		     CONFIG_NRF_AUDIO_SAMPLE_RATE_HZ * CONFIG_NRF_AUDIO_FRAME_DURATION_US /
+			     USEC_PER_SEC,
+	     "SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX is too small for the frame duration");
+#endif /* CONFIG_SAMPLE_RATE_CONVERTER */
+
 /* Used for debugging, inserts 0 instead of packet loss concealment */
 #define SW_CODEC_OVERRIDE_PLC false
 
@@ -348,7 +358,9 @@ static int sw_codec_decode_common(struct net_buf const *const audio_frame_in,
 	size_t pcm_bytes_per_location = meta_out->bytes_per_location;
 
 	if (profile->frame_size_from_sample_rate) {
-		pcm_bytes_per_location = meta_out->sample_rate_hz / 100 * sizeof(int16_t);
+		pcm_bytes_per_location = meta_out->sample_rate_hz *
+					 CONFIG_NRF_AUDIO_FRAME_DURATION_US / USEC_PER_SEC *
+					 sizeof(int16_t);
 	}
 
 	if (audio_frame_out->len != 0) {
@@ -438,8 +450,22 @@ static int sw_codec_decode_common(struct net_buf const *const audio_frame_in,
 					data_in += meta_in->bytes_per_location * decoder_channel;
 				}
 
+				/* The decoder writes to the output buffer directly for a planar
+				 * output without sample rate conversion. Tell it how much of that
+				 * buffer is left, not the size of the scratch buffer.
+				 */
+				size_t dec_out_size = sizeof(dec_out_buf);
+
+				if (dec_out != dec_out_buf) {
+					size_t remaining =
+						(uint8_t *)audio_frame_out->data +
+						net_buf_tailroom(audio_frame_out) - dec_out;
+
+					dec_out_size = MIN(dec_out_size, remaining);
+				}
+
 				ret = profile->decode(data_in, meta_in->bytes_per_location,
-						      sizeof(dec_out_buf), decoder_channel, dec_out,
+						      dec_out_size, decoder_channel, dec_out,
 						      &bytes_written, bad_frame);
 				ERR_CHK_MSG(ret, "Decode failed");
 

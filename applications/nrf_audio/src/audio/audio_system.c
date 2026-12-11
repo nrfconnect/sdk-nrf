@@ -94,6 +94,8 @@ static void audio_gateway_configure(void)
 {
 	if (IS_ENABLED(CONFIG_NRF_AUDIO_SW_CODEC_LC3)) {
 		sw_codec_cfg.sw_codec = SW_CODEC_LC3;
+	} else if (IS_ENABLED(CONFIG_NRF_AUDIO_SW_CODEC_G722)) {
+		sw_codec_cfg.sw_codec = SW_CODEC_G722;
 	} else {
 		ERR_CHK_MSG(-EINVAL, "No codec selected");
 	}
@@ -115,6 +117,8 @@ static void audio_headset_configure(void)
 {
 	if (IS_ENABLED(CONFIG_NRF_AUDIO_SW_CODEC_LC3)) {
 		sw_codec_cfg.sw_codec = SW_CODEC_LC3;
+	} else if (IS_ENABLED(CONFIG_NRF_AUDIO_SW_CODEC_G722)) {
+		sw_codec_cfg.sw_codec = SW_CODEC_G722;
 	} else {
 		ERR_CHK_MSG(-EINVAL, "No codec selected");
 	}
@@ -174,7 +178,8 @@ static void encoder_thread(void *arg1, void *arg2, void *arg3)
 			 */
 			*meta_out = *meta_in;
 
-			meta_out->data_coding = LC3;
+			meta_out->data_coding =
+				(sw_codec_cfg.sw_codec == SW_CODEC_G722) ? G722 : LC3;
 			meta_out->sample_rate_hz = sw_codec_cfg.encoder.sample_rate_hz;
 			meta_out->bitrate_bps = sw_codec_cfg.encoder.bitrate;
 			meta_out->bytes_per_location =
@@ -521,7 +526,7 @@ void audio_system_start(void)
 		ERR_CHK(ret);
 	}
 
-#if ((CONFIG_NRF_AUDIO_SOURCE_USB) && (CONFIG_NRF_AUDIO_DEV == GATEWAY))
+#if ((CONFIG_NRF_AUDIO_DEV == GATEWAY) && (CONFIG_NRF_AUDIO_SOURCE_USB))
 	ret = audio_usb_start(&audio_q_out, &audio_q_in);
 	ERR_CHK(ret);
 #else
@@ -532,7 +537,7 @@ void audio_system_start(void)
 
 	ret = audio_datapath_start(&audio_q_in);
 	ERR_CHK(ret);
-#endif /* ((CONFIG_NRF_AUDIO_SOURCE_USB) && (CONFIG_NRF_AUDIO_DEV == GATEWAY))) */
+#endif /* ((CONFIG_NRF_AUDIO_DEV == GATEWAY) && CONFIG_NRF_AUDIO_SOURCE_USB) */
 }
 
 void audio_system_stop(void)

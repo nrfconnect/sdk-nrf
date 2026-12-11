@@ -7,10 +7,22 @@
 #include "sw_codec_select.h"
 #include "g722_compat.h"
 
-/* One mono 10 ms frame: 160 int16 samples at 16 kHz, encoded at 64 kbit/s. */
-#define PCM_BYTES   320
-#define CODED_BYTES 80
-#define POOL_BYTES  2048
+/* One mono frame of the configured duration (10 ms or 15 ms): int16 samples at 16 kHz, encoded at
+ * 64 kbit/s.
+ */
+#define FRAME_US	CONFIG_NRF_AUDIO_FRAME_DURATION_US
+#define PCM_SAMPLES	(16 * FRAME_US / 1000)
+#define PCM_BYTES	(PCM_SAMPLES * 2)
+#define CODED_BYTES	(FRAME_US / 125)
+/* One mono frame at 48 kHz, which the sample rate converter produces. */
+#define PCM_BYTES_48K	(48 * FRAME_US / 1000 * 2)
+/* Room for a stereo frame at 48 kHz (1920 bytes for 10 ms, 2880 bytes for 15 ms). Kept small, so
+ * that the test also fits in the RAM of small boards.
+ */
+#define POOL_BYTES	(FRAME_US == 15000 ? 3072 : 2048)
+
+BUILD_ASSERT(CODED_BYTES == (CONFIG_NRF_AUDIO_FRAME_DURATION_US == 15000 ? 120 : 80),
+	     "The encoded G.722 frame is 80 bytes for 10 ms and 120 bytes for 15 ms");
 #define LEFT	    BT_AUDIO_LOCATION_FRONT_LEFT
 #define RIGHT	    BT_AUDIO_LOCATION_FRONT_RIGHT
 
@@ -140,7 +152,7 @@ static struct sw_codec_config config(bool encoder, bool decoder, uint8_t channel
 }
 
 /**
- * @brief Allocate an empty, zero-filled test frame with 10 ms metadata.
+ * @brief Allocate an empty, zero-filled test frame with metadata of the configured frame duration.
  *
  * @param[in]	coding		PCM or G722 payload type.
  * @param[in]	locations	Audio location mask; zero represents mono.
@@ -157,12 +169,13 @@ static struct net_buf *frame(enum coding coding, uint32_t locations, uint32_t ra
 	meta = net_buf_user_data(buf);
 	*meta = (struct audio_metadata){
 		.data_coding = coding,
-		.data_len_us = 10000,
+		.data_len_us = FRAME_US,
 		.sample_rate_hz = rate,
 		.bits_per_sample = 16,
 		.carried_bits_per_sample = 16,
 		.bitrate_bps = 64000,
-		.bytes_per_location = coding == PCM ? rate / 100 * 2 : CODED_BYTES,
+		.bytes_per_location =
+			coding == PCM ? rate * FRAME_US / USEC_PER_SEC * 2 : CODED_BYTES,
 		.locations = locations,
 	};
 
@@ -328,7 +341,8 @@ ZTEST(g722, test_exact_lengths_continuity_and_no_frame_allocations)
 		struct net_buf *decoded = frame(PCM, LEFT, 16000);
 
 		fill_pcm(pcm);
-		zassert_equal(g722_encode(reference, (int16_t *)pcm->data, 160, expected), 80);
+		zassert_equal(g722_encode(reference, (int16_t *)pcm->data, PCM_SAMPLES, expected),
+			      CODED_BYTES);
 
 		zassert_ok(sw_codec_encode(pcm, coded));
 		zassert_equal(coded->len, CODED_BYTES);
@@ -371,7 +385,11 @@ ZTEST(g722, test_encode_validation_and_tailroom)
 	meta->data_len_us = 7500;
 	zassert_equal(sw_codec_encode(pcm, coded), -EINVAL);
 
-	meta->data_len_us = 10000;
+	/* The other of the 10 ms and 15 ms durations is not the configured one. */
+	meta->data_len_us = FRAME_US == 15000 ? 10000 : 15000;
+	zassert_equal(sw_codec_encode(pcm, coded), -EINVAL);
+
+	meta->data_len_us = FRAME_US;
 	net_buf_reserve(coded, POOL_BYTES - CODED_BYTES + 1);
 	memset(coded->data, 0xa5, CODED_BYTES - 1);
 	zassert_equal(sw_codec_encode(pcm, coded), -EINVAL);
@@ -447,10 +465,10 @@ ZTEST(g722, test_mono_zero_location_and_sparse_routing)
 
 		fill_pcm(pcm);
 		zassert_ok(sw_codec_encode(pcm, coded));
-		zassert_equal(coded->len, 80);
+		zassert_equal(coded->len, CODED_BYTES);
 
 		zassert_ok(sw_codec_decode(coded, decoded));
-		zassert_equal(decoded->len, 320);
+		zassert_equal(decoded->len, PCM_BYTES);
 
 		net_buf_unref(pcm);
 		net_buf_unref(coded);
@@ -515,17 +533,17 @@ ZTEST(g722, test_right_channel_extraction)
 {
 	struct net_buf *pcm = frame(PCM, LEFT | RIGHT, 16000);
 	struct net_buf *coded = frame(G722, RIGHT, 16000);
-	uint8_t expected[80];
+	uint8_t expected[CODED_BYTES];
 	G722_ENC_CTX *reference = __real_g722_encoder_new(64000, G722_DEFAULT);
 
 	zassert_not_null(reference);
 	zassert_ok(sw_codec_init(config(true, false, 1)));
 	fill_pcm(pcm);
-	g722_encode(reference, (int16_t *)(pcm->data + PCM_BYTES), 160, expected);
+	g722_encode(reference, (int16_t *)(pcm->data + PCM_BYTES), PCM_SAMPLES, expected);
 
 	zassert_ok(sw_codec_encode(pcm, coded));
-	zassert_equal(coded->len, 80);
-	zassert_mem_equal(coded->data, expected, 80);
+	zassert_equal(coded->len, CODED_BYTES);
+	zassert_mem_equal(coded->data, expected, CODED_BYTES);
 
 	__real_g722_encoder_destroy(reference);
 	net_buf_unref(pcm);
@@ -539,31 +557,31 @@ ZTEST(g722, test_stereo_independent_state_and_interleaving)
 	struct net_buf *coded = frame(G722, LEFT | RIGHT, 16000);
 	struct net_buf *decoded = frame(PCM, LEFT | RIGHT, 16000);
 	struct audio_metadata *out_meta = net_buf_user_data(decoded);
-	int16_t planar[320];
+	int16_t planar[2 * PCM_SAMPLES];
 
 	zassert_ok(sw_codec_init(config(true, true, 2)));
 	fill_pcm(pcm);
 	memcpy(planar, pcm->data, sizeof(planar));
 
-	for (int i = 0; i < 160; i++) {
+	for (int i = 0; i < PCM_SAMPLES; i++) {
 		((int16_t *)pcm->data)[2 * i] = planar[i];
-		((int16_t *)pcm->data)[2 * i + 1] = planar[160 + i];
+		((int16_t *)pcm->data)[2 * i + 1] = planar[PCM_SAMPLES + i];
 	}
 
 	((struct audio_metadata *)net_buf_user_data(pcm))->interleaved = true;
 
 	zassert_ok(sw_codec_encode(pcm, coded));
-	zassert_equal(coded->len, 160);
+	zassert_equal(coded->len, 2 * CODED_BYTES);
 
 	if (IS_ENABLED(CONFIG_NRF_AUDIO_MONO_TO_ALL_RECEIVERS)) {
-		zassert_mem_equal(coded->data, coded->data + 80, 80);
+		zassert_mem_equal(coded->data, coded->data + CODED_BYTES, CODED_BYTES);
 	} else {
-		zassert_not_equal(memcmp(coded->data, coded->data + 80, 80), 0);
+		zassert_not_equal(memcmp(coded->data, coded->data + CODED_BYTES, CODED_BYTES), 0);
 	}
 
 	out_meta->interleaved = true;
 	zassert_ok(sw_codec_decode(coded, decoded));
-	zassert_equal(decoded->len, 640);
+	zassert_equal(decoded->len, 2 * PCM_BYTES);
 
 	net_buf_unref(pcm);
 	net_buf_unref(coded);
@@ -584,14 +602,14 @@ ZTEST(g722, test_loss_after_src_is_exact_silence_and_recovers)
 	fill_pcm(pcm);
 	zassert_ok(sw_codec_encode(pcm, coded));
 	zassert_ok(sw_codec_decode(coded, decoded));
-	zassert_equal(decoded->len, 960);
+	zassert_equal(decoded->len, PCM_BYTES_48K);
 
 	net_buf_reset(decoded);
 	meta->bad_data = LEFT;
 	coded->len = 0;
 
 	zassert_ok(sw_codec_decode(coded, decoded));
-	zassert_equal(decoded->len, 960);
+	zassert_equal(decoded->len, PCM_BYTES_48K);
 
 	for (int i = 0; i < decoded->len; i++) {
 		zassert_equal(decoded->data[i], 0);
@@ -601,9 +619,9 @@ ZTEST(g722, test_loss_after_src_is_exact_silence_and_recovers)
 	meta->bad_data = 0;
 	zassert_equal(sw_codec_decode(coded, decoded), -EINVAL);
 
-	coded->len = 80;
+	coded->len = CODED_BYTES;
 	zassert_ok(sw_codec_decode(coded, decoded));
-	zassert_equal(decoded->len, 960);
+	zassert_equal(decoded->len, PCM_BYTES_48K);
 
 	net_buf_unref(pcm);
 	net_buf_unref(coded);
@@ -613,7 +631,7 @@ ZTEST(g722, test_loss_after_src_is_exact_silence_and_recovers)
 /** @brief Decode a partial aggregate while preserving its received channel. */
 ZTEST(g722, test_partial_stereo_aggregate_marks_missing_channel_bad)
 {
-	int16_t samples[160];
+	int16_t samples[PCM_SAMPLES];
 	const uint32_t channel_locations[] = {LEFT, RIGHT};
 	G722_ENC_CTX *reference = __real_g722_encoder_new(64000, G722_DEFAULT);
 
@@ -663,7 +681,7 @@ ZTEST(g722, test_partial_stereo_aggregate_marks_missing_channel_bad)
 	meta->bad_data = LEFT;
 	zassert_equal(sw_codec_decode(coded, decoded), -EINVAL);
 
-	meta->bytes_per_location = 81;
+	meta->bytes_per_location = CODED_BYTES + 1;
 	zassert_equal(sw_codec_decode(coded, decoded), -EINVAL);
 
 	net_buf_unref(coded);
@@ -681,10 +699,10 @@ ZTEST(g722, test_decode_capacity_and_channel_limits)
 
 	zassert_equal(sw_codec_decode(NULL, decoded), -EINVAL);
 
-	net_buf_add(coded, 81);
+	net_buf_add(coded, CODED_BYTES + 1);
 	zassert_equal(sw_codec_decode(coded, decoded), -EINVAL);
 
-	coded->len = 80;
+	coded->len = CODED_BYTES;
 	meta->locations = BIT(31);
 	zassert_equal(sw_codec_decode(coded, decoded), -EINVAL);
 

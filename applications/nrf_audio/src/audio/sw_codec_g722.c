@@ -93,10 +93,10 @@ int sw_codec_g722_metadata_check(const struct audio_metadata *pcm,
 	 * before returning the overall result.
 	 */
 
-	/* Both streams use the same fixed 10 ms frame duration. */
+	/* Both streams use the same frame duration, which the application sets. */
 	if (pcm->data_len_us != G722_MAX_FRAME_SIZE_US ||
 	    encoded->data_len_us != G722_MAX_FRAME_SIZE_US) {
-		LOG_ERR("G.722 requires 10 ms frames");
+		LOG_ERR("G.722 requires %d us frames", G722_MAX_FRAME_SIZE_US);
 		invalid = true;
 	}
 
@@ -108,7 +108,7 @@ int sw_codec_g722_metadata_check(const struct audio_metadata *pcm,
 
 	if (encoded->bytes_per_location != G722_ENC_MONO_FRAME_SIZE) {
 		LOG_ERR("G.722 encoded frame requires %d bytes per channel",
-			G722_ENC_MONO_FRAME_SIZE);
+			(int)G722_ENC_MONO_FRAME_SIZE);
 		invalid = true;
 	}
 
@@ -143,14 +143,16 @@ int sw_codec_g722_metadata_check(const struct audio_metadata *pcm,
 	/* Frame sizing depends on a supported rate and sample format. */
 	if (supported_pcm_rate && pcm->bits_per_sample == 16 &&
 	    pcm->carried_bits_per_sample == 16) {
-		if (encoder &&
-		    pcm->bytes_per_location != pcm->sample_rate_hz / 100 * sizeof(int16_t)) {
+		if (encoder && pcm->bytes_per_location != pcm->sample_rate_hz *
+								  G722_MAX_FRAME_SIZE_US /
+								  USEC_PER_SEC * sizeof(int16_t)) {
 			LOG_ERR("Invalid G.722 encoder PCM frame size: %u bytes",
 				pcm->bytes_per_location);
 			invalid = true;
 		}
 
-		if (pcm->sample_rate_hz / 100 * sizeof(int16_t) > PCM_NUM_BYTES_MONO) {
+		if (pcm->sample_rate_hz * G722_MAX_FRAME_SIZE_US / USEC_PER_SEC * sizeof(int16_t) >
+		    PCM_NUM_BYTES_MONO) {
 			LOG_ERR("G.722 PCM frame exceeds buffer capacity");
 			invalid = true;
 		}
@@ -260,8 +262,8 @@ int sw_codec_g722_enc_run(void const *const pcm_data, uint32_t pcm_data_size, ui
 	}
 
 	if (pcm_data_size != G722_PCM_FRAME_BYTES) {
-		LOG_ERR("G.722 requires an aligned 160-sample PCM frame, got %u bytes",
-			pcm_data_size);
+		LOG_ERR("G.722 requires an aligned %d-sample PCM frame, got %u bytes",
+			(int)(G722_PCM_FRAME_BYTES / sizeof(int16_t)), pcm_data_size);
 		return -EINVAL;
 	}
 
