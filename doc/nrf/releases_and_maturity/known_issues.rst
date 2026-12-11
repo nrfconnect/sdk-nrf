@@ -4697,6 +4697,24 @@ NCSDK-38824: Bluetooth LE SMP MCUmgr image erase request causes NMP timeout and 
   **Workaround:** To fix the issue, update the ``sdk-nrf`` repository by cherry-picking the commits with the following hash: ``9d348796552294e48e12084032a607bd339a6b65``.
   The patch sets the value of the :kconfig:option:`CONFIG_FLASH_FILL_BUFFER_SIZE` Kconfig option to ``256`` and speeds up the emulated erase operations on RRAM.
 
+.. rst-class:: v3-3-0
+
+NCSDK-43235: USB firmware loader does not respond to MCUmgr commands on the nRF54LM20 Dongle
+  When using the single-slot DFU sample with the USB firmware loader on the nRF54LM20 Dongle, the device enters firmware loader mode and enumerates over USB, but MCUmgr commands time out, preventing firmware updates over USB.
+  The issue is caused by a duplicate CDC ACM instance in the firmware loader devicetree configuration.
+  This issue affects NCS v3.3.0; NCS v3.3.1 and later include the fix.
+
+  **Affected platforms:** nRF54LM20 Dongle
+
+  **Workaround:** Build and reprogram the firmware loader using |NCS| v3.3.1 or later.
+  Alternatively, create a devicetree overlay containing the following and include it in the firmware loader build:
+
+  .. code-block:: devicetree
+
+    &zephyr_udc0 {
+        /delete-node/ mcumgr_cdc_acm_uart;
+    };
+
 .. rst-class:: v3-2-0
 
 NCSDK-36692: In a single slot DFU, the firmware loader image can be erased using the ``SMP erase slot`` command issued in the firmware loader application
@@ -4973,6 +4991,18 @@ MCUboot
 *******
 
 The issues in this section are related to :ref:`MCUboot <mcuboot_wrapper>`.
+
+.. rst-class:: v3-3-0
+
+NCSDK-43011: Rollback after a smaller radio core image update can disable Bluetooth on the nRF54H20 SoC
+  On nRF54H20 devices retaining the NCS v3.3.0 MCUboot bootloader and using swap-using-move, rollback after an unconfirmed update to a smaller radio core image can restore the old application but leave the new radio core firmware active.
+  HCI IPC initialization then fails, disabling Bluetooth, including BLE SMP DFU.
+  This issue affects only devices retaining the NCS v3.3.0 MCUboot bootloader; NCS v3.4.0 and later include the fix.
+
+  **Affected platforms:** nRF54H20
+
+  **Workaround:** Pad the replacement radio core image so its size is at least the currently installed radio core image size rounded up to the swap erase-sector boundary.
+  Ensure that the padded image fits in the secondary slot.
 
 .. rst-class:: v3-4-1 v3-4-0 v3-3-5 v3-3-4 v3-3-3 v3-3-2 v3-3-1 v3-3-0 v3-2-6 v3-2-5 v3-2-4 v3-2-3 v3-2-2 v3-2-1 v3-2-0
 
