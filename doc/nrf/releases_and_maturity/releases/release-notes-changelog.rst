@@ -334,6 +334,9 @@ Bluetooth Mesh
 
   * The :ref:`dfu_conf` guide on how to configure DFU for Bluetooth Mesh samples.
   * Experimental support for Bluetooth Mesh on the nRF54LC10A SoC.
+  * Experimental :kconfig:option:`CONFIG_BT_MESH_NRF_RPL_STORAGE_MODE_ZMS` Kconfig option for storing the replay protection list (RPL) in a dedicated ZMS partition.
+    This storage mode is not backward compatible with the Settings-based RPL storage.
+    See :ref:`ug_bt_mesh_rpl_zms` for details.
 
 * Removed:
 
