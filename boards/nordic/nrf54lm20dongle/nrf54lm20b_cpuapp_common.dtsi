@@ -24,7 +24,7 @@
 
 	aliases {
 		mcuboot-button0 = &dfu_button;
-		mcuboot-led0 = &led0_green;
+		mcuboot-led0 = &led0_red;
 	};
 };
 
