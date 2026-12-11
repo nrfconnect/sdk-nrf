@@ -17,6 +17,8 @@ tests:
       - nrf5340dk/nrf5340/cpuapp
 
   nsib.security.tampered_app:
+    extra_args:
+      - platform:nrf54l15dk/nrf54l15/cpuapp:SB_CONFIG_SECURE_BOOT_BOOTCONF_ALLOW_UNDERSIZED=y
     harness: pytest
     platform_allow:
       - nrf52840dk/nrf52840
