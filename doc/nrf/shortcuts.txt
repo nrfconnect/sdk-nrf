@@ -10,7 +10,7 @@
 .. |jlink_ver| replace:: v9.82
 
 .. |54H_nrfutil_device_ver| replace:: 2.21.0
-.. |ironside_se_ver| replace:: v23.8.0+33
+.. |ironside_se_ver| replace:: v23.8.4+37
 
 .. ### Config shortcuts
 
