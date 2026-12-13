@@ -47,7 +47,7 @@ When you select Kconfig options for the wanted features and drivers to use, the 
 For more information, see the :ref:`nrf_security_drivers` page.
 
 .. note::
-   On the nRF54H20 SoC, the |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+   On the nRF54H20 and nRF9251 SoCs, the |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
    The ``PSA_WANT_*`` and ``PSA_USE_*`` directives are directly implemented within |ISE|.
    Enabling any feature with the corresponding Kconfig options will have no effect.
 
@@ -549,8 +549,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -1750,6 +1750,114 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported key types for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: Key type support per device (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Key type
+                 - Supported directive
+                 - nRF9251
+               * - AES
+                 - ``PSA_WANT_KEY_TYPE_AES``
+                 - Supported
+               * - Chacha20
+                 - ``PSA_WANT_KEY_TYPE_CHACHA20``
+                 - Supported
+               * - ECC Key Pair Import
+                 - ``PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_IMPORT``
+                 - Supported
+               * - ECC Key Pair Export
+                 - ``PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_EXPORT``
+                 - Supported
+               * - ECC Key Pair Generate
+                 - ``PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_GENERATE``
+                 - Supported
+               * - ECC Key Pair Derive
+                 - ``PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_DERIVE``
+                 - Supported
+               * - ECC Public Key
+                 - ``PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY``
+                 - Supported
+               * - RSA Key Pair Import
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_IMPORT``
+                 - Supported
+               * - RSA Key Pair Export
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_EXPORT``
+                 - Supported
+               * - RSA Key Pair Generate
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_GENERATE``
+                 - Supported
+               * - RSA Key Pair Derive
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE``
+                 - --
+               * - RSA Public Key
+                 - ``PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY``
+                 - Supported
+               * - XChaCha20
+                 - ``PSA_WANT_KEY_TYPE_XCHACHA20``
+                 - --
+               * - HMAC
+                 - ``PSA_WANT_KEY_TYPE_HMAC``
+                 - Supported
+               * - HSS Public Key
+                 - ``PSA_WANT_KEY_TYPE_HSS_PUBLIC_KEY``
+                 - --
+               * - LMS Public Key
+                 - ``PSA_WANT_KEY_TYPE_LMS_PUBLIC_KEY``
+                 - --
+               * - XMSS Public Key
+                 - ``PSA_WANT_KEY_TYPE_XMSS_PUBLIC_KEY``
+                 - --
+               * - XMSS-MT Public Key
+                 - ``PSA_WANT_KEY_TYPE_XMSS_MT_PUBLIC_KEY``
+                 - --
+               * - ML-DSA Key Pair Import
+                 - ``PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_IMPORT``
+                 - --
+               * - ML-DSA Key Pair Export
+                 - ``PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_EXPORT``
+                 - --
+               * - ML-DSA Key Pair Generate
+                 - ``PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_GENERATE``
+                 - --
+               * - ML-DSA Key Pair Derive
+                 - ``PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_DERIVE``
+                 - --
+               * - ML-DSA Public Key
+                 - ``PSA_WANT_KEY_TYPE_ML_DSA_PUBLIC_KEY``
+                 - --
+               * - ML-KEM Key Pair Import
+                 - ``PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_IMPORT``
+                 - --
+               * - ML-KEM Key Pair Export
+                 - ``PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_EXPORT``
+                 - --
+               * - ML-KEM Key Pair Generate
+                 - ``PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_GENERATE``
+                 - --
+               * - ML-KEM Key Pair Derive
+                 - ``PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_DERIVE``
+                 - --
+               * - ML-KEM Public Key
+                 - ``PSA_WANT_KEY_TYPE_ML_KEM_PUBLIC_KEY``
+                 - --
+               * - WPA3-SAE key
+                 - ``PSA_WANT_KEY_TYPE_WPA3_SAE``
+                 - --
+
 Key management
 --------------
 
@@ -2220,8 +2328,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -2535,6 +2643,45 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported cipher modes for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: Cipher mode support per device (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Cipher mode
+                 - Supported directive
+                 - nRF9251
+               * - ECB no padding
+                 - ``PSA_WANT_ALG_ECB_NO_PADDING``
+                 - Supported
+               * - CBC no padding
+                 - ``PSA_WANT_ALG_CBC_NO_PADDING``
+                 - Supported
+               * - CBC PKCS#7 padding
+                 - ``PSA_WANT_ALG_CBC_PKCS7``
+                 - Supported
+               * - CTR
+                 - ``PSA_WANT_ALG_CTR``
+                 - Supported
+               * - CCM* no tag
+                 - ``PSA_WANT_ALG_CCM_STAR_NO_TAG``
+                 - --
+               * - Stream cipher
+                 - ``PSA_WANT_ALG_STREAM_CIPHER``
+                 - --
+
 Cipher driver
 -------------
 
@@ -2783,8 +2930,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -2905,6 +3052,30 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+
+   .. tab:: nRF92 Series
+
+      The following tables list the supported key agreement algorithms for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: Key agreement algorithm support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Key agreement algorithm
+                 - Supported directive
+                 - nRF9251
+               * - ECDH
+                 - ``PSA_WANT_ALG_ECDH``
                  - Supported
 
 Key agreement driver
@@ -3399,8 +3570,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -3813,6 +3984,60 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
                  - Experimental
+
+   .. tab:: nRF92 Series
+
+      The following table lists the supported KDF algorithms for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: KDF algorithm support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - KDF algorithm
+                 - Supported directive
+                 - nRF9251
+               * - HKDF
+                 - ``PSA_WANT_ALG_HKDF``
+                 - Supported
+               * - HKDF-Extract
+                 - ``PSA_WANT_ALG_HKDF_EXTRACT``
+                 - Supported
+               * - HKDF-Expand
+                 - ``PSA_WANT_ALG_HKDF_EXPAND``
+                 - Supported
+               * - PBKDF2-HMAC
+                 - ``PSA_WANT_ALG_PBKDF2_HMAC``
+                 - Supported
+               * - PBKDF2-AES-CMAC-PRF-128
+                 - ``PSA_WANT_ALG_PBKDF2_AES_CMAC_PRF_128``
+                 - Supported
+               * - TLS 1.2 PRF
+                 - ``PSA_WANT_ALG_TLS12_PRF``
+                 - Supported
+               * - TLS 1.2 PSK to MS
+                 - ``PSA_WANT_ALG_TLS12_PSK_TO_MS``
+                 - Supported
+               * - TLS 1.2 EC J-PAKE to PMS
+                 - ``PSA_WANT_ALG_TLS12_ECJPAKE_TO_PMS``
+                 - Supported
+               * - SP 800-108r1 CMAC w/counter
+                 - ``PSA_WANT_ALG_SP800_108_COUNTER_CMAC``
+                 - Supported
+               * - SP 800-108 HMAC counter mode
+                 - ``PSA_WANT_ALG_SP800_108_COUNTER_HMAC``
+                 - --
+               * - WPA3-SAE hash-to-element
+                 - ``PSA_WANT_ALG_WPA3_SAE_H2E``
+                 - --
 
 Key derivation function driver
 ------------------------------
@@ -4246,8 +4471,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -4420,6 +4645,37 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+
+   .. tab:: nRF92 Series
+
+      The following tables list the supported MAC algorithms for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: MAC algorithm support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - MAC algorithm
+                 - Supported directive
+                 - nRF9251
+               * - CMAC
+                 - ``PSA_WANT_ALG_CMAC``
+                 - Supported
+               * - HMAC
+                 - ``PSA_WANT_ALG_HMAC``
+                 - Supported
+
+            .. note::
+               On the nRF9251 SoC, CMAC does not support 192-bit keys.
+               See also :ref:`ug_crypto_supported_features_aes_key_sizes`.
 
 MAC driver
 ----------
@@ -4700,8 +4956,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -4982,6 +5238,43 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
                  - Experimental
+
+   .. tab:: nRF92 Series
+
+      The following tables list the supported AEAD algorithms for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: AEAD algorithm support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - AEAD algorithm
+                 - Supported directive
+                 - nRF9251
+               * - CCM
+                 - ``PSA_WANT_ALG_CCM``
+                 - Supported
+               * - GCM
+                 - ``PSA_WANT_ALG_GCM``
+                 - Supported
+               * - ChaCha20-Poly1305
+                 - ``PSA_WANT_ALG_CHACHA20_POLY1305``
+                 - Supported
+               * - XChaCha20-Poly1305
+                 - ``PSA_WANT_ALG_XCHACHA20_POLY1305``
+                 - --
+
+            .. note::
+
+               CRACEN only supports a 96-bit IV for AES GCM.
 
 AEAD driver
 -----------
@@ -5399,8 +5692,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -6025,6 +6318,66 @@ The options are grouped by Series and drivers available for the device Series, a
                - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDSA` is limited to ECC curve types secp224r1, secp256r1, and secp384r1.
                - :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA` is limited to ECC curve type Ed25519.
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported asymmetric signature algorithms for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: Asymmetric signature algorithm support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Asymmetric signature algorithm
+                 - Supported directive
+                 - nRF9251
+               * - ECDSA
+                 - ``PSA_WANT_ALG_ECDSA``
+                 - Supported
+               * - ECDSA without hashing
+                 - ``PSA_WANT_ALG_ECDSA_ANY``
+                 - Supported
+               * - ECDSA (deterministic)
+                 - ``PSA_WANT_ALG_DETERMINISTIC_ECDSA``
+                 - Supported
+               * - PureEdDSA
+                 - ``PSA_WANT_ALG_PURE_EDDSA``
+                 - Supported
+               * - HashEdDSA Edwards25519
+                 - ``PSA_WANT_ALG_ED25519PH``
+                 - Supported
+               * - HashEdDSA Edwards448
+                 - ``PSA_WANT_ALG_ED448PH``
+                 - --
+               * - RSA PKCS#1 v1.5 sign
+                 - ``PSA_WANT_ALG_RSA_PKCS1V15_SIGN``
+                 - Supported
+               * - RSA PSS
+                 - ``PSA_WANT_ALG_RSA_PSS``
+                 - Supported
+               * - HSS
+                 - ``PSA_WANT_ALG_HSS``
+                 - --
+               * - LMS
+                 - ``PSA_WANT_ALG_LMS``
+                 - --
+               * - ML-DSA
+                 - ``PSA_WANT_ALG_ML_DSA``
+                 - --
+               * - XMSS
+                 - ``PSA_WANT_ALG_XMSS``
+                 - --
+               * - XMSS-MT
+                 - ``PSA_WANT_ALG_XMSS_MT``
+                 - --
+
 Asymmetric signature driver
 ---------------------------
 
@@ -6307,6 +6660,33 @@ The options are grouped by Series and drivers available for the device Series, a
             .. note::
                :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_CRYPT` does not support RSA key pair generation.
 
+   .. tab:: nRF54H Series
+
+      The following tables list the supported asymmetric encryption algorithms for nRF54H Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: Asymmetric encryption algorithm support (CRACEN driver through IronSide SE) - nRF54H Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Asymmetric encryption algorithm
+                 - Supported directive
+                 - nRF54H20
+               * - RSA OAEP
+                 - ``PSA_WANT_ALG_RSA_OAEP``
+                 - --
+               * - RSA PKCS#1 v1.5 crypt
+                 - ``PSA_WANT_ALG_RSA_PKCS1V15_CRYPT``
+                 - --
+
    .. tab:: nRF54L Series
 
       The following tables list the supported asymmetric encryption algorithms for nRF54L Series devices.
@@ -6457,6 +6837,33 @@ The options are grouped by Series and drivers available for the device Series, a
 
             .. note::
                :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_CRYPT` does not support RSA key pair generation.
+
+   .. tab:: nRF92 Series
+
+      The following tables list the supported asymmetric encryption algorithms for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: Asymmetric encryption algorithm support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Asymmetric encryption algorithm
+                 - Supported directive
+                 - nRF9251
+               * - RSA OAEP
+                 - ``PSA_WANT_ALG_RSA_OAEP``
+                 - Supported
+               * - RSA PKCS#1 v1.5 crypt
+                 - ``PSA_WANT_ALG_RSA_PKCS1V15_CRYPT``
+                 - Supported
 
 Asymmetric encryption driver
 ----------------------------
@@ -6856,8 +7263,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -7464,6 +7871,72 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported ECC curve types for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: ECC curve type support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - ECC curve type
+                 - Supported directive
+                 - nRF9251
+               * - BrainpoolP192r1
+                 - ``PSA_WANT_ECC_BRAINPOOL_P_R1_192``
+                 - --
+               * - BrainpoolP224r1
+                 - ``PSA_WANT_ECC_BRAINPOOL_P_R1_224``
+                 - --
+               * - BrainpoolP256r1
+                 - ``PSA_WANT_ECC_BRAINPOOL_P_R1_256``
+                 - Supported
+               * - BrainpoolP320r1
+                 - ``PSA_WANT_ECC_BRAINPOOL_P_R1_320``
+                 - --
+               * - BrainpoolP384r1
+                 - ``PSA_WANT_ECC_BRAINPOOL_P_R1_384``
+                 - Supported
+               * - BrainpoolP512r1
+                 - ``PSA_WANT_ECC_BRAINPOOL_P_R1_512``
+                 - Supported
+               * - Curve25519 (X25519)
+                 - ``PSA_WANT_ECC_MONTGOMERY_255``
+                 - Supported
+               * - Curve448 (X448)
+                 - ``PSA_WANT_ECC_MONTGOMERY_448``
+                 - --
+               * - Edwards25519 (Ed25519)
+                 - ``PSA_WANT_ECC_TWISTED_EDWARDS_255``
+                 - Supported
+               * - Edwards448 (Ed448)
+                 - ``PSA_WANT_ECC_TWISTED_EDWARDS_448``
+                 - --
+               * - secp256k1
+                 - ``PSA_WANT_ECC_SECP_K1_256``
+                 - --
+               * - secp224r1
+                 - ``PSA_WANT_ECC_SECP_R1_224``
+                 - --
+               * - secp256r1
+                 - ``PSA_WANT_ECC_SECP_R1_256``
+                 - Supported
+               * - secp384r1
+                 - ``PSA_WANT_ECC_SECP_R1_384``
+                 - Supported
+               * - secp521r1
+                 - ``PSA_WANT_ECC_SECP_R1_521``
+                 - Supported
+
 ECC curve driver
 ----------------
 
@@ -7775,8 +8248,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -7987,6 +8460,36 @@ The options are grouped by Series and drivers available for the device Series, a
 
             .. note::
                :kconfig:option:`CONFIG_PSA_WANT_ALG_HMAC_DRBG` is implemented in software, with entropy provided by the hardware RNG peripheral.
+
+   .. tab:: nRF92 Series
+
+      The following tables list the supported RNG algorithms for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: RNG algorithm support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - PRNG algorithm
+                 - Supported directive
+                 - nRF9251
+               * - RNG support
+                 - ``PSA_WANT_GENERATE_RANDOM``
+                 - Supported
+               * - CTR-DRBG
+                 - ``PSA_WANT_ALG_CTR_DRBG``
+                 - Supported
+               * - HMAC-DRBG
+                 - ``PSA_WANT_ALG_HMAC_DRBG``
+                 - --
 
 RNG driver
 ----------
@@ -8416,8 +8919,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -9092,6 +9595,72 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported hash algorithms for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: Hash algorithm support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Hash algorithm
+                 - Supported directive
+                 - nRF9251
+               * - AES MMO (Zigbee)
+                 - ``PSA_WANT_ALG_AES_MMO_ZIGBEE``
+                 - --
+               * - SHA-1 (weak)
+                 - ``PSA_WANT_ALG_SHA_1``
+                 - Supported
+               * - SHA-224
+                 - ``PSA_WANT_ALG_SHA_224``
+                 - --
+               * - SHA-256
+                 - ``PSA_WANT_ALG_SHA_256``
+                 - Supported
+               * - SHA-384
+                 - ``PSA_WANT_ALG_SHA_384``
+                 - Supported
+               * - SHA-512
+                 - ``PSA_WANT_ALG_SHA_512``
+                 - Supported
+               * - SHA3-224
+                 - ``PSA_WANT_ALG_SHA3_224``
+                 - --
+               * - SHA3-256
+                 - ``PSA_WANT_ALG_SHA3_256``
+                 - Supported
+               * - SHA3-384
+                 - ``PSA_WANT_ALG_SHA3_384``
+                 - Supported
+               * - SHA3-512
+                 - ``PSA_WANT_ALG_SHA3_512``
+                 - Supported
+               * - SHA-256/192
+                 - ``PSA_WANT_ALG_SHA_256_192``
+                 - --
+               * - SHAKE128 256 bits
+                 - ``PSA_WANT_ALG_SHAKE128_256``
+                 - --
+               * - SHAKE256 192 bits
+                 - ``PSA_WANT_ALG_SHAKE256_192``
+                 - --
+               * - SHAKE256 256 bits
+                 - ``PSA_WANT_ALG_SHAKE256_256``
+                 - --
+               * - SHAKE256 512 bits
+                 - ``PSA_WANT_ALG_SHAKE256_512``
+                 - Supported
+
 Hash driver
 -----------
 
@@ -9727,8 +10296,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -10036,6 +10605,51 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
 
+   .. tab:: nRF92 Series
+
+      The following table lists the supported PAKE algorithms for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: PAKE algorithm support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - PAKE algorithm
+                 - Supported directive
+                 - nRF9251
+               * - EC J-PAKE
+                 - ``PSA_WANT_ALG_JPAKE``
+                 - Supported
+               * - SPAKE2+ with HMAC
+                 - ``PSA_WANT_ALG_SPAKE2P_HMAC``
+                 - Supported
+               * - SPAKE2+ with CMAC
+                 - ``PSA_WANT_ALG_SPAKE2P_CMAC``
+                 - Supported
+               * - SPAKE2+ for Matter
+                 - ``PSA_WANT_ALG_SPAKE2P_MATTER``
+                 - Supported
+               * - SRP-6
+                 - ``PSA_WANT_ALG_SRP_6``
+                 - --
+               * - SRP password hashing
+                 - ``PSA_WANT_ALG_SRP_PASSWORD_HASH``
+                 - --
+               * - WPA3-SAE Fixed
+                 - ``PSA_WANT_ALG_WPA3_SAE_FIXED``
+                 - --
+               * - WPA3-SAE GDH
+                 - ``PSA_WANT_ALG_WPA3_SAE_GDH``
+                 - --
+
 PAKE driver
 -----------
 
@@ -10286,6 +10900,42 @@ The options are grouped by Series and drivers available for the device Series, a
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE`
                  - --
 
+   .. tab:: nRF54H Series
+
+      The following tables list the supported RSA key pair operations for nRF54H Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: RSA key pair operation support (CRACEN driver through IronSide SE) - nRF54H Series
+               :header-rows: 1
+               :widths: auto
+
+               * - RSA key pair operation
+                 - Supported directive
+                 - nRF54H20
+               * - Basic
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_BASIC``
+                 - --
+               * - Import
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_IMPORT``
+                 - --
+               * - Export
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_EXPORT``
+                 - --
+               * - Generate
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_GENERATE``
+                 - --
+               * - Derive
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE``
+                 - --
+
    .. tab:: nRF54L Series
 
       The following tables list the supported RSA key pair operations for nRF54L Series devices.
@@ -10494,6 +11144,42 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+
+   .. tab:: nRF92 Series
+
+      The following tables list the supported RSA key pair operations for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: RSA key pair operation support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - RSA key pair operation
+                 - Supported directive
+                 - nRF9251
+               * - Basic
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_BASIC``
+                 - Supported
+               * - Import
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_IMPORT``
+                 - Supported
+               * - Export
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_EXPORT``
+                 - Supported
+               * - Generate
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_GENERATE``
+                 - Supported
+               * - Derive
+                 - ``PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE``
                  - --
 
 SRP key pair operations
@@ -10837,8 +11523,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -11035,6 +11721,39 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
 
+   .. tab:: nRF92 Series
+
+      The following table lists the supported SPAKE2P key pair operations for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: SPAKE2P key pair operation support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - SPAKE2P key pair operation
+                 - Supported directive
+                 - nRF9251
+               * - Import
+                 - ``PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_IMPORT``
+                 - Supported
+               * - Export
+                 - ``PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_EXPORT``
+                 - Supported
+               * - Generate
+                 - ``PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_GENERATE``
+                 - Supported
+               * - Derive
+                 - ``PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_DERIVE``
+                 - Supported
+
 .. _ug_crypto_supported_features_ecc_key_pair:
 
 ECC key pair operations
@@ -11165,8 +11884,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -11400,6 +12119,39 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported ECC key pair operations for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: ECC key pair operation support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - ECC key pair operation
+                 - Supported directive
+                 - nRF9251
+               * - Generate
+                 - ``PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_GENERATE``
+                 - Supported
+               * - Import
+                 - ``PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_IMPORT``
+                 - Supported
+               * - Export
+                 - ``PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_EXPORT``
+                 - Supported
+               * - Derive
+                 - ``PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_DERIVE``
+                 - Supported
+
 .. _ug_crypto_supported_features_key_size:
 
 Key size configurations
@@ -11524,8 +12276,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -11730,6 +12482,36 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported AES key sizes for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: AES key size support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - AES key size
+                 - Supported directive
+                 - nRF9251
+               * - 128 bits
+                 - ``PSA_WANT_AES_KEY_SIZE_128``
+                 - Supported
+               * - 192 bits
+                 - ``PSA_WANT_AES_KEY_SIZE_192``
+                 - Supported
+               * - 256 bits
+                 - ``PSA_WANT_AES_KEY_SIZE_256``
+                 - Supported
+
 .. _ug_crypto_supported_features_rsa_key_sizes:
 
 RSA key size configuration
@@ -11893,6 +12675,48 @@ The options are grouped by Series and drivers available for the device Series, a
                * - 8192 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_8192`
                  - Supported
+
+   .. tab:: nRF54H Series
+
+      The following tables list the supported RSA key sizes for nRF54H Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: RSA key size support (CRACEN driver through IronSide SE) - nRF54H Series
+               :header-rows: 1
+               :widths: auto
+
+               * - RSA key size
+                 - Supported directive
+                 - nRF54H20
+               * - 1024 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_1024``
+                 - --
+               * - 1536 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_1536``
+                 - --
+               * - 2048 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_2048``
+                 - --
+               * - 3072 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_3072``
+                 - --
+               * - 4096 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_4096``
+                 - --
+               * - 6144 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_6144``
+                 - --
+               * - 8192 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_8192``
+                 - --
 
    .. tab:: nRF54L Series
 
@@ -12206,6 +13030,51 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported RSA key sizes for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: RSA key size support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - RSA key size
+                 - Supported directive
+                 - nRF9251
+               * - 1024 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_1024``
+                 - --
+               * - 1536 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_1536``
+                 - --
+               * - 2048 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_2048``
+                 - Supported
+               * - 3072 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_3072``
+                 - Supported
+               * - 4096 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_4096``
+                 - Supported
+               * - 6144 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_6144``
+                 - --
+               * - 8192 bits
+                 - ``PSA_WANT_RSA_KEY_SIZE_8192``
+                 - --
+
+            .. note::
+               On the nRF9251 SoC, ``PSA_MAX_RSA_KEY_BITS`` is set to 4096.
+
 .. _ug_crypto_supported_features_ml_dsa_key_sizes:
 
 ML-DSA key size configuration
@@ -12328,8 +13197,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -12533,6 +13402,37 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported ML-DSA key sizes for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: ML-DSA key size support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - ML-DSA key size
+                 - Supported directive
+                 - nRF9251
+
+               * - ML-DSA-44
+                 - ``PSA_WANT_ML_DSA_KEY_SIZE_44``
+                 - --
+               * - ML-DSA-65
+                 - ``PSA_WANT_ML_DSA_KEY_SIZE_65``
+                 - --
+               * - ML-DSA-87
+                 - ``PSA_WANT_ML_DSA_KEY_SIZE_87``
+                 - --
+
 
 .. _ug_crypto_supported_features_ml_kem_key_sizes:
 
@@ -12656,8 +13556,8 @@ The options are grouped by Series and drivers available for the device Series, a
 
          .. tab:: CRACEN
 
-            The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The nRF54H Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -12861,6 +13761,37 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
 
+   .. tab:: nRF92 Series
+
+      The following tables list the supported ML-KEM key sizes for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            The nRF92 Series devices do not use the CRACEN driver directly for cryptographic operations.
+            The :ref:`CRACEN hardware peripheral <ug_kmu_guides_cracen_overview>` is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+
+            The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
+
+            .. list-table:: ML-KEM key size support (CRACEN driver through IronSide SE) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - ML-KEM key size
+                 - Supported directive
+                 - nRF9251
+
+               * - ML-KEM-512
+                 - ``PSA_WANT_ML_KEM_KEY_SIZE_512``
+                 - --
+               * - ML-KEM-768
+                 - ``PSA_WANT_ML_KEM_KEY_SIZE_768``
+                 - --
+               * - ML-KEM-1024
+                 - ``PSA_WANT_ML_KEM_KEY_SIZE_1024``
+                 - --
+
 
 .. _ug_crypto_supported_features_countermeasures:
 
@@ -12991,4 +13922,38 @@ The countermeasures are available only on the :ref:`CRACEN driver <crypto_driver
                  - Supported
                  - Supported
                  - --
+                 - --
+
+   .. tab:: nRF92 Series
+
+      The following table lists the supported side-channel countermeasures for nRF92 Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            .. note::
+               On the nRF9251 SoC, countermeasures configuration is part of the |ISE| firmware and cannot be customized.
+
+            .. list-table:: Side-channel countermeasures support (CRACEN driver) - nRF92 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Countermeasure
+                 - Configuration option
+                 - nRF9251
+               * - ECC scalar randomization
+                 - :kconfig:option:`CONFIG_CRACEN_ECC_COUNTERMEASURES`
+                 - Enabled in |ISE| 23.7.0 or later
+               * - ECC projective coordinate randomization
+                 - :kconfig:option:`CONFIG_CRACEN_ECC_COUNTERMEASURES`
+                 - Enabled in |ISE| 23.7.0 or later
+               * - ECC extended (Montgomery/Edwards)
+                 - :kconfig:option:`CONFIG_CRACEN_LITE_ECC_COUNTERMEASURES_EXTENDED`
+                 - --
+               * - RSA exponent randomization
+                 - :kconfig:option:`CONFIG_CRACEN_RSA_COUNTERMEASURES`
+                 - --
+               * - RSA modulus randomization
+                 - :kconfig:option:`CONFIG_CRACEN_RSA_COUNTERMEASURES`
                  - --
