@@ -38,33 +38,12 @@
 	};
 };
 
-&cpuapp_rram {
-	/delete-node/ partitions;
-	reg = <0x0 DT_SIZE_K(1512)>;
-	ranges = <0x0 0x0 DT_SIZE_K(1512)>;
-	#address-cells = <1>;
-	#size-cells = <1>;
-};
-
-&rram_controller {
-	cpuflpr_code_partition: rram@17a000 {
-		compatible = "soc-nv-flash";
-		reg = <0x17a000 DT_SIZE_K(12)>;
-		ranges = <0x0 0x17a000 DT_SIZE_K(12)>;
-		erase-block-size = <0x1000>;
-		write-block-size = <16>;
-		#address-cells = <1>;
-		#size-cells = <1>;
-	};
-};
-
 &cpuapp_sram_app {
-	reg = <0x60 (DT_SIZE_K(244) - 0x60)>;
+	reg = <0x60 (DT_SIZE_K(240) - 0x60)>;
 };
 
 &cpuflpr_vpr {
 	execution-memory = <&cpuflpr_code_data_sram>;
-	source-memory = <&cpuflpr_code_partition>;
 };
 
 &gpio2 {
@@ -84,6 +63,3 @@
 	port = <2>;
 	status = "okay";
 };
-
-#define WITH_FLPR_PARTITIONS
-#include <vendor/nordic/nrf54l15_cpuapp_partition.dtsi>
