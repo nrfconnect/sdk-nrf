@@ -1428,7 +1428,7 @@ int nrf_wifi_if_get_config_zep(const struct device *dev,
 	if (!rpu_ctx_zep || !rpu_ctx_zep->rpu_ctx) {
 		LOG_DBG("%s: rpu_ctx_zep or rpu_ctx is NULL",
 			__func__);
-		ret = -EINVAL;
+		ret = -ENODEV;
 		goto unlock;
 	}
 	fmac_dev_ctx = rpu_ctx_zep->rpu_ctx;
@@ -1436,7 +1436,7 @@ int nrf_wifi_if_get_config_zep(const struct device *dev,
 	if (!sys_dev_ctx) {
 		LOG_ERR("%s: sys_dev_ctx is NULL",
 			__func__);
-		ret = -EINVAL;
+		ret = -ENODEV;
 		goto unlock;
 	}
 
@@ -1514,6 +1514,7 @@ int nrf_wifi_if_set_config_zep(const struct device *dev,
 		if (!net_eth_is_addr_valid((struct net_eth_addr *)&config->mac_address)) {
 			LOG_ERR("%s: Invalid MAC address",
 				__func__);
+			ret = -EINVAL;
 			goto unlock;
 		}
 		memcpy(vif_ctx_zep->mac_addr.addr,
@@ -1552,6 +1553,7 @@ int nrf_wifi_if_set_config_zep(const struct device *dev,
 	if (!rpu_ctx_zep || !rpu_ctx_zep->rpu_ctx) {
 		LOG_DBG("%s: rpu_ctx_zep or rpu_ctx is NULL",
 			__func__);
+		ret = -ENODEV;
 		goto unlock;
 	}
 
@@ -1560,6 +1562,7 @@ int nrf_wifi_if_set_config_zep(const struct device *dev,
 	if (!sys_dev_ctx) {
 		LOG_ERR("%s: sys_dev_ctx is NULL",
 			__func__);
+		ret = -ENODEV;
 		goto unlock;
 	}
 
@@ -1785,11 +1788,13 @@ int nrf_wifi_stats_get(const struct device *dev,
 	if (!rpu_ctx_zep || !rpu_ctx_zep->rpu_ctx) {
 		LOG_DBG("%s: rpu_ctx_zep or rpu_ctx is NULL",
 			__func__);
+		ret = -ENODEV;
 		goto unlock;
 	}
 	sys_dev_ctx = wifi_dev_priv(rpu_ctx_zep->rpu_ctx);
 	if (!sys_dev_ctx) {
 		LOG_ERR("%s: sys_dev_ctx is NULL", __func__);
+		ret = -ENODEV;
 		goto unlock;
 	}
 
@@ -1868,12 +1873,14 @@ int nrf_wifi_stats_reset(const struct device *dev, struct net_if *iface __unused
 	if (!rpu_ctx_zep || !rpu_ctx_zep->rpu_ctx) {
 		LOG_DBG("%s: rpu_ctx_zep or rpu_ctx is NULL",
 			__func__);
+		ret = -ENODEV;
 		goto unlock;
 	}
 
 	status = nrf_wifi_fmac_stats_reset(rpu_ctx_zep->rpu_ctx);
 	if (status != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: nrf_wifi_fmac_stats_reset failed", __func__);
+		ret = -EIO;
 		goto unlock;
 	}
 
