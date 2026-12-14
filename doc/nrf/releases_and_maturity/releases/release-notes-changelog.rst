@@ -1296,7 +1296,8 @@ Wi-Fi samples
 
     * Support for FOTA and device monitoring through `Memfault`_, using the CoAP transport.
     * Support for dual-slot MCUboot (with FOTA support) on all supported board targets.
-    * Button-triggered Memfault FOTA checks and chunk posting (:option:`CONFIG_SAMPLE_MEMFAULT_BUTTONS`), demonstrating how the application can drive these actions on demand.
+    * Memfault shell, log upload, trace events (:option:`CONFIG_SAMPLE_MEMFAULT_TRACE_EVENTS`), custom heartbeat metrics, and Wi-Fi statistics as Custom Data Recordings (:option:`CONFIG_SAMPLE_MEMFAULT_WIFI_STATS_CDR`), demonstrating more `Memfault`_ device monitoring features.
+    * Button-triggered Memfault actions (:option:`CONFIG_SAMPLE_MEMFAULT_BUTTONS`) to capture a heartbeat and post chunks, check for FOTA updates, and report a trace event on demand.
 
   * Updated:
 
