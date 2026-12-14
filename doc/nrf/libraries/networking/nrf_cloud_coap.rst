@@ -53,8 +53,8 @@ Requirements
 
 You must first preprovision the device on nRF Cloud as follows:
 
-1. Use the `device_credentials_installer.py`_ and `nrf_cloud_onboard.py`_ scripts.
-#. Specify the ``--coap`` option to ``device_credentials_installer.py`` to have the proper root CA certificates installed in the device.
+1. Use the ``nrfcloud device credentials install`` and ``nrfcloud device create`` commands of the `nrfcloud CLI`_.
+#. Specify the ``--coap`` option to ``nrfcloud device credentials install`` to have the proper root CA certificates installed in the device.
 
 Call the :c:func:`nrf_cloud_coap_init` function once to initialize the library.
 Connect the device to the network before calling the :c:func:`nrf_cloud_coap_connect` function.
