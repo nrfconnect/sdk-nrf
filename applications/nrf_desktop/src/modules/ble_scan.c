@@ -70,6 +70,13 @@ static struct k_work_delayable update_state_work;
 static bool peers_only = !IS_ENABLED(CONFIG_DESKTOP_BLE_NEW_PEER_SCAN_ON_BOOT);
 static bool scanning;
 
+static void restart_update_state_work(k_timeout_t delay)
+{
+	/* Cancel cannot fail if executed from another work's context. */
+	(void)k_work_cancel_delayable(&update_state_work);
+	(void)k_work_schedule(&update_state_work, delay);
+}
+
 static enum state state;
 
 
@@ -604,18 +611,18 @@ static void update_work(enum state prev_state, enum state new_state)
 		/* Schedule work only if state transition is possible. */
 		if (update_state_transition(STATE_ACTIVE, STATE_INACTIVE, false) ==
 		    STATE_INACTIVE) {
-			(void)k_work_reschedule(&update_state_work, K_MSEC(SCAN_DURATION_MS));
+			restart_update_state_work(K_MSEC(SCAN_DURATION_MS));
 		} else {
 			(void)k_work_cancel_delayable(&update_state_work);
 		}
 		break;
 
 	case STATE_FORCED_ACTIVE:
-		(void)k_work_reschedule(&update_state_work, K_MSEC(FORCED_SCAN_DURATION_MS));
+		restart_update_state_work(K_MSEC(FORCED_SCAN_DURATION_MS));
 		break;
 
 	case STATE_DELAYED_ACTIVE:
-		(void)k_work_reschedule(&update_state_work, K_MSEC(SCAN_START_DELAY_MS));
+		restart_update_state_work(K_MSEC(SCAN_START_DELAY_MS));
 		break;
 
 	case STATE_INACTIVE:
@@ -623,7 +630,7 @@ static void update_work(enum state prev_state, enum state new_state)
 		if (update_state_transition(STATE_INACTIVE, STATE_ACTIVE, false) ==
 		    STATE_ACTIVE) {
 			scan_start_counter = 0;
-			(void)k_work_reschedule(&update_state_work, K_MSEC(SCAN_START_CHECK_MS));
+			restart_update_state_work(K_MSEC(SCAN_START_CHECK_MS));
 		} else {
 			(void)k_work_cancel_delayable(&update_state_work);
 		}
