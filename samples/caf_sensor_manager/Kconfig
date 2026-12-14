@@ -8,6 +8,10 @@ menu "Sensor manager sample"
 rsource "src/modules/Kconfig"
 endmenu
 
+choice LOG_MODE
+	default LOG_MODE_DEFERRED
+endchoice
+
 menu "Zephyr Kernel"
 source "Kconfig.zephyr"
 endmenu

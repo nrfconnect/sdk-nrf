@@ -1,0 +1,20 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# Applies only to the store implementations that support the trusted storage format.
+configdefault SECURE_STORAGE_TRUSTED_STORAGE_COMPATIBILITY
+	default y
+
+# Applies only to the board targets with a hardware unique key.
+configdefault HW_UNIQUE_KEY_WRITE_ON_CRYPTO_INIT
+	default y
+
+# PSA Crypto in the default transform needs some heap. Applies only to the board targets with a
+# configurable libc heap.
+configdefault COMMON_LIBC_MALLOC_ARENA_SIZE
+	default 2048 if !SECURE_STORAGE_ITS_TRANSFORM_IMPLEMENTATION_CUSTOM
+
+source "Kconfig.zephyr"

@@ -101,7 +101,9 @@ tests:
       - multi_domain_SHIELD="nrf7002eb_interposer_p1;nrf7002eb"
       - SNIPPET=nrf70-wifi
       - CONFIG_SOC_NRF54H20_CPURAD_ENABLE=y
-      - SB_CONFIG_NETCORE_PERIPHERAL_RADIO_TEST=y
+      # Ineffective here: the NETCORE choice is gated by SUPPORT_NETCORE_PERIPHERAL_RADIO_TEST,
+      # which is not enabled on nRF54H Series.
+      # - SB_CONFIG_NETCORE_PERIPHERAL_RADIO_TEST=y
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
     platform_allow:

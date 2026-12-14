@@ -82,8 +82,9 @@ tests:
     build_only: true
     extra_args:
       - ble_coex_SHIELD=nrf7002eb
-      - CONFIG_MPSL_CX=y
-      - ipc_radio_CONFIG_MPSL_CX=y
+      # Ineffective here: MPSL_CX needs a coex devicetree node, which nrf7002eb does not add.
+      # - CONFIG_MPSL_CX=y
+      # - ipc_radio_CONFIG_MPSL_CX=y
       - CONFIG_COEX_SEP_ANTENNAS=y
     integration_platforms:
       - thingy53/nrf5340/cpuapp

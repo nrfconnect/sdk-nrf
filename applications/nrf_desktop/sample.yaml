@@ -220,14 +220,12 @@ tests:
       - CONFIG_CLOCK_CONTROL_NRF=y
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
-      - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54lm20dk/nrf54lm20a/cpuapp
       - nrf54ls05dk/nrf54ls05b/cpuapp
     integration_platforms:
-      - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -256,26 +254,6 @@ tests:
     extra_args:
       - FILE_SUFFIX=fast_pair
     harness: console
-  applications.nrf_desktop.zdebug_dongle.uart.legacy:
-    extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
-      - CONFIG_WARN_DEPRECATED=n
-    platform_allow:
-      - nrf54h20dk/nrf54h20/cpuapp
-    integration_platforms:
-      - nrf54h20dk/nrf54h20/cpuapp
-    harness: console
-    extra_args: FILE_SUFFIX=dongle
-  applications.nrf_desktop.zrelease_dongle.legacy:
-    build_only: true
-    extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
-      - CONFIG_WARN_DEPRECATED=n
-    platform_allow:
-      - nrf54h20dk/nrf54h20/cpuapp
-    integration_platforms:
-      - nrf54h20dk/nrf54h20/cpuapp
-    extra_args: FILE_SUFFIX=release_dongle
   applications.nrf_desktop.zdebug_keyboard.uart.legacy:
     extra_configs:
       - CONFIG_CLOCK_CONTROL_NRF=y
@@ -321,7 +299,6 @@ tests:
       - CONFIG_WARN_DEPRECATED=n
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l05/cpuapp
       - nrf54l15dk/nrf54l10/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
@@ -329,7 +306,6 @@ tests:
       - nrf54ls05dk/nrf54ls05b/cpuapp
     integration_platforms:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54lm20dk/nrf54lm20a/cpuapp
       - nrf54ls05dk/nrf54ls05b/cpuapp
