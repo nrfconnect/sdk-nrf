@@ -124,6 +124,10 @@ def test_rtt_logging(dut: DeviceAdapter):
             'device': 'Cortex-M33',
             'RTTSearchRanges': '0x22000000 0x8000',
         },
+        'nrf9251dk@0.5.0/nrf9251/cpuapp': {
+            'device': 'Cortex-M33',
+            'RTTSearchRanges': '0x22000000 0x8000',
+        },
     }
 
     log_filename = f"{BUILD_DIR}/log_rtt.txt"
