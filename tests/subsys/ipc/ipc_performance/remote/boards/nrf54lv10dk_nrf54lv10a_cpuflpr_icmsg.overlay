@@ -1,0 +1,16 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+// #include <nordic/nrf54lm20_a_b_ipc_shared_ram.dtsi>
+
+&ipc0 {
+	compatible = "zephyr,ipc-icmsg";
+	ranges;
+	/delete-property/ tx-blocks;
+	/delete-property/ rx-blocks;
+	unbound = "enable";
+	dcache-alignment = <32>;
+};
