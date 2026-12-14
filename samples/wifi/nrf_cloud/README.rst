@@ -173,7 +173,7 @@ By default, the sample reports the following data:
   Trace events are disabled on the ``nrf7002dk/nrf5340/cpuapp/ns`` board target to save RAM.
   See `Memfault: Trace events`_ for details.
 * Heartbeat metrics, collected every :kconfig:option:`CONFIG_MEMFAULT_METRICS_HEARTBEAT_INTERVAL_SECS` seconds (one hour by default).
-  The sample uses the built-in |NCS| metrics (:kconfig:option:`CONFIG_MEMFAULT_NCS_USE_DEFAULT_METRICS`) and does not define custom metrics.
+  The sample uses the built-in |NCS| metrics (:kconfig:option:`CONFIG_MEMFAULT_NCS_USE_DEFAULT_METRICS`).
   These include the following:
 
   * Wi-Fi connection metrics, such as connected time, disconnect count, RSSI, channel, and TX rate (:kconfig:option:`CONFIG_MEMFAULT_METRICS_WIFI`).
@@ -186,8 +186,18 @@ By default, the sample reports the following data:
 
   See `Memfault: Built-in metrics for nRF Connect SDK`_ for the full list.
 
+* Custom heartbeat metrics to show how an application defines and updates a gauge, a counter, a timer, and a string.
+  The sample defines them in the :ncs-file:`/samples/wifi/nrf_cloud/config/memfault_metrics_heartbeat_config.def` file and updates them using the :ncs-file:`/samples/wifi/nrf_cloud/src/custom_metrics.h` macros:
+
+  * ``die_temp_c`` - The last die temperature reading, in whole degrees Celsius, with the fraction dropped (gauge).
+  * ``device_msg_sent_count`` - The number of device messages sent to nRF Cloud (counter).
+  * ``cloud_connected_time_ms`` - The time spent connected to nRF Cloud (timer).
+  * ``cloud_disconnect_reason`` - Reason for the lost connection to nRF Cloud: ``network_lost``, ``transport_error``, or ``cloud_disconnected`` (string).
+
+  See `Memfault: Metrics`_ for details.
+
 See :ref:`mod_memfault` for the configuration options of the Memfault integration.
-To try out triggering crashes and defining custom metrics, see the :ref:`memfault_sample` sample.
+For more examples of triggering crashes and defining custom metrics, see the :ref:`memfault_sample` sample.
 
 The device appears on Memfault with its nRF Cloud device ID as serial.
 This data is uploaded through nRF Cloud's CoAP endpoint (:kconfig:option:`CONFIG_MEMFAULT_USE_NRF_CLOUD_COAP`), reusing the sample's existing nRF Cloud CoAP connection.

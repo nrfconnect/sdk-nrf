@@ -24,6 +24,7 @@
 #include "message_queue.h"
 #include "led_control.h"
 #include "shadow_config.h"
+#include "custom_metrics.h"
 
 LOG_MODULE_REGISTER(application, CONFIG_WIFI_NRF_CLOUD_LOG_LEVEL);
 
@@ -159,6 +160,7 @@ void main_application_thread_fn(void)
 
 			if (get_temperature(&temp) == 0) {
 				LOG_INF("Die temperature is %.1f C", temp);
+				METRIC_SET_SIGNED(die_temp_c, (int32_t)temp);
 				(void)send_sensor_sample(NRF_CLOUD_JSON_APPID_VAL_TEMP, temp);
 			}
 		}

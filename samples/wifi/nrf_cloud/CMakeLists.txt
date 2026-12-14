@@ -52,7 +52,7 @@ endif()
 
 # NORDIC SDK APP END
 
-# Memfault trace reasons
-zephyr_include_directories_ifdef(CONFIG_SAMPLE_MEMFAULT_TRACE_EVENTS config)
+# Memfault trace reasons and custom metrics
+zephyr_include_directories_ifdef(CONFIG_MEMFAULT config)
 
 zephyr_include_directories(src)

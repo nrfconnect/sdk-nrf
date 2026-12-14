@@ -22,6 +22,7 @@
 #include "location_tracking.h"
 #include "led_control.h"
 #include "shadow_config.h"
+#include "custom_metrics.h"
 
 LOG_MODULE_REGISTER(cloud_connection, CONFIG_WIFI_NRF_CLOUD_LOG_LEVEL);
 
@@ -139,6 +140,7 @@ static void cloud_ready(void)
 	/* Notify that the nRF Cloud connection is ready for use. */
 	k_event_post(&cloud_events, CLOUD_READY);
 	LOG_DBG("Setting CLOUD_READY");
+	METRIC_TIMER_START(cloud_connected_time_ms);
 
 #if defined(CONFIG_MEMFAULT_PERIODIC_UPLOAD)
 	/* Only let the Memfault SDK's own periodic upload/FOTA-check timer start doing
@@ -176,6 +178,7 @@ void disconnect_cloud(void)
 	/* Clear the Ready and Connected events, no longer accurate. */
 	k_event_clear(&cloud_events, CLOUD_READY | CLOUD_CONNECTED);
 	LOG_DBG("Cleared CLOUD_READY and CLOUD_CONNECTED");
+	METRIC_TIMER_STOP(cloud_connected_time_ms);
 
 	/* Clear the initial association flag, no longer accurate. */
 	atomic_set(&initial_association, false);
@@ -224,6 +227,7 @@ static void network_disconnected(void)
 	clear_readiness_timeout();
 	k_event_clear(&cloud_events, CLOUD_READY | CLOUD_CONNECTED);
 	k_event_post(&cloud_events, CLOUD_DISCONNECTED);
+	METRIC_TIMER_STOP(cloud_connected_time_ms);
 	int err = nrf_cloud_coap_pause();
 
 	if ((err < 0) && (err != -EBADF)) {
@@ -239,6 +243,7 @@ void cloud_transport_error_detected(void)
 	 * just assume the detector was correct and force a reconnect.
 	 */
 	LOG_INF("Communication error detected.");
+	METRIC_SET_STRING(cloud_disconnect_reason, "transport_error");
 	network_disconnected();
 }
 
@@ -312,6 +317,7 @@ static void l4_event_handler(struct net_mgmt_event_callback *cb,
 {
 	if (event == NET_EVENT_L4_DNS_LOST) {
 		LOG_INF("Network connectivity lost!");
+		METRIC_SET_STRING(cloud_disconnect_reason, "network_lost");
 
 		/* Network is now disconnected */
 		network_disconnected();
@@ -476,6 +482,7 @@ static void cloud_event_handler(const struct nrf_cloud_evt *nrf_cloud_evt)
 		 * Execute a manual disconnect so that the event flags are updated.
 		 * The internal nrf_cloud_disconnect call will no-op.
 		 */
+		METRIC_SET_STRING(cloud_disconnect_reason, "cloud_disconnected");
 		disconnect_cloud();
 
 		break;
