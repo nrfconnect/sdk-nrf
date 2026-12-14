@@ -15,6 +15,7 @@ menuconfig $(module)
 	select MQTT_HELPER
 	select MQTT_LIB_TLS
 	select EXPERIMENTAL
+	imply MBEDTLS_SSL_SERVER_NAME_INDICATION if MBEDTLS
 
 if AZURE_IOT_HUB
 
