@@ -43,9 +43,11 @@ html_show_sphinx = False
 html_baseurl = utils.get_baseurl("kconfig")
 
 html_theme_options = {
-    "docset": "kconfig", "docsets": utils.ALL_DOCSETS,
+    "docset": "kconfig",
+    "docsets": utils.ALL_DOCSETS,
     "prev_next_buttons_location": None,
-    "logo_url": "https://docs.nordicsemi.com"
+    "logo_url": "https://docs.nordicsemi.com",
+    "install_kapa": tags.has("kapa"),  # noqa: F821  # pylint: disable=undefined-variable
 }
 
 # Options for external_content -------------------------------------------------
@@ -72,24 +74,14 @@ sitemap_url_scheme = "{link}"
 # Adding NCS_ specific entries. Can be removed when the NCSDK-14227 improvement
 # task has been completed.
 os.environ["NCS_MEMFAULT_FIRMWARE_SDK_KCONFIG"] = str(
-    NRF_BASE
-    / "modules"
-    / "memfault-firmware-sdk"
-    / "Kconfig"
+    NRF_BASE / "modules" / "memfault-firmware-sdk" / "Kconfig"
 )
-os.environ["ZEPHYR_NRF_KCONFIG"] = str(
-    NRF_BASE
-    / "Kconfig.nrf"
-)
-os.environ["SYSBUILD_NRF_KCONFIG"] = str(
-    NRF_BASE
-    / "sysbuild"
-    / "Kconfig.sysbuild"
-)
+os.environ["ZEPHYR_NRF_KCONFIG"] = str(NRF_BASE / "Kconfig.nrf")
+os.environ["SYSBUILD_NRF_KCONFIG"] = str(NRF_BASE / "sysbuild" / "Kconfig.sysbuild")
+
 
 def setup(app):
     app.add_css_file("css/kconfig.css")
 
     utils.add_google_analytics(app, html_theme_options)
-    utils.add_kapa_search(app)
     utils.add_announcement_banner(html_theme_options)

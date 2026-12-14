@@ -45,10 +45,7 @@ master_doc = "wrapper"
 
 linkcheck_ignore = [r"(\.\.(\\|/))+(kconfig|zephyr)"]
 
-exclude_patterns = [
-  "platform/cypress/psoc64/security/keys/readme.rst"
-  "index.rst"
-]
+exclude_patterns = ["platform/cypress/psoc64/security/keys/readme.rstindex.rst"]
 
 numfig = True
 
@@ -71,7 +68,8 @@ html_theme_options = {
     "docsets": utils.ALL_DOCSETS,
     "subtitle": "nRF Connect SDK",
     "collapse_navigation": False,
-    "logo_url": "https://docs.nordicsemi.com/"
+    "logo_url": "https://docs.nordicsemi.com/",
+    "install_kapa": tags.has("kapa"),  # noqa: F821  # pylint: disable=undefined-variable
 }
 
 # Options for autosectionlabel -------------------------------------------------
@@ -82,9 +80,18 @@ autosectionlabel_maxdepth = 2
 # Options for intersphinx ------------------------------------------------------
 
 intersphinx_mapping = {
-    "TF-M-Tests": (f"https://trustedfirmware-m.readthedocs.io/projects/tf-m-tests/en/tf-mv{version}/", None),
-    "TF-M-Tools": (f"https://trustedfirmware-m.readthedocs.io/projects/tf-m-tools/en/tf-mv{version}/", None),
-    "TF-M-Extras": (f"https://trustedfirmware-m.readthedocs.io/projects/tf-m-extras/en/tf-mv{version}/", None),
+    "TF-M-Tests": (
+        f"https://trustedfirmware-m.readthedocs.io/projects/tf-m-tests/en/tf-mv{version}/",
+        None,
+    ),
+    "TF-M-Tools": (
+        f"https://trustedfirmware-m.readthedocs.io/projects/tf-m-tools/en/tf-mv{version}/",
+        None,
+    ),
+    "TF-M-Extras": (
+        f"https://trustedfirmware-m.readthedocs.io/projects/tf-m-extras/en/tf-mv{version}/",
+        None,
+    ),
 }
 
 # Options for warnings_filter --------------------------------------------------
@@ -108,5 +115,4 @@ def setup(app):
     app.add_css_file("css/tfm.css")
 
     utils.add_google_analytics(app, html_theme_options)
-    utils.add_kapa_search(app)
     utils.add_announcement_banner(html_theme_options)
