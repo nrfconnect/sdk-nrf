@@ -36,8 +36,8 @@
 	partitions {
 		slot0_partition: partition@0 {
 			compatible = "zephyr,mapped-partition";
-			label = "image-0";
 			reg = <0x00000000 0x15c000>;
+			label = "image-0";
 		};
 	};
 };
@@ -68,24 +68,10 @@
 };
 
 &uart21 {
-	status = "okay";
 	current-speed = <1000000>;
 	pinctrl-0 = <&uart21_default>;
 	pinctrl-1 = <&uart21_sleep>;
 	pinctrl-names = "default", "sleep";
 	hw-flow-control;
-};
-
-&cpuapp_sram {
-	reg = <0x20000000 DT_SIZE_K(256)>;
-	ranges = <0x0 0x20000000 0x40000>;
-};
-
-&cpuapp_sram_app {
-	reg = <0x60 (DT_SIZE_K(256) - 0x60)>;
-};
-
-&rram_controller {
-	/delete-node/ cpuflpr_sram;
-	/delete-node/ cpuflpr_rram;
+	status = "okay";
 };
