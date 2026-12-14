@@ -226,15 +226,7 @@
 
 .. _`DCL Quick Start Guide`: https://github.com/zigbee-alliance/distributed-compliance-ledger/blob/master/docs/quickStartGuide.adoc
 .. _`nRF Cloud JSON protocol schemas`: https://github.com/nRFCloud/application-protocols
-.. _`device_credentials_installer.py`: https://github.com/nRFCloud/utils/blob/main/src/nrfcloud_utils/device_credentials_installer.py
-.. _`nRF Cloud Utils Create CA Cert`: https://github.com/nRFCloud/utils/blob/main/ADVANCED.md#create-ca-cert
-.. _`nRF Cloud Utils Create Device Credentials`: https://github.com/nRFCloud/utils/blob/main/ADVANCED.md#create-device-credentials
 .. _`nRF Cloud Utils`: https://github.com/nRFCloud/utils/tree/main
-.. _`nRF Cloud Utils v4.0.0`: https://github.com/nRFCloud/utils/releases/tag/v4.0.0
-.. _`nRF Cloud Utils devices without a modem`: https://github.com/nRFCloud/utils/blob/main/ADVANCED.md#devices-without-a-modem
-.. _`nRF Cloud Utils onboarding`: https://github.com/nRFCloud/utils/blob/main/ADVANCED.md#nrf-cloud-device-onboarding
-.. _`nRF Cloud Utils documentation`: https://github.com/nRFCloud/utils/blob/main/ADVANCED.md
-.. _`nRF Cloud Utilities documentation`: https://github.com/nRFCloud/utils/blob/main/ADVANCED.md
 
 .. _`zcbor`: https://github.com/NordicSemiconductor/zcbor
 .. _`zcbor documentation`: https://github.com/NordicSemiconductor/zcbor#readme
@@ -1764,6 +1756,7 @@
 .. _`nRF Cloud manual device certificate provisioning`: https://docs.nrfcloud.com/docs/best-practices/device-onboarding-quickstart#manually-provisioning-a-device-certificate
 .. _`nRF Cloud Onboarding`:
 .. _`nRF Cloud Provisioning`: https://docs.nrfcloud.com/docs/nrfcloud/provisioning-overview
+.. _`nrfcloud CLI`: https://docs.nrfcloud.com/docs/best-practices/device-onboarding-quickstart
 .. _`nRF Cloud device onboarding quickstart`: https://docs.nrfcloud.com/docs/best-practices/device-onboarding-quickstart
 .. _`nRF Cloud device onboarding prerequisites`: https://docs.nrfcloud.com/docs/best-practices/device-onboarding-quickstart#prerequisites
 .. _`nRF Cloud FOTA`: https://docs.nrfcloud.com/docs/nrfcloud/fota-overview

@@ -1039,8 +1039,8 @@ To program the certificates and connect to nRF Cloud, complete the following ste
 
    |board_target|
 
-#. To onboard your device, install `nRF Cloud Utils`_ and follow the instructions in the README.
-#. At this point you should visualize your device in the **Devices** view of the nRF Cloud portal.
+#. To onboard your device, install the `nrfcloud CLI`_ and follow the instructions in its documentation.
+#. At this point you should see your device in the **Devices** view of the nRF Cloud portal.
 #. Connect the MoSh application to nRF Cloud using the command:
 
    .. code-block:: console

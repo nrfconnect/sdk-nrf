@@ -9,7 +9,7 @@ nRF Cloud preconnect provisioning
 
 This page describes preconnect provisioning for devices without a Nordic cellular modem, such as nRF71 Series and nRF70 Series Wi-Fi® devices.
 Preconnect provisioning installs the credentials on the device and registers the device with your nRF Cloud account before the device connects to nRF Cloud for the first time.
-The process uses scripts from the `nRF Cloud Utils`_ Python package.
+The process uses the ``nrfcloud`` command of the Memfault CLI.
 These devices store the credentials in the :ref:`TLS credentials <zephyr:sockets_tls_credentials_subsys>` subsystem (:kconfig:option:`CONFIG_NRF_CLOUD_CREDENTIALS_MGMT_TLS_CRED`).
 
 For devices with a Nordic cellular modem, such as nRF91 Series devices, use the :ref:`lib_nrf_provisioning` service for over-the-air provisioning.
@@ -38,7 +38,7 @@ These two steps involve the following certificates, each with a different role:
   It is installed on the device during provisioning and registered with nRF Cloud during onboarding, so that the server can check the authenticity of the device.
 
 The device certificate is issued for a device ID, which must match the device ID that the firmware uses to connect to nRF Cloud (see :ref:`configuration_device_id`).
-Devices without a modem have no modem UUID or IMEI that the ``device_credentials_installer`` script can read, so pass the device ID with its ``--id-str`` option.
+Devices without a modem have no modem UUID or IMEI that the ``nrfcloud device credentials install`` command can read, so pass the device ID with its ``--id-str`` option.
 
 .. _nrf_cloud_preconnect_prerequisites:
 
@@ -47,15 +47,28 @@ Prerequisites
 
 Before you provision your first device, complete the following steps:
 
-1. Install nRF Cloud Utils as described in the `documentation <nRF Cloud Utils documentation_>`_.
-#. To onboard the devices from the command line, also install the Memfault CLI, as described in the `nRF Cloud device onboarding quickstart`_.
-#. Create your own CA certificate using the ``create_ca_cert`` script, setting ``-c`` to your two-letter country code:
+1. Install the Memfault CLI version 1.13.0 or later, which provides the ``nrfcloud`` command, as described in the `nRF Cloud device onboarding quickstart`_:
 
    .. code-block:: console
 
-      create_ca_cert -c US -f self_
+      pip install "memfault-cli>=1.13.0"
 
-   This creates the :file:`self_*_ca.pem` certificate and the :file:`self_*_prv.pem` private key used in the following sections.
+#. Create your own CA certificate using ``openssl``:
+
+   .. code-block:: console
+
+      openssl ecparam -name prime256v1 -genkey -noout -out ca-key.pem
+      openssl req -x509 -new -key ca-key.pem -sha256 -days 7300 \
+        -subj "/CN=My nRF Cloud CA" \
+        -addext "basicConstraints=critical,CA:TRUE" \
+        -addext "keyUsage=critical,keyCertSign,cRLSign" \
+        -out ca.pem
+
+   Match ``-days`` to the validity of your device certificates, because they must not outlive the CA.
+   The ``basicConstraints`` and ``keyUsage`` extensions are required.
+   Without these extensions, the validation might reject the CA.
+   This creates the :file:`ca.pem` certificate and the :file:`ca-key.pem` private key used in the following sections.
+   Store the private key securely.
 
 .. _nrf_cloud_preconnect_provisioning:
 
@@ -69,7 +82,7 @@ You can provision the credentials in one of the following ways, listed from most
 * :ref:`nrf_cloud_preconnect_hardcoded` - The private key is built into the firmware.
   This method is intended for testing purposes only.
 
-All methods create an :file:`onboard.csv` file that you use to :ref:`onboard <nrf_cloud_preconnect_onboarding>` the devices.
+All methods create a :file:`devices.csv` file that you use to :ref:`onboard <nrf_cloud_preconnect_onboarding>` the devices.
 
 .. _nrf_cloud_preconnect_inputs:
 
@@ -90,8 +103,8 @@ Before you provision a device, determine the following inputs:
   * With :ref:`nrf_cloud_preconnect_hardcoded`, choose a globally unique `device ID <nRF Cloud Device ID_>`_ that is not prefixed with ``nrf-``, and set it in the :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID` Kconfig option.
 
 * Transport - If the device connects to nRF Cloud using CoAP, add the ``--coap`` option to the provisioning command, so that the CoAP root CA certificate is also installed.
-* Number of devices - To onboard several devices at once, add the ``--append`` option to the ``device_credentials_installer`` command, so that the script adds a row for each device to the same :file:`onboard.csv` file.
-  The ``create_device_credentials`` script always appends to the file.
+* Number of devices - To onboard several devices at once, add the ``--append`` option to the ``nrfcloud device credentials install`` command, so that the command adds a row for each device to the same :file:`devices.csv` file.
+  The ``nrfcloud device credentials create`` command always appends to the file.
 
 In the following sections, replace *device_id* with the device ID.
 
@@ -101,11 +114,10 @@ On-device key generation
 ========================
 
 With this method, the device generates its private key and certificate signing request (CSR) itself, so the private key never leaves the device.
-The ``device_credentials_installer`` script generates the key and the CSR on the device over the shell, signs the device certificate with your CA certificate, and installs it on the device.
+The ``nrfcloud device credentials install`` command generates the key and the CSR on the device over the shell, signs the device certificate with your CA certificate, and installs it on the device.
 For more information about this feature, see :ref:`lib_nrf_cloud_credentials_keygen`.
 
-.. note::
-   This method requires `nRF Cloud Utils v4.0.0`_ or later.
+This method requires Memfault CLI version 1.13.0 or later.
 
 To provision the device, complete the following steps:
 
@@ -130,18 +142,18 @@ To provision the device, complete the following steps:
    .. parsed-literal::
       :class: highlight
 
-      device_credentials_installer --ca self_*_ca.pem --ca-key self_*_prv.pem --id-str *device_id* -s -d --cmd-type tls_cred_shell [--verify] [--coap] [--append]
+      nrfcloud device credentials install --ca ca.pem --ca-key ca-key.pem --id-str *device_id* -s --cmd-type tls_cred_shell [--verify] [--coap] [--append]
 
    The ``--verify`` option checks that the installed device certificate matches the on-device key.
-   The script reads the device public key with the ``cred pubkey`` command and compares it with the public key in the device certificate.
-   See `nRF Cloud Utils: Devices without a modem <nRF Cloud Utils devices without a modem_>`_ for other script options.
+   The command reads the device public key with the ``cred pubkey`` command and compares it with the public key in the device certificate.
+   Run ``nrfcloud device credentials install --help`` for other options.
 
 .. _nrf_cloud_preconnect_host_key:
 
 Host-generated key
 ==================
 
-With this method, the ``device_credentials_installer`` script generates the private key and the device certificate on the host, and installs them using the :ref:`TLS Credentials Shell <zephyr:tls_credentials_shell>`.
+With this method, the ``nrfcloud device credentials install`` command generates the private key and the device certificate on the host, and installs them using the :ref:`TLS Credentials Shell <zephyr:tls_credentials_shell>`.
 
 This method is less secure than :ref:`nrf_cloud_preconnect_keygen` because the private key exists on the host and it is stored on the device as raw key material rather than as a non-exportable key.
 
@@ -163,10 +175,10 @@ To provision the device, complete the following steps:
    .. parsed-literal::
       :class: highlight
 
-      device_credentials_installer --ca self_*_ca.pem --ca-key self_*_prv.pem --id-str *device_id* -s -d --cmd-type tls_cred_shell --local-cert [--verify] [--coap] [--append]
+      nrfcloud device credentials install --ca ca.pem --ca-key ca-key.pem --id-str *device_id* -s --cmd-type tls_cred_shell --local-cert [--verify] [--coap] [--append]
 
    The ``--verify`` option checks that the installed credentials match the generated ones.
-   See `nRF Cloud Utils: Devices without a modem <nRF Cloud Utils devices without a modem_>`_ for other script options.
+   Run ``nrfcloud device credentials install --help`` for other options.
 #. Delete the private key from the host after the installation.
 
 .. _nrf_cloud_preconnect_hardcoded:
@@ -197,16 +209,16 @@ To provision the device, complete the following steps:
 
    Disable on-device key generation.
    Otherwise, the nRF Cloud library uses the on-device key instead of the hard-coded private key.
-#. Generate the credentials with the ``create_device_credentials`` script, setting ``-c`` to your two-letter country code:
+#. Generate the credentials with the ``nrfcloud device credentials create`` command:
 
    .. parsed-literal::
       :class: highlight
 
-      create_device_credentials --ca self_*_ca.pem --ca-key self_*_prv.pem -c US --cn *device_id* -p dev_credentials --embed-save --csv onboard.csv [--coap]
+      nrfcloud device credentials create --ca ca.pem --ca-key ca-key.pem --cn *device_id* -p dev_credentials --embed-save [--coap]
 
    The device ID must be the common name of the certificate.
    The ``--embed-save`` option saves the three :file:`.pem` files in the :file:`dev_credentials` folder.
-   See `Create Device Credentials <nRF Cloud Utils Create Device Credentials_>`_ for more details.
+   Run ``nrfcloud device credentials create --help`` for more details.
 #. Add the folder containing the files to the include path of your application, for example by using ``zephyr_include_directories(certs)`` in your :file:`CMakeLists.txt` file.
    Do not place them in :file:`subsys/net/lib/nrf_cloud/common/include`, because files in that folder take precedence.
 #. Build and program the firmware.
@@ -217,14 +229,14 @@ Onboarding
 **********
 
 Devices must be `onboarded <nRF Cloud Onboarding_>`_ to your nRF Cloud account before they can connect.
-Onboarding uses the :file:`onboard.csv` file created during :ref:`provisioning <nrf_cloud_preconnect_provisioning>`, which can contain one or more devices (see :ref:`nrf_cloud_preconnect_inputs`).
+Onboarding uses the :file:`devices.csv` file created during :ref:`provisioning <nrf_cloud_preconnect_provisioning>`, which can contain one or more devices (see :ref:`nrf_cloud_preconnect_inputs`).
 
-To onboard the devices, run the ``nrfcloud`` command of the Memfault CLI with the :file:`onboard.csv` file:
+To onboard the devices, run the ``nrfcloud device create`` command, which reads the :file:`devices.csv` file by default:
 
 .. parsed-literal::
    :class: highlight
 
-   nrfcloud --org-token $NRFCLOUD_OAT --org $NRFCLOUD_ORG --project $NRFCLOUD_PROJECT device create --csv onboard.csv
+   nrfcloud --org-token $NRFCLOUD_OAT --org $NRFCLOUD_ORG --project $NRFCLOUD_PROJECT device create
 
 Where ``NRFCLOUD_OAT`` holds an organization auth token (OAT), and ``NRFCLOUD_ORG`` and ``NRFCLOUD_PROJECT`` the slugs of your nRF Cloud organization and project.
 See the `nRF Cloud device onboarding prerequisites`_ for how to get these values.
