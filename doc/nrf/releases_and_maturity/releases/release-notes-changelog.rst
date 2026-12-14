@@ -1752,6 +1752,8 @@ Libraries for networking
 
     * The API documentation of the :c:func:`azure_iot_hub_connect` and :c:func:`azure_iot_hub_dps_start` functions to describe the positive error code that they return when the host name cannot be resolved.
     * The documentation of the :c:func:`aws_iot_connect` function to list the positive error code that it returns when the broker host name cannot be resolved.
+    * The library to enable the TLS Server Name Indication (SNI) extension (:kconfig:option:`CONFIG_MBEDTLS_SSL_SERVER_NAME_INDICATION`) by default when Mbed TLS is used.
+      Azure IoT Hub rejects TLS connections without SNI, so applications that did not enable the option failed to connect.
 
   * Fixed:
 
