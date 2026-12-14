@@ -1,0 +1,8 @@
+/* Application-specific Memfault heartbeat metrics.
+ * See https://docs.nrfcloud.com/docs/mcu/metrics-api for details.
+ */
+
+MEMFAULT_METRICS_KEY_DEFINE(die_temp_c, kMemfaultMetricType_Signed)
+MEMFAULT_METRICS_KEY_DEFINE(device_msg_sent_count, kMemfaultMetricType_Unsigned)
+MEMFAULT_METRICS_KEY_DEFINE(cloud_connected_time_ms, kMemfaultMetricType_Timer)
+MEMFAULT_METRICS_STRING_KEY_DEFINE(cloud_disconnect_reason, 20)
