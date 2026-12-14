@@ -128,7 +128,7 @@ manifest:
           compare-by-default: true
     - name: mcuboot
       repo-path: sdk-mcuboot
-      revision: ncs-v3.4.3
+      revision: db29df8a6c0d4d6a7f316fed60dcb543fe65386b
       path: bootloader/mcuboot
     - name: qcbor
       repo-path: sdk-qcbor
