@@ -195,6 +195,16 @@ The file can be a log created with ``utp_shell.py --log`` or a file written manu
    python3 scripts/run_script.py my_test.txt /dev/ttyACM1
 
 The script resets the controller, prints and executes each command, and stops with an error message at the first unknown or failing command.
+The script executes the commands sequentially, without any delay between them.
+To wait between commands, add a ``delay <seconds>`` line between the commands in the input file.
+Events from the controller are still printed while the script waits.
+For example, the following minimal file runs a receiver test with the default configuration for 2.5 seconds:
+
+.. code-block:: none
+
+   start_test RECEIVER
+   delay 2.5
+   stop_test
 
 Dependencies
 ************

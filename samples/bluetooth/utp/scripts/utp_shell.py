@@ -79,6 +79,8 @@ def parse_argument(cls: type[Command], index: int, text: str) -> Any:
     param_type = cls.parameters()[index].type
     if param_type is bool:
         return parse_bool(text)
+    if param_type is float:
+        return float(text)
     if param_type is bytes:
         return bytes.fromhex(text)
     if issubclass(param_type, IntEnum) and text.upper() in param_type.__members__:
