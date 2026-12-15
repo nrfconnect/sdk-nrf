@@ -1076,6 +1076,9 @@ Networking samples
     * Wi-Fi builds to use only IPv4, because Azure IoT Hub, DPS and Azure Blob Storage do not have IPv6 addresses.
     * The :kconfig:option:`CONFIG_DOWNLOADER_MAX_FILENAME_SIZE` Kconfig option in Wi-Fi builds from ``255`` to ``1024``, so that the FOTA image path can include a shared access signature (SAS).
     * The FOTA testing steps in the sample documentation to refer to the :ref:`lib_azure_fota` library documentation for the ``firmware`` object.
+    * The sample to also trust the DigiCert Global Root G3 certificate.
+      Provision it under the security tag set by the :kconfig:option:`CONFIG_MQTT_HELPER_SECONDARY_SEC_TAG` Kconfig option (``11``).
+      The IoT hub device endpoint uses a certificate chain to this root CA certificate when the device supports ECDSA.
 
   * Fixed:
 
