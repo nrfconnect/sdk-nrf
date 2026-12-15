@@ -93,13 +93,21 @@ class StopTest(UtpMessage):
         """A receiver test with send_report gets UTP_Report_Receiver_Quality_Counters."""
         opcode, value = response[0]
         if opcode == UTP_REPORT_RECEIVER_QUALITY_COUNTERS:
-            if len(value) != 5:
+            # Config byte, then one uint32 per set bit in ascending order (Vol 6, Part F, 5.6.3).
+            if not value:
                 raise RuntimeError(f"{self.name}: malformed UTP_Report_Receiver_Quality_Counters")
-            config, valid_crc_packets = struct.unpack("<BI", value)
-            print(
-                "Report: UTP_Report_Receiver_Quality_Counters: "
-                f"config=0x{config:02x}, valid_crc_packets={valid_crc_packets}"
+            config = value[0]
+            bits = [bit for bit in range(7) if config & (1 << bit)]
+            if len(value) != 1 + 4 * len(bits):
+                raise RuntimeError(f"{self.name}: malformed UTP_Report_Receiver_Quality_Counters")
+            counters = {
+                bit: struct.unpack_from("<I", value, 1 + 4 * i)[0] for i, bit in enumerate(bits)
+            }
+            names = {0: "valid_crc_packets"}
+            text = ", ".join(
+                f"{names.get(bit, f'counter_bit{bit}')}={val}" for bit, val in counters.items()
             )
+            print(f"Report: UTP_Report_Receiver_Quality_Counters: config=0x{config:02x}, {text}")
             return response
         return super()._handle_response(response)
 
