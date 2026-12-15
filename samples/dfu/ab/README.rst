@@ -71,7 +71,7 @@ On single-core board targets (for example ``nrf54l15dk/nrf54l15/cpuapp``):
 * ``slot0_partition`` — slot A
 * ``slot1_partition`` — slot B
 
-On ``nrf54h20dk/nrf54h20/cpuapp`` with merged Direct XIP slots (see :ncs-file:`/samples/dfu/ab/sysbuild/nrf54h20dk_nrf54h20_memory_map.dtsi`):
+On ``nrf54h20dk/nrf54h20/cpuapp`` with merged Direct XIP slots (see :ncs-file:`/samples/dfu/ab/dts/nrf54h20dk_nrf54h20_memory_map.dtsi`):
 
 * ``cpuapp_slot0_partition`` and ``cpurad_slot0_partition`` — slot A (application and radio regions)
 * ``cpuapp_slot1_partition`` and ``cpurad_slot1_partition`` — slot B
