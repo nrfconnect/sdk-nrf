@@ -1187,9 +1187,14 @@ SDFW samples
 Sensor samples
 --------------
 
-* Added support for the Thingy:91 X in the :ref:`bme68x` sample.
+* :ref:`bme68x` sample:
 
-* Removed support for the Thingy:91 and the nRF9160 DK in the :ref:`bme68x` sample.
+  * Added support for the Thingy:91 X in the :ref:`bme68x` sample.
+  * Removed support for the Thingy:91 and the nRF9160 DK in the :ref:`bme68x` sample.
+
+* BH1749 sample:
+
+  * Removed the sample.
 
 SUIT samples
 ------------
