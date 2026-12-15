@@ -28,4 +28,7 @@ config NRF54LM20DONGLE_MCUMGR_RESET
 	  When the reset command is sent with the boot mode 1, the device is
 	  reset to the bootloader that can accept a firmware update.
 
+config UDC_BUF_POOL_SIZE
+	range 64 98304
+
 endif # BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP || BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP_NS
