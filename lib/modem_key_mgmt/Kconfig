@@ -5,7 +5,7 @@
 #
 
 config MODEM_KEY_MGMT
-	bool "nRF9160 modem key management library"
+	bool "Modem key management library"
 	depends on NRF_MODEM_LIB
 
 if MODEM_KEY_MGMT
