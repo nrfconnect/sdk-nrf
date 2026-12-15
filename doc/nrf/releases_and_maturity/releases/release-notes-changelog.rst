@@ -1750,6 +1750,12 @@ Libraries for networking
     * An issue where the device did not load the stored DPS assignment after a reboot when the NVS settings backend was used.
       The device then ran the DPS registration again.
 
+* :ref:`lib_modem_antenna`:
+
+  * Updated the library to be enabled by default on the Thingy:91 X.
+
+  * Removed support for the nRF9160 DK, the nRF9161 DK, and the Thingy:91.
+
 Libraries for NFC
 -----------------
 
