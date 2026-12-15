@@ -119,62 +119,62 @@
 
 		cpuapp_slot0_partition: partition@310000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x310000 DT_SIZE_K(692)>;
+			reg = <0x310000 DT_SIZE_K(648)>;
 		};
 
-		periphconf_partition: partition@3bd000 {
+		periphconf_partition: partition@3b2000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3bd000 DT_SIZE_K(8)>;
+			reg = <0x3b2000 DT_SIZE_K(8)>;
 		};
 
-		mpcconf_partition: partition@3bf000 {
+		mpcconf_partition: partition@3b4000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3bf000 512>;
+			reg = <0x3b4000 512>;
 		};
 
-		storage_partition: partition@3c0000 {
+		secondary_partition: partition@3b5000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3c0000 DT_SIZE_K(40)>;
+			reg = <0x3b5000 DT_SIZE_K(64)>;
 		};
 
-		secondary_partition: partition@3ca000 {
+		secondary_periphconf_partition: partition@3c5000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3ca000 DT_SIZE_K(64)>;
+			reg = <0x3c5000 DT_SIZE_K(8)>;
 		};
 
-		secondary_periphconf_partition: partition@3da000 {
+		secondary_mpcconf_partition: partition@3c7000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3da000 DT_SIZE_K(8)>;
+			reg = <0x3c7000 512>;
 		};
 
-		secondary_mpcconf_partition: partition@3dc000 {
+		cpuppr_code_partition: partition@3c8000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3dc000 512>;
+			reg = <0x3c8000 DT_SIZE_K(64)>;
 		};
 
-		boot_request: partition@3dc200 {
+		cpuflpr_code_partition: partition@3d8000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3dc200 16>;
+			reg = <0x3d8000 DT_SIZE_K(64)>;
 		};
 
-		boot_request_backup: partition@3dc210 {
+		boot_request: partition@400000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3dc210 16>;
+			reg = <0x400000 16>;
 		};
 
-		cpuppr_code_partition: partition@3dd000 {
+		boot_request_backup: partition@400010 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3dd000 DT_SIZE_K(64)>;
+			reg = <0x400010 16>;
 		};
 
-		cpuflpr_code_partition: partition@3ed000 {
+		storage_partition: partition@401000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x3ed000 DT_SIZE_K(64)>;
+			reg = <0x401000 DT_SIZE_K(40)>;
 		};
 
-		cpuapp_slot1_partition: partition@400000 {
+		cpuapp_slot1_partition: partition@40b000 {
 			compatible = "zephyr,mapped-partition";
-			reg = <0x400000 DT_SIZE_K(692)>;
+			reg = <0x40b000 DT_SIZE_K(648)>;
 		};
 
 		/* Must end at the end of the application-owned MRAM for MCUboot MPCCONF
