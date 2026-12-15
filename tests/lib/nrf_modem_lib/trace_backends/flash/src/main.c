@@ -122,7 +122,13 @@ void test_write_more_than_flash_partition_size(void)
 	TEST_ASSERT_TRUE(ret <= sizeof(data));
 
 	data_available = trace_backend.data_size();
-	TEST_ASSERT_EQUAL(ret, data_available); /* Available should match what was written */
+	if (IS_ENABLED(CONFIG_NRF_MODEM_TRACE_FLASH_NOSPACE_ERASE_OLDEST)) {
+		/* The oldest data is erased to make room for new data */
+		TEST_ASSERT_TRUE(data_available <= ret);
+	} else {
+		/* Available should match what was written */
+		TEST_ASSERT_EQUAL(ret, data_available);
+	}
 	TEST_ASSERT_TRUE(data_available <= PARTITION_SIZE(modem_trace));
 	/* Should retain at least 70% of partition size to be useful */
 	TEST_ASSERT_TRUE(
@@ -651,6 +657,164 @@ void test_warm_reset_after_flash_data_read(void)
 	ret = trace_backend.read(read_buf, sizeof(read_buf));
 	TEST_ASSERT_EQUAL((int)ram_left, ret);
 	TEST_ASSERT_EQUAL_HEX8_ARRAY(&data[flash_len + first_ram_read], read_buf, ram_left);
+}
+
+/* Test that data flushed to flash after all flash entries have been read is not skipped */
+void test_read_after_flush_when_flash_data_read(void)
+{
+	int ret;
+	const size_t buf_size = CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE;
+	const size_t first_write = buf_size + 200;
+	const size_t first_ram_read = 100;
+	/* Fills the RAM buffer so that it is flushed to flash, leaving 50 bytes in RAM */
+	const size_t second_write = buf_size - 50;
+	static uint8_t data[2 * CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE + 150];
+	static uint8_t read_buf[sizeof(data)];
+	const size_t consumed = buf_size + first_ram_read;
+	const size_t expected = sizeof(data) - consumed;
+	size_t read_total = 0;
+
+	for (size_t i = 0; i < sizeof(data); i++) {
+		data[i] = (uint8_t)((i * 7) & 0xFF);
+	}
+
+	ret = trace_backend.init(processed_cb);
+	TEST_ASSERT_EQUAL(0, ret);
+
+	ret = trace_backend.write(data, first_write);
+	TEST_ASSERT_EQUAL((int)first_write, ret);
+
+	ret = trace_backend.read(read_buf, buf_size);
+	TEST_ASSERT_EQUAL((int)buf_size, ret);
+
+	/* No more flash entries, so this is read from the RAM buffer */
+	ret = trace_backend.read(read_buf, first_ram_read);
+	TEST_ASSERT_EQUAL((int)first_ram_read, ret);
+
+	ret = trace_backend.write(&data[first_write], second_write);
+	TEST_ASSERT_EQUAL((int)second_write, ret);
+
+	TEST_ASSERT_EQUAL(expected, trace_backend.data_size());
+
+	while (read_total < sizeof(read_buf)) {
+		ret = trace_backend.read(&read_buf[read_total], sizeof(read_buf) - read_total);
+		if (ret <= 0) {
+			break;
+		}
+		read_total += ret;
+	}
+
+	TEST_ASSERT_EQUAL(expected, read_total);
+	TEST_ASSERT_EQUAL_HEX8_ARRAY(&data[consumed], read_buf, expected);
+}
+
+/* Test that already read flash data is not read again after all data has been read */
+void test_read_after_all_data_read(void)
+{
+	int ret;
+	const size_t buf_size = CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE;
+	static uint8_t data[2 * CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE];
+	static uint8_t read_buf[CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE];
+
+	for (size_t i = 0; i < sizeof(data); i++) {
+		data[i] = (uint8_t)((i * 3) & 0xFF);
+	}
+
+	ret = trace_backend.init(processed_cb);
+	TEST_ASSERT_EQUAL(0, ret);
+
+	ret = trace_backend.write(data, buf_size);
+	TEST_ASSERT_EQUAL((int)buf_size, ret);
+
+	ret = trace_backend.read(read_buf, sizeof(read_buf));
+	TEST_ASSERT_EQUAL((int)buf_size, ret);
+	TEST_ASSERT_EQUAL_HEX8_ARRAY(data, read_buf, buf_size);
+
+	ret = trace_backend.read(read_buf, sizeof(read_buf));
+	TEST_ASSERT_EQUAL(-ENODATA, ret);
+
+	ret = trace_backend.write(&data[buf_size], buf_size);
+	TEST_ASSERT_EQUAL((int)buf_size, ret);
+
+	TEST_ASSERT_EQUAL(buf_size, trace_backend.data_size());
+
+	ret = trace_backend.read(read_buf, sizeof(read_buf));
+	TEST_ASSERT_EQUAL((int)buf_size, ret);
+	TEST_ASSERT_EQUAL_HEX8_ARRAY(&data[buf_size], read_buf, buf_size);
+
+	ret = trace_backend.read(read_buf, sizeof(read_buf));
+	TEST_ASSERT_EQUAL(-ENODATA, ret);
+}
+
+static uint8_t pattern_byte(size_t pos)
+{
+	return (uint8_t)((pos * 13 + 5) & 0xFF);
+}
+
+/* Test that reading continues correctly when the sector at the read position is erased and
+ * reused for new data
+ */
+void test_read_after_read_sector_reused(void)
+{
+	int ret;
+	const size_t buf_size = CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE;
+	static uint8_t write_buf[CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE];
+	static uint8_t read_buf[PARTITION_SIZE(modem_trace)];
+	size_t written = 0;
+	size_t read_total = 0;
+	size_t available;
+
+	if (!IS_ENABLED(CONFIG_NRF_MODEM_TRACE_FLASH_NOSPACE_ERASE_OLDEST)) {
+		TEST_IGNORE_MESSAGE("Requires CONFIG_NRF_MODEM_TRACE_FLASH_NOSPACE_ERASE_OLDEST");
+	}
+
+	ret = trace_backend.init(processed_cb);
+	TEST_ASSERT_EQUAL(0, ret);
+
+	/* Write two entries and read all data, leaving the read position in the first sector */
+	for (int i = 0; i < 2; i++) {
+		for (size_t j = 0; j < buf_size; j++) {
+			write_buf[j] = pattern_byte(written + j);
+		}
+		ret = trace_backend.write(write_buf, buf_size);
+		TEST_ASSERT_EQUAL((int)buf_size, ret);
+		written += buf_size;
+	}
+
+	while (trace_backend.read(read_buf, sizeof(read_buf)) > 0) {
+	}
+
+	TEST_ASSERT_EQUAL(0, trace_backend.data_size());
+
+	/* Write more than the partition size, so that the oldest sectors, including the one at
+	 * the read position, are erased and reused.
+	 */
+	while (written < PARTITION_SIZE(modem_trace) + 16 * buf_size) {
+		for (size_t j = 0; j < buf_size; j++) {
+			write_buf[j] = pattern_byte(written + j);
+		}
+		ret = trace_backend.write(write_buf, buf_size);
+		TEST_ASSERT_EQUAL((int)buf_size, ret);
+		written += buf_size;
+	}
+
+	available = trace_backend.data_size();
+	TEST_ASSERT_TRUE(available > 0);
+	TEST_ASSERT_TRUE(available <= PARTITION_SIZE(modem_trace));
+
+	while (read_total < sizeof(read_buf)) {
+		ret = trace_backend.read(&read_buf[read_total], sizeof(read_buf) - read_total);
+		if (ret <= 0) {
+			break;
+		}
+		read_total += ret;
+	}
+
+	/* The stored data is the most recently written data, in order */
+	TEST_ASSERT_EQUAL(available, read_total);
+	for (size_t i = 0; i < read_total; i++) {
+		TEST_ASSERT_EQUAL_HEX8(pattern_byte(written - read_total + i), read_buf[i]);
+	}
 }
 
 int main(void)

@@ -1509,11 +1509,14 @@ Modem libraries
     * The :c:func:`getaddrinfo` function to only query address families that are enabled, like the native resolver.
       It returns ``DNS_EAI_ADDRFAMILY`` for an address family that is not enabled, and queries only the enabled address family for ``AF_UNSPEC`` when only one is enabled.
 
+  * Fixed:
+
+    * An issue where the :ref:`flash trace backend <modem_trace_flash_backend>` could use corrupted state after a reset, which caused flash write errors and memory corruption.
+      The backend now validates the state it keeps over warm resets and reinitializes the trace storage if the state is not valid.
+    * An issue where the flash trace backend skipped or re-read trace data written to flash after all previously stored trace data had been read.
+
   * Removed the ``CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_PARTITION_SIZE`` Kconfig option, because the flash trace backend did not use it.
     The size of the ``modem_trace`` devicetree partition defines the space used for the modem traces.
-
-  * Fixed an issue where the flash trace backend could use corrupted state after a reset, which caused flash write errors and memory corruption.
-    The backend now validates the state it keeps over warm resets and reinitializes the trace storage if the state is not valid.
 
 * :ref:`lib_location` library:
 
