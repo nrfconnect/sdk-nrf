@@ -7,7 +7,7 @@ tests:
       - sysbuild
       - ci_tests_subsys_dfu
     platform_allow:
-      - nrf9160dk/nrf9160
+      - nrf9151dk/nrf9151
       - nrf5340dk/nrf5340/cpuapp
       - native_sim
       - nrf54l15dk/nrf54l05/cpuapp
@@ -40,7 +40,7 @@ tests:
     # Since we need the storage partition (and hence PM) allow some nRF devices
     # only.
     platform_allow:
-      - nrf9160dk/nrf9160
+      - nrf9151dk/nrf9151
       - nrf5340dk/nrf5340/cpuapp
       - native_sim
       - nrf54l15dk/nrf54l05/cpuapp
