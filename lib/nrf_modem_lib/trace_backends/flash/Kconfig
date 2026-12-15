@@ -23,7 +23,11 @@ if NRF_MODEM_LIB_TRACE_BACKEND_FLASH
 
 config NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE
 	int "Flash buffer size"
+	range 1 16383
 	default 1024
+	help
+	  Size of the RAM buffer used to collect trace data before it is written to flash
+	  as one FCB entry. Limited by the maximum FCB entry length.
 
 choice NRF_MODEM_TRACE_FLASH_NOSPACE_POLICY
 	prompt "When flash is full"

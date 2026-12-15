@@ -1512,6 +1512,9 @@ Modem libraries
   * Removed the ``CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_PARTITION_SIZE`` Kconfig option, because the flash trace backend did not use it.
     The size of the ``modem_trace`` devicetree partition defines the space used for the modem traces.
 
+  * Fixed an issue where the flash trace backend could use corrupted state after a reset, which caused flash write errors and memory corruption.
+    The backend now validates the state it keeps over warm resets and reinitializes the trace storage if the state is not valid.
+
 * :ref:`lib_location` library:
 
   * Added runtime configuration of the following Wi-Fi scan parameters to the :c:struct:`location_wifi_config` structure:
