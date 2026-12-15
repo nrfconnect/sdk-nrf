@@ -3,14 +3,17 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import os
-import re
 from pathlib import Path
 from itertools import chain
+from typing import Callable
 
 import yaml
-from docutils import io, statemachine
+from docutils import io, statemachine, nodes
 from docutils.parsers.rst import directives
 from sphinx.util.docutils import SphinxDirective
+from sphinx.util import logging
+
+logger = logging.getLogger(__name__)
 
 __version__ = '0.0.2'
 
@@ -26,7 +29,7 @@ class TableFromRows(SphinxDirective):
         'rows': directives.unchanged,
     }
 
-    def _load_section(self, lines, section):
+    def _load_section(self, lines: list[str], section: str) -> list[str]:
         found_section = False
         section_lines = []
         for line in lines:
@@ -56,7 +59,7 @@ class TableFromRows(SphinxDirective):
             columns.append(column + ' ' * (size - len(column)))
         return '|' + '|'.join(columns) + '|'
 
-    def _build_table(self, sizes, header_lines, rows):
+    def _build_table(self, sizes, header_lines, rows) -> list[str]:
         row_sep = '+' + '+'.join(['-' * size for size in sizes]) + '+'
         table = [row_sep]
         # XXX for header_lines to be len==1?
@@ -86,12 +89,12 @@ class TableFromRows(SphinxDirective):
 
     def _load_header_and_rows(
         self,
-        source_path,
-        header_section,
-        rows_sections,
-        transform_rows_func=None,
-        shields=None,
-    ):
+        source_path: str,
+        header_section: str,
+        boards: list[str],
+        transform_rows_func:Callable[[list[str]], None]|None=None,
+        shields:dict[str,set[str]]|None=None,
+    ) -> list[str]:
         try:
             self.state.document.settings.record_dependencies.add(source_path)
             include_file = io.FileInput(source_path=source_path)
@@ -101,13 +104,12 @@ class TableFromRows(SphinxDirective):
                 )
         lines = include_file.readlines()
         header_lines = self._load_section(lines, header_section)
-        rows = [self._load_section(lines, section) for section in rows_sections]
-        if shields:
+        rows = [self._load_section(lines, section) for section in boards]
+        if shields and any(shields.values()):
             header_lines[0] += ' Shields |'
-            for i, target in enumerate(rows_sections):
-                target = target.replace("_", "/")
-                if target in shields:
-                    rows[i][0] += f'``{"`` ``".join(shields[target])}``'
+            for i, board in enumerate(boards):
+                if shields[board]:
+                    rows[i][0] += f'``{"`` ``".join(sorted(shields[board]))}``'
                 rows[i][0] += ' |'
 
         if transform_rows_func:
@@ -171,7 +173,18 @@ class TableFromTestsYaml(TableFromRows):
         return [board.replace("/", "_") for board in boards]
 
     @staticmethod
-    def _find_shields(shields: dict[str, set[str]], sample_data: dict):
+    def _get_platform_names(sample_data: dict[str, list[str]]|str) -> list[str]:
+        allowed = sample_data.get("platform_allow", [])
+
+        if isinstance(allowed, str):
+            # there maybe single platform, stored as string
+            # not a list of str, transform
+            return [allowed]
+
+        return allowed
+
+    @staticmethod
+    def _find_shields(shields: dict[str, set[str]], sample_data: dict, platforms: list[str]) -> None:
         """Associate all allowed platforms for a sample with any shield used.
         """
 
@@ -184,23 +197,46 @@ class TableFromTestsYaml(TableFromRows):
         else:
             extra_args = extra_args_raw
 
-        shield_args = [re.split(r'=', arg)[1] for arg in extra_args if 'SHIELD=' in arg]
-        if not shield_args:
-            return
+        for arg in extra_args:
+            if "SHIELD=" not in arg:
+                continue
 
-        platform_name_list = sample_data['platform_allow']
-        if isinstance(platform_name_list, str):
-            # there maybe single platform, stored as string
-            # not a list of str, transform
-            platform_name_list = [platform_name_list]
+            shield = arg.split("SHIELD=")[1]
 
-        for platform in platform_name_list:
-            if platform in shields:
-                shields[platform].update(shield_args)
-            else:
-                shields[platform] = set(shield_args)
+            # Same namespaces as twister's extra_args handling.
+            match arg.split(":"):
+                case ["arch", _, _] | [_]:
+                    targets = platforms
+                case ["platform", name, _]:
+                    name = TableFromTestsYaml._normalize_boards([name])[0]
+                    targets = [p for p in platforms if name in p]
+                case _:
+                    logger.warning("Unknown namespace in SHIELD extra argument: %s", arg)
+                    continue
 
-    def _rows_from_sample_yaml(self, path):
+            for target in targets:
+                shields[target].add(shield)
+
+    def _process_tests_yaml(self, path: str|Path, shields: dict[str, set[str]]) -> None:
+        """Add the boards and shields of a single tests.yaml to ``shields``."""
+
+        with open(path) as tests_yaml:
+            data = yaml.safe_load(tests_yaml)
+
+        sections = [data.get('common', {}), *data['tests'].values()]
+        for section in sections:
+            if 'platform_allow' not in section:
+                continue
+
+            platforms = TableFromTestsYaml._normalize_boards(
+                TableFromTestsYaml._get_platform_names(section)
+            )
+            for board in platforms:
+                shields.setdefault(board, set())
+
+            self._find_shields(shields, section, platforms)
+
+    def _rows_from_tests_yaml(self, path: str) -> dict[str, set[str]]:
         """Search for a tests.yaml file and return a union of all relevant boards.
 
         Boards are retrieved from the platform_allow sections in the file.
@@ -223,76 +259,47 @@ class TableFromTestsYaml(TableFromRows):
         # Path to the origin of the rst-file outside the build folder
         dir_path = Path(self.config.table_from_rows_base_dir) / rel_path
 
-        sample_yamls = list(
+        tests_yamls = list(
                 chain(*(dir_path.glob(f'**/{name}') for name in self._excepted_file_names))
             )
         if rel_path.endswith("doc"):
-            sample_yamls += [
+            tests_yamls += [
                     dir_path.parent / name for name in self._excepted_file_names
                     if (dir_path.parent / name).exists()
                 ]
 
-        if not sample_yamls:
+        if not tests_yamls:
             raise self.severe(f'"{path}" not found')
 
-        boards = set()
-        shields = {}
-        for sample_yaml_path in sample_yamls:
-            with open(sample_yaml_path) as sample_yaml:
-                data = yaml.safe_load(sample_yaml)
+        shields: dict[str, set[str]] = {}
+        for tests_yaml_path in tests_yamls:
+            self._process_tests_yaml(tests_yaml_path, shields)
 
-            if 'common' in data and 'platform_allow' in data['common']:
-                platform_name_list = data['common']['platform_allow']
-                if isinstance(platform_name_list, str):
-                    # there maybe single platform, stored as string
-                    # not a list of str, transform
-                    platform_name_list = [platform_name_list]
-                boards.update(
-                   TableFromTestsYaml._normalize_boards(
-                       platform_name_list
-                    )
-                )
-                self._find_shields(shields, data['common'])
-            for test in data['tests'].values():
-                if 'platform_allow' in test:
-                    platform_name_list = test['platform_allow']
-                    if isinstance(platform_name_list, str):
-                        # there maybe single platform, stored as string
-                        # not a list of str, transform
-                        platform_name_list = [platform_name_list]
-                    boards.update(
-                        TableFromTestsYaml._normalize_boards(
-                            platform_name_list
-                        )
-                    )
-                    self._find_shields(shields, test)
-
-        boards = list(filter(
-            lambda b: not b.startswith('qemu') and not b.startswith('nrf51'),
-            boards,
-        ))
-        boards.sort(reverse=True)
+        boards = sorted(
+            (b for b in shields if not b.startswith(('qemu', 'nrf51'))),
+            reverse=True,
+        )
 
         if not boards:
             raise self.severe(f'{path} has no relevant platform_allow')
 
-        return boards, shields
+        return {board: shields[board] for board in boards}
 
-    def run(self):
+    def run(self) -> list[nodes.Node]:
         reference_file = self.config.table_from_tests_yaml_board_reference
         _, path = self.env.relfn2path(reference_file)
 
         source = self.state_machine.input_lines.source(
                 self.lineno - self.state_machine.input_offset - 1)
         source_dir = os.path.dirname(os.path.abspath(source))
-        sample_yaml_rows, shields = self._rows_from_sample_yaml(source_dir)
+        board_shields = self._rows_from_tests_yaml(source_dir)
 
         raw = '\n'.join(self._load_header_and_rows(
             path,
             'heading',
-            sample_yaml_rows,
+            list(board_shields),
             transform_rows_func=self._merge_rows,
-            shields=shields,
+            shields=board_shields,
         ))
         lines = statemachine.string2lines(raw)
         self.state_machine.insert_input(lines, path)
