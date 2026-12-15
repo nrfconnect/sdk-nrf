@@ -45,7 +45,7 @@ config DATE_TIME_RETRY_INTERVAL_SECONDS
 	  The number of seconds to wait between date-time update retries.
 
 config DATE_TIME_MODEM
-	bool "Get date time from the nRF9160 onboard modem"
+	bool "Get date time from the onboard modem"
 	depends on NRF_MODEM_LIB
 	depends on LTE_LINK_CONTROL
 	default y

@@ -804,7 +804,7 @@ typedef struct {
 	 *
 	 *  Null-terminated string of max 32 characters.
 	 *
-	 *   - By default the model_number is read from the modem, for example: "nRF9160".
+	 *   - By default the model_number is read from the modem, for example: "nRF9151".
 	 *
 	 *  @note using `lwm2m_carrier.c` this option can be set in kconfig by setting
 	 *  CONFIG_LWM2M_CARRIER_DEVICE_MODEL_NUMBER.
@@ -830,7 +830,7 @@ typedef struct {
 	 *  Null-terminated string of max 32 characters.
 	 *
 	 *   - By default the hardware_version is read from the modem, for example:
-	 *     "nRF9161 LACA ADA".
+	 *     "nRF9151 LACA A0A".
 	 *
 	 *  @note using `lwm2m_carrier.c` this option can be set in kconfig by setting
 	 *  CONFIG_LWM2M_CARRIER_HARDWARE_VERSION.

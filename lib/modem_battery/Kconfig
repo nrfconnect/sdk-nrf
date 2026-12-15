@@ -5,7 +5,7 @@
 #
 
 menuconfig MODEM_BATTERY
-	bool "nRF9160 modem battery library"
+	bool "Modem battery library"
 	depends on NRF_MODEM_LIB
 	depends on AT_MONITOR
 
