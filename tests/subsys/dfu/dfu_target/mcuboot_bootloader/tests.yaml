@@ -2,11 +2,11 @@ tests:
   dfu.dfu_target.mcuboot:
     sysbuild: true
     platform_allow:
-      - nrf9160dk/nrf9160
+      - nrf9151dk/nrf9151
       - native_sim
       - qemu_cortex_m3
     integration_platforms:
-      - nrf9160dk/nrf9160
+      - nrf9151dk/nrf9151
       - native_sim
       - qemu_cortex_m3
     tags:
