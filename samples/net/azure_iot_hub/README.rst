@@ -114,6 +114,8 @@ Check and configure the following library options that are used by the sample:
 * :kconfig:option:`CONFIG_AZURE_IOT_HUB_HOSTNAME` - Sets the Azure IoT Hub host name.
   If you use the Device Provisioning Service (DPS), the sample assumes that the host name is unknown and ignores the configuration.
   You can also omit the configuration and provide the host name at run time.
+* :kconfig:option:`CONFIG_MQTT_HELPER_SECONDARY_SEC_TAG` - Sets the security tag of the `DigiCert Global Root G3`_ certificate.
+  See :ref:`azure_iot_hub_flash_certs` for why the device needs this certificate.
 
 If DPS is used, check and configure the following library options:
 
