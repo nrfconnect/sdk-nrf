@@ -11,8 +11,9 @@
 #include <stdbool.h>
 #include <string.h>
 #include <zephyr/kernel.h>
-#include <zephyr/sys/printk.h>
 #include <zephyr/sys/byteorder.h>
+#include <zephyr/sys/printk.h>
+#include <zephyr/sys/util.h>
 #include <st25r3911b_nfca.h>
 #include <nfc/t4t/ndef_file.h>
 #include <nfc/ndef/msg_parser.h>
@@ -547,7 +548,10 @@ void tnep_svc_selected(const struct nfc_ndef_tnep_rec_svc_param *param,
 		return;
 	}
 
-	strncpy(name, param->uri, param->uri_length);
+	size_t name_length = MIN((size_t)param->uri_length, sizeof(name) - 1);
+
+	memcpy(name, param->uri, name_length);
+	name[name_length] = '\0';
 
 	printk("TNEP Service selected. Service URI: %s.\n", name);
 	printk("Service status: %d.\n", msg->status);

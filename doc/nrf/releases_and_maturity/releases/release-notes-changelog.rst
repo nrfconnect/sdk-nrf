@@ -1118,6 +1118,12 @@ Networking samples
 NFC samples
 -----------
 
+* :ref:`nfc_tnep_poller` sample:
+
+  * Fixed handling of the TNEP Service URI in ``tnep_svc_selected()``.
+    The function now copies the URI using the length from the tag and limits the copy to the size of the local buffer.
+    It adds a terminating character before logging the URI.
+
 * Removed support for the nRF52 Series devices in the NFC samples.
 
 nRF5340 samples
