@@ -1,0 +1,48 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+description: |
+  Additional partitions that MCUboot protects with MPC00 when CONFIG_BL_MPC_MCUBOOT is enabled.
+
+  The slots, the storage partition (read-write), the FICR, UICR and SICR (read-only) are always
+  protected. In the single-slot mode, slot 1 is not protected. All other partitions keep full
+  access (read, write and execute) unless they are listed here. Select the node with the
+  nordic,mpc-partitions property of /chosen, in the devicetree of MCUboot. A phandle array
+  cannot be a /chosen property, because the devicetree macros cannot read it, which is why the
+  lists are properties of this node.
+
+  Example:
+
+    / {
+        chosen {
+            nordic,mpc-partitions = &mpc_partitions;
+        };
+
+        mpc_partitions: mpc-partitions {
+            compatible = "nordic,mpc-partitions";
+            rw-partitions = <&my_data>;
+            ro-partitions = <&my_config>;
+        };
+    };
+
+compatible: "nordic,mpc-partitions"
+
+include: base.yaml
+
+properties:
+  rw-partitions:
+    type: phandles
+    description: |
+      Partitions that are read-write, not executable. Each partition must be in the internal
+      flash, in the partitions node of the slots, aligned to the MPC granularity (4 KB), must
+      not overlap a slot, the MCUboot partition or the FICR, UICR and SICR range, and must be
+      listed only once. The storage_partition is read-write without being listed.
+
+  ro-partitions:
+    type: phandles
+    description: |
+      Partitions that are read-only, not executable. The same restrictions as for
+      rw-partitions apply. The storage_partition cannot be listed here.

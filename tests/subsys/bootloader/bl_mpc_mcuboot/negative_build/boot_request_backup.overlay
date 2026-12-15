@@ -1,0 +1,12 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* A boot request backup area is not supported with the retention backend. */
+/ {
+	chosen {
+		nrf,bootloader-request-backup = &boot_request;
+	};
+};

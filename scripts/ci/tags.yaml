@@ -565,6 +565,7 @@ ci_tests_subsys_bootloader:
     - modules/crypto/oberon-psa-crypto/
     - nrf/drivers/hw_cc3xx/
     - nrf/include/bootloader/bl_mpc.h
+    - nrf/include/bootloader/bl_mpc_mcuboot.h
     - nrf/lib/fprotect/
     - nrf/lib/hw_unique_key/
     - nrf/lib/identity_key/

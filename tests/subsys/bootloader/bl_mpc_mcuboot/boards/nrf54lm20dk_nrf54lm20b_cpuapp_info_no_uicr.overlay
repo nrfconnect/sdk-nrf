@@ -1,0 +1,10 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "nrf54lm20dk_nrf54lm20b_cpuapp.overlay"
+
+/* Without the UICR node, only the FICR is covered. */
+/delete-node/ &uicr;

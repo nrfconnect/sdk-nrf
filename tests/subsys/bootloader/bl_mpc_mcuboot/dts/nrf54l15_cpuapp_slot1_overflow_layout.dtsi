@@ -1,0 +1,49 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Two read-only partitions with a gap between them, between the slots. Slot 1 ends at the storage
+ * partition. Booted from slot 0, slot 1 and the storage partition form one read-write region, so
+ * the layout needs the five overrides that the nRF54L15 has. Booted from slot 1, slot 1 is
+ * read-execute, the storage partition needs its own region, and six are needed.
+ */
+&slot0_partition {
+	reg = <0x10000 DT_SIZE_K(680)>;
+};
+
+/delete-node/ &slot1_partition;
+
+&cpuapp_rram {
+	partitions {
+		ro_a: partition@ba000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0xba000 DT_SIZE_K(4)>;
+			label = "ro_a";
+		};
+
+		ro_b: partition@bc000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0xbc000 DT_SIZE_K(4)>;
+			label = "ro_b";
+		};
+
+		slot1_partition: partition@ca000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0xca000 DT_SIZE_K(680)>;
+			label = "image-1";
+		};
+	};
+};
+
+/ {
+	chosen {
+		nordic,mpc-partitions = &mpc_partitions;
+	};
+
+	mpc_partitions: mpc-partitions {
+		compatible = "nordic,mpc-partitions";
+		ro-partitions = <&ro_a &ro_b>;
+	};
+};

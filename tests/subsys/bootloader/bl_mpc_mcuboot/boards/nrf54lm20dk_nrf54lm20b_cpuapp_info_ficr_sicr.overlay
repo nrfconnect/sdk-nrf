@@ -1,0 +1,16 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "nrf54lm20dk_nrf54lm20b_cpuapp.overlay"
+
+/* The FICR and the SICR are not contiguous without the UICR, so none is covered. */
+/delete-node/ &uicr;
+
+&{/soc} {
+	sicr: sicr@ffe000 {
+		reg = <0xffe000 0x1000>;
+	};
+};

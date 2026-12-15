@@ -129,6 +129,28 @@ tests:
     extra_args:
       - mcuboot_CONFIG_MCUBOOT_DOWNGRADE_PREVENTION=y
 
+  # The same upgrade tests with MCUboot locking the MPC00 protection before hand-off.
+  # The _bl_mpc overlays add the boot request retention node and keep the slots aligned to 4 KB.
+  # After the first boot the slots cannot be programmed through the debug probe with the default
+  # runner, so the bench has to run "nrfutil device recover" before each flash (fixture
+  # recover_reflash).
+  mcuboot.upgrade.basic.nrf54l.bl_mpc:
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    harness_config:
+      fixture: recover_reflash
+      pytest_root:
+        - "../pytest/test_upgrade.py"
+        - "../pytest/test_invalid_image.py::test_invalid_signature"
+    extra_args:
+      - mcuboot_CONFIG_MCUBOOT_DOWNGRADE_PREVENTION=y
+      - SB_CONFIG_BL_MPC_MCUBOOT=y
+      - FILE_SUFFIX=bl_mpc
+
   mcuboot.upgrade.serial_recovery_no_bootable_app:
     tags:
       - serial_recovery
@@ -273,6 +295,28 @@ tests:
       # for nrf5340 and nrf54lv10 to align size of mcuboot image
       - FILE_SUFFIX=direct_xip
 
+  # Direct-XIP with MCUboot locking the MPC00 protection before hand-off, see
+  # mcuboot.upgrade.basic.nrf54l.bl_mpc. The bench has to run "nrfutil device recover" before
+  # each flash (fixture recover_reflash).
+  mcuboot.direct_xip.basic.bl_mpc:
+    timeout: 900
+    tags:
+      - direct_xip
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    harness_config:
+      fixture: recover_reflash
+      pytest_root:
+        - "../pytest/test_direct_xip.py::TestDirectXip"
+    extra_args:
+      - SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP=y
+      - SB_CONFIG_BL_MPC_MCUBOOT=y
+      - FILE_SUFFIX=bl_mpc
+
   mcuboot.direct_xip.with_revert:
     timeout: 1200
     tags:
@@ -302,6 +346,35 @@ tests:
     extra_args:
       - SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP_WITH_REVERT=y
       - FILE_SUFFIX=direct_xip
+
+  # Direct-XIP with revert and the MPC00 protection. The image fills the slot up to the trailer,
+  # so the application confirms it with a boot request, which MCUboot writes before the lock.
+  # The bench has to run "nrfutil device recover" before each flash (fixture recover_reflash).
+  mcuboot.direct_xip.with_revert.bl_mpc:
+    timeout: 1800
+    tags:
+      - direct_xip
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+    harness_config:
+      fixture: recover_reflash
+      pytest_root:
+        - "../pytest/test_direct_xip.py::TestDirectXipWithRevert"
+    extra_args:
+      - SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP_WITH_REVERT=y
+      - SB_CONFIG_BOOT_SIGNATURE_TYPE_RSA=y
+      - SB_CONFIG_BL_MPC_MCUBOOT=y
+      - FILE_SUFFIX=bl_mpc
+      - CONFIG_TEST_CODE_EXTENDER=y
+      # Maximum image size (incl. padding) as in mcuboot.upgrade.full_xip_with_revert:
+      # slot size minus ~0.5 kB (400 bytes) of MCUboot overhead. The slot is 716 kB on the
+      # nRF54L15 and 952 kB on the nRF54LM20B.
+      - CONFIG_TEST_CODE_EXTENDER_SIZE=732784
+      - platform:nrf54lm20dk/nrf54lm20b/cpuapp:CONFIG_TEST_CODE_EXTENDER_SIZE=974448
 
   nsib.mcuboot.upgrade.unusable_secondary_slot:
     platform_allow:
