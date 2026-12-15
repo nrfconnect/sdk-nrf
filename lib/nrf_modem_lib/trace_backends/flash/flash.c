@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/errno.h>
@@ -24,6 +25,8 @@ LOG_MODULE_REGISTER(modem_trace_backend, CONFIG_MODEM_TRACE_BACKEND_LOG_LEVEL);
 #define BUF_SIZE		CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE
 #define TRACE_MAGIC_INITIALIZED 0x152ac523
 #define PEEK_AT_OFFSET_MAGIC	0x153ac522
+
+BUILD_ASSERT(BUF_SIZE <= FCB_MAX_LEN, "Flash buffer does not fit in one FCB entry");
 
 static trace_backend_processed_cb trace_processed_callback;
 
@@ -90,12 +93,16 @@ static size_t buffer_append(const void *data, size_t len)
 {
 	size_t append_len;
 
+	k_sem_take(&fcb_sem, K_FOREVER);
+
 	append_len = MIN(len, sizeof(backend_state.flash_buf) - backend_state.flash_buf_written);
 
 	memcpy(&backend_state.flash_buf[backend_state.flash_buf_written], data, append_len);
 
 	backend_state.flash_buf_written += append_len;
 	backend_state.trace_bytes_unread += append_len;
+
+	k_sem_give(&fcb_sem);
 
 	return append_len;
 }
@@ -189,6 +196,67 @@ out:
 	return err;
 }
 
+static bool sector_is_valid(const struct flash_sector *sector, uint32_t sector_cnt)
+{
+	uintptr_t offset = (uintptr_t)sector - (uintptr_t)trace_flash_sectors;
+
+	if (sector == NULL) {
+		return true;
+	}
+
+	return (offset < sector_cnt * sizeof(*sector)) && (offset % sizeof(*sector) == 0);
+}
+
+/* The state is kept over warm resets in __noinit RAM, so it must be checked before use. */
+static bool backend_state_is_valid(uint32_t sector_cnt)
+{
+	const struct fcb_entry *loc = &backend_state.loc;
+
+	if (backend_state.magic != TRACE_MAGIC_INITIALIZED) {
+		return false;
+	}
+
+	if (backend_state.flash_buf_written > sizeof(backend_state.flash_buf) ||
+	    backend_state.trace_bytes_unread < backend_state.flash_buf_written ||
+	    backend_state.trace_bytes_unread >
+		    modem_trace_area->fa_size + sizeof(backend_state.flash_buf)) {
+		LOG_WRN("Invalid trace state: buffer %zu, unread %zu",
+			backend_state.flash_buf_written, backend_state.trace_bytes_unread);
+		return false;
+	}
+
+	if (!sector_is_valid(backend_state.sector, sector_cnt) ||
+	    !sector_is_valid(loc->fe_sector, sector_cnt)) {
+		LOG_WRN("Invalid trace state: sector %p, read sector %p",
+			(void *)backend_state.sector, (void *)loc->fe_sector);
+		return false;
+	}
+
+	if (loc->fe_sector == NULL) {
+		if (loc->fe_elem_off != 0 || backend_state.read_offset != 0) {
+			LOG_WRN("Invalid trace state: read entry %u, read offset %zu",
+				(unsigned int)loc->fe_elem_off, backend_state.read_offset);
+			return false;
+		}
+	} else if (loc->fe_elem_off > loc->fe_sector->fs_size ||
+		   /* The entry data is only used to continue a partially read entry. After
+		    * the last entry fcb_getnext() advances fe_elem_off beyond it.
+		    */
+		   (backend_state.read_offset != 0 &&
+		    (loc->fe_data_off > loc->fe_sector->fs_size ||
+		     loc->fe_data_len > loc->fe_sector->fs_size - loc->fe_data_off ||
+		     backend_state.read_offset >= loc->fe_data_len ||
+		     loc->fe_data_len - backend_state.read_offset >
+			     backend_state.trace_bytes_unread - backend_state.flash_buf_written))) {
+		LOG_WRN("Invalid trace state: read entry %u/%u/%u, read offset %zu",
+			(unsigned int)loc->fe_elem_off, (unsigned int)loc->fe_data_off,
+			(unsigned int)loc->fe_data_len, backend_state.read_offset);
+		return false;
+	}
+
+	return true;
+}
+
 static int trace_flash_erase(void)
 {
 	int err;
@@ -234,22 +302,6 @@ int trace_backend_init(trace_backend_processed_cb trace_processed_cb)
 		return -ENODEV;
 	}
 
-	/* After a cold boot the magic will contain random values. */
-	if (backend_state.magic != TRACE_MAGIC_INITIALIZED) {
-		LOG_DBG("Trace magic not found, initializing");
-
-		backend_state.read_offset = 0;
-		backend_state.trace_bytes_unread = 0;
-		backend_state.flash_buf_written = 0;
-		backend_state.sector = NULL;
-		backend_state.magic = TRACE_MAGIC_INITIALIZED;
-
-		memset(&backend_state.loc, 0, sizeof(backend_state.loc));
-		trace_flash_erase();
-	} else {
-		LOG_DBG("Trace magic found, skipping initialization");
-	}
-
 	uint32_t f_sector_cnt = sizeof(trace_flash_sectors) / sizeof(struct flash_sector);
 
 	err = flash_area_get_sectors(
@@ -258,6 +310,22 @@ int trace_backend_init(trace_backend_processed_cb trace_processed_cb)
 		LOG_ERR("flash_area_get_sectors error: %d", err);
 
 		return err;
+	}
+
+	if (backend_state_is_valid(f_sector_cnt)) {
+		LOG_DBG("Valid trace state found, skipping initialization");
+	} else {
+		/* After a cold boot, or a reset that did not write back the data cache, the
+		 * state contains random values.
+		 */
+		LOG_DBG("Valid trace state not found, initializing");
+
+		memset(&backend_state, 0, offsetof(struct flash_backend_state, flash_buf));
+
+		err = trace_flash_erase();
+		if (err) {
+			return err;
+		}
 	}
 
 	fparam = flash_get_parameters(flash_dev);
@@ -276,6 +344,7 @@ int trace_backend_init(trace_backend_processed_cb trace_processed_cb)
 		return err;
 	}
 
+	backend_state.magic = TRACE_MAGIC_INITIALIZED;
 	is_initialized = true;
 
 	LOG_DBG("Modem trace flash storage initialized\n");

@@ -612,6 +612,47 @@ void test_read_small_amount_of_data_multiple_times(void)
 	TEST_ASSERT_EQUAL(-EFAULT, ret);
 }
 
+/* Test that a warm reset keeps unread data when all flash entries have been read */
+void test_warm_reset_after_flash_data_read(void)
+{
+	int ret;
+	static uint8_t data[CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE + 200];
+	static uint8_t read_buf[CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE];
+	const size_t flash_len = CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE;
+	const size_t first_ram_read = 100;
+	const size_t ram_left = sizeof(data) - flash_len - first_ram_read;
+
+	for (size_t i = 0; i < sizeof(data); i++) {
+		data[i] = (uint8_t)(i & 0xFF);
+	}
+
+	ret = trace_backend.init(processed_cb);
+	TEST_ASSERT_EQUAL(0, ret);
+
+	/* The first buffer is written to flash, the rest stays in the RAM buffer */
+	ret = trace_backend.write(data, sizeof(data));
+	TEST_ASSERT_EQUAL((int)sizeof(data), ret);
+
+	ret = trace_backend.read(read_buf, flash_len);
+	TEST_ASSERT_EQUAL((int)flash_len, ret);
+	TEST_ASSERT_EQUAL_HEX8_ARRAY(data, read_buf, flash_len);
+
+	/* No more flash entries, so this is read from the RAM buffer */
+	ret = trace_backend.read(read_buf, first_ram_read);
+	TEST_ASSERT_EQUAL((int)first_ram_read, ret);
+	TEST_ASSERT_EQUAL_HEX8_ARRAY(&data[flash_len], read_buf, first_ram_read);
+
+	/* A warm reset keeps the RAM content and does not deinitialize the backend */
+	ret = trace_backend.init(processed_cb);
+	TEST_ASSERT_EQUAL(0, ret);
+
+	TEST_ASSERT_EQUAL(ram_left, trace_backend.data_size());
+
+	ret = trace_backend.read(read_buf, sizeof(read_buf));
+	TEST_ASSERT_EQUAL((int)ram_left, ret);
+	TEST_ASSERT_EQUAL_HEX8_ARRAY(&data[flash_len + first_ram_read], read_buf, ram_left);
+}
+
 int main(void)
 {
 	(void)unity_main();
