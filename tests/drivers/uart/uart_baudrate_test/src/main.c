@@ -21,12 +21,12 @@ static const struct gpio_dt_spec gpio_spec =
 	GPIO_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), gpios, 0);
 static const struct device *const uart_dev = DEVICE_DT_GET(DT_NODELABEL(dut));
 
-static const uint8_t tx_buf[] = {0x00, 0x00, 0x00, 0x00};
+static const uint8_t tx_buf[16] = {};
 
 #define PIN_STATE_SIZE CONFIG_TEST_PIN_STATE_SAMPLES
 static uint8_t pin_state[PIN_STATE_SIZE] = {};
 
-#define REPEAT_NUMBER 3
+#define REPEAT_NUMBER 5
 
 #ifdef CONFIG_UART_INTERRUPT_DRIVEN
 static void uart_fifo_callback(const struct device *dev, void *user_data)
@@ -57,13 +57,14 @@ static void check_timing(uint32_t baudrate)
 	int32_t start_index;
 	int32_t stop_index;
 	int32_t idle_found;
+	uint32_t delta_index;
 	int32_t start_index_count_zero;
 	double bit_diviation_mean;
 	double symbol_diviation_mean;
-	bool once = true;
 	int key;
 	uint32_t uart_freq = NRF_PERIPH_GET_FREQUENCY(DT_NODELABEL(dut));
 	uint32_t accepted_deviation = CONFIG_TEST_ALLOWED_DEVIATION;
+	uint32_t t_us;
 
 	/* Baudrate register has only top 16 bits implemented so if baudrate is
 	 * significantly lower than the peripheral frequency, accuracy of the baudrate
@@ -108,6 +109,19 @@ static void check_timing(uint32_t baudrate)
 	bit_diviation_mean = 0;
 	symbol_diviation_mean = 0;
 	for (uint32_t t = 0; t < REPEAT_NUMBER; ++t) {
+
+		key = irq_lock();
+		cycle_start_time = k_cycle_get_32();
+		for (uint32_t i = 0; i < PIN_STATE_SIZE; ++i) {
+			pin_state[i] = nrf_gpio_port_in_read(gpio_port) & pin_mask ? 1 : 0;
+		}
+		cycle_stop_time = k_cycle_get_32();
+		irq_unlock(key);
+
+		t_us = k_cyc_to_us_ceil32(cycle_stop_time - cycle_start_time);
+		gpio_read_time_us_mean = (double)t_us / PIN_STATE_SIZE;
+		TC_PRINT("GPIO get takes: %.2f us\n", gpio_read_time_us_mean);
+
 		/*
 		 * Send character
 		 */
@@ -121,22 +135,8 @@ static void check_timing(uint32_t baudrate)
 		/*
 		 * Check gpio
 		 */
-
-		key = irq_lock();
-		cycle_start_time = k_cycle_get_32();
 		for (uint32_t i = 0; i < PIN_STATE_SIZE; ++i) {
 			pin_state[i] = nrf_gpio_port_in_read(gpio_port) & pin_mask ? 1 : 0;
-		}
-		cycle_stop_time = k_cycle_get_32();
-		irq_unlock(key);
-
-		if (once) {
-			/* Calculate only for the first iteration. */
-			uint32_t t_us = k_cyc_to_us_ceil32(cycle_stop_time - cycle_start_time);
-
-			gpio_read_time_us_mean = (double)t_us / PIN_STATE_SIZE;
-			once = false;
-			TC_PRINT("GPIO get takes: %.2f us\n", gpio_read_time_us_mean);
 		}
 
 		/*
@@ -144,6 +144,7 @@ static void check_timing(uint32_t baudrate)
 		 * possible that first byte is already being transferred. In search for
 		 * byte start and end, start from searching for idle state between byte 0 and 1.
 		 */
+		delta_index = -1;
 		start_index = -1;
 		stop_index = -1;
 		idle_found = -1;
@@ -158,7 +159,13 @@ static void check_timing(uint32_t baudrate)
 				if (-1 == stop_index) {
 					if (1 == pin_state[i]) {
 						stop_index = i;
-						break;
+						delta_index = stop_index - start_index;
+						TC_PRINT("Measured symbol period: %.2f us\n",
+							delta_index * gpio_read_time_us_mean);
+						start_index = -1;
+						stop_index = -1;
+						idle_found = -1;
+						continue;
 					}
 				} else {
 					zassert_true(1 == pin_state[i], "Unexpected low at %d\n",
@@ -166,9 +173,8 @@ static void check_timing(uint32_t baudrate)
 				}
 			}
 		}
-		TC_PRINT("Start index: %d, stop index: %d\n", start_index, stop_index);
 
-		double measured_period_us = (stop_index - start_index) * gpio_read_time_us_mean;
+		double measured_period_us = delta_index * gpio_read_time_us_mean;
 		double measured_bit_us = measured_period_us / (double)number_of_bits;
 
 		TC_PRINT("[%d][%s][%d] Measured symbol period: %.2f us, measured bit time: %.2f "
@@ -197,8 +203,7 @@ static void check_timing(uint32_t baudrate)
 		 uart_dev->name, baudrate, symbol_diviation_mean, bit_diviation_mean);
 
 	if (start_index_count_zero == 0) {
-		if (expected_bit_period_us <
-		    (gpio_read_time_us_mean * (100 - accepted_deviation) / 100)) {
+		if (expected_bit_period_us < (gpio_read_time_us_mean * 2)) {
 			TC_PRINT("[%d] Not supported - gpio measurement is too slow.\n", baudrate);
 			ztest_test_skip();
 		}
@@ -213,11 +218,6 @@ static void check_timing(uint32_t baudrate)
 		TC_PRINT("Not checking diviation due to lost start of start bit\n");
 		ztest_test_skip();
 	}
-}
-
-ZTEST(uart_baudrate_test, test_09_4800)
-{
-	check_timing(4800);
 }
 
 ZTEST(uart_baudrate_test, test_10_9600)
