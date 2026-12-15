@@ -124,7 +124,7 @@ K_SEM_DEFINE(event_handler_called_sem, 0, 1);
 K_SEM_DEFINE(event_handler_called_sem_2, 0, 1);
 
 /* Strings for GNSS positioning */
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 static const char xmonitor_resp[] =
 	"%XMONITOR: 1,\"Operator\",\"OP\",\"20065\",\"0140\",7,20,\"001F8414\","
 	"334,6200,66,44,\"\","
@@ -492,7 +492,7 @@ void test_location_init(void)
 	__cmock_modem_key_mgmt_exists_IgnoreAndReturn(0);
 	__cmock_modem_key_mgmt_write_IgnoreAndReturn(0);
 
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	__mock_nrf_modem_at_printf_ExpectAndReturn("AT%XMODEMSLEEP=1,0,10240", 0);
 #endif
 
@@ -595,7 +595,7 @@ void test_location_gnss_agnss_no_request(void)
 	struct location_config config = { 0 };
 	enum location_method methods[] = {LOCATION_METHOD_GNSS};
 
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	TEST_IGNORE();
 #endif
 
@@ -847,7 +847,7 @@ static void helper_location_gnss_agnss_request(
  */
 void test_location_gnss_agnss_galileo(void)
 {
-#if !defined(CONFIG_LOCATION_TEST_AGNSS) || !defined(CONFIG_LOCATION_SERVICE_EXTERNAL)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS) || !defined(CONFIG_LOCATION_SERVICE_EXTERNAL)
 	TEST_IGNORE();
 #else
 	struct nrf_modem_gnss_agnss_expiry agnss_expiry = {
@@ -934,7 +934,7 @@ void test_location_gnss_agnss_galileo(void)
  */
 void test_location_gnss_agnss_galileo_ephe_only(void)
 {
-#if !defined(CONFIG_LOCATION_TEST_AGNSS) || !defined(CONFIG_LOCATION_SERVICE_EXTERNAL)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS) || !defined(CONFIG_LOCATION_SERVICE_EXTERNAL)
 	TEST_IGNORE();
 #else
 	struct nrf_modem_gnss_agnss_expiry agnss_expiry = {
@@ -1010,7 +1010,7 @@ void test_location_gnss_agnss_galileo_ephe_only(void)
  */
 void test_location_gnss_agnss_galileo_not_supported(void)
 {
-#if !defined(CONFIG_LOCATION_TEST_AGNSS) || !defined(CONFIG_LOCATION_SERVICE_EXTERNAL)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS) || !defined(CONFIG_LOCATION_SERVICE_EXTERNAL)
 	TEST_IGNORE();
 #else
 	struct nrf_modem_gnss_agnss_expiry agnss_expiry = {
@@ -1081,7 +1081,7 @@ void test_location_gnss(void)
 	location_cb_expected++;
 #endif
 
-#if defined(CONFIG_LOCATION_SERVICE_EXTERNAL) && defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_LOCATION_SERVICE_EXTERNAL) && defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	test_location_event_data[location_cb_expected].id = LOCATION_EVT_GNSS_ASSISTANCE_REQUEST;
 	test_location_event_data[location_cb_expected].method = LOCATION_METHOD_GNSS;
 	location_cb_expected++;
@@ -1131,7 +1131,7 @@ void test_location_gnss(void)
 
 	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	/* The expiry times are in minutes. Most of the data types are considered expired when
 	 * there's less than 80 minutes left.
 	 */
@@ -1189,7 +1189,7 @@ void test_location_gnss(void)
 		NRF_MODEM_GNSS_USE_CASE_MULTIPLE_HOT_START, 0);
 	__cmock_nrf_modem_gnss_start_ExpectAndReturn(0);
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	__mock_nrf_modem_at_scanf_ExpectAndReturn(
 		"AT+CEREG?", "+CEREG: %*u,%hu,%*[^,],\"%x\",", 2);
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(LTE_LC_NW_REG_REGISTERED_HOME); /* Status */
@@ -1233,7 +1233,7 @@ void test_location_gnss(void)
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(1); /* GNSS support */
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(0); /* LTE preference */
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 
 	/* A-GNSS gets updated current cell info using NCELLMEAS */
 	at_monitor_dispatch(ncellmeas_resp_pci1);
@@ -1302,7 +1302,7 @@ void test_location_gnss_location_request_timeout(void)
 
 	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	/* Zero triggers new AGNSS data request */
 	struct nrf_modem_gnss_agnss_expiry agnss_expiry = { 0 };
 
@@ -1332,7 +1332,7 @@ void test_location_gnss_location_request_timeout(void)
 	TEST_ASSERT_EQUAL(0, err);
 #endif
 
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	__cmock_nrf_modem_at_cmd_ExpectAndReturn(NULL, 0, "AT%%XMONITOR", 0);
 	__cmock_nrf_modem_at_cmd_IgnoreArg_buf();
 	__cmock_nrf_modem_at_cmd_IgnoreArg_len();
@@ -2178,7 +2178,7 @@ void test_location_gnss_unexpected_cloud_ext_result(void)
 
 	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	struct nrf_modem_gnss_agnss_expiry agnss_expiry = {
 		/* Only position is expired, but all generic assistance data should be
 		 * requested at the same time.
@@ -2210,7 +2210,7 @@ void test_location_gnss_unexpected_cloud_ext_result(void)
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(1); /* GNSS support */
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(0); /* LTE preference */
 
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	/* PSM is configured */
 	__cmock_nrf_modem_at_cmd_ExpectAndReturn(NULL, 0, "AT%%XMONITOR", 0);
 	__cmock_nrf_modem_at_cmd_IgnoreArg_buf();
@@ -2283,7 +2283,7 @@ void test_location_request_default(void)
 
 	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	/* Setting values which doesn't require new A-GNSS request */
 	struct nrf_modem_gnss_agnss_expiry agnss_expiry = {
 		.data_flags = 0,
@@ -2319,7 +2319,7 @@ void test_location_request_default(void)
 	TEST_ASSERT_EQUAL(0, err);
 #endif
 
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	__cmock_nrf_modem_at_cmd_ExpectAndReturn(NULL, 0, "AT%%XMONITOR", 0);
 	__cmock_nrf_modem_at_cmd_IgnoreArg_buf();
 	__cmock_nrf_modem_at_cmd_IgnoreArg_len();
@@ -2506,7 +2506,7 @@ void test_location_request_mode_all_cellular_gnss(void)
 	/***** Then GNSS positioning *****/
 	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	struct nrf_modem_gnss_agnss_expiry agnss_expiry = {
 		.data_flags = 0,
 		.utc_expiry = 0xffff,
@@ -2532,7 +2532,7 @@ void test_location_request_mode_all_cellular_gnss(void)
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(1); /* GNSS support */
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(0); /* LTE preference */
 
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	__cmock_nrf_modem_at_cmd_ExpectAndReturn(NULL, 0, "AT%%XMONITOR", 0);
 	__cmock_nrf_modem_at_cmd_IgnoreArg_buf();
 	__cmock_nrf_modem_at_cmd_IgnoreArg_len();
@@ -2607,7 +2607,7 @@ void test_location_request_mode_all_cellular_error_gnss_timeout(void)
 	/***** Then GNSS positioning *****/
 	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	struct nrf_modem_gnss_agnss_expiry agnss_expiry = {
 		.data_flags = 0,
 		.utc_expiry = 0xffff,
@@ -2633,7 +2633,7 @@ void test_location_request_mode_all_cellular_error_gnss_timeout(void)
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(1); /* GNSS support */
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(0); /* LTE preference */
 
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	__cmock_nrf_modem_at_cmd_ExpectAndReturn(NULL, 0, "AT%%XMONITOR", 0);
 	__cmock_nrf_modem_at_cmd_IgnoreArg_buf();
 	__cmock_nrf_modem_at_cmd_IgnoreArg_len();
@@ -2705,7 +2705,7 @@ void test_location_gnss_periodic(void)
 
 	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	struct nrf_modem_gnss_agnss_expiry agnss_expiry = {
 		.data_flags = 0,
 		.utc_expiry = 0xffff,
@@ -2734,7 +2734,7 @@ void test_location_gnss_periodic(void)
 	err = location_request(&config);
 	TEST_ASSERT_EQUAL(0, err);
 
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	__cmock_nrf_modem_at_cmd_ExpectAndReturn(NULL, 0, "AT%%XMONITOR", 0);
 	__cmock_nrf_modem_at_cmd_IgnoreArg_buf();
 	__cmock_nrf_modem_at_cmd_IgnoreArg_len();
@@ -2774,7 +2774,7 @@ void test_location_gnss_periodic(void)
 
 	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
 
-#if defined(CONFIG_LOCATION_TEST_AGNSS)
+#if defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	__cmock_nrf_modem_gnss_agnss_expiry_get_ExpectAndReturn(NULL, 0);
 	__cmock_nrf_modem_gnss_agnss_expiry_get_IgnoreArg_agnss_expiry();
 	__cmock_nrf_modem_gnss_agnss_expiry_get_ReturnMemThruPtr_agnss_expiry(
@@ -2792,7 +2792,7 @@ void test_location_gnss_periodic(void)
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(1); /* GNSS support */
 	__mock_nrf_modem_at_scanf_ReturnVarg_int(0); /* LTE preference */
 
-#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+#if !defined(CONFIG_TEST_LOCATION_TEST_AGNSS)
 	__cmock_nrf_modem_at_cmd_ExpectAndReturn(NULL, 0, "AT%%XMONITOR", 0);
 	__cmock_nrf_modem_at_cmd_IgnoreArg_buf();
 	__cmock_nrf_modem_at_cmd_IgnoreArg_len();
