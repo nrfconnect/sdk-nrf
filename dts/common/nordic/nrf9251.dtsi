@@ -189,6 +189,41 @@
 		};
 	};
 
+	gdpwr: gdpwr {
+		compatible = "nordic,nrfs-gdpwr";
+		status = "disabled";
+
+		gdpwr_fast_active_0: fast-active-0 {
+			#power-domain-cells = <0>;
+			zephyr,pm-device-runtime-auto;
+			status = "disabled";
+		};
+
+		gdpwr_fast_active_1: fast-active-1 {
+			#power-domain-cells = <0>;
+			zephyr,pm-device-runtime-auto;
+			status = "disabled";
+		};
+
+		gdpwr_fast_main: fast-main {
+			#power-domain-cells = <0>;
+			zephyr,pm-device-runtime-auto;
+			status = "disabled";
+		};
+
+		gdpwr_slow_active: slow-active {
+			#power-domain-cells = <0>;
+			zephyr,pm-device-runtime-auto;
+			status = "disabled";
+		};
+
+		gdpwr_slow_main: slow-main {
+			#power-domain-cells = <0>;
+			zephyr,pm-device-runtime-auto;
+			status = "disabled";
+		};
+	};
+
 	soc {
 		ranges;
 		#address-cells = <1>;

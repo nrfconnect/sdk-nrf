@@ -69,3 +69,27 @@ wdt011: &cpuapp_wdt011 {};
 &grtc {
 	interrupts = <109 NRF_DEFAULT_IRQ_PRIORITY>;
 };
+
+&gdpwr {
+	status = "okay";
+};
+
+&gdpwr_fast_active_0 {
+	status = "okay";
+};
+
+&gdpwr_fast_active_1 {
+	status = "okay";
+};
+
+&gdpwr_fast_main {
+	status = "okay";
+};
+
+&gdpwr_slow_active {
+	status = "okay";
+};
+
+&gdpwr_slow_main {
+	status = "okay";
+};
