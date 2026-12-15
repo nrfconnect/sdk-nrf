@@ -1892,6 +1892,8 @@ This section provides detailed lists of changes by :ref:`script <scripts>`.
     It recursively adds all files in the given directory to the report, equivalent to ``--input-files DIR/**/*``.
   * ``--spdx-version`` option to generate SPDX 3.0 (JSON-LD) reports.
     The default remains SPDX 2.3.
+  * ``--output-cyclonedx`` option to generate CycloneDX 1.7 JSON reports.
+    You can generate CycloneDX, SPDX, and HTML reports in a single run.
   * Package dependency relationships collected from Ninja build inputs and GNU linker maps, including those from nested GN and CMake builds, in both SPDX output formats.
   * ``--sign-key`` option to sign the SPDX report with a cosign or PEM private key file.
     The command writes a Sigstore bundle next to each generated report, appending ``.sigstore.json`` to the report file name, which `Sigstore cosign`_ can also verify.
