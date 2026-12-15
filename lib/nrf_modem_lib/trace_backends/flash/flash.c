@@ -107,14 +107,32 @@ static size_t buffer_append(const void *data, size_t len)
 	return append_len;
 }
 
-static int fcb_walk_callback(struct fcb_entry_ctx *loc_ctx, void *arg)
+/* Called for each entry in the oldest sector before it is erased. Removes the trace data that has
+ * not been read from the unread count.
+ */
+static int discard_unread_callback(struct fcb_entry_ctx *loc_ctx, void *arg)
 {
-	if ((loc_ctx->loc.fe_sector == backend_state.sector) &&
-	    (loc_ctx->loc.fe_elem_off < backend_state.loc.fe_elem_off)) {
-		return 0;
+	const struct fcb_entry *read_loc = &backend_state.loc;
+	size_t unread = loc_ctx->loc.fe_data_len;
+
+	if (loc_ctx->loc.fe_sector == read_loc->fe_sector) {
+		if (loc_ctx->loc.fe_elem_off < read_loc->fe_elem_off) {
+			return 0;
+		}
+
+		if (loc_ctx->loc.fe_elem_off == read_loc->fe_elem_off) {
+			/* The entry at the read position has been read up to the read offset, or
+			 * completely if the read offset is zero.
+			 */
+			if (backend_state.read_offset == 0) {
+				return 0;
+			}
+
+			unread -= backend_state.read_offset;
+		}
 	}
 
-	backend_state.trace_bytes_unread -= loc_ctx->loc.fe_data_len;
+	backend_state.trace_bytes_unread -= unread;
 
 	return 0;
 }
@@ -137,15 +155,10 @@ static int buffer_flush_to_flash(void)
 	err = fcb_append(&trace_fcb, backend_state.flash_buf_written, &loc_flush);
 	if (err) {
 		if (IS_ENABLED(CONFIG_NRF_MODEM_TRACE_FLASH_NOSPACE_ERASE_OLDEST)) {
-			/* Find the number of trace bytes in oldest sector (that is not read). */
+			struct flash_sector *oldest = trace_fcb.f_oldest;
 
-			/* Get first sector in FCB */
-			loc_flush.fe_sector = 0;
-			loc_flush.fe_elem_off = 0;
-			err = fcb_getnext(&trace_fcb, &loc_flush);
-
-			/* Walk sector to remove unread trace data from count. */
-			err = fcb_walk(&trace_fcb, loc_flush.fe_sector, fcb_walk_callback, NULL);
+			/* Walk the oldest sector to remove its unread trace data from the count. */
+			err = fcb_walk(&trace_fcb, oldest, discard_unread_callback, NULL);
 			if (err) {
 				LOG_ERR("fcb_walk failed, err %d", err);
 				goto out;
@@ -156,6 +169,15 @@ static int buffer_flush_to_flash(void)
 			if (err) {
 				LOG_ERR("fcb_rotate failed, err %d", err);
 				goto out;
+			}
+
+			if (backend_state.loc.fe_sector == oldest) {
+				/* The sector will be reused, continue reading from the oldest
+				 * one.
+				 */
+				memset(&backend_state.loc, 0, sizeof(backend_state.loc));
+				backend_state.read_offset = 0;
+				backend_state.sector = NULL;
 			}
 
 			err = fcb_append(&trace_fcb, backend_state.flash_buf_written, &loc_flush);
@@ -393,6 +415,7 @@ int trace_backend_read(void *buf, size_t len)
 	int err;
 	size_t ret;
 	size_t to_read = 0;
+	struct fcb_entry next;
 
 	if (!is_initialized) {
 		return -EPERM;
@@ -410,14 +433,14 @@ int trace_backend_read(void *buf, size_t len)
 		goto out;
 	}
 
-	err = fcb_getnext(&trace_fcb, &backend_state.loc);
+	/* On -ENOTSUP fcb_getnext() leaves the entry beyond the last one, where the next flushed
+	 * entry will be written. Keep the cursor on the last read entry, so that the next call
+	 * continues from it without skipping or re-reading entries.
+	 */
+	next = backend_state.loc;
+	err = fcb_getnext(&trace_fcb, &next);
 	if (err == -ENOTSUP && !backend_state.flash_buf_written) {
 		/* Nothing to read */
-		backend_state.loc.fe_sector = 0;
-		backend_state.loc.fe_elem_off = 0;
-		backend_state.read_offset = 0;
-		backend_state.sector = NULL;
-
 		err = -ENODATA;
 
 		goto out;
@@ -442,6 +465,8 @@ int trace_backend_read(void *buf, size_t len)
 	} else if (err) {
 		goto out;
 	}
+
+	backend_state.loc = next;
 
 	err = read_from_offset(buf, len);
 

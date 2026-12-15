@@ -1,0 +1,30 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+# The flash trace backend depends on the modem library, which is not available on
+# native_sim. Define the backend options here without those dependencies.
+
+config NRF_MODEM_LIB_TRACE_BACKEND_FLASH_BUF_SIZE
+	int "Flash buffer size"
+	range 1 16383
+	default 1024
+
+choice NRF_MODEM_TRACE_FLASH_NOSPACE_POLICY
+	prompt "When flash is full"
+
+config NRF_MODEM_TRACE_FLASH_NOSPACE_SIGNAL
+	bool "Stop and signal"
+
+config NRF_MODEM_TRACE_FLASH_NOSPACE_ERASE_OLDEST
+	bool "Erase oldest"
+
+endchoice
+
+config NRF_MODEM_LIB_TRACE_FLASH_SECTORS
+	int "Number of flash sectors"
+	default 64
+
+source "Kconfig.zephyr"

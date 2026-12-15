@@ -1,10 +1,14 @@
+common:
+  sysbuild: true
+  platform_allow: native_sim
+  integration_platforms:
+    - native_sim
+  tags:
+    - nrf_modem_lib
+    - modem_trace
+    - ci_tests_lib_nrf_modem_lib
 tests:
-  trace_backends.flash:
-    sysbuild: true
-    platform_allow: native_sim
-    integration_platforms:
-      - native_sim
-    tags:
-      - nrf_modem_lib
-      - modem_trace
-      - ci_tests_lib_nrf_modem_lib
+  trace_backends.flash: {}
+  trace_backends.flash.erase_oldest:
+    extra_configs:
+      - CONFIG_NRF_MODEM_TRACE_FLASH_NOSPACE_ERASE_OLDEST=y
