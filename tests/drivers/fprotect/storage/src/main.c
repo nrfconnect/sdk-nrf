@@ -42,6 +42,8 @@ ZTEST(fprotect_test, test_writing_to_app_image)
 	printf("Enable protection over single storage area block and attempt writing into it\n");
 	err = fprotect_area(STORAGE_AREA_ADDRESS, CONFIG_FPROTECT_BLOCK_SIZE);
 	zassert_equal(err, 0, "fprotect_area() exited with error");
+	/* Attempt to write different data to protected area */
+	memset(val, 0xA5, sizeof(val));
 	printf("The next lines should be a BUS FAULT\n");
 	flash_write(STORAGE_AREA_DEVICE, STORAGE_AREA_ADDRESS, val, sizeof(val));
 	zassert_unreachable("Should have BUS FAULTed before coming here.");
