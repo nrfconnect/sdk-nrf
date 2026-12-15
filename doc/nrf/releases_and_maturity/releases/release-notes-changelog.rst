@@ -33,9 +33,11 @@ The following sections provide detailed lists of changes by component.
 IDE, OS, and tool support
 =========================
 
-* Updated the required `SEGGER J-Link`_ version to v9.82.
-* Updated documentation build requirements to replace ``m2r2`` with ``myst-parser``.
-  See the :ref:`Requirements reference <requirements>` page for the updated tool list.
+* Updated:
+
+  * The required `SEGGER J-Link`_ version to v9.82.
+  * Documentation build requirements to replace ``m2r2`` with ``myst-parser``.
+    See the :ref:`Requirements reference <requirements>` page for the updated tool list.
 
 Board support
 =============
@@ -67,10 +69,6 @@ Bootloaders and DFU
   * The ``IMAGE_TLV_INSTALLER_IMAGE`` (``0xA0``) TLV to identify firmware loader installer images.
   * The :ref:`ug_fw_update_test_confirm` documentation page that describes the upload-test-confirm DFU scheme.
 
-* Updated MCUboot to feed the watchdog more aggressively during the following time-consuming operations, to prevent a watchdog timeout:
-
-  * Full slot erase procedures.
-  * Swap-move algorithm in the move sectors up loop and in the sectors swap loop.
 * Updated:
 
   * MCUboot to feed the watchdog more aggressively during the following time-consuming operations, to prevent a watchdog timeout:
@@ -447,7 +445,6 @@ Connectivity bridge
 
 * Fixed an issue on the Thingy:91 X where the CMSIS-DAP interface could not connect to the nRF91 Series SiP.
   The connection failed because the SiP was held in reset while the debug port was enabled.
-
 * Removed support for the Thingy:91.
 
 High-Performance Framework (HPF)
@@ -597,8 +594,10 @@ Bluetooth samples
 
 * :ref:`bluetooth_central_hids` sample:
 
-  * Updated the minimum supported connection interval from 875 µs to 750 µs in the HID SCI configuration.
-  * Enabled the Frame Space Update feature in the single peripheral HID SCI configuration.
+  * Updated:
+
+    * The minimum supported connection interval from 875 µs to 750 µs in the HID SCI configuration.
+    * The single peripheral HID SCI configuration to enable the Frame Space Update feature.
 
 * :ref:`channel_sounding_ras_initiator` and :ref:`channel_sounding_ras_reflector` samples:
 
@@ -756,10 +755,11 @@ Cellular samples
     * Wi-Fi scan parameter options to the ``location get`` command.
     * The ``--ntn_fdd``, ``--ntn_fdd_gnss``, ``--ntn_tdd``, and ``--ntn_tdd_gnss`` options to the ``link sysmode`` command.
 
-  * Updated the ``link sysmode`` command to store the system mode in settings using a new key.
-    A system mode stored by a previous version of the sample is not used, and must be set again.
+  * Updated:
 
-  * Updated the printing of IronSide SE events to use the :ref:`lib_ironside_se_event_dispatcher` library.
+    * The ``link sysmode`` command to store the system mode in settings using a new key.
+      A system mode stored by a previous version of the sample is not used, and must be set again.
+    * The printing of IronSide SE events to use the :ref:`lib_ironside_se_event_dispatcher` library.
 
   * Removed:
 
@@ -806,7 +806,6 @@ Debug samples
 * :ref:`memfault_sample`:
 
   * Updated the sample to use buttons instead of switches as the nRF9151 DK only has buttons.
-
   * Removed support for the nRF9160 DK, the nRF9161 DK, and the Thingy:91.
 
 DFU samples
@@ -1044,7 +1043,6 @@ Networking samples
     * An issue with the sample's IPv6 support, where the device crashes when trying to communicate over IPv6.
     * An issue where the DTLS handshake failed on the ``nrf7120dk/nrf7120/cpuapp/ns`` board target due to an under-dimensioned TF-M crypto IOVEC buffer.
 
-
 * :ref:`azure_iot_hub` sample:
 
   * Added support for FOTA on the ``nrf7120dk/nrf7120/cpuapp/ns`` board target.
@@ -1217,8 +1215,10 @@ Trusted Firmware-M (TF-M) samples
 Thread samples
 --------------
 
-* Added experimental support for the nRF54LC10A SoC to all Thread samples.
-* Added support for the ``nrf7120dk/nrf7120/cpuapp`` board target in the :ref:`ot_cli_sample` sample.
+* Added:
+
+  * Experimental support for the nRF54LC10A SoC to all Thread samples.
+  * Support for the ``nrf7120dk/nrf7120/cpuapp`` board target in the :ref:`ot_cli_sample` sample.
 
 * Removed support for nRF52 Series devices from all Thread samples.
   The following board targets are no longer supported:
@@ -1231,13 +1231,14 @@ Thread samples
 Wi-Fi samples
 -------------
 
-* Added the :ref:`wifi_coexistence_shell_sample` sample that demonstrates Wi-Fi and Bluetooth LE coexistence on the nRF7120 DK.
-  The sample provides shell commands to measure Wi-Fi UDP upload throughput, Bluetooth LE throughput, or both simultaneously.
+* Added:
 
-* Added support for the ``nrf7120dk/nrf7120/cpuapp`` board target in the following Zephyr samples:
+  * The :ref:`wifi_coexistence_shell_sample` sample that demonstrates Wi-Fi and Bluetooth LE coexistence on the nRF7120 DK.
+    The sample provides shell commands to measure Wi-Fi UDP upload throughput, Bluetooth LE throughput, or both simultaneously.
+  * Support for the ``nrf7120dk/nrf7120/cpuapp`` board target in the following Zephyr samples:
 
-  * :zephyr:code-sample:`mqtt-sn-publisher`
-  * :zephyr:code-sample:`coap-server`
+    * :zephyr:code-sample:`mqtt-sn-publisher`
+    * :zephyr:code-sample:`coap-server`
 
 * :ref:`wifi_shutdown_sample` sample:
 
@@ -1464,8 +1465,8 @@ DFU libraries
 * :ref:`lib_dfu_target` library:
 
   * Added an experimental Bluetooth LE transport for the SMP backend.
-  * Removed the deprecated ``CONFIG_DFU_TARGET_MCUBOOT_SAVE_PROGRESS`` Kconfig symbol.
   * Updated the library to clear the last page of the flash area when scheduling an update, in case the page contains leftover data from a previous operation.
+  * Removed the deprecated ``CONFIG_DFU_TARGET_MCUBOOT_SAVE_PROGRESS`` Kconfig symbol.
 
 Gazell libraries
 ----------------
@@ -1566,7 +1567,6 @@ Modem libraries
     * The maximum length of the APN accepted by the :c:func:`lte_lc_pdn_ctx_configure` function and returned by the :c:func:`lte_lc_pdn_default_ctx_apn_get` function from 63 to 64 characters, the maximum length that the modem accepts, defined by the :c:macro:`LTE_LC_PDN_APN_LEN_MAX` macro.
 
   * Removed support for the nRF9160 SiP and modem firmware v1.3.x.
-
   * Fixed an issue where the :c:func:`lte_lc_pdn_dynamic_info_get` function did not return the DNS server addresses and MTU of an IPv6-only PDN connection.
 
 Multiprotocol Service Layer libraries
@@ -1581,7 +1581,6 @@ Libraries for networking
 
   * The :ref:`lib_tls_credentials_keygen_kmu` library (:kconfig:option:`CONFIG_TLS_CREDENTIALS_KEYGEN_KMU`, :ref:`experimental <software_maturity>`) that stores TLS private keys generated on the device in the CRACEN KMU.
     It is enabled by default on devices with a CRACEN KMU when TLS credentials key generation (:kconfig:option:`CONFIG_TLS_CREDENTIALS_KEYGEN`) is enabled.
-
   * The :ref:`lib_dect_tethering` library (:kconfig:option:`CONFIG_DECT_TETHER_IPV6_LIB`, :ref:`experimental <software_maturity>`) that turns a DECT NR+ uplink into an IPv6 gateway (GW) for a tethered host on Ethernet, without relying on host-side SLAAC.
     It performs the following operations:
 
@@ -1608,7 +1607,6 @@ Libraries for networking
 * :ref:`lib_nrf_cloud_pgps` library:
 
   * Added support for storing predictions in MRAM.
-
   * Updated to use a new parser for assistance data.
   * Removed the dependency on the :kconfig:option:`CONFIG_MODEM_INFO` and :kconfig:option:`CONFIG_MODEM_INFO_ADD_NETWORK` Kconfig options.
 
@@ -1624,15 +1622,12 @@ Libraries for networking
 
     * Application-provided JWT generation, enabled with the :kconfig:option:`CONFIG_NRF_CLOUD_JWT_SOURCE_APP` Kconfig option.
       This allows applications communicating with an nRF91 modem over an external link to keep JWT signing in the modem.
-
     * On-device key and CSR generation, enabled with the :kconfig:option:`CONFIG_NRF_CLOUD_CREDENTIALS_KEYGEN` Kconfig option.
       The device private key is generated in PSA as a persistent, non-exportable key and referenced for TLS by its key ID, so it never leaves the device.
       See :ref:`lib_nrf_cloud_credentials_keygen` for more information.
-
     * The :kconfig:option:`CONFIG_NRF_CLOUD_COAP_SEND_TIMEOUT_SEC` Kconfig option to set a send timeout on the nRF Cloud CoAP socket.
       Previously, when ``SO_KEEPOPEN`` was in use, a send could block indefinitely when the modem send buffer was full, for example, after losing LTE coverage.
       The default timeout is 20 seconds.
-
     * The ``dist`` field to the :c:struct:`nrf_cloud_location_config` structure.
       It sets the maximum distance between the Wi-Fi and cellular locations in a CoAP location request.
       If the distance is exceeded, nRF Cloud returns the cellular location.
@@ -1641,7 +1636,6 @@ Libraries for networking
 
     * The logging of location requests that nRF Cloud cannot resolve (error code ``40410``).
       Instead of several errors, the library now logs a single warning, as this can happen in normal circumstances, for example, with unknown Wi-Fi access points.
-
     * The :c:enumerator:`NRF_CLOUD_LOCATION_WIFI_AP_CNT_MIN` to ``1`` to reflect the improvements on the service side.
 
   * Fixed:
@@ -1649,7 +1643,6 @@ Libraries for networking
     * An issue where the library would always attempt an IPv6 connection to nRF Cloud, even if the device had no IPv6 address.
       This led to delays of seconds or tens of seconds, as well as unnecessary traffic and warnings.
       The library now checks for its own IPv6 (or IPv4) address before attempting a connection over that address family.
-
     * An issue where the :c:func:`nrf_cloud_pending_fota_job_process` function always requested a reboot after a modem delta FOTA update.
       A reboot is no longer requested if the reported DFU result shows that the modem is running, with either the updated or the previous firmware.
 
@@ -1732,8 +1725,6 @@ Libraries for networking
       Previously, the event carried no payload.
     * The library to enable the TLS Server Name Indication (SNI) extension (:kconfig:option:`CONFIG_MBEDTLS_SSL_SERVER_NAME_INDICATION`) by default when Mbed TLS is used.
       AWS IoT Core rejects TLS connections without SNI, so the TLS handshake failed for applications that did not enable the option.
-    * Updated the :c:enumerator:`AWS_IOT_EVT_FOTA_ERROR` event to report the cause of the FOTA failure in the ``data.err`` field, as a value of the :c:enum:`aws_fota_error_cause` enumeration.
-      Previously, the event carried no payload.
 
 * :ref:`lib_azure_iot_hub` library:
 
