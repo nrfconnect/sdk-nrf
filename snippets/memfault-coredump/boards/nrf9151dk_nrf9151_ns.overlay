@@ -4,7 +4,16 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
-/* See nrf9160dk_nrf9160_ns.overlay for the layout rationale. */
+/*
+ * Devicetree-based partition layout for the nrf9151dk_nrf9151_ns target.
+ * Mirrors the layout adopted by the cellular samples (see dts/samples/cellular/) and carves a
+ * 16 kB memfault_coredump_partition out of the storage region.
+ *
+ *   0x0000_0000  Reserved / preloaded MCUboot region
+ *   0x0000_c000  image-0          (image-0-secure + image-0-nonsecure, 944 kB)
+ *   0x000f_8000  storage          (16 kB)
+ *   0x000f_c000  memfault_coredump_partition (16 kB)
+ */
 
 / {
 	chosen {
@@ -30,35 +39,35 @@
 
 		slot0_partition: partition@0 {
 			compatible = "zephyr,mapped-partition";
-			label = "image-0";
 			reg = <0x0 0xf8000>;
 			ranges = <0x0 0x0 0xf8000>;
+			label = "image-0";
 			#address-cells = <1>;
 			#size-cells = <1>;
 
 			slot0_s_partition: partition@0 {
 				compatible = "zephyr,mapped-partition";
-				label = "image-0-secure";
 				reg = <0x0 0x8000>;
+				label = "image-0-secure";
 			};
 
 			slot0_ns_partition: partition@8000 {
 				compatible = "zephyr,mapped-partition";
-				label = "image-0-nonsecure";
 				reg = <0x8000 0xf0000>;
+				label = "image-0-nonsecure";
 			};
 		};
 
 		storage_partition: partition@f8000 {
 			compatible = "zephyr,mapped-partition";
-			label = "storage";
 			reg = <0x000f8000 0x00004000>;
+			label = "storage";
 		};
 
 		memfault_coredump_partition: partition@fc000 {
 			compatible = "zephyr,mapped-partition";
-			label = "memfault_coredump_partition";
 			reg = <0x000fc000 0x00004000>;
+			label = "memfault_coredump_partition";
 		};
 	};
 };
@@ -80,17 +89,17 @@
 
 	sram0_ns: sram@8000 {
 		reg = <0x8000 0x38000>;
+		ranges = <0x0 0x8000 0x38000>;
 		#address-cells = <1>;
 		#size-cells = <1>;
-		ranges = <0x0 0x8000 0x38000>;
 
 		/* Must be in first 128 kB of RAM. */
 		sram0_ns_modem: sram0_ns@0 {
 			/* Modem (shared) memory */
 			reg = <0x0 0x4800>;
+			ranges = <0x0 0x0 0x4800>;
 			#address-cells = <1>;
 			#size-cells = <1>;
-			ranges = <0x0 0x0 0x4800>;
 
 			cpuapp_cpucell_ipc_shm_ctrl: sram0_ns_modem@0 {
 				/* Modem IPC control */

@@ -1910,9 +1910,12 @@ Memfault integration
 * Updated Memfault to version 1.47.0.
   See the `Memfault firmware SDK changelog`_ for details.
 
-* Removed the ``CONFIG_MEMFAULT_NCS_PROVISION_CERTIFICATES`` Kconfig option from nRF91x targets.
-  Certificate provisioning for nRF91x targets is now handled automatically by the `Memfault firmware SDK`_.
-  The option remains available for nRF7002 targets, which do not have automatic certificate provisioning.
+* Removed:
+
+  * The ``CONFIG_MEMFAULT_NCS_PROVISION_CERTIFICATES`` Kconfig option from nRF91x targets.
+    Certificate provisioning for nRF91x targets is now handled automatically by the `Memfault firmware SDK`_.
+    The option remains available for nRF7002 targets, which do not have automatic certificate provisioning.
+  * Support for the nRF9160 DK, the nRF9161 DK, and the Thingy:91 in the :ref:`snippet-memfault-coredump` snippet.
 
 * Deprecated the ``CONFIG_MEMFAULT_NCS_PROJECT_KEY`` Kconfig option in favor of the Memfault SDK-native ``CONFIG_MEMFAULT_PROJECT_KEY`` option.
 
