@@ -7,8 +7,8 @@ tests:
       - sysbuild
       - ci_tests_subsys_net
     platform_allow:
-      - nrf9160dk/nrf9160
-      - nrf9160dk/nrf9160/ns
+      - nrf9151dk/nrf9151
+      - nrf9151dk/nrf9151/ns
     integration_platforms:
-      - nrf9160dk/nrf9160
-      - nrf9160dk/nrf9160/ns
+      - nrf9151dk/nrf9151
+      - nrf9151dk/nrf9151/ns
