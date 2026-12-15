@@ -13,7 +13,7 @@
 
 #include "lwm2m_app_utils.h"
 
-#ifdef CONFIG_SOC_SERIES_NRF91
+#if defined(CONFIG_SOC_SERIES_NRF91) || defined(CONFIG_SOC_SERIES_NRF92)
 #include <modem/modem_info.h>
 #endif
 
