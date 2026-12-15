@@ -1055,7 +1055,10 @@ Networking samples
 
 * :ref:`azure_iot_hub` sample:
 
-  * Added support for FOTA on the ``nrf7120dk/nrf7120/cpuapp/ns`` board target.
+  * Added:
+
+    * Support for FOTA on the ``nrf7120dk/nrf7120/cpuapp/ns`` board target.
+    * Support for ECDSA cipher suites and the P-384 curve in Wi-Fi builds.
 
   * Updated:
 
