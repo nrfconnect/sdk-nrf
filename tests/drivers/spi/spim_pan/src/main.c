@@ -19,14 +19,21 @@
 #define OVERRUN_CHARACTER DT_PROP(DUT_SPI_NODE, overrun_character)
 
 #if DT_NODE_EXISTS(DT_NODELABEL(dut_spi_fast))
-#define DUT_SPI_NODE	    DT_NODELABEL(dut_spi_fast)
-#define DUT_SPI_FAST	    1
-#define TEST_BUFFER_SIZE    4
-#define MX25R64_RDID	    0x9F
-#define MX25R64_MFG_ID	    0xC2
-#define MX25R64_MEM_TYPE    0x28
-#define MX25R64_MEM_DENSITY 0x17
-#define MAX_READ_REPEATS    10
+#define DUT_SPI_NODE	 DT_NODELABEL(dut_spi_fast)
+#define DUT_SPI_FAST	 1
+#define TEST_BUFFER_SIZE 4
+#define FLASH_RDID	 0x9F
+#define FLASH_MFG_ID	 0xC2
+#if defined(CONFIG_SOC_SERIES_NRF71)
+/* MX25U25645G on the nRF7120 DK */
+#define FLASH_MEM_TYPE	  0x25
+#define FLASH_MEM_DENSITY 0x39
+#else
+/* MX25R64 */
+#define FLASH_MEM_TYPE	  0x28
+#define FLASH_MEM_DENSITY 0x17
+#endif
+#define MAX_READ_REPEATS 10
 #else
 #define DUT_SPI_NODE	 DT_NODELABEL(dut_spi)
 #define TEST_BUFFER_SIZE 64
@@ -173,7 +180,7 @@ ZTEST(spim_pan, test_spim_mltpan_57_workaround)
 	uint32_t spim_event;
 
 	memset(tx_buffer, 0xFF, TEST_BUFFER_SIZE);
-	tx_buffer[0] = MX25R64_RDID;
+	tx_buffer[0] = FLASH_RDID;
 
 	timer_task = configure_test_timer(&test_timer);
 	spim_event = nrf_spim_event_address_get(spim_reg, NRF_SPIM_EVENT_END);
@@ -208,12 +215,12 @@ ZTEST(spim_pan, test_spim_mltpan_57_workaround)
 		}
 
 		/* First RX byte is dummy */
-		zassert_equal(rx_buffer[1], MX25R64_MFG_ID,
-			      "Read MX25R64 device ID is different than expected\n");
-		zassert_equal(rx_buffer[2], MX25R64_MEM_TYPE,
-			      "Read MX25R64 memory type is different than expected\n");
-		zassert_equal(rx_buffer[3], MX25R64_MEM_DENSITY,
-			      "Read MX25R64 memory density is different than expected\n");
+		zassert_equal(rx_buffer[1], FLASH_MFG_ID,
+			      "Read FLASH device ID is different than expected\n");
+		zassert_equal(rx_buffer[2], FLASH_MEM_TYPE,
+			      "Read FLASH memory type is different than expected\n");
+		zassert_equal(rx_buffer[3], FLASH_MEM_DENSITY,
+			      "Read FLASH memory density is different than expected\n");
 	}
 
 	nrfx_timer_uninit(&test_timer);
@@ -289,6 +296,7 @@ ZTEST(spim_pan, test_spim_mltpan_69_workaround)
 ZTEST(spim_pan, test_spim_hmpan_115_workaround)
 {
 	Z_TEST_SKIP_IFDEF(CONFIG_SOC_SERIES_NRF54L);
+	Z_TEST_SKIP_IFDEF(CONFIG_SOC_SERIES_NRF71);
 
 	int err;
 
@@ -333,8 +341,8 @@ ZTEST(spim_pan, test_spim_mltpan_142_occurrence)
 	struct spi_buf rx_spi_buf = {.buf = rx_buffer, .len = 1 + number_of_overrun_characters};
 	struct spi_buf_set rx_spi_buf_set = {.buffers = &rx_spi_buf, .count = 1};
 
-	TC_PRINT("Sending 1 data byte followed by %u ORC (0x%x)\n",
-		number_of_overrun_characters, OVERRUN_CHARACTER);
+	TC_PRINT("Sending 1 data byte followed by %u ORC (0x%x)\n", number_of_overrun_characters,
+		 OVERRUN_CHARACTER);
 
 	err = spi_transceive_dt(&spim_spec, &tx_spi_buf_set, &rx_spi_buf_set);
 	zassert_ok(err, "SPI transceive failed: %d\n", err);
