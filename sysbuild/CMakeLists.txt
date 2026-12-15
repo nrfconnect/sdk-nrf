@@ -1090,9 +1090,18 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
 
   include(${ZEPHYR_NRF_MODULE_DIR}/cmake/extensions.cmake)
 
-  # If the network core image is enabled on nRF53, ensure it is flashed before the main application
+  # If a network core image is enabled (e.g. on nRF53 or nRF54H20), ensure it is flashed before the
+  # main application
   if(SB_CONFIG_SUPPORT_NETCORE AND NOT SB_CONFIG_NETCORE_NONE)
-    sysbuild_add_dependencies(FLASH ${DEFAULT_IMAGE} ${SB_CONFIG_NETCORE_IMAGE_NAME})
+    # If the main application is a VPR image embedded in the VPR launcher image, it is build-only
+    # and is not flashed on its own. In that case the launcher image is the one that has to be
+    # flashed after the network core image.
+    get_target_property(default_image_build_only ${DEFAULT_IMAGE} BUILD_ONLY)
+    if(default_image_build_only AND TARGET vpr_launcher)
+      sysbuild_add_dependencies(FLASH vpr_launcher ${SB_CONFIG_NETCORE_IMAGE_NAME})
+    else()
+      sysbuild_add_dependencies(FLASH ${DEFAULT_IMAGE} ${SB_CONFIG_NETCORE_IMAGE_NAME})
+    endif()
 
     if(SB_CONFIG_SECURE_BOOT_NETCORE)
       # Also ensure b0n is flashed before the network core image
