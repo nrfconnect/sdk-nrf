@@ -126,7 +126,11 @@ To use DPS, you need to set up an Azure IoT Hub Device Provisioning Service (DPS
 
 * To link the IoT Hub to the DPS instance::
 
-   az iot dps linked-hub create --dps-name <dps_name> --hub-name <hub_name> --resource-group <resource_name>
+   az iot dps linked-hub create --dps-name <dps_name> --hub-name <hub_name> --resource-group <resource_name> --hostname-type device
+
+  .. note::
+     DPS then assigns the device endpoint (``<hub_name>.device.azure-devices.net``).
+     This endpoint supports TLS 1.3.
 
 
 .. rst-class:: numbered-step
@@ -627,7 +631,11 @@ The following Kconfig options are common for both methods:
 
          .. code-block:: console
 
-            az iot hub show --name <hub_name> --query "properties.hostName"
+            az iot hub show --name <hub_name> --query "properties.deviceHostName"
+
+         .. note::
+            The ``properties.deviceHostName`` property returns the device endpoint, which supports TLS 1.3.
+            The ``properties.hostName`` property returns the classic endpoint, which supports only TLS 1.2.
 
       #. Configure the :kconfig:option:`CONFIG_AZURE_IOT_HUB_HOSTNAME` Kconfig option to the returned address.
 

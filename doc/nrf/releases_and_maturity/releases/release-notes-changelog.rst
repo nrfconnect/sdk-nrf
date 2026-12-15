@@ -1058,6 +1058,8 @@ Networking samples
   * Added:
 
     * Support for FOTA on the ``nrf7120dk/nrf7120/cpuapp/ns`` board target.
+    * Support for TLS 1.3 in Wi-Fi builds (:file:`wifi.conf`).
+      TLS 1.2 is kept as a fallback.
     * Support for ECDSA cipher suites and the P-384 curve in Wi-Fi builds.
 
   * Updated:
