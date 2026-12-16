@@ -101,7 +101,7 @@ You can build the sample with a minimum configuration as a demonstration of how 
 See :ref:`cmake_options` for instructions on how to add this option to your build.
 For example, when building on the command line, you can add the option as follows:
 
-.. code-block:: console
+.. west-command::
 
    west build samples/bluetooth/peripheral_lbs -- -DFILE_SUFFIX=minimal
 

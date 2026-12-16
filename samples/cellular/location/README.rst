@@ -79,10 +79,9 @@ nRF91 Series DK with nRF7002 EK Wi-Fi support
 To build the sample with an nRF91 Series DK and nRF7002 EK Wi-Fi support, use the ``-DSHIELD=nrf7002ek``, ``-DEXTRA_CONF_FILE=nrf700x-wifi-scan-only.conf``, ``-DSB_CONFIG_WIFI_NRF70=y``, and ``-DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y`` options.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DSHIELD=nrf7002ek -DEXTRA_CONF_FILE=nrf700x-wifi-scan-only.conf -DSB_CONFIG_WIFI_NRF70=y -DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y
+   west build -p -b <board_target> -- -DSHIELD=nrf7002ek -DEXTRA_CONF_FILE=nrf700x-wifi-scan-only.conf -DSB_CONFIG_WIFI_NRF70=y -DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y
 
 |board_target|
 
@@ -97,16 +96,15 @@ P-GPS support
 
 To build the Location sample with P-GPS support, use the following commands:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE=pgps.conf -DEXTRA_DTC_OVERLAY_FILE=pgps.overlay
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE=pgps.conf -DEXTRA_DTC_OVERLAY_FILE=pgps.overlay
 
 |board_target|
 
 For the nRF9251 DK, use the :ncs-file:`/samples/cellular/location/nrf9251dk_pgps.overlay` overlay file instead of :ncs-file:`/samples/cellular/location/pgps.overlay`:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9251dk/nrf9251/cpuapp -- -DEXTRA_CONF_FILE=pgps.conf -DEXTRA_DTC_OVERLAY_FILE=nrf9251dk_pgps.overlay
 

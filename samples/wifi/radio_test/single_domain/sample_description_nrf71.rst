@@ -48,7 +48,7 @@ Building and running
 To build for the nRF7120 DK, use the ``nrf7120dk/nrf7120/cpuapp`` board target.
 For example:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf7120dk/nrf7120/cpuapp
 

@@ -231,7 +231,7 @@ To build and run the sample, complete the following steps:
 
 1. Configure the sample (optional) by running the following command:
 
-   .. code-block:: bash
+   .. west-command:: bash
 
        # Edit prj.conf or use west build with -D options
        west build -b nrf7002dk/nrf5340/cpuapp samples/wifi/provisioning/internal \
@@ -240,21 +240,21 @@ To build and run the sample, complete the following steps:
 
 #. Build the sample by running the following command:
 
-   .. code-block:: bash
+   .. west-command:: bash
 
        west build -b nrf7002dk/nrf5340/cpuapp samples/wifi/provisioning/internal
 
    To provision enterprise networks, build with the ``nordic-wifi-enterprise`` snippet.
    The snippet increases the RAM and flash usage of the sample.
 
-   .. code-block:: bash
+   .. west-command:: bash
 
        west build -b nrf7002dk/nrf5340/cpuapp -S nordic-wifi-enterprise \
            samples/wifi/provisioning/internal
 
 #. Flash the device:
 
-   .. code-block:: bash
+   .. west-command:: bash
 
        west flash
 
@@ -280,11 +280,16 @@ Testing
 1. |connect_kit|
 #. |connect_terminal|
 
-#. Run the following command to build and flash the sample:
+#. Run the following command to build the sample:
 
-   .. code-block:: bash
+   .. west-command:: bash
 
        west build -b nrf7002dk/nrf5340/cpuapp samples/wifi/provisioning/internal
+
+   Then, run the following command to flash the sample:
+
+   .. west-command:: bash
+
        west flash
 
 #. Connect to the device console and test basic commands:

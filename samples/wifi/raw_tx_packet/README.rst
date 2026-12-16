@@ -114,25 +114,25 @@ The following are examples of the CLI commands:
 
 * Continuous raw 802.11 packet transmission in the connected Station mode:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_RAW_TX_PKT_SAMPLE_CONNECTION_MODE=y -DCONFIG_RAW_TX_PKT_SAMPLE_TX_MODE_CONTINUOUS=y
 
 * Fixed number of raw 802.11 packet transmission in the connected Station mode:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_RAW_TX_PKT_SAMPLE_CONNECTION_MODE=y -DCONFIG_RAW_TX_PKT_SAMPLE_TX_MODE_FIXED=y -DCONFIG_RAW_TX_PKT_SAMPLE_FIXED_NUM_PACKETS=<number of packets to be sent>
 
 * Continuous raw 802.11 packet transmission in the non-connected Station mode:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_RAW_TX_PKT_SAMPLE_NON_CONNECTED_MODE=y -DCONFIG_RAW_TX_PKT_SAMPLE_TX_MODE_CONTINUOUS=y
 
 * Fixed number of raw 802.11 packet transmission in the non-connected Station mode:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_RAW_TX_PKT_SAMPLE_NON_CONNECTED_MODE=y -DCONFIG_RAW_TX_PKT_SAMPLE_TX_MODE_FIXED=y -DCONFIG_RAW_TX_PKT_SAMPLE_FIXED_NUM_PACKETS=<number of packets to be sent>
 

@@ -706,13 +706,11 @@ You can display a detailed memory footprint report for either the main applicati
 Memory footprint information is displayed separately per every sysbuild image.
 To get the memory footprint for a given image, run the following commands from the application directory (:file:`nrf/applications/nrf_desktop`):
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -d <build_dir>/<image_name> -t rom_report
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -d <build_dir>/<image_name> -t ram_report
 
@@ -788,8 +786,7 @@ To trigger KMU provisioning during flashing, use the ``west flash`` command with
 This ensures that both the firmware and the MCUboot public key are correctly programmed onto the target device using the KMU-based key storage.
 Use the following command to perform the operation:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west flash --recover
 
@@ -892,12 +889,11 @@ Use the :ref:`Motion simulated module <nrf_desktop_motion_report_rate>` for this
 
 To build an application for evaluating HID report rate, run the following command:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
-      west build -p -b *board_target* -- \
+      west build -p -b <board_target> -- \
       -DFILE_SUFFIX=release \
-      -DCONFIG_DESKTOP_MOTION_SIMULATED_ENABLE=y \
+      -DCONFIG_DESKTOP_MOTION_SIMULATED_ENABLE=y
 
 Report rate measuring tips
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -933,8 +929,7 @@ You can use the nRF54H20 DK to evaluate USBHS.
 Use the ``release`` configuration and slightly modify the simulated motion module's configuration to ensure that non-zero motion values are reported in every HID report.
 See an example of the build command:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
       west build -p -b nrf54h20dk/nrf54h20/cpuapp -- \
       -DFILE_SUFFIX=release \

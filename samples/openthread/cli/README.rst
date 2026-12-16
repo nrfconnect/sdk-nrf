@@ -91,10 +91,9 @@ This allows the device to advertise and operate as a Bluetooth LE peripheral in 
 
 To enable the multiprotocol feature, run the following command with *board_target* replaced with the board target name:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/multiprotocol.conf
+   west build -b <board_target> -p -- -DEXTRA_CONF_FILE=extra_conf/multiprotocol.conf
 
 Low power mode
 ==============
@@ -103,10 +102,9 @@ The low power mode feature enables the Thread CLI sample to enter low power mode
 
 To enable low power mode in this sample, run the following command with *board_target* replaced with the board target name:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/low_power.conf
+   west build -b <board_target> -p -- -DEXTRA_CONF_FILE=extra_conf/low_power.conf
 
 TCP support
 ===========
@@ -115,10 +113,9 @@ The TCP support feature enables the Thread CLI sample to support TCP functionali
 
 To enable the TCP support feature, run the following command with *board_target* replaced with the board target name:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/tcp.conf
+   west build -b <board_target> -p -- -DEXTRA_CONF_FILE=extra_conf/tcp.conf
 
 
 TCAT support
@@ -128,10 +125,9 @@ The TCAT support feature enables the Thread CLI sample to support Thread commiss
 
 To enable the TCAT support feature, run the following command with *board_target* replaced with the board target name:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/tcat.conf
+   west build -b <board_target> -p -- -DEXTRA_CONF_FILE=extra_conf/tcat.conf
 
 
 .. note::
@@ -184,8 +180,7 @@ Building and running
 
 To update the OpenThread libraries provided by ``nrfxlib``, use the following commands:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp
    west build -d build/cli -t install_openthread_libraries

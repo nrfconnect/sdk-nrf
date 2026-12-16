@@ -174,13 +174,13 @@ See :ref:`supl_client` for information on installing and enabling the SUPL clien
 
 To build the sample with P-GPS support for the nRF9151 DK, use the :ncs-file:`/samples/cellular/gnss/pgps.conf` configuration file and the :ncs-file:`/samples/cellular/gnss/pgps.overlay` overlay file:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE=pgps.conf -DEXTRA_DTC_OVERLAY_FILE=pgps.overlay
 
 For the nRF9251 DK, use the :ncs-file:`/samples/cellular/gnss/nrf9251dk_pgps.overlay` overlay file instead:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9251dk/nrf9251/cpuapp -- -DEXTRA_CONF_FILE=pgps.conf -DEXTRA_DTC_OVERLAY_FILE=nrf9251dk_pgps.overlay
 

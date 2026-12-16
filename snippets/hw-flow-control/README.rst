@@ -31,7 +31,7 @@ Usage
 
 Apply the snippet when building, for example:
 
-.. code-block:: bash
+.. west-command::
 
    west build -b nrf5340dk/nrf5340/cpuapp -- -DSNIPPET=hw-flow-control
 

@@ -43,13 +43,13 @@ Building and running
 
 Build the sample for the nRF54L15 DK:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp samples/dfu/mcuboot_serial_recovery
 
 Flash the complete sysbuild image:
 
-.. code-block:: console
+.. west-command::
 
    west flash
 
@@ -108,7 +108,7 @@ The sample provides the following build variants for this purpose:
 
 Build the selected variant:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp samples/dfu/mcuboot_serial_recovery -- -DFILE_SUFFIX=boot_mode
    west build -b nrf54l15dk/nrf54l15/cpuapp samples/dfu/mcuboot_serial_recovery -- -DFILE_SUFFIX=boot_req

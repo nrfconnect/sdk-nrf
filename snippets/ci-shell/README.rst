@@ -24,6 +24,6 @@ Usage
 
 Apply the snippet when building, for example:
 
-.. code-block:: console
+.. west-command::
 
    west build -S ci-shell [...]

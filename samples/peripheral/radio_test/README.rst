@@ -210,7 +210,7 @@ Pin debugging of RADIO events
 
 The sample can be built with an extra overlay file to enable pin debugging of RADIO events for nRF54L Series devices with the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp -p -- -DEXTRA_DTC_OVERLAY_FILE=pin_debug_54l.overlay
 
@@ -254,14 +254,14 @@ Sysbuild is required here to build both the network-core ``radio_test`` image an
 ``FILE_SUFFIX=usb`` selects the USB variant of the remote shell child image.
 For example, when building on the command line, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf5340dk/nrf5340/cpunet -- -DFILE_SUFFIX=usb
 
 You can also build this sample with the remote IPC Service Shell and support for the front-end module.
 You can use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf5340dk/nrf5340/cpunet -- -DSHIELD=nrf21540ek -DFILE_SUFFIX=usb
 
@@ -274,7 +274,7 @@ nRF54LM20 DK with USB CDC ACM
 On the nRF54LM20 DK, the sample runs on the application core and exposes the shell directly on a USB CDC ACM virtual serial port.
 Only the ``radio_test`` image is built, so use the global ``-S cdc-acm-console`` snippet option:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54lm20dk/nrf54lm20a/cpuapp -S cdc-acm-console -- -DEXTRA_CONF_FILE=conf/usb.conf
 
@@ -285,7 +285,7 @@ On the nRF54LM20 Dongle, the sample runs on the application core and exposes the
 Sysbuild is required here to build MCUboot and the firmware-loader child images together with ``radio_test``.
 Apply the snippet to the ``radio_test`` image only with ``-Dradio_test_SNIPPET=cdc-acm-console`` after ``--``:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54lm20dongle/nrf54lm20b/cpuapp -- -Dradio_test_SNIPPET=cdc-acm-console -DEXTRA_CONF_FILE=conf/usb.conf
 
@@ -298,7 +298,7 @@ nRF54L15 TAG with SEGGER RTT
 The nRF54L15 TAG has no native USB port.
 Only the ``radio_test`` image is built, so use the global ``-S rtt-console`` snippet option:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54l15tag/nrf54l15/cpuapp -S rtt-console -- -DEXTRA_CONF_FILE=conf/rtt.conf
 

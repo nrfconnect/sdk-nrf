@@ -7,7 +7,7 @@ Nordic Main Voltage Regulator LDO snippet (nordic-vregmain-ldo)
    :local:
    :depth: 2
 
-.. code-block:: console
+.. west-command::
 
    west build -S nordic-vregmain-ldo [...]
 

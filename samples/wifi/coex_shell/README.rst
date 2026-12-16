@@ -121,13 +121,13 @@ The following are examples of the build commands for the test cases:
 
 * Build (default):
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf7120dk/nrf7120/cpuapp
 
 * Build with a different Bluetooth LE connection interval (in units of 1.25 ms):
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf7120dk/nrf7120/cpuapp -- -DCONFIG_SAMPLE_BT_INTERVAL_MIN=100 -DCONFIG_SAMPLE_BT_INTERVAL_MAX=100
 
@@ -135,7 +135,7 @@ Use the Bluetooth LE throughput sample from the :file:`nrf/samples/bluetooth/thr
 
 Build for the nRF5340 DK:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf5340dk/nrf5340/cpuapp -- -DCONFIG_BT_THROUGHPUT_DURATION=20000
 
@@ -245,7 +245,7 @@ Complete the following steps to program the DKs:
       #. Navigate to the :file:`<ncs code>/nrf/samples/bluetooth/throughput/` folder.
       #. Run the following command to program the nRF5340 DK with the Bluetooth LE throughput sample:
 
-         .. code-block:: console
+         .. west-command::
 
             west flash --dev-id <device-id>
 
@@ -255,7 +255,7 @@ Complete the following steps to program the DKs:
       #. Navigate to the :file:`<ncs code>/nrf/samples/wifi/coex_shell/` folder.
       #. Run the following command to program the nRF7120 DK with this sample:
 
-         .. code-block:: console
+         .. west-command::
 
             west flash --dev-id <device-id>
 

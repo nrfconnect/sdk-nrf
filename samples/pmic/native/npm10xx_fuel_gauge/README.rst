@@ -107,7 +107,7 @@ In the nRF Connect for VS Code extension, select it under **Extra Devicetree ove
 On the command line, use the ``-DEXTRA_DTC_OVERLAY_FILE`` CMake argument.
 For example, to build for an nRF54L15 DK, run the following command:
 
-.. code-block:: bash
+.. west-command:: bash
 
    west build -b nrf54l15dk/nrf54l15/cpuapp samples/pmic/native/npm10xx_fuel_gauge -- -DEXTRA_DTC_OVERLAY_FILE=npm1012.overlay
 

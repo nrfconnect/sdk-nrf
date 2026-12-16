@@ -420,9 +420,9 @@ Testing SAP mode
 
 To test the SAP mode, build the sample with the ``wifi-sap`` snippet (see the Requirements section and :ref:`cmake_options` for the ``SHIELD`` required for your board target):
 
-.. code-block:: console
+.. west-command::
 
-   west build -p -b <board target> -S wifi-sap
+   west build -p -b <board_target> -S wifi-sap
 
 |test_sample|
 

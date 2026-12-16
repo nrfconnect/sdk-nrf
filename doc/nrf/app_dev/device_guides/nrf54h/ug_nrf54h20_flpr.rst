@@ -106,11 +106,16 @@ To complete the build, do the following:
 
       This option automatically programs the FLPR core with :ref:`dedicated bootstrapping firmware <vpr_flpr_nrf54h20_initiating>`.
 
-      To build and flash both images, run the following command to perform a pristine build:
+      To build both images, run the following command to perform a pristine build:
 
       .. west-command::
 
          west build -p -b nrf54h20dk/nrf54h20/cpuflpr
+
+      Then, run the following command to flash both images:
+
+      .. west-command::
+
          west flash
 
    .. group-tab:: Using an application that supports multi-image builds
@@ -118,11 +123,16 @@ To complete the build, do the following:
       If your application involves creating custom images for both the application core and the FLPR core, disable the VPR bootstrapping sample by setting the :kconfig:option:`SB_CONFIG_VPR_LAUNCHER` option to ``n`` when building for the FLPR target.
       For more details, see :ref:`how to configure Kconfig <configuring_kconfig>`.
 
-      To build and flash both images, run the following command to perform a pristine build:
+      To build both images, run the following command to perform a pristine build:
 
       .. west-command::
 
          west build -p -b nrf54h20dk/nrf54h20/cpuflpr -- -DSB_CONFIG_VPR_LAUNCHER=n
+
+      Then, run the following command to flash both images:
+
+      .. west-command::
+
          west flash
 
 Separate images

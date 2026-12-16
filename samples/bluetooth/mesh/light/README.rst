@@ -119,10 +119,9 @@ DFU configuration
 To enable the DFU feature, use ``FILE_SUFFIX=dfu`` when building the sample.
 For example, when building from the command line, use the following command, where *board_target* is the target for the development kit for which you are building:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -p -- -DFILE_SUFFIX=dfu
+   west build -b <board_target> -p -- -DFILE_SUFFIX=dfu
 
 The configuration file :ncs-file:`/samples/bluetooth/mesh/light/prj_dfu.conf` and the sysbuild configuration file :ncs-file:`/samples/bluetooth/mesh/light/sysbuild_dfu.conf` enable the DFU feature.
 To review the required configuration alterations, open and inspect the two files.

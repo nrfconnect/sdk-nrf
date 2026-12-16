@@ -103,17 +103,15 @@ Building and running
 
    * To build with one of the provided overlays, run the following command:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west build -p -b *build_target* -- -DEXTRA_CONF_FILE="<your_overlay>"
+         west build -p -b <board_target> -- -DEXTRA_CONF_FILE="<your_overlay>"
 
    * To build with other carrier and transmission power configuration, run the following command:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west build -p -b *build_target* -- -DCONFIG_CARRIER=<your_carrier> -DCONFIG_TX_POWER=<your_tx_power>
+         west build -p -b <board_target> -- -DCONFIG_CARRIER=<your_carrier> -DCONFIG_TX_POWER=<your_tx_power>
 
    You can also add your own overlay or the Kconfig options to the project configuration to build with other carrier and transmission power configurations.
 

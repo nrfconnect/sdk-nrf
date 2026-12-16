@@ -66,7 +66,7 @@ Building and running
 To build for the nRF7002-EB II and nRF54L15 DK, use the ``nrf54l15dk/nrf54l15/cpuapp`` board target with the ``SHIELD`` CMake option set to ``nrf7002eb2``.
 The following is an example of the CLI command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp -- -DSHIELD=nrf7002eb2 -DSNIPPET=nrf70-wifi
 

@@ -145,22 +145,32 @@ Use the tab for your development kit:
 
    .. group-tab:: nRF54LM20 DK
 
-      Run the following commands:
+      Run the following command to build the sample:
 
-      .. code-block:: console
+      .. west-command::
 
          west build -b nrf54lm20dk/nrf54lm20b/cpuapp \
            nrf/samples/subsys/rtfw/timer_gpio
+
+      Then, run the following command to flash the sample:
+
+      .. west-command::
+
          west flash
 
    .. group-tab:: nRF54H20 DK
 
-      Run the following commands to build the sysbuild configuration:
+      Run the following command to build the sysbuild configuration:
 
-      .. code-block:: console
+      .. west-command::
 
          west build --sysbuild -b nrf54h20dk/nrf54h20/cpuapp \
            nrf/samples/subsys/rtfw/timer_gpio
+
+      Then, run the following command to flash the sample:
+
+      .. west-command::
+
          west flash
 
 Use a separate build directory or a pristine build when switching targets or variants.

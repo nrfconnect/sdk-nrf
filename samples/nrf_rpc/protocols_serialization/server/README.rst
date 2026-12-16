@@ -42,16 +42,20 @@ When multiple files are provided, separate them with ``;``.
 
 Examples:
 
-* Enable verbose logging and asserts::
+* Enable verbose logging and asserts:
 
-    west build -b nrf54l15dk/nrf54l15/cpuapp -- \
-      -DEXTRA_CONF_FILE=verbose.conf
+  .. west-command::
 
-* Enable MPSL software coexistence (coex)::
+     west build -b nrf54l15dk/nrf54l15/cpuapp -- \
+       -DEXTRA_CONF_FILE=verbose.conf
 
-    west build -b nrf54l15dk/nrf54l15/cpuapp -- \
-      -DEXTRA_CONF_FILE=coex.conf \
-      -DEXTRA_DTC_OVERLAY_FILE=coex.overlay
+* Enable MPSL software coexistence (coex):
+
+  .. west-command::
+
+     west build -b nrf54l15dk/nrf54l15/cpuapp -- \
+       -DEXTRA_CONF_FILE=coex.conf \
+       -DEXTRA_DTC_OVERLAY_FILE=coex.overlay
 
 Optional configuration files shipped with this sample:
 

@@ -62,13 +62,13 @@ Complete the following steps to program the sample:
 #. |open_terminal_window_with_environment|
 #. Run the following command to build the specific configuration for the host and the remote:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp -T sample.event_manager_proxy
 
 #. Program both the cores:
 
-   .. code-block:: console
+   .. west-command::
 
       west flash
 

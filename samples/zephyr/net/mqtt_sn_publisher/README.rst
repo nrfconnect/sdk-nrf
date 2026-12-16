@@ -72,7 +72,7 @@ Building and running
 Use the ``nrf7002dk/nrf5340/cpuapp`` or ``nrf7120dk/nrf7120/cpuapp`` board target together with the ``wifi-ipv4`` snippet.
 For example:
 
-.. code-block:: console
+.. west-command::
 
    # nRF7002 DK
    west build -b nrf7002dk/nrf5340/cpuapp -S wifi-ipv4
@@ -82,7 +82,7 @@ For example:
 
 Alternatively, build against the predefined test case in the :file:`tests.yaml` file:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf7120dk/nrf7120/cpuapp -T nrf.extended.sample.net.mqtt_sn_publisher.wifi-ipv4
 

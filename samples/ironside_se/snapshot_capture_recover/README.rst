@@ -56,7 +56,7 @@ Building and running
 
 To reset the persistent state, including all counters, before starting a clean execution, run the following command:
 
-.. code-block:: console
+.. west-command::
 
    west flash --recover
 

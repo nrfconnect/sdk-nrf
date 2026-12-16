@@ -706,15 +706,15 @@ LTE with `Serial Modem <ncs-serial-modem_>`_ running on external nRF9151 DK
   .. note::
      Change the current speed of uart2 to 1000000 (in the :file:`overlay-external-mcu.overlay` file) to reflect the DECT side speed where current speed of uart1 is 1000000.
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="overlay-ppp.conf;overlay-cmux.conf" -DEXTRA_DTC_OVERLAY_FILE=overlay-external-mcu.overlay -Dapp_SNIPPET=nrf91-modem-trace-uart
 
 * DeSh with FT/Sink configuration using Zephyr's cellular modem feature:
 
-  .. code-block:: console
+  .. west-command::
 
-     nrf/samples/dect/dect_shell:
+     cd nrf/samples/dect/dect_shell
      west build -p -b nrf9151dk/nrf9151/ns -- -DFILE_SUFFIX=sm
 
 * Wiring as in the DeSh board overlay and `Serial Modem <ncs-serial-modem_>`_ :file:`ncs-serial-modem/app/overlay-external-mcu.overlay` files:
@@ -777,14 +777,14 @@ The pinout and SPI node come from the Zephyr shield devicetree in :ncs-file:`zep
 
 * Build the DeSh sample as DECT BR sink over Ethernet (from the |NCS| workspace, without mDNS by default) using the following command:
 
-  .. code-block:: console
+  .. west-command::
 
-     nrf/samples/dect/dect_shell:
+     cd nrf/samples/dect/dect_shell
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500-static-mac.overlay"
 
 * With mDNS advertisement (PT discovers the sink):
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;mdns-common.conf;mdns-discover.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500-static-mac.overlay"
 
@@ -792,20 +792,20 @@ The pinout and SPI node come from the Zephyr shield devicetree in :ncs-file:`zep
 
 * For each **random** Ethernet MAC boot (``zephyr,random-mac-address``), use the :ncs-file:`/samples/dect/dect_shell/w5500.overlay` file instead:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500.overlay"
 
 * With mDNS advertisement:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;mdns-common.conf;mdns-discover.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500.overlay"
 
 * To also obtain an IPv6 address through DHCPv6 (in addition to SLAAC), append the  :ncs-file:`/samples/dect/dect_shell/eth_dhcpv6_client.conf` file to the configuration file list.
   The DHCPv6  client starts automatically when the Ethernet interface comes up, but only if SLAAC has not already provided a prefix:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_dhcpv6_client.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500-static-mac.overlay"
 
@@ -855,14 +855,14 @@ The default file is :ncs-file:`/samples/dect/dect_shell/w5500-seeed-static-mac.o
 
 * From the sample directory (default without mDNS):
 
-  .. code-block:: console
+  .. west-command::
 
      cd nrf/samples/dect/dect_shell
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500-seeed-static-mac.overlay"
 
 * With mDNS advertisement (PT discovers the sink):
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf;mdns-common.conf;mdns-discover.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500-seeed-static-mac.overlay"
 
@@ -870,13 +870,13 @@ The default file is :ncs-file:`/samples/dect/dect_shell/w5500-seeed-static-mac.o
 
 * For a **random** Ethernet MAC each boot, use :ncs-file:`/samples/dect/dect_shell/w5500-seeed.overlay` instead:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500-seeed.overlay"
 
 *  With mDNS advertisement:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf;mdns-common.conf;mdns-discover.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500-seeed.overlay"
 
@@ -890,7 +890,7 @@ When the DeSh sink (FT with BR) forwards heavy DECT NR+ uplink traffic to Ethern
 Append the :ncs-file:`dect_rx_pool.conf` file last in ``EXTRA_CONF_FILE`` to enable the :kconfig:option:`CONFIG_DECT_MDM_RX_PRIVATE_POOL` Kconfig option - a DECT-only ``net_pkt`` slab and ``net_buf`` pool isolated from the global RX pools.
 Here is an example with the Seeed W5500 shield:
 
-.. code-block:: console
+.. west-command::
 
    cd nrf/samples/dect/dect_shell
    west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf;dect_rx_pool.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500-seeed-static-mac.overlay"
@@ -916,7 +916,7 @@ The overlay trades that for a more tolerant profile on the FT's return path (see
 
 Append the :ncs-file:`dlc_resilient.conf` file last in ``EXTRA_CONF_FILE``, optionally combined with :ncs-file:`dect_rx_pool.conf`:
 
-.. code-block:: console
+.. west-command::
 
    cd nrf/samples/dect/dect_shell
    west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;dect_rx_pool.conf;dlc_resilient.conf" -DEXTRA_DTC_OVERLAY_FILE="eth-rx.overlay;w5500-static-mac.overlay"
@@ -930,7 +930,7 @@ mDNS discover
 
 To build the DeSh sample with DNS-SD advertisement and the ``dect discover`` command:
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="mdns-common.conf;mdns-discover.conf"
 
@@ -945,19 +945,19 @@ PT (or FT without the sink) device: DeSh with Zephyr's network management-based 
 
 nrf9151dk:
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns
 
 With iperf3 support with TX optimized (usually acts as iperf3 client in PT device):
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="iperf3-common.conf;iperf3-tx.conf" -DEXTRA_DTC_OVERLAY_FILE="iperf3-tx.overlay"
 
 With iperf3 support with RX optimized (usually acts as iperf3 server in FT device):
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="iperf3-common.conf;iperf3-rx.conf" -DEXTRA_DTC_OVERLAY_FILE="iperf3-rx.overlay"
 
@@ -988,7 +988,7 @@ MQTT
 
 nrf9151dk:
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="nrf_cloud_mqtt.conf"
 
@@ -997,7 +997,7 @@ CoAP
 
 nrf9151dk:
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="nrf_cloud_coap.conf" -DDTC_OVERLAY_FILE="nrf_cloud_coap.overlay"
 

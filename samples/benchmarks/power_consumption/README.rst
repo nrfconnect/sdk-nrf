@@ -63,13 +63,13 @@ Building and running
 
 The default configuration (all RAM retained) is built with:
 
-.. code-block:: console
+.. west-command::
 
    west build -p always -b nrf7120dk/nrf7120/cpuapp nrf/samples/benchmarks/power_consumption
 
 To build the sample with any other of the supported RAM retention levels, pass the matching Kconfig option on the command line, for example:
 
-.. code-block:: console
+.. west-command::
 
    west build -p always -b nrf7120dk/nrf7120/cpuapp nrf/samples/benchmarks/power_consumption -- -DCONFIG_NRF71_IDLE_POWER_RAM_RETAIN_64K=y
 
@@ -91,7 +91,7 @@ To measure current with a PPK2 in source meter mode, complete the following step
 1. Remove the **JP601** shunt jumper from **P601**.
 #. Connect the PPK2's **Vout** to **P601** pin 2 (``VBAT_5V0``).
 #. Connect the PPK2's **GND** to **P601** pin 3 (``GND``).
-#. Connect the USB cable to the DK to flash the image (the DK's interface MCU/debugger runs on its own USB-derived supply; with the **JP601** shunt removed, the nRF7120 itself is powered only from **P601** pin 2, i.e. the PPK2, throughout).
+#. Connect the USB cable to the DK to flash the image (the DK's interface MCU/debugger runs on its own USB-derived supply; with the **JP601** shunt removed, the nRF7120 itself is powered only from **P601** pin 2, that is, the PPK2, throughout).
 #. In the PPK2 app, select **Source Meter** mode and enable power output with **3.6 V** as the supply voltage.
 #. Run ``west flash`` to flash the image.
 

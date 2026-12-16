@@ -180,13 +180,13 @@ Wi-Fi
 The default configuration does not include networking.
 Add it for the nRF71 Series and nRF70 Series devices with the :ncs-file:`/samples/net/aws_iot/wifi.conf` file:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7002dk/nrf5340/cpuapp/ns -- -Daws_iot_EXTRA_CONF_FILE="wifi.conf"
 
 To build for the nRF54LM20 DK with the nRF7002-EB II, also set the shield and the snippets:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54lm20dk/nrf54lm20a/cpuapp -- -Daws_iot_SHIELD="nrf7002eb2" -Daws_iot_SNIPPET="nrf70-wifi;wifi-credentials" -Daws_iot_EXTRA_CONF_FILE="wifi.conf"
 
@@ -202,9 +202,12 @@ Building and running
 To build and run the sample on the :zephyr:board:`native simulator <native_sim>`, first complete the steps in :ref:`networking_with_native_sim`.
 Then use the following commands:
 
-.. code-block:: console
+.. west-command::
 
    west build -b native_sim -d build samples/net/aws_iot
+
+.. code-block:: console
+
    ./build/aws_iot/zephyr/zephyr.exe
 
 Testing

@@ -178,13 +178,13 @@ Networking, TLS, and FOTA are not part of the default configuration when you bui
 Add them with the :ncs-file:`/samples/net/azure_iot_hub/wifi.conf` file.
 For example, to build for the nRF7002 DK:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7002dk/nrf5340/cpuapp/ns -- -Dazure_iot_hub_EXTRA_CONF_FILE="wifi.conf"
 
 To build for the nRF54LM20 DK with the nRF7002 EB2 shield, also add the shield:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54lm20dk/nrf54lm20a/cpuapp/ns -- -Dazure_iot_hub_SHIELD="nrf7002eb2" -Dazure_iot_hub_EXTRA_CONF_FILE="wifi.conf"
 
@@ -194,13 +194,13 @@ Device Provisioning Service
 To use DPS, add the :ncs-file:`/samples/net/azure_iot_hub/dps.conf` file to the build.
 For example, to build with DPS for the nRF9151 DK:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -Dazure_iot_hub_EXTRA_CONF_FILE=dps.conf
 
 To use DPS on a Wi-Fi build, add it to the other files:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7002dk/nrf5340/cpuapp/ns -- -Dazure_iot_hub_EXTRA_CONF_FILE="wifi.conf;dps.conf"
 
@@ -332,7 +332,7 @@ Troubleshooting
 If you have issues with connectivity on nRF91 Series devices, see the `Cellular Monitor app`_ documentation to learn how to capture modem traces to debug network traffic in Wireshark.
 To enable modem traces, build the sample with the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -Dazure_iot_hub_SNIPPET="nrf91-modem-trace-uart"
 

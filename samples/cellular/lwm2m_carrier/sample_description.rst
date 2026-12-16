@@ -130,17 +130,15 @@ To build with a Kconfig overlay, set :makevar:`EXTRA_CONF_FILE` and :makevar:`SB
 
 Example of building with the shell:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DEXTRA_CONF_FILE=overlay-shell.conf
+   west build -b <board_target> -- -DEXTRA_CONF_FILE=overlay-shell.conf
 
 Example of building with the SoftBank configuration:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DEXTRA_CONF_FILE=overlay-softbank.conf -DSB_CONF_FILE=sysbuild-softbank.conf -DEXTRA_DTC_OVERLAY_FILE="bootloader.overlay"
+   west build -b <board_target> -- -DEXTRA_CONF_FILE=overlay-softbank.conf -DSB_CONF_FILE=sysbuild-softbank.conf -DEXTRA_DTC_OVERLAY_FILE="bootloader.overlay"
 
 |board_target|
 

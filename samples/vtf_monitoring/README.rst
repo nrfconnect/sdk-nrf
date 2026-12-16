@@ -49,7 +49,7 @@ Custom battery voltage backend
 
 To build the variant that uses the mock battery voltage provider instead of the default backend, disable :kconfig:option:`CONFIG_VTF_BATTERY_VOLTAGE_MONITOR` and enable :kconfig:option:`CONFIG_SAMPLE_VTF_CUSTOM_BATTERY_VOLTAGE_MONITOR`:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7120dk/nrf7120/cpuapp samples/vtf_monitoring -- -DCONFIG_VTF_BATTERY_VOLTAGE_MONITOR=n -DCONFIG_SAMPLE_VTF_CUSTOM_BATTERY_VOLTAGE_MONITOR=y
 
@@ -63,7 +63,7 @@ Building and running
 To build for the nRF7120 DK, use the ``nrf7120dk/nrf7120/cpuapp`` board target.
 The following is an example of the CLI command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7120dk/nrf7120/cpuapp samples/vtf_monitoring
 

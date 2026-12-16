@@ -369,7 +369,7 @@ You can use one of the following options, depending on how you decide to build t
 * If you opt for :ref:`nrf_audio_app_building_standard`, add the ``-Dnrf_audio_SHIELD=nrf21540ek -Dipc_radio_SHIELD=nrf21540ek`` to the ``west build`` command.
   For example:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -b nrf5340_audio_dk/nrf5340/cpuapp --pristine -- -DEXTRA_CONF_FILE=".\unicast_server\overlay-unicast_server.conf" -Dnrf_audio_SHIELD=nrf21540ek -Dipc_radio_SHIELD=nrf21540ek
 
