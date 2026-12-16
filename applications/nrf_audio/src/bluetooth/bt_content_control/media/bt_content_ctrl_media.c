@@ -23,6 +23,7 @@ static uint8_t media_player_state = BT_MCS_MEDIA_STATE_PLAYING;
 
 static struct media_player *local_player;
 static bt_content_ctrl_media_play_pause_cb play_pause_cb;
+static bool initial_play_pending;
 
 enum mcs_disc_status {
 	IDLE,
@@ -206,6 +207,11 @@ static void mcs_command_recv_cb(struct media_player *plr, int err,
 
 	LOG_DBG("Received opcode: %d", cmd_ntf->requested_opcode);
 
+	if (initial_play_pending) {
+		/* Result of the play command sent at init, not a request to start streaming */
+		return;
+	}
+
 	if (cmd_ntf->requested_opcode == BT_MCS_OPC_PLAY) {
 		play_pause_cb(true);
 	} else if (cmd_ntf->requested_opcode == BT_MCS_OPC_PAUSE) {
@@ -253,10 +259,13 @@ static void mcs_local_player_instance_cb(struct media_player *player, int err)
 
 	cmd.opcode = BT_MCS_OPC_PLAY;
 
-	/* Since the media player is default paused when initialized, we
-	 * send a play command when the first stream is enabled
+	/* The media player is paused by default when initialized, so it is set to playing to
+	 * match the default state of this module. The command result is received before
+	 * media_proxy_ctrl_send_command() returns, and is ignored while the flag is set.
 	 */
+	initial_play_pending = true;
 	ret = media_proxy_ctrl_send_command(local_player, &cmd);
+	initial_play_pending = false;
 	if (ret) {
 		LOG_WRN("Failed to set media proxy state to play: %d", ret);
 	}

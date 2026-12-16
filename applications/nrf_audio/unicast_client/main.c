@@ -89,11 +89,17 @@ static void content_control_msg_sub_thread(void)
 
 		switch (msg.event) {
 		case MEDIA_START:
-			unicast_client_start(0);
+			ret = unicast_client_start(0);
+			if (ret != 0) {
+				LOG_ERR("Failed to start unicast client: %d", ret);
+			}
 			break;
 
 		case MEDIA_STOP:
-			unicast_client_stop(0);
+			ret = unicast_client_stop(0);
+			if (ret != 0) {
+				LOG_ERR("Failed to stop unicast client: %d", ret);
+			}
 			break;
 
 		default:
@@ -737,10 +743,10 @@ int main(void)
 	ret = bt_r_and_c_init();
 	ERR_CHK(ret);
 
-	ret = bt_content_ctrl_init();
+	ret = unicast_client_enable(0, le_audio_rx_data_handler);
 	ERR_CHK(ret);
 
-	ret = unicast_client_enable(0, le_audio_rx_data_handler);
+	ret = bt_content_ctrl_init();
 	ERR_CHK(ret);
 
 	/* Go through all existing bonds */
