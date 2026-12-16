@@ -35,12 +35,10 @@ tests:
     tags:
       - oberon
     platform_allow:
-      - nrf52840dk/nrf52840
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf9151dk/nrf9151
       - nrf9151dk/nrf9151/ns
     integration_platforms:
-      - nrf52840dk/nrf52840
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf9151dk/nrf9151
       - nrf9151dk/nrf9151/ns
