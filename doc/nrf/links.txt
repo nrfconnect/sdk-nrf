@@ -1770,6 +1770,9 @@
 .. _`nRF Cloud FOTA`: https://docs.nrfcloud.com/docs/nrfcloud/fota-overview
 .. _`nRF Cloud MQTT FOTA`: https://docs.nrfcloud.com/docs/nrfcloud/fota-overview#mqtt-job-execution-notifications
 .. _`nRF Cloud Getting Started FOTA documentation`: https://docs.nrfcloud.com/docs/nrfcloud/fota-tutorial
+.. _`nRF Cloud FOTA transition guide`: https://docs.nrfcloud.com/docs/nrfcloud/fota-transition
+.. _`nRF Cloud MQTT update checks`: https://docs.nrfcloud.com/docs/nrfcloud/fota-transition#mqtt-update-checks
+.. _`nRF Cloud OTA`: https://docs.nrfcloud.com/docs/platform/ota
 .. _`Securely generating credentials`: https://docs.nrfcloud.com/docs/nrfcloud/device-credentials
 .. _`nRF Cloud provisioning configuration`: https://docs.nrfcloud.com/docs/nrfcloud/provisioning-configuration-portal
 .. _`nRF Cloud Provisioning Service`: https://docs.nrfcloud.com/docs/nrfcloud/provisioning-overview
@@ -1783,11 +1786,11 @@
 .. _`nRF Cloud Location Services documentation`: https://docs.nrfcloud.com/docs/platform/location-services
 .. _`nRF Cloud MQTT API`: https://docs.nrfcloud.com/docs/nrfcloud/mqtt-overview
 .. _`nRF Cloud MQTT Topics`: https://docs.nrfcloud.com/docs/nrfcloud/mqtt-topics
+.. _`nRF Cloud List Device Messages API`: https://docs.nrfcloud.com/api/list-device-messages
 
 .. _`nRF Cloud REST API (v1)`: https://api.nrfcloud.com/v1
 .. _`nRF Cloud Patch Device State`:
 .. _`nRF Connect for Cloud Patch Device State`: https://api.nrfcloud.com/v1#tag/IP-Devices/operation/UpdateDeviceState
-.. _`nRF Cloud REST API ListMessages`: https://api.nrfcloud.com/v1#tag/Messages/operation/ListMessages
 .. _`nRF Cloud Location Services`: https://api.nrfcloud.com/v1#tag/Location-Services
 .. _`nRF Cloud REST API ProvisionDevices`: https://api.nrfcloud.com/v1#tag/IP-Devices/operation/ProvisionDevices
 .. _`nRF Cloud RegisterPublicKeys Endpoint`: https://api.nrfcloud.com/v1/#operation/RegisterPublicKeys

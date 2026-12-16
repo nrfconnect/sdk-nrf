@@ -90,11 +90,16 @@ See :ref:`configure_application` on how to configure the parameters.
 
 To create a FOTA test version of this sample, change the ``PATCHLEVEL`` in the :ncs-file:`/samples/cellular/nrf_cloud_coap_fota/VERSION` file.
 
-To enable delta modem FOTA, add ``-DEXTRA_CONF_FILE=delta_modem_fota.conf`` to your build command and configure the modem firmware project key in one of the following ways:
+To enable delta modem FOTA, add ``-DEXTRA_CONF_FILE=delta_modem_fota.conf`` to your build command.
+By default, the sample checks for modem firmware updates in the same project as the application, where the modem firmware is an ``mfw`` OTA payload of a Release (Single Project strategy).
+To deliver a modem update, add the modem delta image as an ``mfw`` OTA payload to a Full Release that is active for the cohort of your device.
+Use the Single Project strategy for new integrations.
 
-* At runtime, by adding the ``"memfaultModemKey"`` string item to the control section of the device's shadow
+If your modem firmware is hosted in a dedicated project (Dual Project strategy), configure the modem firmware project key in one of the following ways:
+
+* At runtime, add the ``"memfaultModemKey"`` string item to the control section of the device's shadow.
   Use the `nRF Cloud`_ portal or the REST API to perform the shadow update.
-* At build time, by setting the :kconfig:option:`CONFIG_MEMFAULT_FOTA_MODEM_PROJECT_KEY` Kconfig option to your Memfault modem firmware project key.
+* At build time, set the :kconfig:option:`CONFIG_MEMFAULT_FOTA_MODEM_PROJECT_KEY` Kconfig option to your Memfault modem firmware project key.
 
 See the `Memfault nRF Modem FOTA`_ documentation for more details on configuring a delta modem FOTA.
 
