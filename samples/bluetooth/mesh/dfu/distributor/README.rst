@@ -285,9 +285,9 @@ To enable external flash support, set :makevar:`FILE_SUFFIX` to ``dfu_ext_flash`
 
 Build the sample using the following command:
 
-.. code-block:: console
+.. west-command::
 
-   west build -p -b *board_name* -- -DFILE_SUFFIX=dfu_ext_flash
+   west build -p -b <board_target> -- -DFILE_SUFFIX=dfu_ext_flash
 
 Currently, DFU external flash is supported on the ``nrf52840dk/nrf52840`` and ``nrf54l15dk/nrf54l15/cpuapp`` board targets.
 

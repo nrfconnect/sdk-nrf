@@ -49,7 +49,7 @@ Building and running
 To build for the nRF7002 DK, use the ``nrf7002dk/nrf5340/cpuapp`` board target.
 The following is an example of the CLI command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf7002dk/nrf5340/cpuapp
 

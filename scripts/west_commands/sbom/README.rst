@@ -107,44 +107,39 @@ The input options and output options can be combined as needed.
 
 * To see the help, run the following command:
 
-  .. code-block:: bash
+  .. west-command:: bash
 
      west ncs-sbom -h
 
 * To analyze a build directory and generate the default HTML report in the build directory run:
 
-  .. parsed-literal::
-     :class: highlight
+  .. west-command::
 
-      west ncs-sbom -d *build-directory*
+     west ncs-sbom -d <build-directory>
 
 * To analyze a build directory and generate an SPDX report run:
 
-  .. parsed-literal::
-     :class: highlight
+  .. west-command::
 
-     west ncs-sbom -d *build-directory* --output-spdx *file-name.spdx*
+     west ncs-sbom -d <build-directory> --output-spdx <file-name.spdx>
 
 * To analyze a build directory and generate an SPDX 3.0 report run:
 
-  .. parsed-literal::
-     :class: highlight
+  .. west-command::
 
-     west ncs-sbom -d *build-directory* --output-spdx *file-name.jsonld* --spdx-version 3.0
+     west ncs-sbom -d <build-directory> --output-spdx <file-name.jsonld> --spdx-version 3.0
 
 * To analyze selected files and generate an HTML report run:
 
-  .. parsed-literal::
-     :class: highlight
+  .. west-command::
 
-     west ncs-sbom --input-files *file1* *file2* --output-html *file-name.html*
+     west ncs-sbom --input-files <file1> <file2> --output-html <file-name.html>
 
 * To analyze selected files and generate an SPDX report run:
 
-  .. parsed-literal::
-     :class: highlight
+  .. west-command::
 
-     west ncs-sbom --input-files *file1* *file2* --output-spdx *file-name.spdx*
+     west ncs-sbom --input-files <file1> <file2> --output-spdx <file-name.spdx>
 
 .. _west_sbom_specifying_input:
 
@@ -171,10 +166,9 @@ You can also mix them, for example, to generate a report for the application and
   You can use the ``-d`` option multiple times.
   For example, to include both the ``mcuboot`` child image and the main application, use the following command:
 
-  .. parsed-literal::
-     :class: highlight
+  .. west-command::
 
-     west ncs-sbom -d *build* -d *build/mcuboot*
+     west ncs-sbom -d <build> -d <build/mcuboot>
 
   .. note::
       If the build directory is a sysbuild root (contains :file:`domains.yaml`) the command runs one analysis for each domain.
@@ -330,7 +324,9 @@ You can specify the format of the report output using the ``output`` argument.
 Signing SPDX reports
 ====================
 
-To sign an SPDX report during generation, provide a private key file::
+To sign an SPDX report during generation, provide a private key file:
+
+.. west-command::
 
    west ncs-sbom -d build --output-spdx output.spdx --sign-key cosign.key
 
@@ -376,7 +372,9 @@ The tool loads the key before it generates any report, so a wrong passphrase sto
 Exporting the public key
 ------------------------
 
-To export the public key of a signing key for recipients, use::
+To export the public key of a signing key for recipients, use the following command:
+
+.. west-command::
 
    west ncs-sbom --sign-key sbom-signing.key --public-key-out sbom-signing.pub
 
@@ -389,7 +387,9 @@ Verification
 ------------
 
 Recipients need the SPDX report, its bundle, and a public key obtained from a trusted source.
-To verify one or more reports, each stored next to its ``.sigstore.json`` bundle, use the following command::
+To verify one or more reports, each stored next to its ``.sigstore.json`` bundle, use the following command:
+
+.. west-command::
 
    west ncs-sbom --verify-spdx output.spdx --verify-key sbom-signing.pub
 
@@ -498,10 +498,9 @@ The ``ncs-sbom`` command includes the following detectors:
   .. note::
      To generate the database based on, for example the ``scancode-toolkit`` detector, run the following command:
 
-     .. parsed-literal::
-        :class: highlight
+     .. west-command::
 
-        west ncs-sbom --input-files *files ...* --license-detectors scancode-toolkit --output-cache-database *cache-database.json*
+        west ncs-sbom --input-files <files ...> --license-detectors scancode-toolkit --output-cache-database <cache-database.json>
 
 * ``git-info`` - Detect the source repository URL and revision for files and group files into packages.
   Enabled by default.

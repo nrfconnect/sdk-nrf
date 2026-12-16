@@ -23,6 +23,11 @@ To build the Wi-Fi shell sample with Wi-Fi Direct (P2P) support, run the followi
 .. west-command::
 
    west build --pristine --board nrf7002dk/nrf5340/cpuapp -S wifi-p2p -S nrf70-fw-patch-ext-flash
+
+Then, run the following command to flash the sample:
+
+.. west-command::
+
    west flash
 
 Wi-Fi Direct commands

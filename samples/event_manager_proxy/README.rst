@@ -77,7 +77,7 @@ Complete the following steps to program the sample:
 
    **nRF5340 DK**
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp
 
@@ -97,7 +97,7 @@ Complete the following steps to program the sample:
 
 #. Program both the cores:
 
-   .. code-block:: console
+   .. west-command::
 
       west flash
 

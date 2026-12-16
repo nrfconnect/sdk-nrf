@@ -658,10 +658,9 @@ See :ref:`registering your device to an LwM2M Bootstrap Server <bootstrap_server
 To build the LwM2M Client with LwM2M bootstrap support, use the :file:`overlay-avsystem-bootstrap.conf` or :file:`overlay-leshan-bootstrap.conf` configuration overlay.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DEXTRA_CONF_FILE=overlay-leshan-bootstrap.conf
+   west build -b <board_target> -- -DEXTRA_CONF_FILE=overlay-leshan-bootstrap.conf
 
 |board_target|
 
