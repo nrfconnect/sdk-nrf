@@ -14,7 +14,6 @@ import sys
 import serial
 import utp_shell
 from hci.transport import event_reader
-from hci.utp_base import consume_unsolicited
 
 
 def main() -> None:
@@ -32,7 +31,7 @@ def main() -> None:
 
     with (
         serial.Serial(args.port, args.baud, rtscts=True, timeout=5) as port,
-        event_reader(port, consume_unsolicited),
+        event_reader(port, utp_shell.consume_unsolicited),
     ):
         try:
             utp_shell.hci_reset(port)
