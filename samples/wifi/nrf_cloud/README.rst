@@ -196,6 +196,12 @@ By default, the sample reports the following data:
 
   See `Memfault: Metrics`_ for details.
 
+* Custom Data Recordings (:option:`CONFIG_SAMPLE_MEMFAULT_WIFI_STATS_CDR`), to upload data in a custom format.
+  When you press the first button, the sample uploads the Wi-Fi interface statistics as JSON (see the :ncs-file:`/samples/wifi/nrf_cloud/src/wifi_stats_cdr.c` file).
+  Memfault accepts one Custom Data Recording for each device every 24 hours.
+  To upload more often while testing, enable `Memfault Server-Side Developer Mode`_ for the device.
+  See `Memfault: Custom Data Recordings`_ for details.
+
 See :ref:`mod_memfault` for the configuration options of the Memfault integration.
 For more examples of triggering crashes and defining custom metrics, see the :ref:`memfault_sample` sample.
 
@@ -217,6 +223,7 @@ The periodic-upload timer fires only once in :kconfig:option:`CONFIG_MEMFAULT_PE
 To show how an application can drive Memfault on demand, the sample also uses the following DK buttons (:option:`CONFIG_SAMPLE_MEMFAULT_BUTTONS`, see the :ncs-file:`/samples/wifi/nrf_cloud/src/memfault_buttons.c` file) to trigger these actions:
 
 * First button (``sw0`` devicetree alias) - Captures a metrics heartbeat (:c:func:`memfault_metrics_heartbeat_debug_trigger`) and the recent logs (:c:func:`memfault_log_trigger_collection`), and posts all pending Memfault chunks (:c:func:`memfault_zephyr_port_post_data_return_size`).
+  It also captures a Custom Data Recording, if the :option:`CONFIG_SAMPLE_MEMFAULT_WIFI_STATS_CDR` Kconfig option is enabled.
 * Second button (``sw1`` devicetree alias) - Checks for a FOTA update (:c:func:`memfault_zephyr_fota_start`), requires :ref:`wifi_nrf_cloud_fota` to be enabled.
 * Third button (``sw2`` devicetree alias) - Reports a ``button_pressed`` trace event (:c:macro:`MEMFAULT_TRACE_EVENT_WITH_LOG`), requires the :option:`CONFIG_SAMPLE_MEMFAULT_TRACE_EVENTS` Kconfig option to be enabled.
   The event is uploaded with the next periodic upload or when you press the first button.
@@ -487,7 +494,7 @@ Then, complete the following steps:
    * **Reports** - Heartbeat reports.
      Click :guilabel:`Expand All` to view the metric values of each report.
    * **Log Files** - Logs uploaded by the device.
-   * **Timeline** - Metrics, reboots, logs, and trace events over time.
+   * **Timeline** - Metrics, reboots, logs, trace events, and Custom Data Recordings over time.
 
    Coredumps and trace events are grouped as issues under **Monitoring** > **Issues**.
    Fleet-wide data is shown under **Fleet** > **Dashboards**.

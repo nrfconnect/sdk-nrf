@@ -17,6 +17,7 @@
 #include "memfault_buttons.h"
 #include "cloud_connection.h"
 #include "trace_events.h"
+#include "wifi_stats_cdr.h"
 
 LOG_MODULE_REGISTER(memfault_buttons, CONFIG_WIFI_NRF_CLOUD_LOG_LEVEL);
 
@@ -83,6 +84,9 @@ static void post_chunks(void)
 	/* Capture the metrics and logs collected so far and post them */
 	memfault_metrics_heartbeat_debug_trigger();
 	memfault_log_trigger_collection();
+#if defined(CONFIG_SAMPLE_MEMFAULT_WIFI_STATS_CDR)
+	(void)wifi_stats_cdr_capture();
+#endif
 
 	LOG_INF("Posting Memfault chunks");
 

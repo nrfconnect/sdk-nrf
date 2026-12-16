@@ -1740,6 +1740,7 @@
 .. _`Memfault: Logging`: https://docs.nrfcloud.com/docs/mcu/logging
 .. _`Memfault: Trace events`: https://docs.nrfcloud.com/docs/mcu/trace-events
 .. _`Memfault: Metrics`: https://docs.nrfcloud.com/docs/mcu/metrics-api
+.. _`Memfault: Custom Data Recordings`: https://docs.nrfcloud.com/docs/mcu/custom-data-recording
 .. _`Memfault: Upload a symbol file`: https://docs.nrfcloud.com/docs/mcu/nordic-nrf-connect-sdk-guide#upload-a-symbol-file
 .. _`Memfault: Built-in metrics for nRF Connect SDK`: https://docs.nrfcloud.com/docs/mcu/nordic-nrf-connect-sdk-guide#built-in-metrics-for-ncs
 .. _`Memfault nRF Modem FOTA`: https://docs.nrfcloud.com/docs/mcu/nrf-modem-fota
