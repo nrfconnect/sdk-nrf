@@ -1,0 +1,47 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "../../../boards/nrf54lm20dongle_nrf54lm20b_cpuapp_nsib_partitions.dtsi"
+
+/ {
+	chosen {
+		/delete-property/ zephyr,console;
+		/delete-property/ zephyr,shell-uart;
+		/delete-property/ zephyr,bt-mon-uart;
+		/delete-property/ zephyr,bt-c2h-uart;
+		/delete-property/ zephyr,uart-mcumgr;
+		zephyr,code-partition = &s0_partition;
+	};
+};
+
+&zephyr_udc0 {
+	/delete-node/ board_cdc_acm_uart;
+	/delete-node/ mcumgr_cdc_acm_uart;
+
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+		label = "nRF54LM20 Dongle MCUmgr";
+	};
+};
+
+
+/* This is nRF54lm20dongle_nrf54lm20b_cpuapp peculiar partitioning for MCUboot and firmware loader
+ * slot0_partition spans RRAM with can be update by the firmware loader and booted by MCUboot.
+ * beginning of the slot0_partition must match with the beginning of the slot0_partition of the user
+ * application. Althought Application can be build for smaler partition and live some space for
+ * other purposes like a storage partition.
+ */
+
+/delete-node/ &storage_partition;
+
+&cpuapp_rram {
+	partitions {
+		slot0_partition: partition@2f000 {
+			label = "image-0";
+			reg = <0x2f000 DT_SIZE_K(1848)>;
+		};
+	};
+};

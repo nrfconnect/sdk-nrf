@@ -8,7 +8,7 @@ if BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP || BOARD_NRF54LM20DONGLE_NRF54LM20B_C
 
 config NRF54LM20DONGLE_MCUMGR_RESET
 	bool "Reset using MCUmgr command over USB CDC ACM"
-	default y if !MCUBOOT && !MCUBOOT_APPLICATION_FIRMWARE_UPDATER
+	default y if !MCUBOOT && !MCUBOOT_APPLICATION_FIRMWARE_UPDATER && !SECURE_BOOT
 	imply CDC_ACM_SERIAL_MULTIPLE_INSTANCES if CDC_ACM_SERIAL_INITIALIZE_AT_BOOT
 	select BASE64
 	select CRC
@@ -27,5 +27,8 @@ config NRF54LM20DONGLE_MCUMGR_RESET
 	  USB CDC ACM instance with label "nRF54LM20 Dongle MCUmgr".
 	  When the reset command is sent with the boot mode 1, the device is
 	  reset to the bootloader that can accept a firmware update.
+
+config UDC_BUF_POOL_SIZE
+	range 64 98304
 
 endif # BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP || BOARD_NRF54LM20DONGLE_NRF54LM20B_CPUAPP_NS
