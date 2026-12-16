@@ -12,9 +12,9 @@
 
 &mram1x {
 	partitions {
+		ranges;
 		#address-cells = <1>;
 		#size-cells = <1>;
-		ranges;
 
 		cpuapp_boot_partition: partition@312000 {
 			compatible = "zephyr,mapped-partition";
