@@ -19,7 +19,6 @@ __version__ = '0.0.2'
 
 
 class TableFromRows(SphinxDirective):
-
     has_content = True
     required_arguments = 1
     optional_arguments = 0
@@ -92,16 +91,16 @@ class TableFromRows(SphinxDirective):
         source_path: str,
         header_section: str,
         boards: list[str],
-        transform_rows_func:Callable[[list[str]], None]|None=None,
-        shields:dict[str,set[str]]|None=None,
+        transform_rows_func: Callable[[list[str]], None] | None = None,
+        shields: dict[str, set[str]] | None = None,
     ) -> list[str]:
         try:
             self.state.document.settings.record_dependencies.add(source_path)
             include_file = io.FileInput(source_path=source_path)
         except OSError as error:
             raise self.severe(
-                    f'Problems with "{self.name}" directive path:\n{io.error_string(error)}.'
-                )
+                f'Problems with "{self.name}" directive path:\n{io.error_string(error)}.'
+            )
         lines = include_file.readlines()
         header_lines = self._load_section(lines, header_section)
         rows = [self._load_section(lines, section) for section in boards]
@@ -124,8 +123,9 @@ class TableFromRows(SphinxDirective):
         if header is not None:
             header = header.strip()
         else:
-            raise self.severe(f'Problem with "header" option of "{self.name}" '
-                              'directive:\nEmpty content.')
+            raise self.severe(
+                f'Problem with "header" option of "{self.name}" directive:\nEmpty content.'
+            )
         rows = self.options.get('rows', None)
         if rows is not None:
             rows = [r.strip() for r in rows.split(',') if r.strip() != '']
@@ -136,11 +136,11 @@ class TableFromRows(SphinxDirective):
         # the :rows: option.
         all_rows = {}
         all_rows.update(dict.fromkeys(rows))
-        raw = '\n'.join(self._load_header_and_rows(path, header,
-                                                   all_rows.keys()))
+        raw = '\n'.join(self._load_header_and_rows(path, header, all_rows.keys()))
         lines = statemachine.string2lines(raw)
         self.state_machine.insert_input(lines, path)
         return []
+
 
 class TableFromTestsYaml(TableFromRows):
     _excepted_file_names = ["tests.yaml"]
@@ -173,7 +173,7 @@ class TableFromTestsYaml(TableFromRows):
         return [board.replace("/", "_") for board in boards]
 
     @staticmethod
-    def _get_platform_names(sample_data: dict[str, list[str]]|str) -> list[str]:
+    def _get_platform_names(sample_data: dict[str, list[str]] | str) -> list[str]:
         allowed = sample_data.get("platform_allow", [])
 
         if isinstance(allowed, str):
@@ -184,9 +184,10 @@ class TableFromTestsYaml(TableFromRows):
         return allowed
 
     @staticmethod
-    def _find_shields(shields: dict[str, set[str]], sample_data: dict, platforms: list[str]) -> None:
-        """Associate all allowed platforms for a sample with any shield used.
-        """
+    def _find_shields(
+        shields: dict[str, set[str]], sample_data: dict, platforms: list[str]
+    ) -> None:
+        """Associate all allowed platforms for a sample with any shield used."""
 
         extra_args_raw = sample_data.get('extra_args')
         if not extra_args_raw:
@@ -217,7 +218,7 @@ class TableFromTestsYaml(TableFromRows):
             for target in targets:
                 shields[target].add(shield)
 
-    def _process_tests_yaml(self, path: str|Path, shields: dict[str, set[str]]) -> None:
+    def _process_tests_yaml(self, path: str | Path, shields: dict[str, set[str]]) -> None:
         """Add the boards and shields of a single tests.yaml to ``shields``."""
 
         with open(path) as tests_yaml:
@@ -260,13 +261,14 @@ class TableFromTestsYaml(TableFromRows):
         dir_path = Path(self.config.table_from_rows_base_dir) / rel_path
 
         tests_yamls = list(
-                chain(*(dir_path.glob(f'**/{name}') for name in self._excepted_file_names))
-            )
+            chain(*(dir_path.glob(f'**/{name}') for name in self._excepted_file_names))
+        )
         if rel_path.endswith("doc"):
             tests_yamls += [
-                    dir_path.parent / name for name in self._excepted_file_names
-                    if (dir_path.parent / name).exists()
-                ]
+                dir_path.parent / name
+                for name in self._excepted_file_names
+                if (dir_path.parent / name).exists()
+            ]
 
         if not tests_yamls:
             raise self.severe(f'"{path}" not found')
@@ -290,17 +292,20 @@ class TableFromTestsYaml(TableFromRows):
         _, path = self.env.relfn2path(reference_file)
 
         source = self.state_machine.input_lines.source(
-                self.lineno - self.state_machine.input_offset - 1)
+            self.lineno - self.state_machine.input_offset - 1
+        )
         source_dir = os.path.dirname(os.path.abspath(source))
         board_shields = self._rows_from_tests_yaml(source_dir)
 
-        raw = '\n'.join(self._load_header_and_rows(
-            path,
-            'heading',
-            list(board_shields),
-            transform_rows_func=self._merge_rows,
-            shields=board_shields,
-        ))
+        raw = '\n'.join(
+            self._load_header_and_rows(
+                path,
+                'heading',
+                list(board_shields),
+                transform_rows_func=self._merge_rows,
+                shields=board_shields,
+            )
+        )
         lines = statemachine.string2lines(raw)
         self.state_machine.insert_input(lines, path)
         return []
