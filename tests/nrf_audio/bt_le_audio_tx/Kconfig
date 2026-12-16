@@ -1,12 +1,12 @@
-config NRF_AUDIO_TX_LEAD_TIME_TGT_US
+config NRF_AUDIO_BT_TX_LEAD_TIME_TGT_US
 	int
 	default 2500
 
-config NRF_AUDIO_TX_LEAD_TIME_MIN_US
+config NRF_AUDIO_BT_TX_LEAD_TIME_MIN_US
 	int
 	default 2000
 
-config NRF_AUDIO_TX_LEAD_TIME_BASE_US
+config NRF_AUDIO_BT_TX_LEAD_TIME_BASE_US
 	int
 	default 4700
 
@@ -26,7 +26,7 @@ config NRF_AUDIO_SAMPLE_RATE_48000_HZ
 	bool
 	default y
 
-config NRF_AUDIO_BT_BLE_LOG_LEVEL
+config NRF_AUDIO_BT_LOG_LEVEL
 	int
 	default 4
 
