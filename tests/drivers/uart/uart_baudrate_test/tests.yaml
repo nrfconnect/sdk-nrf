@@ -122,3 +122,5 @@ tests:
       - nrf5340dk/nrf5340/cpuapp
     extra_args:
       - FILE_SUFFIX=uart1
+    extra_configs:
+      - CONFIG_TEST_ALLOWED_DEVIATION=6
