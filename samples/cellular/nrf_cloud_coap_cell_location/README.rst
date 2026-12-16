@@ -16,7 +16,7 @@ The sample supports the following development kits:
 
 The sample requires an `nRF Cloud`_ account.
 Your device must be onboarded to nRF Cloud.
-If it is not, follow the instructions in `Device on-boarding <nrf_cloud_coap_cell_location_onboarding>`_.
+If it is not, follow the instructions in `Device onboarding <nrf_cloud_coap_cell_location_onboarding_>`_.
 
 Overview
 ********
@@ -33,7 +33,8 @@ Setup
 
 You must onboard your device to nRF Cloud for this sample to function.
 You only need to do this once for each device.
-To onboard your device, install `nRF Cloud Utils`_ and follow the instructions in the README.
+To provision and onboard your device, use the ``nrfcloud`` command of the `Memfault CLI tool`_, as described in :ref:`nrf_cloud_preconnect_modem`.
+Add the ``--coap`` option, because the sample connects to nRF Cloud using CoAP.
 
 Configuration
 *************
@@ -127,15 +128,15 @@ The network carrier does not provide date and time
 
 Credentials are missing on the configured sec tag:
 
-.. note::
-
-   CoAP connections require a different root CA certificate compared to MQTT.
-   It is possible to provision both certificates on the same sec tag.
-
    .. code-block:: console
 
       [00:00:03.067,291] <err> nrf_cloud_coap_transport: Could not connect to nRF Cloud CoAP server coap.nrfcloud.com, port: 5684. err: -111
       [00:00:03.067,321] <err> nrf_cloud_coap_cell_location_sample: Connecting to nRF Cloud failed, error: -111
+
+   .. note::
+
+      CoAP connections require a different root CA certificate compared to MQTT.
+      It is possible to provision both certificates on the same sec tag.
 
 Credentials are not registered or the device ID does not match the registered one:
 

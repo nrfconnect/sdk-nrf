@@ -18,7 +18,7 @@ The sample supports the following development kits:
 The sample requires an `nRF Cloud`_ account.
 
 Your device must be onboarded to nRF Cloud.
-If it is not, follow the instructions in `Device on-boarding <nrf_cloud_coap_fota_sample_onboarding_>`_.
+If it is not, follow the instructions in `Device onboarding <nrf_cloud_coap_fota_sample_onboarding_>`_.
 
 Overview
 ********
@@ -46,7 +46,8 @@ Setup
 You must onboard your device to nRF Cloud for this sample to function.
 You only need to do this once for each device.
 
-To onboard your device, install `nRF Cloud Utils`_ and follow the instructions in the README.
+To provision and onboard your device, use the ``nrfcloud`` command of the `Memfault CLI tool`_, as described in :ref:`nrf_cloud_preconnect_modem`.
+Add the ``--coap`` option, because the sample connects to nRF Cloud using CoAP.
 
 Configuration
 *************

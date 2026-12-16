@@ -37,17 +37,18 @@ If this call fails, the application must not use any functions of the module.
 Provisioning and onboarding
 ***************************
 
-Before a device can connect to nRF Cloud, it must be provisioned with credentials and onboarded to an nRF Cloud account.
+Before a device can connect to nRF Cloud, it must be provisioned with credentials and onboarded to an nRF Cloud project.
 The available methods depend on the device:
 
 * Devices with a Nordic cellular modem, such as nRF91 Series devices:
 
-  * Preconnect provisioning - Install the credentials and onboard the device using `nRF Cloud Utils`_ before the device connects, as described in :ref:`lib_nrf_cloud_preconnect_provisioning`.
-  * The :ref:`lib_nrf_provisioning` service and `nRF Cloud Auto-onboarding`_ - The device is provisioned over the air and listed in your account once the process completes.
+  * Preconnect provisioning - Install the credentials and onboard the device using the ``nrfcloud`` command of the `Memfault CLI tool`_ before the device connects, as described in :ref:`nrf_cloud_preconnect_modem`.
+  * The :ref:`lib_nrf_provisioning` service - Add the device to your project with its attestation token, and the device is provisioned over the air.
+    Adding the device also onboards it.
 
 * Devices without a Nordic cellular modem, such as nRF71 Series and nRF70 Series Wi-Fi devices - Use preconnect provisioning, as described in :ref:`lib_nrf_cloud_preconnect_provisioning`.
 
-Refer to the `Adding a device to your account`_ section of the nRF Cloud documentation for more information.
+Refer to the `nRF Cloud device onboarding quickstart`_ for more information.
 
 .. _lib_nrf_cloud_credentials_keygen:
 
@@ -58,7 +59,7 @@ When the :kconfig:option:`CONFIG_NRF_CLOUD_CREDENTIALS_KEYGEN` Kconfig option is
 The option is experimental.
 The library does not generate the key itself.
 You generate the key with the ``cred keygen`` command of the :ref:`TLS credentials shell <zephyr:tls_credentials_shell>`, or with the TLS credentials key generation API of Zephyr, described in the TLS Credentials On-Device Key Generation section on the :ref:`zephyr:bsd_sockets_interface` page.
-The ``device_credentials_installer`` script of `nRF Cloud Utils`_ runs the shell commands for you, as described in :ref:`nrf_cloud_preconnect_keygen`.
+The ``nrfcloud device credentials install`` command of the `Memfault CLI tool`_ runs the shell commands for you, as described in :ref:`nrf_cloud_preconnect_keygen`.
 
 The key has the following properties:
 
@@ -68,7 +69,7 @@ The key has the following properties:
 * It is registered as a TLS credential of its security tag when it is generated.
   The protected storage backend of the TLS credentials keeps the registration after a reboot.
 * It must be in the security tag that the library uses, :kconfig:option:`CONFIG_NRF_CLOUD_SEC_TAG`, or :kconfig:option:`CONFIG_NRF_CLOUD_COAP_SEC_TAG` for CoAP.
-  By default, both security tags are ``16842753``, the same as the default of the ``device_credentials_installer`` script.
+  By default, both security tags are ``16842753``, the same as the default of the ``nrfcloud device credentials install`` command.
 
 With MQTT, the TLS connection uses the key.
 With CoAP, the library also signs its JSON Web Tokens with the key, so the option requires the :kconfig:option:`CONFIG_NRF_CLOUD_JWT_SOURCE_CUSTOM` Kconfig option.
@@ -77,7 +78,7 @@ The option cannot be used together with the :kconfig:option:`CONFIG_NRF_CLOUD_PR
 To use a private key that is generated on the host or hard-coded in the firmware, disable the option.
 
 To replace the key, delete it with the ``cred keydel <sec_tag>`` command and generate a new one.
-The ``-d`` option of the ``device_credentials_installer`` script deletes the existing credentials, including the key, before it generates a new key.
+The ``-d`` option of the ``nrfcloud device credentials install`` command deletes the existing credentials, including the key, before it generates a new key.
 The previously issued device certificate no longer matches the new key, so provision the device again.
 
 .. _lib_nrf_cloud_connect:
