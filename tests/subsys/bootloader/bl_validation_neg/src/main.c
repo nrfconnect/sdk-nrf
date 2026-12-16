@@ -152,7 +152,7 @@ ZTEST(test_bl_validation_neg, test_validation_neg1)
 ZTEST(test_bl_validation_neg, test_validation_neg2)
 {
 	/* Skipped on platforms in bootloader.bl_validation.negative.no_otp_keys. */
-#if defined(CONFIG_SOC_SERIES_NRF52) || defined(CONFIG_SOC_SERIES_NRF54L)
+#if defined(CONFIG_SOC_SERIES_NRF54L)
 	ztest_test_skip();
 #else
 	uint32_t num_public_keys = num_public_keys_read();
