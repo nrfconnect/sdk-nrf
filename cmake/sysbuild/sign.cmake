@@ -160,7 +160,8 @@ function(b0_sign_image slot cpunet_target)
     set(config_addition APPCORE)
   endif()
 
-  if(SB_CONFIG_SECURE_BOOT_${config_addition}_HASH_TYPE_NONE)
+  if(SB_CONFIG_SECURE_BOOT_${config_addition}_HASH_TYPE_NONE AND
+     NOT SB_CONFIG_SECURE_BOOT_SIGNATURE_ED25519_DIGEST)
     set(hash_file ${slot_bin})
     set(to_sign ${slot_hex})
   elseif(SB_CONFIG_SECURE_BOOT_SIGNATURE_TYPE_ED25519)
@@ -280,6 +281,10 @@ function(b0_sign_image slot cpunet_target)
 
   if(SB_CONFIG_SECURE_BOOT_SIGNATURE_TYPE_ED25519)
     set(validation_signature_cmd --algorithm ed25519)
+
+    if(SB_CONFIG_SECURE_BOOT_SIGNATURE_ED25519_DIGEST)
+      list(APPEND validation_signature_cmd --hash sha512)
+    endif()
   else()
     set(validation_signature_cmd)
   endif()

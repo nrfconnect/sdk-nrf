@@ -116,6 +116,18 @@ config SB_CRYPTO_KMU_KEYS_REVOCATION
 	help
 	  Automatically revoke previous generation key upon new valid key usage.
 
+config SB_CRYPTO_PSA_ED25519_DIGEST
+	bool "Verify ed25519 over the SHA-512 digest of the image"
+	depends on SB_CRYPTO_PSA_ED25519
+	help
+	  Verify the pure ed25519 signature over the SHA-512 digest of the image
+	  instead of over the whole image. This allows signing with digest-only
+	  signers, such as HSMs or KMS services.
+	  The signature format is fixed once the bootloader is provisioned.
+	  Images signed in a different mode are rejected.
+	  This option is set by sysbuild when SB_CONFIG_SECURE_BOOT_SIGNATURE_ED25519_DIGEST
+	  is enabled, so that the build signs the matching digest.
+
 choice PSA_CORE
 	default PSA_CORE_LITE if SB_CRYPTO_PSA_ED25519
 	help
