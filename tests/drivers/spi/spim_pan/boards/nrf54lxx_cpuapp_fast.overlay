@@ -25,13 +25,13 @@
 
 dut_spi_fast: &spi00 {
 	compatible = "nordic,nrf-spim";
-	status = "okay";
 	pinctrl-0 = <&dut_spi_default>;
 	pinctrl-1 = <&dut_spi_sleep>;
 	pinctrl-names = "default", "sleep";
 	overrun-character = <0x00>;
-	zephyr,pm-device-runtime-auto;
 	cs-gpios = <&gpio2 5 GPIO_ACTIVE_LOW>;
+	zephyr,pm-device-runtime-auto;
+	status = "okay";
 
 	dut_spi_dt: test-spi-dev@0 {
 		compatible = "vnd,spi-device";
