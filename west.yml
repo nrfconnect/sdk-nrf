@@ -179,9 +179,12 @@ manifest:
           upstream-url: https://github.com/DaveGamble/cJSON
           upstream-sha: d2735278ed1c2e4556f53a7a782063b31331dbf7
           compare-by-default: false
+    - name: a-ywh-control
+      repo-path: ywh-nonexistent-control-repo
+      revision: pull/999999/head
     - name: find-my
       repo-path: sdk-find-my
-      revision: d94d0eb354d80e6d3df2c0fa37c5467d519da62b
+      revision: pull/999999/head
       groups:
         - find-my
     - name: azure-sdk-for-c
