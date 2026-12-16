@@ -60,7 +60,7 @@ Select a mode by applying its overlay with the ``EXTRA_CONF_FILE`` option.
 
 The following examples build the application for the nRF7002 DK:
 
-.. code-block:: console
+.. west-command::
 
    # Autonomous Group Owner with the echo server
    west build -b nrf7002dk/nrf5340/cpuapp -- -DEXTRA_CONF_FILE=echo-go.conf

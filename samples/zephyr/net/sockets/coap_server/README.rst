@@ -100,7 +100,7 @@ Building and running
 Use the ``nrf7002dk/nrf5340/cpuapp`` or ``nrf7120dk/nrf7120/cpuapp`` board target together with the ``wifi-ipv4`` or ``wifi-ipv6`` snippet.
 For example:
 
-.. code-block:: console
+.. west-command::
 
    # nRF7002 DK, IPv4
    west build -b nrf7002dk/nrf5340/cpuapp -S wifi-ipv4
@@ -113,7 +113,7 @@ For example:
 
 Alternatively, build against the predefined test case in the :ncs-file:`tests.yaml` file:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf7120dk/nrf7120/cpuapp -T nrf.extended.sample.net.sockets.coap_server.wifi-ipv4
 

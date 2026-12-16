@@ -198,12 +198,17 @@ You can configure the EUI-64 for a device in the following ways depending on cho
           #. Specify the offset for the UICR registers in :kconfig:option:`CONFIG_IEEE802154_NRF5_UICR_EUI64_REG`.
              See the device product specification for the register index to use.
 
-          #. Build and program your application erasing the whole memory.
-             Make sure to replace ``<serial_number>`` with the serial number of your debugger:
+          #. Build your application:
 
              .. west-command::
 
                 west build -b nrf54l15dk/nrf54l15/cpuapp -p always
+
+          #. Program your application erasing the whole memory.
+             Make sure to replace ``<serial_number>`` with the serial number of your debugger:
+
+             .. west-command::
+
                 west flash --snr <serial_number> --erase
 
           #. Program the OTP UICR registers that store the EUI-64 value according to the device product specification (replace *serial_number* with the serial number of your debugger).
@@ -243,12 +248,17 @@ You can configure the EUI-64 for a device in the following ways depending on cho
           #. Specify the offset for the UICR registers in :kconfig:option:`CONFIG_NRF5_UICR_EUI64_REG`.
              See the device product specification for the register index to use.
 
-          #. Build and program your application erasing the whole memory.
-             Make sure to replace ``<serial_number>`` with the serial number of your debugger:
+          #. Build your application:
 
              .. west-command::
 
                 west build -b nrf54l15dk/nrf54l15/cpuapp -p always
+
+          #. Program your application erasing the whole memory.
+             Make sure to replace ``<serial_number>`` with the serial number of your debugger:
+
+             .. west-command::
+
                 west flash --snr <serial_number> --erase
 
           #. Program the OTP UICR registers that store the EUI-64 value according to the device product specification (replace *serial_number* with the serial number of your debugger).

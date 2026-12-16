@@ -228,7 +228,7 @@ nRF54L15 DK (default)
 
 To build and flash the RPC client on the nRF54L15 DK, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -d build/client -b nrf54l15dk/nrf54l15/cpuapp && west flash -d build/client
 
@@ -237,7 +237,7 @@ nRF9151 DK (alternate client)
 
 To build and flash the RPC client on the nRF9151 DK, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -d build/client -b nrf9151dk/nrf9151/ns && west flash -d build/client
 
@@ -251,7 +251,7 @@ Use it with the :file:`dns.conf` file for hostnames.
 
 To build and flash the client with ping and DNS on the nRF54L15 DK, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -d build/client -b nrf54l15dk/nrf54l15/cpuapp -- -DEXTRA_CONF_FILE="ping.conf;dns.conf" && west flash -d build/client
 
@@ -264,7 +264,7 @@ See the iperf3 support section in :ref:`dect_shell_application` for general iper
 In this sample, run ``iperf3`` on the client ``dect0`` after ``dect connect``.
 To build and flash the client with iperf3 (TX) on the nRF54L15 DK, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -d build/client -b nrf54l15dk/nrf54l15/cpuapp -- -DEXTRA_CONF_FILE="iperf3-common.conf;iperf3-tx.conf" && west flash -d build/client
 
@@ -282,7 +282,7 @@ Building the RPC server
 
 To build and flash the RPC server on the nRF9151 DK, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -d build/server -b nrf9151dk/nrf9151/ns -- \
      -DEXTRA_CONF_FILE=server.conf \

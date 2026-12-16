@@ -9,7 +9,7 @@ nRF71 idle power diagnostics snippet (nrf71-idle-power-diag)
 
 The nRF71 idle power diagnostics snippet adds register-snapshot diagnostics to an nRF71 idle-current measurement build.
 
-.. code-block:: console
+.. west-command::
 
    west build -S nrf71-idle-power-diag [...]
 
@@ -38,6 +38,6 @@ Usage
 
 Apply the snippet when building, for example:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf7120dk/nrf7120/cpuapp -- -DSNIPPET="nrf71-idle-power;nrf71-idle-power-diag"

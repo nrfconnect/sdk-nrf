@@ -44,7 +44,7 @@ To build the sample with a debugging configuration, use the ``-DEXTRA_CONF_FILE=
 See :ref:`cmake_options` for instructions on how to add this option to your build.
 For example, when building on the command line, enter the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build samples/bluetooth/rpc_host -- -DEXTRA_CONF_FILE=overlay-debugging.conf
 
@@ -68,7 +68,7 @@ See :ref:`configure_application` for information about how to configure a sample
 
 #. In the Peripheral UART sample directory, run the following command:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp -S nordic-bt-rpc -- -DSB_CONFIG_NETCORE_RPC_HOST=y
 

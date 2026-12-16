@@ -49,11 +49,16 @@ Building and flashing the provisioning image depends on the target device and it
 
 * On the nRF5340 and nRF91x SoCs, a factory-fresh device is already in lifecycle state ``ASSEMBLY``.
   As such, :ref:`programming without the erase option <programming_params_no_erase>` is sufficient to provision the device.
-  For example, if you are using the nRF5340 DK, you can run the following commands:
+  For example, if you are using the nRF5340 DK, you can run the following command to build the provisioning image:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -b nrf5340dk/nrf5340/cpuapp nrf/samples/tfm/provisioning_image -d build_provisioning_image
+
+  Then, run the following command to program it:
+
+  .. west-command::
+
      west flash -d build_provisioning_image
 
 * On an already-provisioned device, program using the ``--erase --recover`` arguments to wipe the OTP back to ``ASSEMBLY`` first.
@@ -86,23 +91,30 @@ This application does not provision the device itself; the build-only provisioni
 
 The application build also generates the ``keyfile.json`` file that provisions the NSIB public key, so the provisioning image does not need to generate its own when built this way.
 
-Provision the device once, and then program the application:
+Provision the device once, and then program the application.
+Start by running the following command to build the application, which also builds the provisioning image:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp/ns nrf/samples/tfm/tfm_psa_template
 
-   # Provision the device (runs once):
+Then, run the following command to provision the device (you need to run it only once):
+
+.. west-command::
+
    west flash --recover --domain provisioning_image
 
-   # Program the application (skips the build-only provisioning image):
+Finally, run the following command to program the application (it skips the build-only provisioning image):
+
+.. west-command::
+
    west flash
 
 Because provisioning is a separate image, this also supports split-production flows, where provisioning is performed in a secure environment that is separate from where the application firmware is programmed.
 
 If you provision the device in another way, for example with a :ref:`standalone build of the provisioning image <provisioning_image>`, you can disable building it by setting the option to ``n``:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54l15dk/nrf54l15/cpuapp/ns nrf/samples/tfm/tfm_psa_template \
      -- -DSB_CONFIG_SAMPLE_PROVISIONING_IMAGE=n
@@ -178,7 +190,7 @@ To upload a new application image, complete the following steps:
 
 1. Build an application with an updated image version, replacing ``<board_target>`` with the target you use for `Building and running`_:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b <board_target> nrf/samples/tfm/tfm_psa_template -d build_update \
       -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\"1.2.3\"
@@ -220,7 +232,7 @@ To upload a new bootloader image, complete the following steps:
 
 1. Build a bootloader targeting the correct bootloader slot with an updated firmware image version:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp/ns nrf/samples/tfm/tfm_psa_template -d build_update \
       -Dmcuboot_CONFIG_FW_INFO_FIRMWARE_VERSION=2
@@ -255,7 +267,7 @@ To upload a new network core image, complete the following steps:
 
 1. Build the ``empty_net_core`` image with an updated firmware image version:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp/ns nrf/samples/tfm/tfm_psa_template -d build_update \
       -Dempty_net_core_CONFIG_FW_INFO_FIRMWARE_VERSION=2
@@ -299,7 +311,7 @@ To do this, complete the following steps:
 
 1. Build the application image with an updated image version and the network core image with an updated firmware image version:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp/ns nrf/samples/tfm/tfm_psa_template -d build_update \
       -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\"1.2.4\" -Dempty_net_core_CONFIG_FW_INFO_FIRMWARE_VERSION=3

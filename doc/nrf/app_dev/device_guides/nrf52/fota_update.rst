@@ -193,6 +193,11 @@ In |NCS|, you can build and program the :zephyr:code-sample:`smp-svr` as any oth
         .. west-command::
 
            west build -b <board_target> -- -DEXTRA_CONF_FILE=overlay-bt.conf -DSB_CONFIG_NETCORE_HCI_IPC=y
+
+        Then, run the following command to program the sample:
+
+        .. west-command::
+
            west flash
 
     .. group-tab:: nRF52 SoCs
@@ -200,6 +205,11 @@ In |NCS|, you can build and program the :zephyr:code-sample:`smp-svr` as any oth
         .. west-command::
 
            west build -b <board_target> -- -DEXTRA_CONF_FILE=overlay-bt.conf
+
+        Then, run the following command to program the sample:
+
+        .. west-command::
+
            west flash
 
 Make sure to indicate the :file:`overlay-bt.conf` overlay configuration for the Bluetooth transport like in the command example.

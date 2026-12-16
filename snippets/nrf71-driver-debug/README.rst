@@ -35,7 +35,7 @@ Apply the snippet when building, for example for the :ref:`wifi_shell_sample` sa
 
 With west
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7120dk/nrf7120/cpuapp samples/wifi/shell -- -Dshell_SNIPPET="nrf71-driver-debug"
 

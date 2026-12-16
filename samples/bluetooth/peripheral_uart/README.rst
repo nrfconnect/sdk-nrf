@@ -156,7 +156,7 @@ Experimental nRF54H20 SoC radio core only build
 The sample can also be built in a configuration that allows it to run on the nRF54H20 SoC radio core only.
 To build the sample with this configuration, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54h20dk/nrf54h20/cpurad
 
@@ -165,9 +165,9 @@ Experimental Bluetooth Low Energy Remote Procedure Call interface
 
 To build the sample with a :ref:`ble_rpc` interface, use the following command:
 
-.. code-block:: console
+.. west-command::
 
-   west build samples/bluetooth/peripheral_uart -b board_name --sysbuild -S nordic-bt-rpc -- -DFILE_SUFFIX=bt_rpc
+   west build samples/bluetooth/peripheral_uart -b <board_target> --sysbuild -S nordic-bt-rpc -- -DFILE_SUFFIX=bt_rpc
 
 .. _peripheral_uart_sample_activating_variants:
 

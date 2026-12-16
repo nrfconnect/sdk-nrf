@@ -65,7 +65,7 @@ Use the ``ot-debug`` snippet as reference for this purpose.
 
 For example:
 
-.. code-block:: none
+.. west-command:: none
 
    west build -b nrf54l15dk_nrf54l15_cpuapp -p -- -Dcoprocessor_SNIPPET=ot-debug
 
@@ -128,10 +128,9 @@ To enable HCI support, complete the following steps:
 
       To enable HCI support, run the following command:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/rcp_hci_nrf54l_05_10_15.conf -DEXTRA_DTC_OVERLAY_FILE=extra_conf/rcp_hci_nrf54l_05_10_15.overlay
+         west build -b <board_target> -p -- -DEXTRA_CONF_FILE=extra_conf/rcp_hci_nrf54l_05_10_15.conf -DEXTRA_DTC_OVERLAY_FILE=extra_conf/rcp_hci_nrf54l_05_10_15.overlay
 
    .. tab:: Other supported boards
 
@@ -143,10 +142,9 @@ To enable HCI support, complete the following steps:
 
       To enable HCI support, run the following command:
 
-      .. parsed-literal::
-         :class: highlight
+      .. west-command::
 
-         west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/rcp_hci.conf -DEXTRA_DTC_OVERLAY_FILE=extra_conf/rcp_hci.overlay
+         west build -b <board_target> -p -- -DEXTRA_CONF_FILE=extra_conf/rcp_hci.conf -DEXTRA_DTC_OVERLAY_FILE=extra_conf/rcp_hci.overlay
 
 To attach Bluetooth HCI on your host machine, run the command for your operating system, replacing ``serial_port`` with the serial port of the device you want to connect to:
 
@@ -187,10 +185,9 @@ The sample supports vendor hooks for co-processor architecture allowing you to e
 
 To enable vendor hooks, set the :kconfig:option:`CONFIG_OPENTHREAD_COPROCESSOR_VENDOR_HOOK_SOURCE` Kconfig option to the path of the vendor hook source file and run the following command with *board_target* replaced with the board target name:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -p -- -DCONFIG_OPENTHREAD_COPROCESSOR_VENDOR_HOOK_SOURCE="/src/user_vendor_hook.cpp"
+   west build -b <board_target> -p -- -DCONFIG_OPENTHREAD_COPROCESSOR_VENDOR_HOOK_SOURCE="/src/user_vendor_hook.cpp"
 
 Testing
 =======

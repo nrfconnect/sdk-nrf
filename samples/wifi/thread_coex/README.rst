@@ -121,7 +121,7 @@ The following are examples of the CLI commands:
 
 * Build with coexistence disabled:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_MPSL_CX=n -Dipc_radio_CONFIG_MPSL_CX=n
 
@@ -129,7 +129,7 @@ Use this command for Wi-Fi throughput only, Thread throughput only, or concurren
 
 * Build with coexistence enabled:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_MPSL_CX=y -Dipc_radio_CONFIG_MPSL_CX=y
 
@@ -230,7 +230,7 @@ Complete the following steps to program the nRF7002 DK:
 #. Navigate to the :file:`<ncs code>/nrf/samples/wifi/thread_coex/` folder.
 #. Run the following command:
 
-   .. code-block:: console
+   .. west-command::
 
       west flash --dev-id <device-id> --hex-file build/merged.hex
 

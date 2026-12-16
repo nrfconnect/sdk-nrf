@@ -110,7 +110,7 @@ Building for FT mode
 
 To build the sample for FT operation, use the extra configuration file:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE=ft.conf
 
@@ -119,7 +119,7 @@ Building for PT mode
 
 To build the sample for PT operation, use the extra configuration file:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE=pt.conf
 
@@ -128,14 +128,14 @@ Building with DECT NR+ L2 Shell
 
 To enable the DECT MAC L2 shell for debugging and configuration, use the extra configuration file:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE=shell.conf
 
 You can also have multiple extra configuration files.
 For example, to build an FT device with shell enabled, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="ft.conf;shell.conf"
 
@@ -173,16 +173,26 @@ For full mDNS peer discovery and bidirectional communication testing, complete t
 
 1. Build and flash one device as FT:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE=ft.conf
+
+   Then, run the following command to flash the device:
+
+   .. west-command::
+
       west flash --recover
 
 #. Build and flash another device as PT:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE=pt.conf
+
+   Then, run the following command to flash the device:
+
+   .. west-command::
+
       west flash --recover
 
 #. The FT device performs the following operations:

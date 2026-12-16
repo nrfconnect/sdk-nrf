@@ -44,16 +44,26 @@ Complete the following steps to create a new workspace with the `Matter Add-on`_
 .. west-command::
 
    west init -m https://github.com/nrfconnect/ncs-matter --mr <release>
-   cd ncs-matter
-   west update
 
 Replace <release> with the add-on release tag that matches your target |NCS| version (see the add-on release notes).
+
+Then, go to the :file:`ncs-matter` folder and update the workspace:
+
+.. west-command::
+
+   cd ncs-matter
+   west update
 
 Alternatively, if you already cloned the add-on repository locally:
 
 .. west-command::
 
    west config manifest.path ncs-matter
+
+Then, update the workspace:
+
+.. west-command::
+
    west update
 
 To get back to the |NCS| manifest, run:
@@ -61,6 +71,11 @@ To get back to the |NCS| manifest, run:
 .. west-command::
 
    west config manifest.path nrf
+
+Then, update the workspace:
+
+.. west-command::
+
    west update
 
 Building Matter samples

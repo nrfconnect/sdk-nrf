@@ -105,11 +105,16 @@ The following additional build flavors are also available:
 * ``sample.dfu.smp_svr.nrf_compress.basic`` - DFU using *Dual-bank overwrite* MCUboot mode with compression support.
 * ``sample.dfu.smp_svr.nrf_compress.encryption_ecdsa_p256`` - DFU using *Dual-bank overwrite* MCUboot mode with both compression and encryption support, and ECDSA P256 signature verification.
 
-You can build and flash the selected flavor of the :ref:`nrf_smp_svr_sample` sample with the following commands:
+You can build the selected flavor of the :ref:`nrf_smp_svr_sample` sample with the following command:
 
 .. west-command::
 
    west build -b nrf54h20dk/nrf54h20/cpuapp -T ./sample.dfu.smp_svr.bt.nrf54h20dk
+
+Then, run the following command to flash the sample:
+
+.. west-command::
+
    west flash
 
 .. _ug_nrf54h_developing_ble_fota_steps_testing:

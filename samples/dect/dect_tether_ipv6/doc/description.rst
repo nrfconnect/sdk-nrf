@@ -107,21 +107,21 @@ Both the Arceli and Seeed Studio W5500 shields are supported and equally recomme
 
 Recommended default—Arceli W5500 (from the sample directory):
 
-.. code-block:: console
+.. west-command::
 
    cd nrf/samples/dect/dect_tether_ipv6
    west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;dect_rx_pool.conf;dlc_resilient.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-static-mac.overlay
 
 Recommended default—Seeed Studio W5500 (from the sample directory):
 
-.. code-block:: console
+.. west-command::
 
    cd nrf/samples/dect/dect_tether_ipv6
    west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf;dect_rx_pool.conf;dlc_resilient.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-seeed-static-mac.overlay
 
 With mDNS responder on ``eth0`` and ``dect0`` added (Arceli W5500; append :ncs-file:`/samples/dect/dect_tether_ipv6/mdns-common.conf`, :ncs-file:`/samples/dect/dect_tether_ipv6/mdns.conf`, :ncs-file:`/samples/dect/dect_tether_ipv6/eth_mdns.conf` after the shield conf—see :ref:`dect_tether_ipv6_mdns` below for the full mDNS overlay chain):
 
-.. code-block:: console
+.. west-command::
 
    cd nrf/samples/dect/dect_tether_ipv6
    west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;mdns-common.conf;mdns.conf;eth_mdns.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-static-mac.overlay
@@ -143,7 +143,7 @@ For tethering, also append :ncs-file:`/samples/dect/dect_tether_ipv6/dect_rx_poo
 
 * From the sample directory (copy-paste each line):
 
-  .. code-block:: console
+  .. west-command::
 
      cd nrf/samples/dect/dect_tether_ipv6
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;dect_rx_pool.conf;dlc_resilient.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-static-mac.overlay
@@ -193,7 +193,7 @@ plus a sample overlay: default :ncs-file:`/samples/dect/dect_tether_ipv6/w5500-s
 
 * From the sample directory (copy-paste each line):
 
-  .. code-block:: console
+  .. west-command::
 
      cd nrf/samples/dect/dect_tether_ipv6
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf;dect_rx_pool.conf;dlc_resilient.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-seeed-static-mac.overlay
@@ -202,7 +202,7 @@ plus a sample overlay: default :ncs-file:`/samples/dect/dect_tether_ipv6/w5500-s
 
   * For a random Ethernet MAC each boot, use :ncs-file:`/samples/dect/dect_tether_ipv6/w5500-seeed.overlay` instead:
 
-    .. code-block:: console
+    .. west-command::
 
        west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf;dect_rx_pool.conf;dlc_resilient.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-seeed.overlay
 
@@ -215,7 +215,7 @@ Under sustained bidirectional load (PC → DECT uplink + downstream return traff
 
 Append :ncs-file:`/samples/dect/dect_tether_ipv6/dect_rx_pool.conf` last in ``EXTRA_CONF_FILE`` to enable ``CONFIG_DECT_MDM_RX_PRIVATE_POOL``—a DECT-only ``net_pkt`` slab and ``net_buf`` pool isolated from the global RX pools:
 
-.. code-block:: console
+.. west-command::
 
    cd nrf/samples/dect/dect_tether_ipv6
    west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf;dect_rx_pool.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-seeed-static-mac.overlay
@@ -241,7 +241,7 @@ Use :ncs-file:`/samples/dect/dect_tether_ipv6/dlc_resilient.conf` when the PT re
 
 Append :ncs-file:`/samples/dect/dect_tether_ipv6/dlc_resilient.conf` last in ``EXTRA_CONF_FILE``, optionally combined with :ncs-file:`/samples/dect/dect_tether_ipv6/dect_rx_pool.conf`:
 
-.. code-block:: console
+.. west-command::
 
    cd nrf/samples/dect/dect_tether_ipv6
    west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=seeed_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;eth_w5500_seeed.conf;dect_rx_pool.conf;dlc_resilient.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-seeed-static-mac.overlay
@@ -261,21 +261,21 @@ To advertise ``_dect-nr._udp`` (same service name as ``dect_shell``), merge over
 
   DECT-only (append mDNS overlays):
 
-  .. code-block:: console
+  .. west-command::
 
      cd nrf/samples/dect/dect_tether_ipv6
      west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="mdns-common.conf;mdns.conf"
 
   Arceli W5500—mDNS responder on ``eth0`` and ``dect0``:
 
-  .. code-block:: console
+  .. west-command::
 
      cd nrf/samples/dect/dect_tether_ipv6
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;mdns-common.conf;mdns.conf;eth_mdns.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-static-mac.overlay
 
   Arceli W5500—add :ncs-file:`/samples/dect/dect_tether_ipv6/mdns_forward.conf` for the eth0 ↔ dect0 mDNS tap in ``dect_tether_ipv6_lib`` (``CONFIG_DECT_TETHER_IPV6_MDNS_FORWARD``):
 
-  .. code-block:: console
+  .. west-command::
 
      cd nrf/samples/dect/dect_tether_ipv6
      west build -p -b nrf9151dk/nrf9151/ns -- -DSHIELD=arceli_eth_w5500 -DEXTRA_CONF_FILE="eth_common.conf;eth_w5500.conf;mdns-common.conf;mdns.conf;eth_mdns.conf;mdns_forward.conf" -DEXTRA_DTC_OVERLAY_FILE=w5500-static-mac.overlay

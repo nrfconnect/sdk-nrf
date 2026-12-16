@@ -1029,15 +1029,19 @@ To program the certificates and connect to nRF Cloud, complete the following ste
 
 1. `Download nRF Connect for Desktop`_.
 #. Update the modem firmware on the on-board modem of the nRF91 Series DK to the latest version as instructed in `Programming nRF91 Series DK firmware`_.
-#. Build and program the MoSh to the nRF91 Series DK:
+#. Build the MoSh for the nRF91 Series DK:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
-      west build -p -b *board_target*
-      west flash
+      west build -p -b <board_target>
 
    |board_target|
+
+   Then, run the following command to program the MoSh to the DK:
+
+   .. west-command::
+
+      west flash
 
 #. To onboard your device, install `nRF Cloud Utils`_ and follow the instructions in the README.
 #. At this point you should visualize your device in the **Devices** view of the nRF Cloud portal.
@@ -1063,10 +1067,9 @@ nRF91 Series DK with nRF7002 EK Wi-Fi support
 To build the MoSh sample for an nRF91 Series DK with nRF7002 EK Wi-Fi support, use the ``-DSHIELD=nrf7002ek``, ``-DEXTRA_CONF_FILE=nrf700x-wifi-scan-only.conf``, ``-DSB_CONFIG_WIFI_NRF70=y`` and ``-DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y`` options.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DSHIELD=nrf7002ek -DEXTRA_CONF_FILE=nrf700x-wifi-scan-only.conf -DSB_CONFIG_WIFI_NRF70=y -DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y
+   west build -p -b <board_target> -- -DSHIELD=nrf7002ek -DEXTRA_CONF_FILE=nrf700x-wifi-scan-only.conf -DSB_CONFIG_WIFI_NRF70=y -DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y
 
 |board_target|
 
@@ -1078,7 +1081,7 @@ Thingy:91 X Wi-Fi support
 To build the MoSh sample with Thingy:91 X Wi-Fi support, use the ``-DDTC_OVERLAY_FILE=thingy91x_wifi.overlay``, ``-DEXTRA_CONF_FILE=nrf700x-wifi-scan-only.conf``, ``-DSB_CONFIG_WIFI_NRF70=y``, and ``-DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y`` options.
 For example:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b thingy91x/nrf9151/ns -- -DDTC_OVERLAY_FILE=thingy91x_wifi.overlay -DEXTRA_CONF_FILE=nrf700x-wifi-scan-only.conf -DSB_CONFIG_WIFI_NRF70=y -DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y
 
@@ -1090,10 +1093,9 @@ PPP support
 To build the MoSh sample with PPP/dial up support, use the ``-DDTC_OVERLAY_FILE=ppp.overlay`` and ``-DEXTRA_CONF_FILE=ppp.conf`` options.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DDTC_OVERLAY_FILE=ppp.overlay -DEXTRA_CONF_FILE=ppp.conf
+   west build -p -b <board_target> -- -DDTC_OVERLAY_FILE=ppp.overlay -DEXTRA_CONF_FILE=ppp.conf
 
 |board_target|
 
@@ -1157,10 +1159,9 @@ Application FOTA support
 To build the MoSh sample with application FOTA support, use the ``-DEXTRA_CONF_FILE=app_fota.conf`` and ``-DSB_CONFIG_BOOTLOADER_MCUBOOT=y`` options.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE=app_fota.conf -DSB_CONFIG_BOOTLOADER_MCUBOOT=y
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE=app_fota.conf -DSB_CONFIG_BOOTLOADER_MCUBOOT=y
 
 |board_target|
 
@@ -1170,7 +1171,7 @@ nRF91 Series DK with full modem FOTA support
 To build the MoSh sample for an nRF91 Series DK with full modem FOTA support, use the devicetree overlay for external flash corresponding to your device and the ``-DEXTRA_CONF_FILE=modem_fota_full.conf`` option.
 The following is an example for the nRF9151 DK:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE=modem_fota_full.conf -DDTC_OVERLAY_FILE=nrf9151dk_ext_flash.overlay
 
@@ -1187,10 +1188,9 @@ P-GPS support
 To build the MoSh sample with P-GPS support, use the ``-DEXTRA_CONF_FILE=pgps.conf`` and ``-DEXTRA_DTC_OVERLAY_FILE=pgps.overlay`` options.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE=pgps.conf -DEXTRA_DTC_OVERLAY_FILE=pgps.overlay
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE=pgps.conf -DEXTRA_DTC_OVERLAY_FILE=pgps.overlay
 
 |board_target|
 
@@ -1199,7 +1199,7 @@ The overlay stores the P-GPS predictions in the common DFU area of the MRAM, whi
 A firmware update may overwrite the predictions, after which they must be downloaded again.
 For example:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9251dk/nrf9251/cpuapp -- -DEXTRA_CONF_FILE=pgps.conf -DEXTRA_DTC_OVERLAY_FILE=nrf9251dk_pgps.overlay
 
@@ -1211,10 +1211,9 @@ Cloud over MQTT
 To build the MoSh sample with cloud connectivity over MQTT, use the ``-DEXTRA_CONF_FILE=cloud_mqtt.conf`` option.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE=cloud_mqtt.conf
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE=cloud_mqtt.conf
 
 |board_target|
 
@@ -1226,20 +1225,18 @@ To build the sample with location cloud services handled in the MoSh,
 use the ``-DEXTRA_CONF_FILE="cloud_mqtt.conf"`` and ``-DCONFIG_LOCATION_SERVICE_EXTERNAL=y`` options.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE=cloud_mqtt.conf -DCONFIG_LOCATION_SERVICE_EXTERNAL=y
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE=cloud_mqtt.conf -DCONFIG_LOCATION_SERVICE_EXTERNAL=y
 
 |board_target|
 
 To add P-GPS on top of that, use the ``-DEXTRA_CONF_FILE="cloud_mqtt.conf;pgps.conf"``, ``-DCONFIG_LOCATION_SERVICE_EXTERNAL=y`` and ``-DCONFIG_NRF_CLOUD_PGPS_TRANSPORT_NONE=y`` options.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE="cloud_mqtt.conf;pgps.conf" -DCONFIG_LOCATION_SERVICE_EXTERNAL=y -DCONFIG_NRF_CLOUD_PGPS_TRANSPORT_NONE=y
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE="cloud_mqtt.conf;pgps.conf" -DCONFIG_LOCATION_SERVICE_EXTERNAL=y -DCONFIG_NRF_CLOUD_PGPS_TRANSPORT_NONE=y
 
 |board_target|
 
@@ -1255,10 +1252,9 @@ To build the MoSh sample for an nRF91 Series DK with the nRF91 device driver tha
 With this configuration, the configured MoSh commands, for example ``iperf3``, use the Zephyr native TCP/IP stack over the default LTE PDN context.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE=non-offloading.conf
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE=non-offloading.conf
 
 |board_target|
 
@@ -1269,10 +1265,9 @@ To build the MoSh sample with SEGGER's Real Time Transfer (RTT) support, use the
 When running this configuration, RTT is used as the shell backend instead of UART.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE=rtt.conf
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE=rtt.conf
 
 |board_target|
 
@@ -1296,18 +1291,16 @@ You can build the MoSh sample with different LwM2M configurations:
 
 To build the sample with LwM2M support, use the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE=lwm2m.conf -DCONFIG_MOSH_LWM2M_PSK=\"000102030405060708090a0b0c0d0e0f\"
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE=lwm2m.conf -DCONFIG_MOSH_LWM2M_PSK="000102030405060708090a0b0c0d0e0f"
 
 
 To also enable P-GPS, use the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE="lwm2m.conf;lwm2m_pgps.conf;pgps.conf" -DCONFIG_MOSH_LWM2M_PSK=\"000102030405060708090a0b0c0d0e0f\"
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE="lwm2m.conf;lwm2m_pgps.conf;pgps.conf" -DCONFIG_MOSH_LWM2M_PSK="000102030405060708090a0b0c0d0e0f"
 
 |board_target|
 
@@ -1337,10 +1330,9 @@ nRF91 Series DK with modem trace flash backend support
 To build the MoSh sample for an nRF91 Series DK with modem trace flash backend support, use the snippet ``nrf91-modem-trace-ext-flash``.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -Dmodem_shell_SNIPPET="nrf91-modem-trace-ext-flash"
+   west build -p -b <board_target> -- -Dmodem_shell_SNIPPET="nrf91-modem-trace-ext-flash"
 
 |board_target|
 
@@ -1352,8 +1344,7 @@ nRF9151 DK with external GNSS support
 To build the MoSh sample for an nRF9151 DK with external GNSS support, use the ``-DEXTRA_DTC_OVERLAY_FILE=ext_gnss_uart.overlay`` and ``-DCONFIG_GNSS=y`` options.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_DTC_OVERLAY_FILE=ext_gnss_uart.overlay -DCONFIG_GNSS=y
 
@@ -1390,15 +1381,13 @@ For data throughput testing, increase the modemlib TX buffer size for maximum th
 
 To build the sample with the performance testing configuration for the nRF9151 DK, use the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_DTC_OVERLAY_FILE=nrf91dk_perf_test.overlay
 
 To build the sample with the performance testing configuration and modem tracing over UART for the nRF9151 DK, use the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE=nrf91dk_perf_test_modem_trace_uart.conf -DEXTRA_DTC_OVERLAY_FILE=nrf91dk_perf_test_modem_trace_uart.overlay
 

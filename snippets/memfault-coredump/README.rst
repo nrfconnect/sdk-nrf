@@ -7,7 +7,7 @@ Memfault coredump snippet (memfault-coredump)
    :local:
    :depth: 2
 
-.. code-block:: console
+.. west-command::
 
    west build -S memfault-coredump [...]
 

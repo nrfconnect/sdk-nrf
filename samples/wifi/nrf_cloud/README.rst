@@ -353,7 +353,7 @@ You must select either MQTT or CoAP by adding one of the following parameters to
 The CoAP transport also enables :ref:`wifi_nrf_cloud_fota`.
 For example, to build the sample with the CoAP transport for the nRF7002 DK, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7002dk/nrf5340/cpuapp/ns -- -DEXTRA_CONF_FILE=coap.conf
 

@@ -84,9 +84,9 @@ Other build configurations are available for different boards, MCUboot modes, si
 
 When building a ``<configuration_name>`` configuration from the :file:`tests.yaml` file, you can use the following command:
 
-.. code-block:: console
+.. west-command::
 
-    west build -b <board_name> -T ./<configuration_name>
+    west build -b <board_target> -T ./<configuration_name>
 
 Testing
 =======
@@ -149,9 +149,9 @@ Complete the following steps to perform DFU using the `nRF Util development tool
 
    You can set both by providing additional arguments to the build command:
 
-   .. code-block:: console
+   .. west-command::
 
-      west build -b <board_name> -T ./<configuration_name> -- -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION="1.0.0+0" -Dmcuboot_CONFIG_FW_INFO_FIRMWARE_VERSION=3
+      west build -b <board_target> -T ./<configuration_name> -- -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION="1.0.0+0" -Dmcuboot_CONFIG_FW_INFO_FIRMWARE_VERSION=3
 
    The sample uses auto-generated keys for signing and encryption.
    To keep the new build compatible with the original one, do not build the second version using the pristine option.

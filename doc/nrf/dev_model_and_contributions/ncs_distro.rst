@@ -40,6 +40,11 @@ Some examples of this type of integration are:
   .. west-command::
 
      west config manifest.group-filter +ant
+
+  Then, run the following command to fetch the repository:
+
+  .. west-command::
+
      west update
 
 Providing a Zephyr module

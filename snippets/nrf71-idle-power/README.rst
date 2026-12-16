@@ -9,7 +9,7 @@ nRF71 idle power snippet (nrf71-idle-power)
 
 The nRF71 idle power snippet enables the :ref:`lib_nrf71_idle_power` library for nRF71 idle-current measurement builds on boards based on the nRF7120 or nRF7120e SoC.
 
-.. code-block:: console
+.. west-command::
 
    west build -S nrf71-idle-power [...]
 
@@ -39,7 +39,7 @@ Usage
 
 Apply the snippet when building, for example:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf7120dk/nrf7120/cpuapp -- -DSNIPPET=nrf71-idle-power
 

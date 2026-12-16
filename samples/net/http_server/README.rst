@@ -206,7 +206,7 @@ The :ncs-file:`/samples/net/http_server/wifi.conf` and :ncs-file:`/samples/net/h
 To add a specific extra configuration file to the build, add the ``-- -Dhttp_server_EXTRA_CONF_FILE=<extra_conf_file>`` flag to your west build command.
 Multiple extra configuration files can be combined by separating them with a semicolon, for example:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7120dk/nrf7120/cpuapp --sysbuild -- -Dhttp_server_EXTRA_CONF_FILE="wifi.conf;wifi-tls.conf"
 
@@ -339,7 +339,7 @@ If you have issues with connectivity on nRF91 Series devices, see the `Cellular 
 You can enable modem traces by providing a snippet with the ``west build`` command.
 The following example shows the command for the nRF9151 DK:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf9151dk/nrf9151/ns -- -Dhttp_server_SNIPPET="nrf91-modem-trace-uart"
 

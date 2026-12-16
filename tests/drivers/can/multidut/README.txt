@@ -109,7 +109,7 @@ Building and running
 
 Run the test with Twister on a hardware map containing both DKs with the required fixtures:
 
-.. code-block:: console
+.. west-command::
 
    west twister -T nrf/tests/drivers/can/multidut -s drivers.can.multidut.classic \
      --device-testing --hardware-map <hardware_map.yaml>
@@ -126,7 +126,7 @@ The test supports the following pytest options, which you can pass with the ``--
 
 Pass each option to Twister in the ``--pytest-args=<option>`` form, for example:
 
-.. code-block:: console
+.. west-command::
 
    west twister -T nrf/tests/drivers/can/multidut -s drivers.can.multidut.classic \
      --device-testing --hardware-map <hardware_map.yaml> \

@@ -151,6 +151,11 @@ In |NCS|, you can build and program the  :ref:`nrf_smp_svr_sample` sample as any
         .. west-command::
 
            west build -b <board_target> -- -DEXTRA_CONF_FILE=overlay-bt.conf
+
+        Then, run the following command to program the sample:
+
+        .. west-command::
+
            west flash
 
     .. group-tab:: nRF54L SoCs with hardware cryptography support
@@ -162,6 +167,11 @@ In |NCS|, you can build and program the  :ref:`nrf_smp_svr_sample` sample as any
         .. west-command::
 
            west build -b <board_target> -- -DEXTRA_CONF_FILE=overlay-bt.conf -DSB_CONFIG_BOOT_SIGNATURE_TYPE_ED25519=y -DSB_CONFIG_BOOT_SIGNATURE_TYPE_PURE=y -Dmcuboot_CONFIG_PM_PARTITION_SIZE_MCUBOOT=0x10000 -DSB_CONFIG_MCUBOOT_SIGNATURE_USING_KMU=y
+
+        Then, run the following command to program the sample:
+
+        .. west-command::
+
            west flash
 
 
@@ -170,6 +180,11 @@ In |NCS|, you can build and program the  :ref:`nrf_smp_svr_sample` sample as any
         .. west-command::
 
            west build -b nrf54l15dk/nrf54l15/cpuapp -T sample.dfu.smp_svr.bt.nrf54l15dk.ext_flash
+
+        Then, run the following command to program the sample:
+
+        .. west-command::
+
            west flash
 
 Make sure to indicate the :file:`overlay-bt.conf` overlay configuration for the Bluetooth transport like in the command example.

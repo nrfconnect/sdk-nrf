@@ -9,7 +9,7 @@ nRF71 idle power quiet snippet (nrf71-idle-power-quiet)
 
 The nRF71 idle power quiet snippet silences the console for a clean nRF71 idle-current measurement build.
 
-.. code-block:: console
+.. west-command::
 
    west build -S nrf71-idle-power-quiet [...]
 
@@ -35,6 +35,6 @@ Usage
 
 Apply the snippet when building, for example:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf7120dk/nrf7120/cpuapp -- -DSNIPPET="nrf71-idle-power;nrf71-idle-power-quiet"

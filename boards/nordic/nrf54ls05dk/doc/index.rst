@@ -65,9 +65,11 @@ As an example, the following section shows how to build and flash the :zephyr:co
    This error occurs when readback protection is enabled.
    To disable the readback protection, you must *recover* your device.
 
-   Enter the following command to recover the core::
+   Enter the following command to recover the core:
 
-    west flash --recover
+   .. west-command::
+
+      west flash --recover
 
    The ``--recover`` command erases the flash memory and then writes a small binary into the recovered flash memory.
    This binary prevents the readback protection from enabling itself again after a pin reset or power cycle.
@@ -80,11 +82,16 @@ To build and program the sample to the nRF54LS05 DK, complete the following step
 1. Connect, connect the nRF54LS05 DK to your computer using the IMCU USB port on the DK.
 #. Build, build the sample by running the following command:
 
-  .. code-block:: console
+   .. west-command::
 
-     # From the root of the zephyr repository
-     west build -b nrf54ls05dk/nrf54ls05b/cpuapp samples/hello_world
-     west flash
+      # From the root of the zephyr repository
+      west build -b nrf54ls05dk/nrf54ls05b/cpuapp samples/hello_world
+
+#. Program the sample by running the following command:
+
+   .. west-command::
+
+      west flash
 
 Testing the LEDs and buttons on the nRF54LS05 DK
 ************************************************

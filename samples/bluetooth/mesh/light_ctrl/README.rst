@@ -186,9 +186,9 @@ To build this sample with support for :ref:`emds_readme` (EMDS), set :makevar:`F
 
 Build the sample using the following command:
 
-.. code-block:: console
+.. west-command::
 
-   west build -p -b *board_name* -- -DFILE_SUFFIX=emds
+   west build -p -b <board_target> -- -DFILE_SUFFIX=emds
 
 This will save replay protection list (RPL) data and some of the :ref:`bt_mesh_lightness_srv_readme` data to the emergency data storage instead of to the :ref:`settings_api`.
 The EMDS storing data API is called from the interrupt service routine (:ref:`ISR <zephyr:interrupts_v2>`) with priority 0 to prevent pre-emption of the storing procedure.

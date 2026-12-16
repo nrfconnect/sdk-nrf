@@ -120,15 +120,15 @@ To build the sample, you can use either HTTP or CoAP transfer protocols.
 
    .. group-tab:: HTTP
 
-      .. code-block:: console
+      .. west-command::
 
-         west build -p -b *board_target*
+         west build -p -b <board_target>
 
    .. group-tab:: CoAP
 
-      .. code-block:: console
+      .. west-command::
 
-         west build -p -b *board_target* -- -DEXTRA_CONF_FILE="overlay-coap.conf"
+         west build -p -b <board_target> -- -DEXTRA_CONF_FILE="overlay-coap.conf"
 
 .. note::
 	To use AT shell support, consider including the :ncs-file:`overlay-at_shell.conf` configuration file.

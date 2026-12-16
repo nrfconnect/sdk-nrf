@@ -47,13 +47,13 @@ Building and running
 
 To build the sample for the nRF54H20 DK, run the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf54h20dk/nrf54h20/cpuapp samples/ironside_se/secondary_boot_trigger_lockup
 
 To program the sample on the device, run the following command:
 
-.. code-block:: console
+.. west-command::
 
    west flash
 

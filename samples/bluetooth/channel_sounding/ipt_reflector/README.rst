@@ -130,8 +130,7 @@ Building for testing with iOS 27 Beta 2 devices
 To enable the Bluetooth configurations required for testing Channel Sounding with iOS 27 Beta 2 devices that support Channel Sounding, apply the :ncs-file:`ios_ranging.conf` fragment.
 For example, use the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -bnrf54l15dk/nrf54l15/cpuapp -- -DEXTRA_CONF_FILE="ios_ranging.conf"
 

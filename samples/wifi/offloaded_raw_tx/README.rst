@@ -40,7 +40,7 @@ Building and running
 To build for the nRF7002 DK, use the ``nrf7002dk/nrf5340/cpuapp`` board target.
 The following is an example of the CLI command:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf7002dk/nrf5340/cpuapp
 
@@ -52,7 +52,7 @@ To generate and transmit beacons, use the following commands:
 
       To generate beacons with random source MAC address and BSSID, run the following command:
 
-      .. code-block:: console
+      .. west-command::
 
 	 west build -p -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_SAMPLE_OFFLOADED_RAW_TX_GENERATE_MAC_ADDRESS=y -DCONFIG_ENTROPY_GENERATOR=y
 
@@ -60,13 +60,13 @@ To generate and transmit beacons, use the following commands:
 
       To transmit beacons at a specified interval, run the following command:
 
-      .. code-block:: console
+      .. west-command::
 
 	 west build -p -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_SAMPLE_OFFLOADED_RAW_TX_BEACON_INTERVAL=200
 
 Change the board target as given below for the nRF7002 EK.
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf5340dk/nrf5340/cpuapp -- -DSHIELD=nrf7002ek
 
