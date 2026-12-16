@@ -38,6 +38,7 @@ if(${APP_VERSION_NUMBER})
     )
     add_custom_target(app_commit_h DEPENDS ${PROJECT_BINARY_DIR}/include/generated/app_commit.h)
     add_dependencies(version_h app_commit_h)
+    set_property(TARGET app_version_h APPEND PROPERTY APP_VERSION_DEPENDS ${APP_GIT_INDEX})
 
     # Add a compile definition so that the commit can be printed
     zephyr_compile_definitions(NCS_APPLICATION_BOOT_BANNER_GIT_REPO)
