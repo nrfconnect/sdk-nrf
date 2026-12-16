@@ -115,7 +115,9 @@ The network carrier does not provide date and time
 Querying device messages over REST API
 **************************************
 
-To query the device messages received by the `nRF Cloud`_ backend, send a GET request to the `ListMessages <nRF Cloud REST API ListMessages_>`_ endpoint.
+To query the device messages received by the `nRF Cloud`_ backend, send a GET request to the `List Device Messages <nRF Cloud List Device Messages API_>`_ endpoint.
+Authenticate the request with an organization auth token (OAT) that has the ``device:read`` permission.
+To create the token, you need the Organization Admin role, as described in the `nRF Cloud device onboarding prerequisites`_.
 
 Dependencies
 ************

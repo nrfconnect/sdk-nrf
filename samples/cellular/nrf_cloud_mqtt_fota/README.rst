@@ -4,9 +4,9 @@
    :title: Cellular: nRF Cloud MQTT FOTA
 
    The nRF Cloud MQTT FOTA sample demonstrates how to use the `nRF Cloud MQTT API`_ to perform :term:`Firmware Over-the-Air (FOTA) <Firmware Over-the-Air (FOTA) update>` updates over MQTT on your device.
-   This covers modem, application, and full modem FOTA updates (FMFU).
+   This covers application FOTA updates.
 
-   When using MQTT, the `FOTA update <nRF Cloud Getting Started FOTA Documentation_>`_ support is almost entirely implemented by enabling the :kconfig:option:`CONFIG_NRF_CLOUD_FOTA` option, which is implicitly enabled by :kconfig:option:`CONFIG_NRF_CLOUD_MQTT`.
+   When using MQTT, the FOTA update support is almost entirely implemented by enabling the :kconfig:option:`CONFIG_NRF_CLOUD_FOTA` Kconfig option, which is implicitly enabled by :kconfig:option:`CONFIG_NRF_CLOUD_MQTT`.
 
    However, even with the :kconfig:option:`CONFIG_NRF_CLOUD_FOTA` Kconfig option enabled, applications must still reboot themselves manually after FOTA download completion, and must still update their `Device Shadow <nRF Cloud Device Shadows_>`_ to reflect FOTA support.
 
@@ -27,8 +27,12 @@ If it is not, follow the instructions in `Device onboarding <nrf_cloud_mqtt_fota
 Overview
 ********
 
-You can update your device firmware on the `nRF Cloud`_ portal or directly through the `nRF Cloud MQTT API`_.
-See the `nRF Cloud Getting Started FOTA documentation`_ for details.
+To update the application firmware, create a Release with the new firmware in the `nRF Cloud`_ portal and deploy it to the cohort of your device.
+See the `nRF Cloud FOTA transition guide`_ and `nRF Cloud OTA`_ for details.
+
+nRF Cloud does not notify connected MQTT devices when a new Release is deployed.
+The sample checks for an update each time it connects to nRF Cloud, so reset the device to check for a newly deployed Release right away.
+See `nRF Cloud MQTT update checks`_ for details.
 
 .. _nrf_cloud_mqtt_fota_sample_onboarding:
 
@@ -39,6 +43,13 @@ You must onboard your device to nRF Cloud for this sample to function.
 You only need to do this once for each device.
 
 To onboard your device, install `nRF Cloud Utils`_ and follow the instructions in the README.
+
+Limitations
+***********
+
+Modem FOTA updates, including full modem FOTA updates (FMFU), are only available through FOTA jobs in the legacy nRF Cloud for MQTT devices.
+In nRF Cloud, modem firmware is updated using the Memfault SDK, with the modem firmware as an OTA payload in the same Release as the application.
+See the :ref:`nrf_cloud_coap_fota_sample` sample and the `Memfault nRF Modem FOTA`_ documentation.
 
 Configuration
 *************
@@ -67,9 +78,9 @@ Building and running
 The configuration files for this sample are located in the :file:`samples/cellular/nrf_cloud_mqtt_fota` folder.
 See :ref:`configure_application` on how to configure the parameters.
 
-To create a FOTA test version of this sample, change the ``PATCHLEVEL`` in the :file:`VERSION` file.
+To create a FOTA test version of this sample, change the ``PATCHLEVEL`` in the :ncs-file:`/samples/cellular/nrf_cloud_mqtt_fota/VERSION` file.
 
-To enable full modem FOTA, add the following parameter to your build command:
+To enable full modem FOTA with legacy nRF Cloud FOTA jobs, add the following parameter to your build command:
 
 ``-DEXTRA_CONF_FILE="full_modem_fota.conf"``
 
