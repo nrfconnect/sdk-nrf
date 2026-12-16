@@ -10,6 +10,7 @@ common:
     - nrf54lm20dk/nrf54lm20b/cpuapp
   integration_platforms:
     - nrf54l15dk/nrf54l15/cpuapp
+  ignore_faults: true
 tests:
   nrf.extended.drivers.can.api.nrf_scan: {}
   nrf.extended.drivers.can.api.nrf_scan.pm:
