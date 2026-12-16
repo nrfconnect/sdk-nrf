@@ -1110,6 +1110,10 @@ Networking samples
 
 * :ref:`mqtt_sample` sample:
 
+  * Updated the TLS configuration to enable the ``TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`` ciphersuite.
+    Wi-Fi builds use it instead of ``TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256``.
+    The default broker ``mqtt.nordicsemi.academy`` uses an ECDSA certificate and does not accept the ECDHE-RSA ciphersuites.
+
   * Fixed an issue where the sample could try to connect to the MQTT broker before DNS was available.
     The sample now connects once the Connection Manager reports both IP connectivity and DNS as ready.
 
