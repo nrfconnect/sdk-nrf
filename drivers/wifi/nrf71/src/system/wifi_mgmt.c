@@ -773,10 +773,13 @@ void nrf_wifi_event_proc_twt_sleep_zep(void *vif_ctx,
 		return;
 	}
 
-	k_mutex_lock(&vif_ctx_zep->vif_lock, K_FOREVER);
+	/* No vif_lock here: callers such as signal_poll hold vif_lock while they wait
+	 * for an RPU reply, and that reply is queued behind this event. tx_lock below
+	 * protects the state changed here.
+	 */
 	if (!rpu_ctx_zep->rpu_ctx) {
 		LOG_DBG("%s: RPU context not initialized", __func__);
-		goto out;
+		return;
 	}
 
 	fmac_dev_ctx = rpu_ctx_zep->rpu_ctx;
@@ -817,8 +820,6 @@ void nrf_wifi_event_proc_twt_sleep_zep(void *vif_ctx,
 	default:
 	break;
 	}
-out:
-	k_mutex_unlock(&vif_ctx_zep->vif_lock);
 }
 #endif /* CONFIG_NRF71_WIFI_STA_SUPPORT */
 

@@ -1490,6 +1490,8 @@ int nrf_wifi_wpa_supp_signal_poll(void *if_priv, struct wpa_signal_info *si, uns
 		 vif_ctx_zep->rssi_record_timestamp_us) / 1000;
 
 	if (rssi_record_elapsed_time_ms > CONFIG_NRF71_WIFI_GET_STA_STALE_TIMEOUT_MS) {
+		/* Drop a give left by a reply that arrived after an earlier timeout */
+		k_sem_reset(&wait_for_event_sem);
 		ret = nrf_wifi_sys_fmac_get_station(rpu_ctx_zep->rpu_ctx,
 						    vif_ctx_zep->vif_idx,
 						    bssid);
@@ -1510,6 +1512,7 @@ int nrf_wifi_wpa_supp_signal_poll(void *if_priv, struct wpa_signal_info *si, uns
 		si->data.current_tx_rate = vif_ctx_zep->tx_rate_kbps;
 	}
 
+	k_sem_reset(&wait_for_event_sem);
 	ret = nrf_wifi_sys_fmac_get_interface(rpu_ctx_zep->rpu_ctx, vif_ctx_zep->vif_idx);
 	if (ret != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: Failed to send get interface info command", __func__);
@@ -2212,6 +2215,7 @@ int nrf_wifi_supp_get_conn_info(void *if_priv, struct wpa_conn_info *info)
 	fmac_dev_ctx = rpu_ctx_zep->rpu_ctx;
 
 	vif_ctx_zep->conn_info = info;
+	k_sem_reset(&wait_for_event_sem);
 	ret = nrf_wifi_sys_fmac_get_conn_info(rpu_ctx_zep->rpu_ctx, vif_ctx_zep->vif_idx);
 	if (ret != NRF_WIFI_STATUS_SUCCESS) {
 		LOG_ERR("%s: nrf_wifi_sys_fmac_get_conn_info failed", __func__);
