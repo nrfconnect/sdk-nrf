@@ -14,6 +14,28 @@ from typing import Any, NamedTuple
 import serial
 
 
+class ChannelList(bytes):
+    """A list of channels, one octet each. On the shell it is given in decimal as comma separated
+    channels or ranges, for example 10,27 or 10-20,27."""
+
+    MAX_CHANNEL = 78
+
+    @classmethod
+    def parse(cls, text: str) -> "ChannelList":
+        channels = bytearray()
+        for item in text.split(","):
+            first, _, last = item.partition("-")
+            try:
+                start = int(first)
+                end = int(last) if last else start
+            except ValueError:
+                raise ValueError(f"'{item}' is not a channel or a range of channels") from None
+            if not 0 <= start <= end <= cls.MAX_CHANNEL:
+                raise ValueError(f"'{item}' is not in the channel range 0 to {cls.MAX_CHANNEL}")
+            channels += bytes(range(start, end + 1))
+        return cls(channels)
+
+
 class Parameter(NamedTuple):
     """A constructor parameter of a command."""
 

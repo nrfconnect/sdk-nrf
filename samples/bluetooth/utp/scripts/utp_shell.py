@@ -33,14 +33,26 @@ from typing import Any, TextIO
 
 import hci
 import serial
-from hci.command import Command
+from hci.command import ChannelList, Command
+from hci.hci_events import HciEvent, LeCsSubeventResultEvent
 from hci.transport import event_reader, hci_reset
-from hci.utp_base import consume_unsolicited
+from hci.utp_base import consume_unsolicited_utp
 
 try:
     import readline
 except ImportError:  # not available on Windows
     readline = None
+
+
+def consume_unsolicited(event: HciEvent) -> bool:
+    """Handle the events the IUT sends without a request. Return True if nothing is left.
+
+    Used as the on_event callback of transport.event_reader().
+    """
+    if isinstance(event, LeCsSubeventResultEvent):
+        print(event)
+        return True
+    return consume_unsolicited_utp(event)
 
 
 def snake_case(name: str) -> str:
@@ -81,6 +93,8 @@ def parse_argument(cls: type[Command], index: int, text: str) -> Any:
         return parse_bool(text)
     if param_type is float:
         return float(text)
+    if param_type is ChannelList:
+        return ChannelList.parse(text)
     if param_type is bytes:
         return bytes.fromhex(text)
     if issubclass(param_type, IntEnum) and text.upper() in param_type.__members__:

@@ -72,13 +72,14 @@ def awaiting_report(report: UtpResponse) -> Iterator[None]:
         _awaited_report = None
 
 
-def consume_unsolicited(event: HciEvent) -> bool:
-    """Handle the messages the IUT sends without a request. Return True if nothing is left.
+def consume_unsolicited_utp(event: HciEvent) -> bool:
+    """Handle the UTP messages the IUT sends without a request. Return True if nothing is left.
 
     The IUT may send UTP_Test_Ended at any time during a transmitter test, and continuous
     reports while reporting is enabled. They are printed and removed from the event, so that
     a response that follows them in the same event is still queued for the command.
-    Used as the on_event callback of transport.event_reader().
+    Called by consume_unsolicited() of utp_shell.py, which is the on_event callback of
+    transport.event_reader().
     """
     if not isinstance(event, LeUtpReceiveEvent):
         return False

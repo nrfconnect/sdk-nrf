@@ -94,6 +94,41 @@ To enable and configure UTP, the sample enables the following Kconfig options:
 * :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_HCI` - Enables UTP over HCI support in the controller.
 * :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_VS_NORDIC` - Enables the Nordic vendor-specific UTP additions.
 
+.. _bluetooth_utp_cs_config:
+
+Channel Sounding configuration
+------------------------------
+
+The :ncs-file:`/samples/bluetooth/utp/overlay-cs.conf` Kconfig fragment adds support for the Channel Sounding (CS) test commands to the controller.
+It enables the following Kconfig options:
+
+* :kconfig:option:`CONFIG_BT_CTLR_CHANNEL_SOUNDING` - Enables Channel Sounding in the controller.
+* :kconfig:option:`CONFIG_BT_CTLR_CHANNEL_SOUNDING_TEST` - Enables the ``LE CS Test`` and ``LE CS Test End`` HCI commands.
+  This option depends on :kconfig:option:`CONFIG_BT_CTLR_CHANNEL_SOUNDING` and is enabled by default when CS is enabled.
+  The fragment sets it explicitly so that it does not depend on the default.
+
+The fragment is not part of the default configuration.
+To add it to the build, set the ``EXTRA_CONF_FILE`` CMake variable to the fragment when building the sample:
+
+.. code-block:: console
+
+   west build -b nrf54l15dk/nrf54l15/cpuapp samples/bluetooth/utp -- -DEXTRA_CONF_FILE=overlay-cs.conf
+
+See :ref:`configuring_kconfig` for other ways to add a configuration fragment, for example, in the |nRFVSC|.
+
+You can use the fragment only on board targets whose radio supports CS:
+These are the following boards:
+
+* ``nrf54l15dk/nrf54l05/cpuapp``, ``nrf54l15dk/nrf54l10/cpuapp``, ``nrf54l15dk/nrf54l15/cpuapp``
+* ``nrf54lc10dk/nrf54lc10a/cpuapp``
+* ``nrf54lm20dk/nrf54lm20a/cpuapp``
+* ``nrf54lm20dk/nrf54lm20b/cpuapp``
+* ``nrf54lv10dk/nrf54lv10a/cpuapp``
+* ``nrf7120dk/nrf7120/cpuapp``
+
+On other boards, such as ``nrf5340dk/nrf5340/cpunet``, :kconfig:option:`CONFIG_BT_CTLR_CHANNEL_SOUNDING` cannot be enabled and the fragment has no effect.
+The remaining CS options of the controller keep their default values (for example, both the initiator and reflector roles are supported).
+
 Debugging
 *********
 
@@ -205,6 +240,43 @@ For example, the following minimal file runs a receiver test with the default co
    start_test RECEIVER
    delay 2.5
    stop_test
+
+.. _bluetooth_utp_cs_testing:
+
+Testing Channel Sounding
+------------------------
+
+When the sample is built with the :ncs-file:`/samples/bluetooth/utp/overlay-cs.conf` fragment (see :ref:`bluetooth_utp_cs_config`), the controller accepts the ``LE CS Test`` and ``LE CS Test End`` HCI commands.
+These are HCI commands rather than UTP messages, and they can be used without a connection.
+Use these commands from a certified tester or the Python scripts described in :ref:`bluetooth_utp_scripts`.
+
+The scripts provide the following commands in the ``Channel Sounding test commands`` category:
+
+* ``cs_test`` - Sends ``LE CS Test`` and starts a single CS procedure with the given parameters, using the device as either an initiator or a reflector.
+  All parameters except the role have default values.
+  Type ``help cs_test`` to see the default values.
+* ``cs_test_end`` - Sends ``LE CS Test End`` and stops the running test.
+
+The ``LE CS Test`` command returns immediately.
+The ``LE CS Subevent Result`` and ``LE CS Subevent Result Continue`` events with the results of the test are printed as soon as they arrive.
+The test completes when all results are reported.
+If you want to stop it earlier, use ``cs_test_end``.
+A new test cannot be started until the previous one has completed or been stopped.
+
+For example, to run a test with a reflector on one device and an initiator on another, start a shell for each of the kits and run the following commands:
+
+.. code-block:: console
+
+   utp> cs_test reflector max_num_subevents=2
+   utp> cs_test initiator max_num_subevents=2
+
+Start the reflector first, as the initiator does not wait for the reflector device to be ready before starting its transmission.
+Both devices must use the same test parameters, such as the PHY, RTT type, channels, and ``drbg_nonce``.
+To run the test on a single channel, use the ``channels`` parameter.
+The parameter is a comma-separated list of channels or ranges of channels in decimal, for example ``channels=10,27`` or ``channels=10-20,27``.
+
+.. note::
+   The commands fail with an error status if the controller was built without the :ncs-file:`/samples/bluetooth/utp/overlay-cs.conf` fragment.
 
 Dependencies
 ************
