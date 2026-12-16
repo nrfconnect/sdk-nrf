@@ -3,7 +3,6 @@ common:
     - drivers
     - uart
     - ci_tests_zephyr_drivers_uart
-  timeout: 30
 
 tests:
   nrf.extended.drivers.uart.async_api:
