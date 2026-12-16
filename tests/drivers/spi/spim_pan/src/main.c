@@ -16,10 +16,11 @@
 
 /* SPI MODE 0 */
 #define SPI_MODE (SPI_OP_MODE_CONTROLLER | SPI_WORD_SET(8) | SPI_LINES_SINGLE | SPI_TRANSFER_MSB)
+#define OVERRUN_CHARACTER DT_PROP(DUT_SPI_NODE, overrun_character)
 
 #if DT_NODE_EXISTS(DT_NODELABEL(dut_spi_fast))
 #define DUT_SPI_NODE	    DT_NODELABEL(dut_spi_fast)
-#define DUT_SPI_FAST		1
+#define DUT_SPI_FAST	    1
 #define TEST_BUFFER_SIZE    4
 #define MX25R64_RDID	    0x9F
 #define MX25R64_MFG_ID	    0xC2
@@ -305,6 +306,47 @@ ZTEST(spim_pan, test_spim_hmpan_115_workaround)
 	zassert_true(spim_reg->PRESCALER > 2, "SPIM prescaler is not greater than 2\n");
 	zassert_ok(err, "SPI transceive failed: %d\n", err);
 	zassert_mem_equal(tx_buffer, rx_buffer, TEST_BUFFER_SIZE, "TX buffer != RX buffer\n");
+}
+
+/*
+ * Reference: MLTPAN-142
+ * The SPIM master sends more overread characters (ORC) than expected,
+ * and more data is received than expected.
+ * One valid data byte followed
+ * by the set number of overrun characters
+ */
+
+ZTEST(spim_pan, test_spim_mltpan_142_occurrence)
+{
+	Z_TEST_SKIP_IFDEF(DUT_SPI_FAST);
+#if !defined(DUT_SPI_FAST)
+	int err;
+	const uint32_t number_of_overrun_characters = 9;
+	const uint8_t test_data_byte = 0xBC;
+
+	tx_buffer[0] = test_data_byte;
+	memset(rx_buffer, (uint8_t)~OVERRUN_CHARACTER, TEST_BUFFER_SIZE);
+
+	struct spi_buf tx_spi_buf = {.buf = tx_buffer, .len = 1};
+	struct spi_buf_set tx_spi_buf_set = {.buffers = &tx_spi_buf, .count = 1};
+
+	struct spi_buf rx_spi_buf = {.buf = rx_buffer, .len = 1 + number_of_overrun_characters};
+	struct spi_buf_set rx_spi_buf_set = {.buffers = &rx_spi_buf, .count = 1};
+
+	TC_PRINT("Sending 1 data byte followed by %u ORC (0x%x)\n",
+		number_of_overrun_characters, OVERRUN_CHARACTER);
+
+	err = spi_transceive_dt(&spim_spec, &tx_spi_buf_set, &rx_spi_buf_set);
+	zassert_ok(err, "SPI transceive failed: %d\n", err);
+
+	TC_PRINT("Last transfer: TX.AMOUNT=%u RX.AMOUNT=%u\n", nrf_spim_tx_amount_get(spim_reg),
+		 nrf_spim_rx_amount_get(spim_reg));
+
+	zassert_equal(rx_buffer[0], test_data_byte, "rx_buffer[0] != 0x%x\n", test_data_byte);
+	zassert_not_equal(rx_buffer[number_of_overrun_characters + 1], OVERRUN_CHARACTER,
+			  "More overrun characters received than set\n");
+
+#endif
 }
 
 ZTEST_SUITE(spim_pan, NULL, test_setup, NULL, NULL, NULL);

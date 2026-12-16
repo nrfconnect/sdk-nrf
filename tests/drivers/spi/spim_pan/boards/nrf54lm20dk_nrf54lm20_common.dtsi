@@ -29,14 +29,14 @@
 
 dut_spi: &spi21 {
 	compatible = "nordic,nrf-spim";
-	status = "okay";
 	pinctrl-0 = <&dut_spi_default>;
 	pinctrl-1 = <&dut_spi_sleep>;
 	pinctrl-names = "default", "sleep";
-	overrun-character = <0x00>;
-	zephyr,pm-device-runtime-auto;
+	overrun-character = <0xff>;
 	cs-gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
 	rx-delay = <1>;
+	zephyr,pm-device-runtime-auto;
+	status = "okay";
 
 	dut_spi_dt: test-spi-dev@0 {
 		compatible = "vnd,spi-device";
