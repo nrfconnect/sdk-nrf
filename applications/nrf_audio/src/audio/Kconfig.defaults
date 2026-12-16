@@ -11,3 +11,8 @@ config NRFX_TIMER
 # Audio sync timer
 config NRFX_GPPI
 	default y
+
+# A 15 ms frame at 48 kHz holds 720 samples, which
+# the sample rate converter takes in one call.
+config SAMPLE_RATE_CONVERTER_BLOCK_SIZE_MAX
+	default 720 if NRF_AUDIO_FRAME_DURATION_15_MS

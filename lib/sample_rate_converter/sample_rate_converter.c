@@ -218,6 +218,7 @@ int sample_rate_converter_process(struct sample_rate_converter_ctx *ctx,
 	const uint8_t *read_ptr;
 	uint8_t *write_ptr;
 	size_t samples_to_process;
+	size_t carry_samples = 0;
 
 	uint8_t internal_input_buf[SAMPLE_RATE_CONVERTER_INTERNAL_INPUT_BUF_SIZE];
 	uint8_t internal_output_buf[SAMPLE_RATE_CONVERTER_INTERNAL_OUTPUT_SCRATCH_SIZE];
@@ -285,20 +286,20 @@ int sample_rate_converter_process(struct sample_rate_converter_ctx *ctx,
 		read_ptr = internal_input_buf;
 		write_ptr = internal_output_buf;
 
-		if (((samples_in + (ctx->input_buf.bytes_in_buf * bytes_per_sample)) %
-		     ctx->conversion_ratio) == 0) {
-			size_t extra_samples =
-				ctx->conversion_ratio - (samples_in % ctx->conversion_ratio);
+		/* The samples carried over from the previous call and the new samples are
+		 * filtered in blocks of a multiple of the conversion ratio. The rest, at most
+		 * conversion_ratio - 1 samples, is carried over to the next call. A call that
+		 * cannot fill a block, or that fills it with samples from the carry, thus never
+		 * loses or repeats a sample.
+		 */
+		size_t buffered_samples = ctx->input_buf.bytes_in_buf / bytes_per_sample;
+		size_t total_samples = buffered_samples + samples_in;
 
-			LOG_DBG("Using %d extra samples from input buffer", extra_samples);
-			samples_to_process = samples_in + extra_samples;
-		} else {
-			size_t extra_samples = (samples_in % ctx->conversion_ratio);
+		samples_to_process = total_samples - (total_samples % ctx->conversion_ratio);
+		carry_samples = total_samples - samples_to_process;
 
-			LOG_DBG("Storing %d samples in input buffer for next iteration",
-				extra_samples);
-			samples_to_process = samples_in - extra_samples;
-		}
+		LOG_DBG("Using %d buffered samples, carrying %d samples to next iteration",
+			buffered_samples, carry_samples);
 
 		/* Merge bytes in input buffer and incoming bytes into the internal buffer
 		 * for processing
@@ -344,22 +345,9 @@ int sample_rate_converter_process(struct sample_rate_converter_ctx *ctx,
 		return 0;
 	}
 
-	if (samples_to_process < samples_in) {
-		size_t number_overflow_samples = samples_in - samples_to_process;
-
-		ctx->input_buf.bytes_in_buf += number_overflow_samples * bytes_per_sample;
-		memcpy(ctx->input_buf.buf, read_ptr + (samples_to_process * bytes_per_sample),
-		       ctx->input_buf.bytes_in_buf);
-		LOG_DBG("%d overflow samples stored in buffer", number_overflow_samples);
-	} else if ((ctx->input_buf.bytes_in_buf) &&
-		   (((samples_in + (ctx->input_buf.bytes_in_buf * bytes_per_sample)) %
-		     ctx->conversion_ratio) == 0)) {
-		uint8_t overflow_samples_used =
-			ctx->conversion_ratio - (samples_in % ctx->conversion_ratio);
-
-		ctx->input_buf.bytes_in_buf -= overflow_samples_used * bytes_per_sample;
-		LOG_DBG("%d overflow samples has been used", overflow_samples_used);
-	}
+	ctx->input_buf.bytes_in_buf = carry_samples * bytes_per_sample;
+	memcpy(ctx->input_buf.buf, read_ptr + (samples_to_process * bytes_per_sample),
+	       ctx->input_buf.bytes_in_buf);
 
 	int bytes_to_write = samples_to_process * ctx->conversion_ratio * bytes_per_sample;
 	uint8_t *ringbuf_write_ptr = (uint8_t *)internal_output_buf;
