@@ -1647,6 +1647,8 @@ Libraries for networking
     * The ``dist`` field to the :c:struct:`nrf_cloud_location_config` structure.
       It sets the maximum distance between the Wi-Fi and cellular locations in a CoAP location request.
       If the distance is exceeded, nRF Cloud returns the cellular location.
+    * Support for TLS 1.3 over the native networking stack, enabled by default with the :kconfig:option:`CONFIG_NRF_CLOUD_TLS_1_3` Kconfig option.
+      TLS 1.2 stays enabled as a fallback.
 
   * Updated:
 
