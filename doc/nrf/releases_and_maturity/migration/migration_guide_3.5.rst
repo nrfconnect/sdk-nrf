@@ -364,6 +364,13 @@ This section describes the changes related to libraries.
      * The :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option is now part of a choice and cannot be disabled on its own.
        If your application disables it to install the TLS credentials itself, enable the :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_NONE` Kconfig option instead.
 
+   * :ref:`zephyr:mcu_mgr` OS management group:
+
+     * The ``CONFIG_MCUMGR_GRP_OS_REBOOT_BT`` Kconfig option has been removed.
+       If you set this option in your project configuration or override its default value in the application :file:`Kconfig` file, remove it.
+       If your application uses an MCUmgr callback for the ``MGMT_EVT_OP_OS_MGMT_RESET`` event, explicitly enable :kconfig:option:`CONFIG_MCUMGR_MGMT_NOTIFICATION_HOOKS` and :kconfig:option:`CONFIG_MCUMGR_GRP_OS_RESET_HOOK` in the application configuration file.
+       The removed option previously selected both options on the nRF54L Series devices.
+
 Drivers
 =======
 
