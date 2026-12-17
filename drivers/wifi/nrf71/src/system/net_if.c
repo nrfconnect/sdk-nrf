@@ -1441,6 +1441,7 @@ int nrf_wifi_if_get_config_zep(const struct device *dev,
 	}
 
 	memset(config, 0, sizeof(struct ethernet_config));
+	ret = -ENOTSUP;
 #ifdef CONFIG_NRF71_WIFI_TX_INJECTION_SUPPORT
 	if (type == ETHERNET_CONFIG_TYPE_TXINJECTION_MODE) {
 		struct nrf_wifi_fmac_vif_ctx *vif = nrf_wifi_get_fmac_vif_ctx(vif_ctx_zep);
@@ -1451,28 +1452,15 @@ int nrf_wifi_if_get_config_zep(const struct device *dev,
 		}
 
 		config->txinjection_mode = vif->txinjection_mode;
-	}
-#endif
-#ifdef CONFIG_NRF71_WIFI_TCP_IP_CHKSUM_OFFLOAD_SUPPORT
-	if (type  == ETHERNET_CONFIG_TYPE_TX_CHECKSUM_SUPPORT ||
-	    type == ETHERNET_CONFIG_TYPE_RX_CHECKSUM_SUPPORT) {
-		if (nrf_wifi_fmac_tcp_ip_chksum_offload_ok(
-			    nrf_wifi_get_fmac_vif_ctx(vif_ctx_zep))) {
-			config->chksum_support = ETHERNET_CHECKSUM_SUPPORT_IPV4_HEADER |
-						 ETHERNET_CHECKSUM_SUPPORT_IPV4_ICMP |
-						 ETHERNET_CHECKSUM_SUPPORT_IPV6_HEADER |
-						 ETHERNET_CHECKSUM_SUPPORT_IPV6_ICMP |
-						 ETHERNET_CHECKSUM_SUPPORT_TCP |
-						 ETHERNET_CHECKSUM_SUPPORT_UDP;
-		}
+		ret = 0;
 	}
 #endif
 #ifdef CONFIG_NRF71_WIFI_ZERO_COPY_TX
 	if (type == ETHERNET_CONFIG_TYPE_EXTRA_TX_PKT_HEADROOM) {
 		config->extra_tx_pkt_headroom = NRF_WIFI_EXTRA_TX_HEADROOM;
+		ret = 0;
 	}
 #endif
-	ret = 0;
 unlock:
 	k_mutex_unlock(&vif_ctx_zep->vif_lock);
 out:
