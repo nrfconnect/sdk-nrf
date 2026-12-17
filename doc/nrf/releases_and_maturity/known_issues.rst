@@ -4696,6 +4696,31 @@ NCSDK-38697: Updating compressed DFU for an old project does not work with the n
   **Workaround:** Upgrade to |NCS| v3.4.3 or later.
   For earlier releases, cherry-pick the commits from `sdk-nrf PR #32340`_ and `sdk-mcuboot PR #776`_.
 
+.. rst-class:: v3-4-3 v3-4-2 v3-4-1 v3-4-0 v3-3-5 v3-3-4 v3-3-3 v3-3-2 v3-3-1 v3-3-0 v3-2-6 v3-2-5 v3-2-4 v3-2-3 v3-2-2 v3-2-1 v3-2-0
+
+NCSDK-43010: MCUmgr reset request disables Bluetooth before the reboot
+  The ``CONFIG_MCUMGR_GRP_OS_REBOOT_BT`` Kconfig option is enabled by default.
+  When MCUmgr receives a reset request, the option disables Bluetooth and MPSL shortly before the reboot.
+  Bluetooth API calls made during this time fail, for example, when the application restarts Bluetooth LE advertising after the connection is closed.
+  If the application rejects the request in an MCUmgr callback for the ``MGMT_EVT_OP_OS_MGMT_RESET`` event, Bluetooth stays disabled and the device resets unexpectedly because of an MPSL assertion.
+
+  **Affected platforms:** nRF54L Series devices
+
+  **Workaround:** Override the default value of the ``CONFIG_MCUMGR_GRP_OS_REBOOT_BT`` Kconfig option before the ``source "Kconfig.zephyr"`` line in the application :file:`Kconfig` file.
+  If the application does not have a :file:`Kconfig` file, create one with the following contents:
+
+  .. code-block:: kconfig
+
+      config MCUMGR_GRP_OS_REBOOT_BT
+          default n
+
+      source "Kconfig.zephyr"
+
+  If the application uses an MCUmgr callback for the ``MGMT_EVT_OP_OS_MGMT_RESET`` event, explicitly enable :kconfig:option:`CONFIG_MCUMGR_MGMT_NOTIFICATION_HOOKS` and :kconfig:option:`CONFIG_MCUMGR_GRP_OS_RESET_HOOK` in the application configuration file.
+  Overriding the default value of ``CONFIG_MCUMGR_GRP_OS_REBOOT_BT`` to ``n`` removes the implicit selection of these options.
+
+  Disabling the option is safe, because in these releases the :c:func:`sys_reboot` function already masks zero latency interrupts before it stops the system timer.
+
 .. rst-class:: v3-3-5 v3-3-4 v3-3-3 v3-3-2 v3-3-1 v3-3-0 v3-2-0
 
 NCSDK-38824: Bluetooth LE SMP MCUmgr image erase request causes NMP timeout and connection loss
