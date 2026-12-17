@@ -15,7 +15,7 @@
  */
 
 /** @brief Fixture revision bumped to retrigger pull request checks. */
-#define CI_DOXYGEN_REVIEWER_TEST_FIXTURE_REV 5
+#define CI_DOXYGEN_REVIEWER_TEST_FIXTURE_REV 6
 
 /** @} */
 
