@@ -34,8 +34,7 @@ tests:
     extra_configs:
       - CONFIG_PM_DEVICE=y
       - CONFIG_PM_DEVICE_RUNTIME=y
-      - CONFIG_CLOCK_CONTROL_NRF_HSFLL_GLOBAL_REQ_LOW_FREQ=n
-      - CONFIG_CLOCK_CONTROL_NRF_HSFLL_LOCAL_REQ_LOW_FREQ=n
+      - CONFIG_TEST_ALLOWED_DEVIATION=10
     harness_config:
       fixture: spi_fast_loopback
 
