@@ -90,8 +90,13 @@ Bootloaders and DFU
   * Potential out-of-bounds access in application's SMP by validating image and slot indexes before use, returning safe fallback values for invalid inputs.
   * MCUboot low and medium FIH profiles failing to compile because of incorrectly used FIH types.
 
-* Removed support for Device Firmware Update (DFU) of the nRF70 Series firmware patch, together with the ``SB_CONFIG_DFU_MULTI_IMAGE_PACKAGE_WIFI_FW_PATCH``, ``SB_CONFIG_DFU_ZIP_WIFI_FW_PATCH``, and ``CONFIG_NRF_WIFI_FW_PATCH_DFU`` Kconfig options.
-  See the :ref:`migration_3.5` page for details.
+* Removed:
+
+  * Support for Device Firmware Update (DFU) of the nRF70 Series firmware patch, together with the ``SB_CONFIG_DFU_MULTI_IMAGE_PACKAGE_WIFI_FW_PATCH``, ``SB_CONFIG_DFU_ZIP_WIFI_FW_PATCH``, and ``CONFIG_NRF_WIFI_FW_PATCH_DFU`` Kconfig options.
+    See the :ref:`migration_3.5` page for details.
+  * The ``CONFIG_MCUMGR_GRP_OS_REBOOT_BT`` Kconfig option and the MCUmgr OS management reset hook that disabled Bluetooth and MPSL before a reboot on the nRF54L Series devices.
+    The option is no longer needed, because the :c:func:`sys_reboot` function masks zero latency interrupts before it stops the system timer.
+    See the :ref:`migration_3.5` page for how to keep application reset callbacks enabled.
 
 Developing with nRF91 Series
 ============================
