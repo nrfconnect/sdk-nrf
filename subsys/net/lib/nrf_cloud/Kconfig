@@ -96,12 +96,11 @@ config NRF_CLOUD_CREDENTIALS_MGMT_TLS_CRED
 endchoice
 
 config NRF_CLOUD_CREDENTIALS_KEYGEN
-	bool "Use a device private key generated on the device [EXPERIMENTAL]"
+	bool "Use a device private key generated on the device"
 	depends on NRF_CLOUD_CREDENTIALS_MGMT_TLS_CRED
 	depends on !NRF_CLOUD_PROVISION_CERTIFICATES
 	depends on TLS_CREDENTIALS_BACKEND_PROTECTED_STORAGE
 	depends on !NRF_CLOUD_COAP || NRF_CLOUD_JWT_SOURCE_CUSTOM
-	select EXPERIMENTAL
 	select TLS_CREDENTIALS_KEYGEN
 	select TLS_CREDENTIALS_KEYGEN_SECP256R1
 	imply TLS_CREDENTIALS_SHELL_KEYGEN
