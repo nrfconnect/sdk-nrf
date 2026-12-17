@@ -991,7 +991,7 @@ Networking samples
     * Support for TLS 1.3 in Wi-Fi builds (:file:`wifi.conf`), with TLS 1.2 kept as a fallback.
       The TLS version used depends on the security policy configured for the AWS IoT Core endpoint.
 
-  * Updated the Wi-Fi configuration to generate the private key on the device with the experimental :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option.
+  * Updated the Wi-Fi configuration to generate the private key on the device with the :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option.
     In Wi-Fi builds, the sample no longer reads the credentials from the :file:`certs/` folder.
     You install the certificates with the TLS credentials shell.
     To keep the previous behavior, enable the :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option instead.
@@ -1064,7 +1064,7 @@ Networking samples
     * The FOTA testing steps in the sample documentation with the version option to change and the steps to build the update image.
     * The FOTA download security tag (:kconfig:option:`CONFIG_AZURE_FOTA_SEC_TAG`) in Wi-Fi builds from ``11`` to ``10``, the same value as :kconfig:option:`CONFIG_MQTT_HELPER_SEC_TAG`.
     * The sample to wait for the Connection Manager to report the network as ready, and to retry the connection to Azure IoT Hub, including DPS, when it fails.
-    * The Wi-Fi configuration to generate the private key on the device with the experimental :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option.
+    * The Wi-Fi configuration to generate the private key on the device with the :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option.
       In Wi-Fi builds, the sample no longer reads the credentials from the :file:`certs/` folder.
       You install the certificates with the TLS credentials shell.
       To keep the previous behavior, enable the :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option instead.
@@ -1670,7 +1670,7 @@ Libraries for networking
 
   * Added:
 
-    * The experimental :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option to use a private key that is generated on the device.
+    * The :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option to use a private key that is generated on the device.
       The key is generated with the TLS credentials key generation of Zephyr (:kconfig:option:`CONFIG_TLS_CREDENTIALS_KEYGEN`).
       The option and the :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option exclude each other.
       The :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option remains the default.
