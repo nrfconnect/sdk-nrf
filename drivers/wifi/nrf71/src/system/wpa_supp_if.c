@@ -1264,18 +1264,31 @@ int nrf_wifi_wpa_supp_set_key(void *if_priv, const unsigned char *ifname, enum w
 	memset(&key_info, 0, sizeof(key_info));
 
 	if (alg != WPA_ALG_NONE) {
+		int db_id = 0;
+		bool own_group_key = (!addr || is_broadcast_ether_addr(addr)) &&
+				     (vif_ctx_zep->if_type == NRF_WIFI_IFTYPE_AP ||
+				      vif_ctx_zep->if_type == NRF_WIFI_IFTYPE_P2P_GO);
+
 		suite = wpa_alg_to_cipher_suite(alg, key_len);
 
 		if (!suite) {
 			goto out;
 		}
-		bool own_group_key = (!addr || is_broadcast_ether_addr(addr)) &&
-				     (vif_ctx_zep->if_type == NRF_WIFI_IFTYPE_AP ||
-				      vif_ctx_zep->if_type == NRF_WIFI_IFTYPE_P2P_GO);
+
+		if (own_group_key) {
+			db_id = vif_ctx_zep->vif_idx;
+		} else if (vif_ctx_zep->if_type == NRF_WIFI_IFTYPE_AP) {
+			/* Each SoftAP station needs its own unicast key database entry. */
+			db_id = nrf_wifi_fmac_peer_get_id(rpu_ctx_zep->rpu_ctx, addr);
+			if (db_id < 0 || db_id >= MAX_PEERS) {
+				LOG_ERR("%s: Invalid SoftAP peer ID %d", __func__, db_id);
+				goto out;
+			}
+			LOG_DBG("%s: SoftAP pairwise key db_id=%d", __func__, db_id);
+		}
 
 		ret = wifi_import_key_to_crypto(suite, key, key_len, addr, key_idx,
-						own_group_key ? vif_ctx_zep->vif_idx : 0,
-						own_group_key);
+						db_id, own_group_key);
 		if (ret) {
 			LOG_ERR("%s: Failed to import key to crypto: %d", __func__, ret);
 			goto out;
