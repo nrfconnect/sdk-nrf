@@ -1093,6 +1093,10 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *dev_ctx,
 	}
 
 	if (key_info->key_type == NRF_WIFI_KEYTYPE_GROUP) {
+		/* For AP/GO group keys the driver passes the VIF in wdev_id
+		 * and leaves peerDBIndex unset.
+		 */
+
 		/* The IGTK is also installed as a group key; it must not replace the
 		 * cipher of the group data key, which nrf_wifi_fmac_tkip_in_use() relies on.
 		 */
@@ -1100,13 +1104,19 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *dev_ctx,
 			vif_ctx->groupwise_cipher = key_info->cipher_suite;
 		}
 	} else if (key_info->key_type == NRF_WIFI_KEYTYPE_PAIRWISE) {
-		peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx,
-						    mac_addr);
+		if (mac_addr) {
+			peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx, key_cmd->mac_addr);
+		}
 
-		if (peer_id == -1) {
+		if (peer_id < 0 || peer_id >= MAX_PEERS) {
 			LOG_ERR("%s: Invalid peer",
 				__func__);
 			goto out;
+		}
+
+		/* Match the per-client database entry used for the AP/GO KMU import. */
+		if (nrf_wifi_fmac_is_ap_or_go(vif_ctx->if_type)) {
+			key_cmd->peerDBIndex = peer_id;
 		}
 
 		sys_dev_ctx->tx_config.peers[peer_id].pairwise_cipher = key_info->cipher_suite;
@@ -1202,8 +1212,22 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_key(void *dev_ctx,
 		}
 	} else if (key_info->key_type == NRF_WIFI_KEYTYPE_PAIRWISE) {
 		if (mac_addr) {
-			peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx,
-							    (const unsigned char *)mac_addr);
+			peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx, key_cmd->mac_addr);
+		}
+
+		if (nrf_wifi_fmac_is_ap_or_go(vif_ctx->if_type)) {
+			/* hostapd can request PTK deletion after DEL_STATION. Do not
+			 * send a delete with a default or potentially reused peer ID.
+			 */
+			if (peer_id == -1 && nrf_wifi_utils_is_mac_addr_valid(mac_addr)) {
+				status = NRF_WIFI_STATUS_SUCCESS;
+				goto out;
+			}
+			if (peer_id < 0 || peer_id >= MAX_PEERS) {
+				LOG_ERR("%s: Invalid AP/GO peer ID %d", __func__, peer_id);
+				goto out;
+			}
+			key_cmd->peerDBIndex = peer_id;
 		}
 
 		if (peer_id >= 0 && peer_id < MAX_PEERS) {
