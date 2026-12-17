@@ -14,6 +14,9 @@
  * @brief Public headers used to validate the Doxygen pull request reviewer coverage.
  */
 
+/** @brief Fixture revision bumped to retrigger pull request checks. */
+#define CI_DOXYGEN_REVIEWER_TEST_FIXTURE_REV 5
+
 /** @} */
 
 #endif /* CI_DOXYGEN_REVIEWER_TEST_MODULE_H_ */

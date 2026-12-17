@@ -7,7 +7,7 @@ CI Doxygen reviewer test headers
    :local:
    :depth: 2
 
-The headers under :file:`include/ci_doxygen_reviewer_test/` exercise the Doxygen pull request reviewer.
+The headers under :file:`include/ci_doxygen_reviewer_test/` exercise the Doxygen pull request reviewer in CI.
 
 API documentation
 *****************
