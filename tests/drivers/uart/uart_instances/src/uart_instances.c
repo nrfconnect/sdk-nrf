@@ -76,7 +76,6 @@ static void test_send_any_data_instance(const struct device *dev)
 	test_uart_config.parity = UART_CFG_PARITY_NONE;
 	test_uart_config.stop_bits = UART_CFG_STOP_BITS_1;
 	test_uart_config.flow_ctrl = UART_CFG_FLOW_CTRL_NONE;
-	test_uart_config.baudrate = 115200;
 
 	ret = uart_configure(dev, &test_uart_config);
 	zassert_equal(0, ret, "%s: uart_configure() failed %d", dev->name, ret);
