@@ -32,6 +32,7 @@ LOG_MODULE_REGISTER(cloud_connection, CONFIG_WIFI_NRF_CLOUD_LOG_LEVEL);
 #define CLOUD_READY			BIT(2)
 #define CLOUD_DISCONNECTED		BIT(3)
 #define DATE_TIME_KNOWN			BIT(4)
+#define CLOUD_STOPPED			BIT(5)
 #define L4_EVENT_MASK		(NET_EVENT_L4_DNS_LOST)
 /* Any IP family, and DNS to resolve the nRF Cloud host name */
 #define READY_MASK		(CONN_MGR_READY_IP_ANY | CONN_MGR_READY_DNS)
@@ -204,6 +205,18 @@ void disconnect_cloud(void)
 
 	/* Fire the disconnected event. */
 	k_event_post(&cloud_events, CLOUD_DISCONNECTED);
+}
+
+void cloud_connection_stop(void)
+{
+	/* Set before disconnecting so that the connection loop does not reconnect */
+	k_event_post(&cloud_events, CLOUD_STOPPED);
+	disconnect_cloud();
+}
+
+static bool cloud_connection_stopped(void)
+{
+	return k_event_test(&cloud_events, CLOUD_STOPPED) != 0;
 }
 
 static void network_disconnected(void)
@@ -612,7 +625,7 @@ void cloud_connection_thread_fn(void)
 	(void)conn_mgr_wait_ready(READY_MASK, NULL, K_FOREVER);
 	LOG_INF("Network ready");
 
-	while (true) {
+	while (!cloud_connection_stopped()) {
 		/* At once the first time, then after the delay or a network change */
 		err = conn_mgr_wait_ready(READY_MASK, &last_seen, K_SECONDS(reconnect_seconds));
 		if (err == -EAGAIN) {
@@ -644,6 +657,9 @@ void cloud_connection_thread_fn(void)
 
 			/* and then wait patiently for a connection problem. */
 			(void)await_cloud_disconnected(K_FOREVER);
+			if (cloud_connection_stopped()) {
+				break;
+			}
 
 			LOG_INF("Disconnected from nRF Cloud");
 		}
@@ -654,4 +670,6 @@ void cloud_connection_thread_fn(void)
 
 		LOG_INF("Retrying in %d seconds...", reconnect_seconds);
 	}
+
+	LOG_INF("Stopped connecting to nRF Cloud");
 }

@@ -16,7 +16,8 @@
 
 LOG_MODULE_REGISTER(memfault_fota_support, CONFIG_WIFI_NRF_CLOUD_LOG_LEVEL);
 
-#define REBOOT_DELAY_MS 10000
+/* Lets the network stack send the last packets, such as the nRF Cloud disconnection */
+#define REBOOT_DELAY_MS 500
 
 /* Custom FOTA download callback (enabled through CONFIG_MEMFAULT_FOTA_DOWNLOAD_CALLBACK_CUSTOM)
  * so that the sample can cleanly disconnect from nRF Cloud before rebooting to apply the update.
@@ -26,10 +27,11 @@ void memfault_fota_download_callback(const struct fota_download_evt *evt)
 	switch (evt->id) {
 	case FOTA_DOWNLOAD_EVT_FINISHED:
 		LOG_INF("FOTA update downloaded, rebooting to apply it");
-		disconnect_cloud();
-
-		LOG_PANIC();
+		cloud_connection_stop();
 		k_msleep(REBOOT_DELAY_MS);
+
+		log_flush();
+		LOG_PANIC();
 		sys_reboot(SYS_REBOOT_COLD);
 		break;
 	case FOTA_DOWNLOAD_EVT_ERROR:
