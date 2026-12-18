@@ -14,6 +14,7 @@ test_runner_generate(src/azure_iot_hub_test.c)
 
 # Create mock
 cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/include/net/mqtt_helper.h)
+cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/include/net/azure_fota.h)
 
 # Add Unit Under Test source files
 target_sources(app PRIVATE
@@ -68,4 +69,5 @@ target_compile_options(app PRIVATE
   -DCONFIG_AZURE_IOT_HUB_MSG_PROPERTY_BUFFER_SIZE=128
   -DCONFIG_MQTT_HELPER_SEC_TAG=1
   -DCONFIG_AZURE_IOT_HUB_DEVICE_ID="test-device-id"
+  -DCONFIG_AZURE_FOTA=1
 )
