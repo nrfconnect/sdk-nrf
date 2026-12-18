@@ -58,6 +58,16 @@ static K_SEM_DEFINE(dps_sem, 0, 1);
 /* Azure SDK for Embedded C variables. */
 static az_iot_hub_client iot_hub_client;
 
+#if IS_ENABLED(CONFIG_AZURE_FOTA)
+/* Time for the device twin to acknowledge the "applying" FOTA report */
+#define FOTA_DONE_REPORT_TIMEOUT K_SECONDS(5)
+
+/* Request ID of the "applying" FOTA report, valid while fota_done_report_pending is set */
+static char fota_done_request_id[20];
+static atomic_t fota_done_report_pending;
+static K_SEM_DEFINE(fota_done_report_sem, 0, 1);
+#endif
+
 /* Static functions */
 static void azure_iot_hub_notify_event(struct azure_iot_hub_evt *evt)
 {
@@ -212,6 +222,15 @@ static void device_twin_result_process(az_iot_hub_client_twin_response *twin_msg
 
 	LOG_DBG("Request ID: %.*s", az_span_size(twin_msg->request_id),
 				    az_span_ptr(twin_msg->request_id));
+
+#if IS_ENABLED(CONFIG_AZURE_FOTA)
+	/* Any result for the "applying" FOTA report, success or failure, ends the wait */
+	if (atomic_get(&fota_done_report_pending) &&
+	    az_span_is_content_equal(twin_msg->request_id,
+				     az_span_create_from_str(fota_done_request_id))) {
+		k_sem_give(&fota_done_report_sem);
+	}
+#endif
 
 	switch (twin_msg->status) {
 	case AZ_IOT_STATUS_OK: {
@@ -573,27 +592,59 @@ AZ_HUB_STATIC int msg_properties_add(az_iot_message_properties * az_properties,
 
 #if IS_ENABLED(CONFIG_AZURE_FOTA)
 
-static void fota_report_send(struct azure_fota_event *evt)
+static int request_id_create_and_get(char *buf, size_t buf_size);
+
+/* If request_id is NULL, the library creates one. */
+static int fota_report_send(struct azure_fota_event *evt, char *request_id)
 {
 	int err;
 	struct azure_iot_hub_msg msg = {
 		.topic.type = AZURE_IOT_HUB_TOPIC_TWIN_REPORTED,
 		.payload.ptr = evt->report,
 		.payload.size = evt->report ? strlen(evt->report) : 0,
+		.request_id.ptr = request_id,
+		.request_id.size = request_id ? strlen(request_id) : 0,
 	};
 
 	if (evt->report == NULL) {
 		LOG_WRN("No report available to send");
-		return;
+		return -ENODATA;
 	}
 
 	err = azure_iot_hub_send(&msg);
 	if (err) {
 		LOG_ERR("Failed to send FOTA report, error: %d", err);
-		return;
+		return err;
 	}
 
 	LOG_DBG("FOTA report sent");
+
+	return 0;
+}
+
+/* Sends the "applying" FOTA report and waits for the device twin to acknowledge it.
+ * After the reboot, the Azure FOTA library reads this status from the device twin to tell
+ * whether the update was applied. The application reboots on AZURE_IOT_HUB_EVT_FOTA_DONE,
+ * so that event is given only after the wait.
+ */
+static void fota_done_report_send(struct azure_fota_event *evt)
+{
+	int err = request_id_create_and_get(fota_done_request_id, sizeof(fota_done_request_id));
+
+	if (err) {
+		fota_report_send(evt, NULL);
+		return;
+	}
+
+	k_sem_reset(&fota_done_report_sem);
+	atomic_set(&fota_done_report_pending, true);
+
+	err = fota_report_send(evt, fota_done_request_id);
+	if (!err && k_sem_take(&fota_done_report_sem, FOTA_DONE_REPORT_TIMEOUT)) {
+		LOG_WRN("No answer to the FOTA report from the device twin");
+	}
+
+	atomic_set(&fota_done_report_pending, false);
 }
 
 static void fota_evt_handler(struct azure_fota_event *fota_evt)
@@ -607,18 +658,18 @@ static void fota_evt_handler(struct azure_fota_event *fota_evt)
 	switch (fota_evt->type) {
 	case AZURE_FOTA_EVT_REPORT:
 		LOG_DBG("AZURE_FOTA_EVT_REPORT");
-		fota_report_send(fota_evt);
+		fota_report_send(fota_evt, NULL);
 		break;
 	case AZURE_FOTA_EVT_START:
 		LOG_DBG("AZURE_FOTA_EVT_START");
 		evt.type = AZURE_IOT_HUB_EVT_FOTA_START;
-		fota_report_send(fota_evt);
+		fota_report_send(fota_evt, NULL);
 		azure_iot_hub_notify_event(&evt);
 		break;
 	case AZURE_FOTA_EVT_DONE:
 		LOG_DBG("AZURE_FOTA_EVT_DONE");
 		evt.type = AZURE_IOT_HUB_EVT_FOTA_DONE;
-		fota_report_send(fota_evt);
+		fota_done_report_send(fota_evt);
 		azure_iot_hub_notify_event(&evt);
 		break;
 	case AZURE_FOTA_EVT_ERASE_PENDING:
@@ -633,7 +684,7 @@ static void fota_evt_handler(struct azure_fota_event *fota_evt)
 		break;
 	case AZURE_FOTA_EVT_ERROR:
 		LOG_ERR("AZURE_FOTA_EVT_ERROR");
-		fota_report_send(fota_evt);
+		fota_report_send(fota_evt, NULL);
 		evt.type = AZURE_IOT_HUB_EVT_FOTA_ERROR;
 		azure_iot_hub_notify_event(&evt);
 		break;

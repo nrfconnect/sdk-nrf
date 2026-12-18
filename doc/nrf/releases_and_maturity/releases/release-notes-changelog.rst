@@ -1778,6 +1778,8 @@ Libraries for networking
     * The documentation of the :c:func:`aws_iot_connect` function to list the positive error code that it returns when the broker host name cannot be resolved.
     * The library to enable the TLS Server Name Indication (SNI) extension (:kconfig:option:`CONFIG_MBEDTLS_SSL_SERVER_NAME_INDICATION`) by default when Mbed TLS is used.
       Azure IoT Hub rejects TLS connections without SNI, so applications that did not enable the option failed to connect.
+    * The library to send the :c:enumerator:`AZURE_IOT_HUB_EVT_FOTA_DONE` event only after the device twin acknowledges the FOTA status report, or after 5 seconds without an answer.
+      The application can reboot when it receives the event, without losing the report.
 
   * Fixed:
 

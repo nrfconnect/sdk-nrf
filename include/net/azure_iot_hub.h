@@ -111,6 +111,8 @@ enum azure_iot_hub_evt_type {
 	AZURE_IOT_HUB_EVT_FOTA_START,
 
 	/** FOTA update done, reboot required to apply update.
+	 *  The library sends this event after the device twin acknowledges the FOTA status
+	 *  report, or after a timeout, so the application can reboot when it receives it.
 	 *  The event has no associated data.
 	 */
 	AZURE_IOT_HUB_EVT_FOTA_DONE,
