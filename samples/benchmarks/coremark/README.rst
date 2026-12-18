@@ -218,10 +218,9 @@ The default sample configuration uses the following settings for the benchmark e
 
 You can build the default configuration using the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target*
+   west build -b <board_target>
 
 The following subsections describe alternative configurations.
 The deviation from the default configuration is described.
@@ -235,10 +234,9 @@ In this configuration, the benchmark is automatically started on all supported c
 
 You can build this configuration using the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DFILE_SUFFIX=flash_and_run
+   west build -b <board_target> -- -DFILE_SUFFIX=flash_and_run
 
 Heap memory configuration
 -------------------------
@@ -248,10 +246,9 @@ In this configuration, the benchmark allocates the memory using the heap memory 
 
 You can build this configuration using the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DFILE_SUFFIX=heap_memory
+   west build -b <board_target> -- -DFILE_SUFFIX=heap_memory
 
 Static memory configuration
 ---------------------------
@@ -261,10 +258,9 @@ In this configuration, the benchmark allocates the memory using the static memor
 
 You can build this configuration using the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DFILE_SUFFIX=static_memory
+   west build -b <board_target> -- -DFILE_SUFFIX=static_memory
 
 Multiple thread configuration
 -----------------------------
@@ -273,10 +269,9 @@ The multiple thread configuration uses more than one thread during the benchmark
 
 You can build this configuration using the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DFILE_SUFFIX=multiple_threads
+   west build -b <board_target> -- -DFILE_SUFFIX=multiple_threads
 
 Testing
 =======

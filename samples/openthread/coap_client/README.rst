@@ -133,10 +133,9 @@ This allows the device to advertise and operate as a Bluetooth LE peripheral in 
 
 To enable the multiprotocol feature, run the following command with *board_target* replaced with the board target name:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/multiprotocol_ble.conf
+   west build -b <board_target> -p -- -DEXTRA_CONF_FILE=extra_conf/multiprotocol_ble.conf
 
 Minimal Thread Device
 =====================
@@ -145,10 +144,9 @@ The Minimal Thread Device feature enables the Thread CoAP Client sample to opera
 This allows the device to operate in low power mode when not actively participating in the Thread network.
 To enable the Minimal Thread Device feature, run the following command with *board_target* replaced with the board target name:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/mtd.conf
+   west build -b <board_target> -p -- -DEXTRA_CONF_FILE=extra_conf/mtd.conf
 
 FEM support
 ===========

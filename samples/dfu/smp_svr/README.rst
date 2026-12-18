@@ -179,20 +179,20 @@ Other build configurations are available for different boards, MCUboot modes, si
 
 When building a ``<configuration_name>`` configuration from the :file:`sample.yaml` file, you can use the following command:
 
-.. code-block:: console
+.. west-command::
 
-    west build -b <board_name> -T ./<configuration_name>
+    west build -b <board_target> -T ./<configuration_name>
 
 Alternatively, you can manually specify the ``extra_args`` parameters listed in the configuration description.
 Pass each parameter with the ``-D`` prefix after ``--``:
 
-.. code-block:: console
+.. west-command::
 
-    west build -b <board_name> -- -D<extra_arg1> -D<extra_arg2> ...
+    west build -b <board_target> -- -D<extra_arg1> -D<extra_arg2> ...
 
 For example, build the ``sample.dfu.smp_svr.bt.nrf54h20dk`` configuration by running the following command:
 
-.. code-block:: console
+.. west-command::
 
     west build -b nrf54h20dk/nrf54h20/cpuapp -T ./sample.dfu.smp_svr.bt.nrf54h20dk
 
@@ -209,7 +209,7 @@ Alternatively, review the ``extra_args`` parameters defined for this configurati
 
 You can then build the configuration by explicitly passing these parameters:
 
-.. code-block:: console
+.. west-command::
 
     west build -b nrf54h20dk/nrf54h20/cpuapp -- -DEXTRA_CONF_FILE="overlay-bt.conf" -DSB_CONFIG_NETCORE_IPC_RADIO=y -DSB_CONFIG_NETCORE_IPC_RADIO_BT_HCI_IPC=y -Dmcuboot_CONFIG_MULTITHREADING=y -DCONFIG_MCUMGR_GRP_IMG_ALLOW_CONFIRM_NON_ACTIVE_IMAGE_ANY=y
 

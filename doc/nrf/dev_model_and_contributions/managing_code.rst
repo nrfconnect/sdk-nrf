@@ -31,6 +31,11 @@ To obtain a fresh copy of the |NCS| at revision ``{revision}`` and place it in a
 .. west-command::
 
    west init -m https://github.com/nrfconnect/sdk-nrf --mr {revision} ncs
+
+Then, go to the :file:`ncs` folder and update the workspace:
+
+.. west-command::
+
    cd ncs
    west update
 

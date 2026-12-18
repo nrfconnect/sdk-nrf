@@ -43,7 +43,7 @@ See the following examples:
 nRF54H20 DK
   You can build the test for application and radio cores as follows:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf54h20dk/nrf54h20/cpuapp -T benchmarks.multicore.idle_gpio.nrf54h20dk_cpuapp_cpurad.s2ram .
 

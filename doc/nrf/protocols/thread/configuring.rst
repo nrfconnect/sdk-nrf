@@ -198,12 +198,17 @@ You can configure the EUI-64 for a device in the following ways depending on cho
           #. Specify the offset for the UICR registers in :kconfig:option:`CONFIG_IEEE802154_NRF5_UICR_EUI64_REG`.
              This example uses UICR->CUSTOMER[0] and UICR->CUSTOMER[1], which means that you can keep the default value ``0``.
 
-          #. Build and program your application erasing the whole memory.
-             Make sure to replace ``<serial_number>`` with the serial number of your debugger:
+          #. Build your application:
 
              .. west-command::
 
                 west build -b nrf52840dk/nrf52840 -p always
+
+          #. Program your application erasing the whole memory.
+             Make sure to replace `<serial_number>` with the serial number of your debugger:
+
+             .. west-command::
+
                 west flash --snr <serial_number> --erase
 
           #. Program the registers UICR->CUSTOMER[0] and UICR->CUSTOMER[1] with your EUI-64 value.
@@ -257,12 +262,17 @@ You can configure the EUI-64 for a device in the following ways depending on cho
           #. Specify the offset for the UICR registers in :kconfig:option:`CONFIG_NRF5_UICR_EUI64_REG`.
              This example uses UICR->CUSTOMER[0] and UICR->CUSTOMER[1], which means that you can keep the default value ``0``.
 
-          #. Build and program your application erasing the whole memory.
-             Make sure to replace ``<serial_number>`` with the serial number of your debugger:
+          #. Build your application:
 
              .. west-command::
 
                 west build -b nrf52840dk/nrf52840 -p always
+
+          #. Program your application erasing the whole memory.
+             Make sure to replace `<serial_number>` with the serial number of your debugger:
+
+             .. west-command::
+
                 west flash --snr <serial_number> --erase
 
           #. Program the registers UICR->CUSTOMER[0] and UICR->CUSTOMER[1] with your EUI-64 value.

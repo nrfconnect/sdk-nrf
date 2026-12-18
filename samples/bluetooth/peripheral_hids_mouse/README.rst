@@ -171,10 +171,9 @@ To build this sample with the :ref:`ble_rpc` library, add the following paramete
 * set the :makevar:`SNIPPET` option to ``nordic-bt-rpc``,
 * set the :makevar:`FILE_SUFFIX` option to ``bt_rpc``.
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -S nordic-bt-rpc -- -DFILE_SUFFIX=bt_rpc
+   west build -b <board_target> -S nordic-bt-rpc -- -DFILE_SUFFIX=bt_rpc
 
 
 .. _peripheral_hids_mouse_ncd_build:
@@ -190,18 +189,16 @@ To build this sample in the configuration variant that is compatible with `Bluet
 
 To build the sample in the compatible configuration, use the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DCONFIG_SAMPLE_BT_DIRECTED_ADVERTISING=n -DCONFIG_BT_PRIVACY=n
+   west build -b <board_target> -- -DCONFIG_SAMPLE_BT_DIRECTED_ADVERTISING=n -DCONFIG_BT_PRIVACY=n
 
 .. note::
    If you want to combine this build configuration with the :ref:`peripheral_hids_mouse_bt_rpc_build`, use the following command:
 
-   .. parsed-literal::
-      :class: highlight
+   .. west-command::
 
-      west build -b *board_target* -S nordic-bt-rpc -- -DFILE_SUFFIX=bt_rpc -DCONFIG_SAMPLE_BT_DIRECTED_ADVERTISING=n -DCONFIG_BT_PRIVACY=n -Dipc_radio_CONFIG_BT_PRIVACY=n
+      west build -b <board_target> -S nordic-bt-rpc -- -DFILE_SUFFIX=bt_rpc -DCONFIG_SAMPLE_BT_DIRECTED_ADVERTISING=n -DCONFIG_BT_PRIVACY=n -Dipc_radio_CONFIG_BT_PRIVACY=n
 
 Memory footprint usage
 ======================
@@ -215,20 +212,17 @@ You can use the configuration to verify the memory footprint of the sample as it
 
 Use the following command to build the sample in ``release`` configuration:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DFILE_SUFFIX=release
+   west build -b <board_target> -- -DFILE_SUFFIX=release
 
 To get the memory footprint, run the following commands from the sample directory (:file:`nrf/samples/bluetooth/peripheral_hids_mouse`):
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -d <build_dir>/peripheral_hids_mouse -t rom_report
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -d <build_dir>/peripheral_hids_mouse -t ram_report
 
