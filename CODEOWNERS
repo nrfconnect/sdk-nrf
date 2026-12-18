@@ -675,7 +675,6 @@
 /samples/pmic/native/                     @nordic-auko
 /samples/pulse_meas/                      @nrfconnect/ncs-ll-izera
 /samples/saadct/                          @nrfconnect/ncs-ll-izera
-/samples/sensor/bh1749/                   @nrfconnect/ncs-co-drivers
 /samples/sensor/bme68x_iaq/               @nrfconnect/ncs-co-drivers
 /samples/subsys/rtfw/                     @nrfconnect/ncs-ll-ursus @nrfconnect/ncs-ll-izera @nrfconnect/ncs-low-level-test
 /samples/tfm/                             @nrfconnect/ncs-aegir
