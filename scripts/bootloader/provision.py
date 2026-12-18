@@ -114,7 +114,7 @@ def generate_provision_hex_file(s0_address, s1_address, hashes, provision_addres
         provision_data += struct.pack('<I', 0x50FAFFFF | (idx << 24))  # Invalidation token
         provision_data += mhash
         if uicr_otp_key_revocation:
-            # Left at 0xFFFFFFFF so nRF54L UICR OTP can program revoked once at runtime.
+            # Left at 0xFFFFFFFF so nRF54L/nRF71 UICR OTP can program revoked once at runtime.
             provision_data += struct.pack('<I', 0xFFFFFFFF)
         idx += 1
 
@@ -155,7 +155,7 @@ def parse_args():
     parser.add_argument('--otp-write-width', required=False, type=lambda x: int(x, 0), default=2,
                         help='OTP-write width in bytes.')
     parser.add_argument('--uicr-otp-key-revocation', required=False, action='store_true',
-                        help='Provision per-key revoked OTP words (nRF54L UICR).')
+                        help='Provision per-key revoked OTP words (nRF54L/nRF71 UICR).')
     parser.add_argument('--psa-certificate-reference', required=False, type=str, default=None,
                         help='(Optional) PSA certificate reference for the TF-M attestation token.')
     return parser.parse_args()

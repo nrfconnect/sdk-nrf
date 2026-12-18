@@ -152,7 +152,7 @@ function(provision application prefix_name)
 
   dt_reg_size(provision_size PATH "${bl_storage_path}" TARGET ${bl_storage_target})
 
-  # Match BL_STORAGE_UICR_OTP_KEY_REVOCATION (UICR OTP + word-sized provision on nRF54L).
+  # Match BL_STORAGE_UICR_OTP_KEY_REVOCATION (UICR OTP + word-sized provision on nRF54L/nRF71).
   set(uicr_otp_key_revocation_arg)
   if(${bl_storage_path} MATCHES /uicr AND ${SB_CONFIG_SECURE_BOOT_OTP_WRITE_SIZE} EQUAL 4)
     set(uicr_otp_key_revocation_arg --uicr-otp-key-revocation)
