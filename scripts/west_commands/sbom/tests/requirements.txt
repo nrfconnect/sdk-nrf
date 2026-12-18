@@ -1,0 +1,9 @@
+# Install in the Python environment that provides west.
+-r ../../../requirements-west-ncs-sbom.txt
+pytest>=9.1
+west
+pyyaml
+cryptography
+pynacl
+spdx-tools
+spdx3-validate
