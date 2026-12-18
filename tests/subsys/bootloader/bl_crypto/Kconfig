@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
-if SOC_SERIES_NRF52 || SOC_SERIES_NRF53 || SOC_SERIES_NRF91
+if SOC_SERIES_NRF53 || SOC_SERIES_NRF91
 
 config SECURE_BOOT
 	bool
