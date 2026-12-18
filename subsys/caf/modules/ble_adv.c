@@ -11,6 +11,7 @@
 
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
+#include <zephyr/bluetooth/hci.h>
 
 #include <bluetooth/adv_prov.h>
 
@@ -68,8 +69,10 @@ enum peer_rpa {
 
 static enum peer_rpa peer_is_rpa[CONFIG_BT_ID_MAX];
 
+static struct bt_le_ext_adv *ext_adv_set;
 
 static void update_state(enum state new_state);
+static int ble_adv_teardown(bool delete_set);
 
 static int settings_set(const char *key, size_t len_rd, settings_read_cb read_cb, void *cb_arg)
 {
@@ -236,8 +239,8 @@ static int ble_adv_start_directed(void)
 
 	__ASSERT_NO_MSG(can_direct_adv(cur_identity));
 
+	LOG_INF("Directed %s advertising", (fast_adv) ? ("fast") : ("slow"));
 	if (fast_adv) {
-		LOG_INF("Use fast advertising");
 		adv_param = *BT_LE_ADV_CONN_DIR(&addr);
 	} else {
 		adv_param = *BT_LE_ADV_CONN_DIR_LOW_DUTY(&addr);
@@ -270,6 +273,19 @@ static int update_undirected_advertising(struct bt_le_adv_param *adv_param)
 
 	struct bt_le_adv_prov_adv_state adv_state;
 	struct bt_le_adv_prov_feedback fb;
+	uint8_t adv_handle = 0;
+	int err;
+
+	if (IS_ENABLED(CONFIG_CAF_BLE_ADV_EXT_ADV)) {
+		__ASSERT_NO_MSG(ext_adv_set);
+		__ASSERT_NO_MSG(sd_len == 0);
+
+		err = bt_hci_get_adv_handle(ext_adv_set, &adv_handle);
+		if (err) {
+			LOG_ERR("Cannot get advertising handle (err: %d)", err);
+			return err;
+		}
+	}
 
 	if (req_new_adv_session) {
 		force_rpa_rotation(cur_identity);
@@ -279,10 +295,10 @@ static int update_undirected_advertising(struct bt_le_adv_param *adv_param)
 	adv_state.in_grace_period = (state == STATE_GRACE_PERIOD);
 	adv_state.new_adv_session = req_new_adv_session;
 	adv_state.rpa_rotated = rpa_rotated;
-	adv_state.adv_handle = 0;
+	adv_state.adv_handle = adv_handle;
 	req_grace_period_s = 0;
 
-	int err = bt_le_adv_prov_get_ad(ad, &ad_len, &adv_state, &fb);
+	err = bt_le_adv_prov_get_ad(ad, &ad_len, &adv_state, &fb);
 
 	if (err) {
 		LOG_ERR("Cannot get advertising data (err: %d)", err);
@@ -314,12 +330,30 @@ static int update_undirected_advertising(struct bt_le_adv_param *adv_param)
 	}
 
 	if (adv_param) {
-		return bt_le_adv_start(adv_param, ad, ad_len, sd, sd_len);
+		if (IS_ENABLED(CONFIG_CAF_BLE_ADV_EXT_ADV)) {
+			err = bt_le_ext_adv_update_param(ext_adv_set, adv_param);
+			if (err) {
+				return err;
+			}
+
+			err = bt_le_ext_adv_set_data(ext_adv_set, ad, ad_len, sd, sd_len);
+			if (err) {
+				return err;
+			}
+
+			return bt_le_ext_adv_start(ext_adv_set, BT_LE_EXT_ADV_START_DEFAULT);
+		} else {
+			return bt_le_adv_start(adv_param, ad, ad_len, sd, sd_len);
+		}
 	} else {
 		__ASSERT_NO_MSG(!adv_state.new_adv_session);
 		__ASSERT_NO_MSG(!adv_state.rpa_rotated);
 
-		return bt_le_adv_update_data(ad, ad_len, sd, sd_len);
+		if (IS_ENABLED(CONFIG_CAF_BLE_ADV_EXT_ADV)) {
+			return bt_le_ext_adv_set_data(ext_adv_set, ad, ad_len, sd, sd_len);
+		} else {
+			return bt_le_adv_update_data(ad, ad_len, sd, sd_len);
+		}
 	}
 }
 
@@ -369,7 +403,7 @@ static int ble_adv_start_undirected(void)
 
 	__ASSERT_NO_MSG((state == STATE_ACTIVE) || (state == STATE_GRACE_PERIOD));
 
-	LOG_INF("Use %s advertising", (fast_adv) ? ("fast") : ("slow"));
+	LOG_INF("Undirected %s advertising", (fast_adv) ? ("fast") : ("slow"));
 	if (fast_adv) {
 		BUILD_ASSERT(CONFIG_CAF_BLE_ADV_FAST_INT_MIN <= CONFIG_CAF_BLE_ADV_FAST_INT_MAX);
 		adv_param.interval_min = CONFIG_CAF_BLE_ADV_FAST_INT_MIN;
@@ -391,6 +425,19 @@ static int ble_adv_start_undirected(void)
 		adv_param.options |= BT_LE_ADV_OPT_FILTER_CONN;
 	}
 
+	if (IS_ENABLED(CONFIG_CAF_BLE_ADV_EXT_ADV)) {
+		adv_param.options |= BT_LE_ADV_OPT_EXT_ADV;
+
+		if (IS_ENABLED(CONFIG_CAF_BLE_ADV_EXT_ADV_TX_POWER)) {
+			adv_param.options |= BT_LE_ADV_OPT_USE_TX_POWER;
+		}
+
+		int err = bt_le_ext_adv_create(&adv_param, NULL, &ext_adv_set);
+		if (err) {
+			return err;
+		}
+	}
+
 	return update_undirected_advertising(&adv_param);
 }
 
@@ -398,7 +445,7 @@ static void ble_adv_start(void)
 {
 	__ASSERT_NO_MSG((state == STATE_ACTIVE) || (state == STATE_GRACE_PERIOD));
 
-	int err = bt_le_adv_stop();
+	int err = ble_adv_teardown(true);
 
 	if (err) {
 		LOG_ERR("Cannot stop advertising (err %d)", err);
@@ -456,12 +503,41 @@ static void ble_adv_data_update(void)
 	}
 }
 
+static int ble_adv_teardown(bool delete_set)
+{
+	int err;
+
+	if (IS_ENABLED(CONFIG_CAF_BLE_ADV_EXT_ADV)) {
+		if (ext_adv_set) {
+			err = bt_le_ext_adv_stop(ext_adv_set);
+			if (err) {
+				LOG_ERR("Failed to stop advertising set (%d)", err);
+			} else {
+				if (delete_set) {
+					err = bt_le_ext_adv_delete(ext_adv_set);
+					if (err) {
+						LOG_ERR("Failed to delete advertising set (%d)", err);
+					} else {
+						ext_adv_set = NULL;
+					}
+				}
+			}
+		} else {
+			err = 0;
+		}
+	} else {
+		err = bt_le_adv_stop();
+	}
+
+	return err;
+}
+
 static void ble_adv_stop(void)
 {
 	__ASSERT_NO_MSG((state == STATE_SUSPENDED) || (state == STATE_SUSPENDED_OFF) ||
 			(state == STATE_OFF) || (state == STATE_IDLE) || (state == STATE_ERROR));
 
-	int err = bt_le_adv_stop();
+	int err = ble_adv_teardown(false);
 
 	if (err) {
 		LOG_ERR("Cannot stop advertising (err %d)", err);
@@ -752,7 +828,7 @@ static void rpa_rotate_fn(struct k_work *work)
 	__ASSERT_NO_MSG(state == STATE_ACTIVE);
 	__ASSERT_NO_MSG(!direct_adv);
 
-	int err = bt_le_adv_stop();
+	int err = ble_adv_teardown(true);
 
 	if (!err) {
 		__ASSERT_NO_MSG(!req_new_adv_session);
@@ -1032,7 +1108,7 @@ static bool handle_ble_peer_operation_event(const struct ble_peer_operation_even
 		req_new_adv_session = true;
 
 		/* Advertising must be stopped while getting the connection object. */
-		int err = bt_le_adv_stop();
+		int err = ble_adv_teardown(false);
 
 		if (err) {
 			LOG_ERR("Cannot stop advertising (err %d)", err);
