@@ -55,7 +55,6 @@ On-device key generation
 ========================
 
 When the :kconfig:option:`CONFIG_NRF_CLOUD_CREDENTIALS_KEYGEN` Kconfig option is enabled, the library connects with a device private key that was generated on the device.
-The option is experimental.
 The library does not generate the key itself.
 You generate the key with the ``cred keygen`` command of the :ref:`TLS credentials shell <zephyr:tls_credentials_shell>`, or with the TLS credentials key generation API of Zephyr, described in the TLS Credentials On-Device Key Generation section on the :ref:`zephyr:bsd_sockets_interface` page.
 The ``device_credentials_installer`` script of `nRF Cloud Utils`_ runs the shell commands for you, as described in :ref:`nrf_cloud_preconnect_keygen`.

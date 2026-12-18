@@ -10,11 +10,10 @@ choice TLS_CREDENTIALS_KEYGEN_KEY_STORE
 endchoice
 
 menuconfig TLS_CREDENTIALS_KEYGEN_KMU
-	bool "Store the generated TLS keys in the KMU [EXPERIMENTAL]"
+	bool "Store the generated TLS keys in the KMU"
 	depends on TLS_CREDENTIALS_KEYGEN_KEY_STORE_CUSTOM
 	depends on CRACEN_KMU
 	default y
-	select EXPERIMENTAL
 	help
 	  Key store of the TLS credentials key generation (TLS_CREDENTIALS_KEYGEN) that stores the
 	  generated private keys in the CRACEN Key Management Unit (KMU). The private keys are not

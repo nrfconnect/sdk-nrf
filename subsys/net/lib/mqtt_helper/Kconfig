@@ -103,9 +103,8 @@ config MQTT_HELPER_PROVISION_CERTIFICATES
 	  server will be exposed in flash memory.
 
 config MQTT_HELPER_CREDENTIALS_KEYGEN
-	bool "Device generated private key [EXPERIMENTAL]"
+	bool "Device generated private key"
 	depends on TLS_CREDENTIALS_BACKEND_PROTECTED_STORAGE
-	select EXPERIMENTAL
 	select TLS_CREDENTIALS_KEYGEN
 	select BASE64
 	imply TLS_CREDENTIALS_SHELL

@@ -8,7 +8,6 @@ TLS credentials KMU key store
    :depth: 2
 
 The TLS credentials KMU key store library stores the TLS private keys that the device generates in the :term:`CRACEN` Key Management Unit (KMU).
-The library is :ref:`experimental <software_maturity>`.
 
 Overview
 ********
