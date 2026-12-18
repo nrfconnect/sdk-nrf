@@ -1003,8 +1003,6 @@ Networking samples
 
     * An issue where the sample could try to connect to AWS IoT before DNS was available and stop with a fatal error.
       The sample now connects once the Connection Manager reports both IP connectivity and DNS as ready.
-    * An issue where the sample could try to connect to AWS IoT before DNS was available and stop with a fatal error.
-      The sample now connects once the Connection Manager reports both IP connectivity and DNS as ready.
     * An issue where a FOTA download in Wi-Fi builds failed after a stall, because the reconnect found no free network connection.
       The :file:`wifi.conf` file now sets the :kconfig:option:`CONFIG_NET_MAX_CONN` Kconfig option to ``8``.
     * An issue where a FOTA job with a presigned Amazon S3 URL failed in Wi-Fi builds, because the URL was longer than the downloader allowed.
