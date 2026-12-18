@@ -47,7 +47,9 @@ Build and configuration system
 Bootloaders and DFU
 ===================
 
-|no_changes_yet_note|
+* Fixed an issue on the nRF54L Series devices where an MCUmgr reset request disabled Bluetooth and MPSL shortly before the reboot.
+  Bluetooth API calls made in this time failed, and if the application rejected the reset request, the device reset unexpectedly because of an MPSL assertion.
+  The :kconfig:option:`CONFIG_MCUMGR_GRP_OS_REBOOT_BT` Kconfig option no longer affects the reboot and is kept only for compatibility.
 
 Developing with nRF91 Series
 ============================
