@@ -33,6 +33,14 @@ config BT_MESH_NRF_RPL_STORAGE_MODE_ZMS
 	  Persistent storage of RPL directly in a dedicated ZMS partition.
 	  This approach does not use the Settings subsystem for RPL storage.
 
+	  RPL entries are not migrated between this mode and the Settings or
+	  EMDS storage modes. After switching, the node restores only entries
+	  present in the selected backend. When switching back to a previously
+	  used backend, the entries it restores may be stale. Missing or stale
+	  entries can weaken replay protection.
+	  See the "Persistent storage of the RPL in a dedicated ZMS partition"
+	  page in the nRF Connect SDK documentation for details.
+
 	  ZMS uses the partition with the devicetree node label rpl_partition,
 	  and needs at least two sectors. The partition with the node label
 	  rpl_backup_partition holds a backup of the RPL, which keeps the RPL

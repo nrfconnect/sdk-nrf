@@ -274,6 +274,8 @@ For the nRF54 Series devices, use the ZMS backend.
 In the |NCS|, the settings subsystem with ZMS/NVS backend is selected as the default option for RPL persistence.
 For networks where power loss must not open a replay window, consider using EMDS instead of the settings subsystem for RPL persistence.
 See :ref:`emds_readme`.
+The RPL can also be stored in a dedicated ZMS partition, which does not use the settings subsystem.
+See :ref:`ug_bt_mesh_rpl_zms`.
 
 .. important::
 
