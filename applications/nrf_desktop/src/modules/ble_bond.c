@@ -156,6 +156,13 @@ static bool bt_stack_id_lut_valid;
 
 static struct k_work_delayable timeout;
 
+static void restart_timeout(k_timeout_t delay)
+{
+	/* Cancel cannot fail if executed from another work's context. */
+	(void)k_work_cancel_delayable(&timeout);
+	(void)k_work_schedule(&timeout, delay);
+}
+
 static uint8_t get_app_id(void)
 {
 	if ((state == STATE_DONGLE) || (state == STATE_DONGLE_ERASE_PEER) ||
@@ -592,8 +599,7 @@ static void handle_click(enum click click)
 						work_delay = CONFIRM_TIMEOUT;
 					}
 
-					k_work_reschedule(&timeout,
-							      work_delay);
+					restart_timeout(work_delay);
 				} else {
 					/* Cancel cannot fail if executed from another work's
 					 * context.
@@ -827,8 +833,7 @@ static bool ble_peer_event_handler(const struct ble_peer_event *event)
 
 		if ((remains < ERASE_ADV_NEW_CONN_TIMEOUT_MS) &&
 		    !erase_adv_was_extended) {
-			k_work_reschedule(&timeout,
-					      ERASE_ADV_NEW_CONN_TIMEOUT);
+			restart_timeout(ERASE_ADV_NEW_CONN_TIMEOUT);
 			erase_adv_was_extended = true;
 		}
 	} else if (event->state == PEER_STATE_SECURED) {
@@ -991,7 +996,7 @@ static void config_set(const uint8_t opt_id, const uint8_t *data, const size_t s
 				state = STATE_DONGLE_ERASE_ADV;
 			}
 
-			k_work_reschedule(&timeout, ERASE_ADV_TIMEOUT);
+			restart_timeout(ERASE_ADV_TIMEOUT);
 
 		} else if (IS_ENABLED(CONFIG_DESKTOP_BT_CENTRAL)) {
 			erase_confirm();
