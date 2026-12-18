@@ -27,6 +27,7 @@ Find more information about the Bluetooth Mesh in the Bluetooth SIG's `Bluetooth
 
    overview/index
    configuring
+   rpl_zms
    model_config_app
    fota
    node_removal
