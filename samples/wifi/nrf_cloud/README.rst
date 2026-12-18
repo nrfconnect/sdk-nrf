@@ -218,7 +218,7 @@ The :ncs-file:`/samples/wifi/nrf_cloud/coap.conf` file enables it with the :opti
 * Confirms the running image at startup (see :ncs-file:`/samples/wifi/nrf_cloud/src/memfault_fota_support.c`), so MCUboot does not roll back after a successful FOTA update reboot.
 * Checks for updates on the Memfault periodic-upload timer (:kconfig:option:`CONFIG_MEMFAULT_PERIODIC_FOTA_CHECK`).
 * Lets you trigger a FOTA check on demand with a button press (see :ref:`wifi_nrf_cloud_memfault_buttons`).
-* Reboots automatically (through the sample's reboot helper) to apply a downloaded update.
+* Disconnects from nRF Cloud, stops the cloud connection loop, and reboots to apply a downloaded update.
 
 This sample intentionally uses only Memfault's FOTA mechanism, and not nRF Cloud's native FOTA job-polling API, for application updates.
 
@@ -469,7 +469,11 @@ Then, complete the following steps:
 
    .. code-block:: console
 
-      <inf> memfault_fota_support: FOTA update downloaded, rebooting to apply it
+      <inf> memfault_fota_support: FOTA update downloaded, disconnecting
+      <inf> cloud_connection: Disconnecting from nRF Cloud
+      <inf> cloud_connection: Successfully disconnected from nRF Cloud
+      <inf> cloud_connection: Stopped connecting to nRF Cloud
+      <inf> memfault_fota_support: Rebooting
 
 #. Observe that, after the reboot, MCUboot swaps the images and the sample confirms the new image and reports the new version:
 

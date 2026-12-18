@@ -67,6 +67,13 @@ void register_general_dev_msg_handler(dev_msg_handler_cb_t handler_cb);
 void disconnect_cloud(void);
 
 /**
+ * @brief Disconnect from nRF Cloud and do not reconnect, for example before a reboot.
+ *
+ * Blocks until the disconnection is complete.
+ */
+void cloud_connection_stop(void);
+
+/**
  * @brief Report a communications error so the cloud_connection can evaluate and
  * recover.
  */
