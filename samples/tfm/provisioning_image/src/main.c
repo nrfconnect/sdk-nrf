@@ -12,8 +12,10 @@
 
 #include <config_implementation_id.h>
 
-#if defined(CONFIG_HAS_HW_NRF_CRACEN)
+#if defined(CONFIG_NRFX_RRAMC)
 #include <nrfx_rramc.h>
+#elif defined(CONFIG_NRFX_MRAMC)
+#include <nrfx_mramc.h>
 #else
 #include <identity_key.h>
 #include <nrfx_nvmc.h>
@@ -21,29 +23,38 @@
 
 LOG_MODULE_REGISTER(provisioning_image, LOG_LEVEL_DBG);
 
+#if defined(CONFIG_NRFX_RRAMC)
+#define XRAMC_WORD_WRITABLE(address) nrfx_rramc_word_writable_check(address)
+#define XRAMC_WORD_WRITE(address, value) nrfx_rramc_word_write(address, value)
+#elif defined(CONFIG_NRFX_MRAMC)
+#define XRAMC_WORD_WRITABLE(address) nrfx_mramc_word_writable_check(address)
+#define XRAMC_WORD_WRITE(address, value) nrfx_mramc_word_write(address, value)
+#endif
+
 #define IMPLEMENTATION_ID_NUM_WORDS (sizeof(implementation_id_in_flash) / sizeof(uint32_t))
 
 int provision_implementation_id(void)
 {
-#if defined(CONFIG_HAS_HW_NRF_CRACEN)
-	/* BL_STORAGE is at the start of UICR OTP, so each field's OTP index is
-	 * its word offset from BL_STORAGE. The RRAMC OTP API takes a word index
-	 * rather than an address, so divide the field's byte offset by the word
-	 * size to convert it.
-	 */
-	const uint32_t base_index = ((uint32_t)&BL_STORAGE->implementation_id -
-				     (uint32_t)BL_STORAGE) / sizeof(uint32_t);
-
+#if defined(CONFIG_NRFX_RRAMC) || defined(CONFIG_NRFX_MRAMC)
 	for (uint32_t i = 0; i < IMPLEMENTATION_ID_NUM_WORDS; i++) {
+		/* BL_STORAGE is at the start of UICR OTP, so each field's OTP index is
+		 * its word offset from BL_STORAGE. The RRAMC OTP API takes a word index
+		 * rather than an address, so divide the field's byte offset by the word
+		 * size to convert it.
+		 */
+		const uint32_t address =
+			(uint32_t)&BL_STORAGE->implementation_id + i * sizeof(uint32_t);
 		uint32_t word;
 
 		memcpy(&word, &implementation_id_in_flash[i * sizeof(word)],
 		       sizeof(word));
-		if (!nrfx_rramc_otp_word_write(base_index + i, word)) {
-			LOG_ERR("nrfx_rramc_otp_word_write failed at OTP index %u",
-				base_index + i);
+
+		if (!XRAMC_WORD_WRITABLE(address)) {
+			LOG_ERR("OTP word at 0x%08x is not writable (already written?)", address);
 			return -1;
 		}
+
+		XRAMC_WORD_WRITE(address, word);
 	}
 #else
 	const uint32_t address = (uint32_t)&BL_STORAGE->implementation_id;
