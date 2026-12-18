@@ -14,6 +14,7 @@ test_runner_generate(src/azure_iot_hub_test.c)
 
 # Create mock
 cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/include/net/mqtt_helper.h)
+cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/include/net/azure_fota.h)
 
 # Add Unit Under Test source files
 target_sources(app PRIVATE
