@@ -1,0 +1,12 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+config OUTPUT_BOOT_MESSAGE
+	bool "Output message on boot"
+	help
+	  Print a message on boot so that a test can tell this image from the released one.
+
+source "Kconfig.zephyr"

@@ -13,3 +13,9 @@ tests:
   mcuboot.backward_compatibility.ab:
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
+
+  mcuboot.backward_compatibility.ab.emulated_unhealthy:
+    extra_args:
+      - CONFIG_EMULATE_APP_HEALTH_CHECK_FAILURE=y
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
