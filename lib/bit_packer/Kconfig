@@ -1,0 +1,12 @@
+# Bit packer
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+config BIT_PACKER
+	bool "Bit packer library"
+	help
+	  Enable the library that packs symbols of fewer than eight bits into bytes, least
+	  significant bit first, most significant bit first, or with a function of the user.

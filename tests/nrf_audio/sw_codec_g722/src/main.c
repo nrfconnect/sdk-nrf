@@ -1,10 +1,14 @@
 /*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
 #include <zephyr/ztest.h>
 #include <sample_rate_converter.h>
 #include "sw_codec_select.h"
+#include <bit_packer.h>
+#include "sw_codec_g722.h"
 #include "g722_compat.h"
 
 /* One mono 10 ms frame: 160 int16 samples at 16 kHz, encoded at 64 kbit/s. */
@@ -135,7 +139,10 @@ static struct sw_codec_config config(bool encoder, bool decoder, uint8_t channel
 			    .num_ch = channels,
 			    .sample_rate_hz = 16000,
 			    .bitrate = 64000},
-		.decoder = {.enabled = decoder, .num_ch = channels, .sample_rate_hz = 16000},
+		.decoder = {.enabled = decoder,
+			    .num_ch = channels,
+			    .sample_rate_hz = 16000,
+			    .bitrate = 64000},
 	};
 }
 
@@ -723,6 +730,305 @@ ZTEST(g722, test_duplicate_capacity_uses_requested_output_channels)
 
 	net_buf_unref(pcm);
 	net_buf_unref(coded);
+}
+
+/**
+ * @brief Packing function that packs nothing; only its presence is tested.
+ *
+ * @param[in]	packer		Packer, unused.
+ * @param[in]	symbols		Symbols, unused.
+ * @param[in]	num_symbols	Number of symbols, unused.
+ * @param[out]	packed		Packed output, unused.
+ * @param[in]	packed_size	Size of @p packed, unused.
+ *
+ * @return	-ENOTSUP.
+ */
+static int stub_pack(const struct bit_packer *packer, const uint8_t *symbols, int num_symbols,
+		     uint8_t *packed, int packed_size)
+{
+	return -ENOTSUP;
+}
+
+/**
+ * @brief Unpacking function that unpacks nothing; only its presence is tested.
+ *
+ * @param[in]	packer		Packer, unused.
+ * @param[in]	packed		Packed input, unused.
+ * @param[in]	packed_len	Length of @p packed, unused.
+ * @param[out]	symbols		Symbols, unused.
+ * @param[in]	symbols_size	Size of @p symbols, unused.
+ *
+ * @return	-ENOTSUP.
+ */
+static int stub_unpack(const struct bit_packer *packer, const uint8_t *packed, int packed_len,
+		       uint8_t *symbols, int symbols_size)
+{
+	return -ENOTSUP;
+}
+
+/* Packers of the library, and a packer with functions of this test. */
+static const struct bit_packer lsb_packer_48k = BIT_PACKER_LSB(6);
+static const struct bit_packer lsb_packer_56k = BIT_PACKER_LSB(7);
+static const struct bit_packer msb_packer_48k = BIT_PACKER_MSB(6);
+static const struct bit_packer msb_packer_56k = BIT_PACKER_MSB(7);
+static const struct bit_packer custom_packer_48k = BIT_PACKER_USER(6, stub_pack, stub_unpack, NULL);
+
+/**
+ * @brief Build a one-channel encoder and decoder configuration with a packer.
+ *
+ * @param[in]	bitrate		Bit rate of the encoder and decoder.
+ * @param[in]	p		Packer for both directions.
+ *
+ * @return	Codec configuration.
+ */
+static struct sw_codec_config packed_config(uint32_t bitrate, const struct bit_packer *p)
+{
+	struct sw_codec_config cfg = config(true, true, 1);
+
+	cfg.encoder.bitrate = bitrate;
+	cfg.encoder.g722_packer = p;
+	cfg.decoder.bitrate = bitrate;
+	cfg.decoder.g722_packer = p;
+
+	return cfg;
+}
+
+/**
+ * @brief Reference packing, bit by bit and independent of the code under test.
+ *
+ * @param[in]	codewords	One codeword per byte.
+ * @param[in]	num		Number of codewords; the total bits must be a multiple of 8.
+ * @param[in]	bits		Bits per codeword.
+ * @param[in]	msb_first	Pack the most significant bit first.
+ * @param[out]	out		Packed output of @p num * @p bits / 8 bytes.
+ */
+static void ref_pack(const uint8_t *codewords, int num, int bits, bool msb_first, uint8_t *out)
+{
+	memset(out, 0, num * bits / 8);
+
+	for (int i = 0; i < num; i++) {
+		for (int b = 0; b < bits; b++) {
+			int pos = i * bits + b;
+			int bit = msb_first ? (codewords[i] >> (bits - 1 - b)) & 1
+					    : (codewords[i] >> b) & 1;
+
+			out[pos / 8] |= bit << (msb_first ? 7 - pos % 8 : pos % 8);
+		}
+	}
+}
+
+#define PACKED_FRAMES 30
+
+/**
+ * @brief Encode and decode consecutive frames with a packer and compare with a reference.
+ *
+ * The reference codes in the one byte per codeword mode of libg722 and packs the codewords itself.
+ *
+ * @param[in]	p		Packer under test.
+ * @param[in]	bitrate		Bit rate of the packer.
+ * @param[in]	size		Size of the encoded frame.
+ * @param[in]	msb_first	The packer packs the most significant bit first.
+ */
+static void packed_roundtrip(const struct bit_packer *p, uint32_t bitrate, int size,
+			     bool msb_first)
+{
+	struct net_buf *pcm = frame(PCM, LEFT, 16000);
+	struct net_buf *coded = frame(G722, LEFT, 16000);
+	struct net_buf *decoded = frame(PCM, LEFT, 16000);
+	struct audio_metadata *coded_meta = net_buf_user_data(coded);
+	G722_ENC_CTX *ref_enc = __real_g722_encoder_new(bitrate, G722_DEFAULT);
+	G722_DEC_CTX *ref_dec = __real_g722_decoder_new(bitrate, G722_DEFAULT);
+	bool nonzero_seen = false;
+
+	zassert_not_null(ref_enc);
+	zassert_not_null(ref_dec);
+	coded_meta->bitrate_bps = bitrate;
+	coded_meta->bytes_per_location = size;
+
+	zassert_ok(sw_codec_init(packed_config(bitrate, p)));
+
+	for (int i = 0; i < PACKED_FRAMES; i++) {
+		uint8_t ref_coded[CODED_BYTES];
+		uint8_t codewords[CODED_BYTES];
+		int16_t ref_pcm[PCM_BYTES / 2];
+		int16_t *in;
+
+		net_buf_reset(pcm);
+		net_buf_reset(coded);
+		net_buf_reset(decoded);
+		fill_pcm(pcm);
+		in = (int16_t *)pcm->data;
+
+		for (int j = 0; j < PCM_BYTES / 2; j++) {
+			in[j] += i * 250;
+		}
+
+		zassert_equal(g722_encode(ref_enc, in, PCM_BYTES / 2, codewords), CODED_BYTES);
+		ref_pack(codewords, CODED_BYTES, bitrate / 8000, msb_first, ref_coded);
+
+		zassert_ok(sw_codec_encode(pcm, coded));
+		zassert_equal(coded->len, size);
+		zassert_mem_equal(coded->data, ref_coded, size);
+
+		if (i % 7 == 3) {
+			/* A lost frame is silence, and the decoder state is not advanced. The
+			 * frames after it must decode as if it had not been sent to the decoder.
+			 */
+			coded_meta->bad_data = LEFT;
+			coded->len = 0;
+			zassert_ok(sw_codec_decode(coded, decoded));
+			zassert_equal(decoded->len, PCM_BYTES);
+
+			for (int j = 0; j < PCM_BYTES; j++) {
+				zassert_equal(decoded->data[j], 0);
+			}
+
+			coded_meta->bad_data = 0;
+			continue;
+		}
+
+		zassert_equal(g722_decode(ref_dec, codewords, CODED_BYTES, ref_pcm),
+			      PCM_BYTES / 2);
+
+		/* Every frame is complete, and the same as the reference. */
+		zassert_ok(sw_codec_decode(coded, decoded));
+		zassert_equal(decoded->len, PCM_BYTES);
+		zassert_mem_equal(decoded->data, ref_pcm, PCM_BYTES);
+
+		for (int j = 0; j < PCM_BYTES / 2; j++) {
+			nonzero_seen |= ((int16_t *)decoded->data)[j] != 0;
+		}
+	}
+
+	zassert_true(nonzero_seen, "The decoded audio must not be silence");
+
+	__real_g722_encoder_destroy(ref_enc);
+	__real_g722_decoder_destroy(ref_dec);
+	net_buf_unref(pcm);
+	net_buf_unref(coded);
+	net_buf_unref(decoded);
+}
+
+/**
+ * @brief The packed mode of libg722 has the layout of the packers of the codec.
+ *
+ * Needs the real library: the stand-in codec has no packed mode, so the test is skipped with it.
+ * The payload of the codec must equal that of the packed encoder of the library. The packed
+ * decoder of the library holds back at most one codeword (2 samples), so its stream must be the
+ * stream of the codec without the last 2 samples.
+ *
+ * @param[in]	bitrate		48000 or 56000.
+ * @param[in]	size		Size of the encoded frame.
+ */
+static void lib_packed_compat(uint32_t bitrate, int size)
+{
+#ifdef G722_FAKE_LIB
+	ztest_test_skip();
+#else
+	struct net_buf *pcm = frame(PCM, LEFT, 16000);
+	struct net_buf *coded = frame(G722, LEFT, 16000);
+	struct net_buf *decoded = frame(PCM, LEFT, 16000);
+	struct audio_metadata *coded_meta = net_buf_user_data(coded);
+	G722_ENC_CTX *lib_enc = __real_g722_encoder_new(bitrate, G722_PACKED);
+	G722_DEC_CTX *lib_dec = __real_g722_decoder_new(bitrate, G722_PACKED);
+	static int16_t ours[PACKED_FRAMES * PCM_BYTES / 2];
+	static int16_t lib[PACKED_FRAMES * PCM_BYTES / 2];
+	int ours_len = 0;
+	int lib_len = 0;
+
+	zassert_not_null(lib_enc);
+	zassert_not_null(lib_dec);
+
+	coded_meta->bitrate_bps = bitrate;
+	coded_meta->bytes_per_location = size;
+
+	zassert_ok(sw_codec_init(
+		packed_config(bitrate, bitrate == 48000 ? &lsb_packer_48k : &lsb_packer_56k)));
+
+	for (int i = 0; i < PACKED_FRAMES; i++) {
+		uint8_t lib_coded[CODED_BYTES];
+		int16_t *in;
+		int n;
+
+		net_buf_reset(pcm);
+		net_buf_reset(coded);
+		net_buf_reset(decoded);
+		fill_pcm(pcm);
+		in = (int16_t *)pcm->data;
+
+		for (int j = 0; j < PCM_BYTES / 2; j++) {
+			in[j] += i * 250;
+		}
+
+		zassert_equal(g722_encode(lib_enc, in, PCM_BYTES / 2, lib_coded), size);
+		zassert_ok(sw_codec_encode(pcm, coded));
+		zassert_equal(coded->len, size);
+		zassert_mem_equal(coded->data, lib_coded, size);
+
+		zassert_ok(sw_codec_decode(coded, decoded));
+		zassert_equal(decoded->len, PCM_BYTES);
+		memcpy(&ours[ours_len], decoded->data, PCM_BYTES);
+		ours_len += PCM_BYTES / 2;
+
+		n = g722_decode(lib_dec, lib_coded, size, &lib[lib_len]);
+		zassert_true(n > 0 && n <= PCM_BYTES / 2);
+		lib_len += n;
+	}
+
+	zassert_true(lib_len >= ours_len - 2 && lib_len <= ours_len, "%d %d", lib_len, ours_len);
+	zassert_mem_equal(ours, lib, lib_len * sizeof(int16_t));
+
+	__real_g722_encoder_destroy(lib_enc);
+	__real_g722_decoder_destroy(lib_dec);
+	net_buf_unref(pcm);
+	net_buf_unref(coded);
+	net_buf_unref(decoded);
+#endif
+}
+
+/** @brief The layout of the 56 kbit/s and 48 kbit/s packers is that of libg722 G722_PACKED. */
+ZTEST(g722, test_lib_packed_mode_compat)
+{
+	lib_packed_compat(56000, 70);
+	zassert_ok(sw_codec_uninit(packed_config(56000, &lsb_packer_56k)));
+	lib_packed_compat(48000, 60);
+}
+
+/** @brief The 48 and 56 kbit/s modes encode and decode consecutive frames through a packer. */
+ZTEST(g722, test_packed_roundtrip)
+{
+	packed_roundtrip(&msb_packer_56k, 56000, 70, true);
+	zassert_ok(sw_codec_uninit(packed_config(56000, &msb_packer_56k)));
+	packed_roundtrip(&msb_packer_48k, 48000, 60, true);
+}
+
+/** @brief A bit rate below 64000 needs a valid packer of the bits of its codewords. */
+ZTEST(g722, test_packer_validation)
+{
+	struct bit_packer pack_only = custom_packer_48k;
+	struct bit_packer wide = BIT_PACKER_LSB(9);
+
+	zassert_equal(sw_codec_init(packed_config(48000, NULL)), -EINVAL);
+	/* The bits of the packer are those of a codeword of the bit rate. */
+	zassert_equal(sw_codec_init(packed_config(56000, &lsb_packer_48k)), -EINVAL);
+	zassert_equal(sw_codec_init(packed_config(48000, &lsb_packer_56k)), -EINVAL);
+	zassert_equal(sw_codec_init(packed_config(48000, &wide)), -EINVAL);
+
+	pack_only.unpack = NULL;
+	zassert_equal(sw_codec_init(packed_config(48000, &pack_only)), -EINVAL);
+
+	/* A packer of the right bits does not make another rate a G.722 mode. */
+	for (uint32_t rate = 0; rate <= 32000; rate += 32000) {
+		struct bit_packer other = BIT_PACKER_LSB(rate / 8000);
+
+		zassert_equal(sw_codec_init(packed_config(rate, &other)), -EINVAL);
+	}
+
+	zassert_equal(allocations, 0);
+
+	/* A custom packer with both functions and the bits of the rate is accepted. */
+	zassert_ok(sw_codec_init(packed_config(48000, &custom_packer_48k)));
+	zassert_ok(sw_codec_uninit(packed_config(48000, &custom_packer_48k)));
 }
 
 ZTEST_SUITE(g722, NULL, NULL, NULL, after, NULL);
