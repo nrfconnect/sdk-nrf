@@ -1,0 +1,8 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* The 64-bit native_sim variant does not pick up native_sim.overlay, so reuse it. */
+#include "native_sim.overlay"
