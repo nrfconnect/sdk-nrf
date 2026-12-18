@@ -4,16 +4,46 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
+#include <zephyr/dt-bindings/memory-attr/memory-attr.h>
+#include <zephyr/dt-bindings/reserved-memory/nordic-owned-memory.h>
+
+/delete-node/ &cpuapp_cpucell_ram0x_region;
+
 /* Reduce size of application RAM to make room for trace. */
 &cpuapp_ram0x_sram {
 	reg = <0x2f000000 DT_SIZE_K(340)>;
 	ranges = <0x0 0x2f000000 0x55000>;
 };
 
-&cpuapp_cpucell_ram0x_region {
-	/* Modem trace memory */
-	cpucell_cpuapp_ipc_shm_trace: memory@5000 {
-		reg = <0x5000 DT_SIZE_K(16)>;
+/* Grow the shared memory region down by 16 kB for trace. */
+/ {
+	reserved-memory {
+		cpuapp_cpucell_ram0x_region: memory@2f055000 {
+			compatible = "nordic,owned-memory";
+			reg = <0x2f055000 DT_SIZE_K(44)>;
+			ranges = <0x0 0x2f055000 0xb000>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			nordic,access = <NRF_OWNER_ID_APPLICATION NRF_PERM_RW>,
+					<NRF_OWNER_ID_CELL NRF_PERM_RW>;
+			status = "okay";
+
+			cpucell_cpuapp_ipc_shm_trace: memory@0 {
+				reg = <0x0 DT_SIZE_K(16)>;
+			};
+
+			cpuapp_cpucell_ipc_shm_ctrl: memory@4000 {
+				reg = <0x4000 DT_SIZE_K(4)>;
+			};
+
+			cpuapp_cpucell_ipc_shm_heap: memory@5000 {
+				reg = <0x5000 DT_SIZE_K(16)>;
+			};
+
+			cpucell_cpuapp_ipc_shm_heap: memory@9000 {
+				reg = <0x9000 DT_SIZE_K(8)>;
+			};
+		};
 	};
 };
 
