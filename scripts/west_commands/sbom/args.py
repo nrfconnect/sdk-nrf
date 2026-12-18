@@ -82,6 +82,7 @@ class ArgsClass:
     ninja: 'str|None'
     help_detectors: bool
     output_spdx: 'str|None'
+    output_cyclonedx: 'str|None'
     spdx_version: str
     sign_key: 'str|None'
     public_key_out: 'str|None'
@@ -139,6 +140,8 @@ def add_arguments(parser: argparse.ArgumentParser):
                         help='Generate output HTML report.')
     parser.add_argument('--output-spdx', default=None,
                         help='Generate output SPDX report.')
+    parser.add_argument('--output-cyclonedx', default=None, metavar='FILE',
+                        help='Generate a CycloneDX 1.7 JSON report.')
     parser.add_argument('--spdx-version', default=SPDX_VERSION_2_3,
                         choices=SUPPORTED_SPDX_VERSIONS,
                         help='SPDX specification version for "--output-spdx". '

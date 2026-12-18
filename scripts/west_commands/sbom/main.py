@@ -50,6 +50,7 @@ detectors = {
 generators = {
     'html': 'templates/report.html.jinja',
     'spdx': 'templates/raport.spdx.jinja',
+    'cyclonedx': None,
     'cache_database': 'templates/cache.database.jinja',
 }
 
@@ -109,7 +110,7 @@ def _prepare_outputs(runs: 'list[dict[str, str|None]]', signer: 'SpdxSigner|None
 def _generate_output(
     data: Data,
     generator_name: str,
-    generator: str,
+    generator: 'str|None',
     output_file: 'str|Path',
     signer: 'SpdxSigner|None',
 ):
@@ -120,7 +121,16 @@ def _generate_output(
     if sign:
         # A failing serializer can leave a partial report; drop its old signature.
         signer.remove_bundle(output_file)
-    if generator_name == 'spdx' and args.spdx_version == SPDX_VERSION_3_0:
+    if generator_name == 'cyclonedx':
+        try:
+            import cyclonedx_serializer
+        except ImportError as ex:
+            raise SbomException(
+                f'Generating CycloneDX reports requires cyclonedx-python-lib ({ex}).\n'
+                'Install it with "pip3 install -r nrf/scripts/requirements-west-ncs-sbom.txt".'
+            ) from ex
+        cyclonedx_serializer.generate(data, output_file)
+    elif generator_name == 'spdx' and args.spdx_version == SPDX_VERSION_3_0:
         # Imported here so spdx-python-model is only required for SPDX 3.0 output.
         import spdx3_serializer
 
@@ -280,6 +290,7 @@ def _run_sysbuild(entry: list, domains: list, other_entries: list, signer: 'Spdx
             if args.spdx_version == SPDX_VERSION_3_0
             else 'sbom_{domain}.spdx'
         ),
+        'cyclonedx': 'sbom_{domain}.cdx.json',
         'cache_database': 'sbom_cache_{domain}.json',
     }
     base_outputs = {gen: args.__dict__.get(f'output_{gen}') for gen in generators}

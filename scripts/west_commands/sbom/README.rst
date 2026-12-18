@@ -88,8 +88,7 @@ Use the following command to install the requirements.
    The ``reuse`` detector uses the ``reuse`` package to extract licenses and copyright notices.
 
 .. note::
-   The requirements file also installs the ``spdx-python-model`` package.
-   The command uses it to write SPDX 3.0 reports (``--spdx-version 3.0``).
+   The requirements file also installs ``spdx-python-model`` for SPDX 3.0 reports (``--spdx-version 3.0``) and ``cyclonedx-python-lib`` for CycloneDX 1.7 JSON reports (``--output-cyclonedx``).
 
 Signing
 =======
@@ -131,6 +130,18 @@ The input options and output options can be combined as needed.
      :class: highlight
 
      west ncs-sbom -d *build-directory* --output-spdx *file-name.jsonld* --spdx-version 3.0
+
+* To analyze a build directory and generate a CycloneDX report, run the following command:
+
+  .. code-block:: bash
+
+     west ncs-sbom -d build --output-cyclonedx sbom.cdx.json
+
+* To generate CycloneDX, SPDX, and HTML reports from the same scan of selected files, run the following command:
+
+  .. code-block:: bash
+
+     west ncs-sbom --input-files src/main.c --output-cyclonedx sbom.cdx.json --output-spdx sbom.spdx --output-html sbom.html
 
 * To analyze selected files and generate an HTML report run:
 
@@ -183,7 +194,8 @@ You can also mix them, for example, to generate a report for the application and
       If both HTML and SPDX outputs are requested, it generates two files for each domain.
       To adjust the output file names, append ``_<domain>`` before the extension (for example, :file:`sbom_report_with_mcuboot.html`).
       If ``--output-spdx`` is a directory, the SPDX reports are named :file:`sbom_<domain>.spdx` (SPDX 2.3) or :file:`sbom_<domain>.jsonld` (SPDX 3.0).
-      To control where ``{domain}`` appears in the filename, include ``{domain}`` in ``--output-html`` or ``--output-spdx`` (for example, ``--output-spdx sbom_{domain}_sysbuild.spdx``).
+      If ``--output-cyclonedx`` is a directory, the CycloneDX reports are named :file:`sbom_<domain>.cdx.json`.
+      To control where ``{domain}`` appears in the filename, include ``{domain}`` in ``--output-html``, ``--output-spdx``, or ``--output-cyclonedx`` (for example, ``--output-cyclonedx sbom_{domain}.cdx.json``).
       In PS, escape the curly braces with backticks.
 
   .. note::
@@ -315,6 +327,19 @@ You can specify the format of the report output using the ``output`` argument.
   * Cyber Resilience Act (CRA)
   * U.S. Executive Order 14028
   * FDA cybersecurity guidelines
+
+* To generate a CycloneDX 1.7 JSON report:
+
+  .. code-block:: bash
+
+     --output-cyclonedx sbom.cdx.json
+
+  The report describes packages as components with their versions, suppliers, package URLs, CPEs, and repository links when available.
+  Each package contains its files as nested components with package-relative paths, SHA-1 hashes, and any detected copyright notices.
+  File ``licenses`` contain the concluded licenses, while ``evidence.licenses`` records licenses found in the file itself.
+
+  The report uses the properties ``ncs:builtDate``, ``ncs:modified``, ``ncs:upstream:purl``, and ``ncs:upstream:cpe`` for the application build date, local modifications, and upstream module identifiers.
+  When you generate both SPDX and CycloneDX reports, ``--sign-key`` signs only the SPDX report.
 
 * To generate a cache database:
 
@@ -506,7 +531,7 @@ The ``ncs-sbom`` command includes the following detectors:
 * ``git-info`` - Detect the source repository URL and revision for files and group files into packages.
   Enabled by default.
 
-  The information is used in the HTML and SPDX outputs to group files into packages.
+  The HTML, SPDX, and CycloneDX outputs use this information to group files into packages.
   If ``--package-supplier`` is not provided the supplier is auto-detected from the repository URL.
 
 If you prefer a non-default set of detectors, you can provide a list of comma-separated detectors with the ``--license-detectors`` option, for example:
@@ -589,10 +614,11 @@ Where a fix has been backported the upstream version does not change so a scanne
 Package dependency relationships
 ================================
 
-For a build directory as input, the SPDX report records the relationships between packages using the inputs observed in that build.
+For a build directory as input, the SPDX and CycloneDX reports record the relationships between packages using the inputs observed in that build.
 For example, ``A DEPENDS_ON B`` means that package A uses package B.
 By following ``application -> A -> B``, you can identify A as a consumer of B.
 SPDX 3.0 reports express the same graph with ``dependsOn`` relationships.
+CycloneDX reports use ``dependsOn`` entries in the ``dependencies`` array to reference packages by their ``bom-ref`` values.
 
 The report connects the application to its observed build inputs rather than to every package it lists.
 The analysis treats each sysbuild domain independently and writes a separate output file for each domain.
