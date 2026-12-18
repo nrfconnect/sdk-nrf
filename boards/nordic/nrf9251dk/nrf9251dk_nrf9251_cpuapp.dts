@@ -231,6 +231,9 @@
 			    7a 75 7a 75 04 b3 d5 5c 19 06 14 00 08 50 00 01];
 		reset-gpios = <&gpio5 0 GPIO_ACTIVE_LOW>;
 		wp-gpios = <&gpio5 3 GPIO_ACTIVE_LOW>;
+		/* Workaround for unreliable SPIM120 transfers, request power for FAST_ACTIVE_1 */
+		power-domains = <&gdpwr_fast_active_1>;
+		zephyr,pm-device-runtime-auto;
 		status = "disabled";
 	};
 };
