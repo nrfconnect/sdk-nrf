@@ -1100,13 +1100,19 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_add_key(void *dev_ctx,
 			vif_ctx->groupwise_cipher = key_info->cipher_suite;
 		}
 	} else if (key_info->key_type == NRF_WIFI_KEYTYPE_PAIRWISE) {
-		peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx,
-						    mac_addr);
+		if (mac_addr) {
+			peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx, key_cmd->mac_addr);
+		}
 
-		if (peer_id == -1) {
+		if (peer_id < 0 || peer_id >= MAX_PEERS) {
 			LOG_ERR("%s: Invalid peer",
 				__func__);
 			goto out;
+		}
+
+		/* Match the per-station database entry used for the SoftAP KMU import. */
+		if (vif_ctx->if_type == NRF_WIFI_IFTYPE_AP) {
+			key_cmd->peerDBIndex = peer_id;
 		}
 
 		sys_dev_ctx->tx_config.peers[peer_id].pairwise_cipher = key_info->cipher_suite;
@@ -1202,12 +1208,18 @@ enum nrf_wifi_status nrf_wifi_sys_fmac_del_key(void *dev_ctx,
 		}
 	} else if (key_info->key_type == NRF_WIFI_KEYTYPE_PAIRWISE) {
 		if (mac_addr) {
-			peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx,
-							    (const unsigned char *)mac_addr);
+			peer_id = nrf_wifi_fmac_peer_get_id(fmac_dev_ctx, key_cmd->mac_addr);
 		}
 
 		if (peer_id >= 0 && peer_id < MAX_PEERS) {
+			if (vif_ctx->if_type == NRF_WIFI_IFTYPE_AP) {
+				key_cmd->peerDBIndex = peer_id;
+			}
 			sys_dev_ctx->tx_config.peers[peer_id].pairwise_cipher = 0;
+		} else if (vif_ctx->if_type == NRF_WIFI_IFTYPE_AP) {
+			/* Never default to deleting peer zero's key after a station leaves. */
+			LOG_ERR("%s: Invalid SoftAP peer ID %d", __func__, peer_id);
+			goto out;
 		}
 	} else {
 		LOG_ERR("%s: Invalid key type %d",
