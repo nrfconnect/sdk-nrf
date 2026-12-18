@@ -47,8 +47,8 @@
 };
 
 &vregmain {
-	status = "okay";
 	regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+	status = "okay";
 };
 
 &gpregret1 {
@@ -56,8 +56,8 @@
 
 	boot_mode0: boot_mode@0 {
 		compatible = "zephyr,retention";
-		status = "okay";
 		reg = <0x0 0x1>;
+		status = "okay";
 	};
 };
 
@@ -135,4 +135,12 @@ zephyr_udc0: &usbhs {
 		compatible = "zephyr,cdc-acm-uart";
 		label = "nRF54LM20 Dongle MCUmgr";
 	};
+};
+
+&uicr {
+	compatible = "nordic,nrf-uicr";
+	reg = <0xffd000 0x1000>;
+	ranges = <0x0 0xffd000 0x1000>;
+	#address-cells = <1>;
+	#size-cells = <1>;
 };
