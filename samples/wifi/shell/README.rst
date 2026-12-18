@@ -101,19 +101,19 @@ Start by running the following command to build the sample:
 
 Then, set the SWD switch to nRF91 and check if you are connected to an nRF91:
 
-.. code-block:: console
+.. nrfutil-command:: console
 
    nrfutil device device-info
 
 If you see ``deviceVersion`` as ``NRF9120_xxAA_REV3`` in the output, proceed with erasing:
 
-.. code-block:: console
+.. nrfutil-command:: console
 
    nrfutil device recover
 
 Flip the SWD switch back to nRF53 and check the device again:
 
-.. code-block:: console
+.. nrfutil-command:: console
 
    nrfutil device device-info
 
