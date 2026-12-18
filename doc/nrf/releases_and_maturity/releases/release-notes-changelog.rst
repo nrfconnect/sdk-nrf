@@ -991,10 +991,13 @@ Networking samples
     * Support for TLS 1.3 in Wi-Fi builds (:file:`wifi.conf`), with TLS 1.2 kept as a fallback.
       The TLS version used depends on the security policy configured for the AWS IoT Core endpoint.
 
-  * Updated the Wi-Fi configuration to generate the private key on the device with the experimental :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option.
-    In Wi-Fi builds, the sample no longer reads the credentials from the :file:`certs/` folder.
-    You install the certificates with the TLS credentials shell.
-    To keep the previous behavior, enable the :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option instead.
+  * Updated:
+
+    * The Wi-Fi configuration to generate the private key on the device with the experimental :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option.
+      In Wi-Fi builds, the sample no longer reads the credentials from the :file:`certs/` folder.
+      You install the certificates with the TLS credentials shell.
+      To keep the previous behavior, enable the :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option instead.
+    * The sample to stop its connection loop and wait 500 ms after disconnecting from AWS IoT before rebooting to apply an application FOTA update.
 
   * Fixed:
 
