@@ -1768,6 +1768,7 @@ Libraries for networking
       This happened when the topic ended with a classic shadow operation.
     * An issue where the device did not load the stored DPS assignment after a reboot when the NVS settings backend was used.
       The device then ran the DPS registration again.
+    * An issue where the library cut the request IDs that it created to three characters.
 
 * :ref:`lib_modem_antenna`:
 
