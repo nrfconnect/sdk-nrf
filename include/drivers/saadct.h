@@ -90,6 +90,7 @@ int saadct_configure(const struct device *dev, const struct saadct_config *cfg);
  *
  * @retval 0 On success.
  * @retval -EINVAL Invalid argument.
+ * @retval -EBUSY Previous measurement is still in progress or being stopped.
  * @retval -ENOMEM Not enough memory in @p slab.
  */
 int saadct_start(const struct device *dev, struct k_mem_slab *slab);

@@ -38,6 +38,7 @@ typedef enum {
 	SAADCT_STATE_IDLE,
 	SAADCT_STATE_RUNNING,
 	SAADCT_STATE_STOPPING,
+	SAADCT_STATE_ABORTING,
 	SAADCT_STATE_ERROR,
 } saadct_state_t;
 
@@ -60,6 +61,7 @@ struct saadct_drv_data {
 	void *user_context;
 	struct k_mem_slab *mem_slab;
 	volatile saadct_state_t state;
+	bool hw_started;
 	saadct_mode_t mode;
 	uint32_t num_of_meas;
 	nrfx_saadc_channel_t const *channels_config;
@@ -69,6 +71,7 @@ struct saadct_drv_data {
 };
 
 static void saadct_handler(nrfx_saadc_evt_t const *p_event);
+static int saadc_configure(const struct device *dev);
 
 #if defined(CONFIG_CLOCK_CONTROL_NRF) || defined(CONFIG_CLOCK_CONTROL_NRF_HFCLK) ||                \
 	defined(CONFIG_CLOCK_CONTROL_NRF_XO)
@@ -286,13 +289,44 @@ static struct saadct_meas_block *buffer_prepare(const struct device *dev)
 	return block;
 }
 
+static void discard_active_buffers(struct saadct_drv_data *p_data)
+{
+	if (p_data->curr_block != NULL) {
+		k_mem_slab_free(p_data->mem_slab, p_data->curr_block);
+		p_data->curr_block = NULL;
+	}
+
+	if (p_data->next_block != NULL) {
+		k_mem_slab_free(p_data->mem_slab, p_data->next_block);
+		p_data->next_block = NULL;
+	}
+}
+
+static void meas_finish(const struct device *dev)
+{
+	struct saadct_drv_data *p_data = dev->data;
+
+	p_data->state = SAADCT_STATE_IDLE;
+	meas_stop(dev);
+	discard_active_buffers(p_data);
+	k_fifo_cancel_wait(&saadct_fifo);
+}
+
 static void saadct_handler(nrfx_saadc_evt_t const *p_event)
 {
 	struct saadct_drv_data *p_data = saadc_device->data;
+	bool aborting = (p_data->state == SAADCT_STATE_ABORTING);
 	int status;
 
 	switch (p_event->type) {
 	case NRFX_SAADC_EVT_CALIBRATEDONE:
+		if (aborting) {
+			/* Release buffers in calibration mode. */
+			(void)saadc_configure(saadc_device);
+			meas_finish(saadc_device);
+			break;
+		}
+
 		status = nrfx_saadc_mode_trigger();
 		if (status < 0) {
 			LOG_ERR("Failed to trigger SAADC: %d", status);
@@ -302,6 +336,12 @@ static void saadct_handler(nrfx_saadc_evt_t const *p_event)
 		break;
 
 	case NRFX_SAADC_EVT_READY:
+		p_data->hw_started = true;
+		if (aborting) {
+			nrfx_saadc_abort();
+			break;
+		}
+
 		nrfx_timer_clear(&p_data->timer);
 		gppi_enable(saadc_device);
 		nrfx_timer_enable(&p_data->timer);
@@ -325,20 +365,23 @@ static void saadct_handler(nrfx_saadc_evt_t const *p_event)
 								  p_data->num_of_channels),
 				      p_event->data.done.p_buffer);
 #endif
-		k_fifo_put(&saadct_fifo, p_data->curr_block);
-		atomic_inc(&p_data->pending_series);
+		if (aborting) {
+			/* Incomplete series intrrupted by saadct_stop(dev, true). */
+			k_mem_slab_free(p_data->mem_slab, p_data->curr_block);
+		} else {
+			k_fifo_put(&saadct_fifo, p_data->curr_block);
+			atomic_inc(&p_data->pending_series);
+		}
 		p_data->curr_block = p_data->next_block;
 		p_data->next_block = NULL;
 
-		if (p_data->user_handler != NULL) {
+		if (!aborting && p_data->user_handler != NULL) {
 			p_data->user_handler(p_data->user_context);
 		}
 		break;
 
 	case NRFX_SAADC_EVT_FINISHED:
-		p_data->state = SAADCT_STATE_IDLE;
-		meas_stop(saadc_device);
-		k_fifo_cancel_wait(&saadct_fifo);
+		meas_finish(saadc_device);
 		break;
 
 	default:
@@ -476,17 +519,11 @@ int saadct_configure(const struct device *dev, const struct saadct_config *cfg)
 	return saadc_configure(dev);
 }
 
-static void discard_active_buffers(struct saadct_drv_data *p_data)
+static bool measurement_active(struct saadct_drv_data *p_data)
 {
-	if (p_data->curr_block != NULL) {
-		k_mem_slab_free(p_data->mem_slab, p_data->curr_block);
-		p_data->curr_block = NULL;
-	}
-
-	if (p_data->next_block != NULL) {
-		k_mem_slab_free(p_data->mem_slab, p_data->next_block);
-		p_data->next_block = NULL;
-	}
+	return p_data->state == SAADCT_STATE_RUNNING ||
+	       p_data->state == SAADCT_STATE_STOPPING ||
+	       p_data->state == SAADCT_STATE_ABORTING;
 }
 
 int saadct_start(const struct device *dev, struct k_mem_slab *slab)
@@ -498,7 +535,12 @@ int saadct_start(const struct device *dev, struct k_mem_slab *slab)
 		return -EINVAL;
 	}
 
+	if (measurement_active(p_data)) {
+		return -EBUSY;
+	}
+
 	p_data->mem_slab = slab;
+	p_data->hw_started = false;
 	discard_active_buffers(p_data);
 	p_data->curr_block = buffer_prepare(dev);
 	if (p_data->curr_block == NULL) {
@@ -531,23 +573,30 @@ int saadct_stop(const struct device *dev, bool immediate)
 {
 	struct saadct_drv_data *p_data = dev->data;
 
-	if (immediate) {
-		p_data->state = SAADCT_STATE_IDLE;
-		meas_stop(dev);
-		discard_active_buffers(p_data);
-		k_fifo_cancel_wait(&saadct_fifo);
+	unsigned int key;
+
+	if (!measurement_active(p_data)) {
 		return 0;
 	}
 
-	p_data->state = SAADCT_STATE_STOPPING;
+	if (!immediate) {
+		if (p_data->state == SAADCT_STATE_RUNNING) {
+			p_data->state = SAADCT_STATE_STOPPING;
+		}
+		return 0;
+	}
+
+	nrfx_timer_disable(&p_data->timer);
+	gppi_disable(dev);
+
+	key = irq_lock();
+	p_data->state = SAADCT_STATE_ABORTING;
+	if (p_data->hw_started) {
+		nrfx_saadc_abort();
+	}
+	irq_unlock(key);
 
 	return 0;
-}
-
-static bool measurement_active(struct saadct_drv_data *p_data)
-{
-	return p_data->state == SAADCT_STATE_RUNNING ||
-	       p_data->state == SAADCT_STATE_STOPPING;
 }
 
 int saadct_get(const struct device *dev, nrf_saadc_value_t **data, k_timeout_t timeout)
