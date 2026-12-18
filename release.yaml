@@ -55,13 +55,13 @@ devices:
 - soc: nrf7120e
   status: active
 - soc: nrf9131
-  status: active
+  status: community
 - soc: nrf9151
   status: active
 - soc: nrf9160
-  status: active
+  status: community
 - soc: nrf9161
-  status: active
+  status: community
 - soc: nrf9251
   status: pre-release
 - soc: tpm530m
