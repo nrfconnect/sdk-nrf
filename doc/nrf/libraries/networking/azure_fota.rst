@@ -7,22 +7,31 @@ Azure FOTA
    :local:
    :depth: 2
 
+Overview
+********
+
 The Azure firmware over-the-air (Azure FOTA) library provides a way to parse `Azure IoT Hub device twin messages`_ to obtain firmware upgrade information and perform FOTA downloads.
-This library is used by the :ref:`azure_iot_hub` sample.
+The :ref:`lib_azure_iot_hub` library handles these updates automatically when Azure FOTA is enabled.
+
+An update follows these steps:
+
+1. The cloud application adds a :ref:`firmware object <lib_azure_fota_firmware_object>` to the desired properties of the device twin.
+#. Azure FOTA checks the job ID against the last reported job and compares the requested version with the running version.
+#. For a new job with a different version, Azure FOTA starts the download through :ref:`lib_fota_download`.
+#. Azure FOTA includes status reports in its events.
+   The Azure IoT Hub library or your application sends the reports to the reported properties of the device twin.
+#. When the download completes, Azure FOTA issues :c:enumerator:`AZURE_FOTA_EVT_DONE`.
+   The application reboots the device to apply the update.
+
+Implementation
+==============
 
 The JSON format and content used in this library are based on the recommendations in `Azure Firmware Over The Air (FOTA)`_.
-The library processes the incoming JSON string and searches for a specific object in the device twin that contains the firmware upgrade information.
-See :ref:`lib_azure_fota_firmware_object` for the format of this object.
-
-It is up to the application that uses the library to restart the device when the FOTA completes and an :c:enumerator:`AZURE_FOTA_EVT_DONE` event is received.
-
-.. note::
-   The current implementation is :ref:`experimental <software_maturity>`.
 
 .. _lib_azure_fota_firmware_object:
 
 Firmware object
-***************
+---------------
 
 To start a FOTA update, add a ``firmware`` object to the *desired* properties of the device twin, as shown in the following example:
 
@@ -67,7 +76,7 @@ The object has the following fields:
 
 ``fwLocation.protocol``
    The library does not use this field.
-   Instead, the :kconfig:option:`CONFIG_AZURE_FOTA_TLS` Kconfig option sets at compile time if the download uses HTTPS.
+   To use HTTPS, set :kconfig:option:`CONFIG_AZURE_FOTA_SEC_TAG` to a valid security tag.
 
 ``fwFragmentSize``
    The maximum size of the file fragment that the library downloads in each HTTP request.
@@ -82,28 +91,85 @@ The object has the following fields:
 Configuration
 *************
 
-Configure the following parameters when using this library:
+Enable :kconfig:option:`CONFIG_AZURE_FOTA` to process firmware updates.
+This option defaults to ``y`` when :kconfig:option:`CONFIG_AZURE_IOT_HUB` is enabled and the dependencies are met.
 
-* :kconfig:option:`CONFIG_AZURE_FOTA_APP_VERSION` - Defines the application version string. Indicates the current firmware version on the development kit.
-* :kconfig:option:`CONFIG_AZURE_FOTA_APP_VERSION_AUTO` - Automatically generates the application version. If enabled, :kconfig:option:`CONFIG_AZURE_FOTA_APP_VERSION` is ignored.
-* :kconfig:option:`CONFIG_AZURE_FOTA_TLS` - Enables HTTPS for downloads. By default, TLS is enabled and currently, the transport protocol must be configured at compile time.
-* :kconfig:option:`CONFIG_AZURE_FOTA_SEC_TAG` - Sets the security tag for TLS credentials when using HTTPS as the transport layer. See :ref:`azure_iot_hub_flash_certs` for more details.
+Kconfig options
+===============
 
-Additionally, configure the :ref:`lib_downloader` library:
+You can configure the following options when using this library:
 
-* :kconfig:option:`CONFIG_DOWNLOADER_MAX_HOSTNAME_SIZE` - Sets the maximum length of the host name for the library.
-* :kconfig:option:`CONFIG_DOWNLOADER_MAX_FILENAME_SIZE` - Sets the maximum length of the file name for the library.
+* :kconfig:option:`CONFIG_AZURE_FOTA_APP_VERSION` - Sets the running firmware version string.
+* :kconfig:option:`CONFIG_AZURE_FOTA_APP_VERSION_AUTO` - Generates the version automatically instead of using :kconfig:option:`CONFIG_AZURE_FOTA_APP_VERSION`.
+  The version is the output of ``git describe`` in the ``sdk-nrf`` repository, not the application repository.
+* :kconfig:option:`CONFIG_AZURE_FOTA_VERSION_MAX_LEN` - Sets the version buffer size, including the terminating null character.
+* :kconfig:option:`CONFIG_AZURE_FOTA_JOB_ID_MAX_LEN` - Sets the job ID buffer size, including the terminating null character.
+* :kconfig:option:`CONFIG_AZURE_FOTA_TLS` - Sets the default value of :kconfig:option:`CONFIG_AZURE_FOTA_DOWNLOAD_PORT`.
+  This option does not select HTTPS.
+* :kconfig:option:`CONFIG_AZURE_FOTA_SEC_TAG` - Sets the security tag for TLS credentials.
+  Set it to a valid security tag to use HTTPS.
+  See :ref:`azure_iot_hub_flash_certs`.
+* :kconfig:option:`CONFIG_AZURE_FOTA_DOWNLOAD_PORT` - Defaults to ``443`` when :kconfig:option:`CONFIG_AZURE_FOTA_TLS` is enabled and ``80`` otherwise.
+  Azure FOTA does not pass this value to the FOTA download library.
+
+Downloader options
+==================
+
+Azure FOTA uses the following :ref:`lib_downloader` options to set the sizes of its host name and path buffers.
+It rejects host names and paths that do not fit in these buffers.
+
+* :kconfig:option:`CONFIG_DOWNLOADER_MAX_HOSTNAME_SIZE` - Sets the host name buffer size, including the terminating null character.
+* :kconfig:option:`CONFIG_DOWNLOADER_MAX_FILENAME_SIZE` - Sets the file name buffer size, including the terminating null character.
+
+Usage
+*****
+
+You can use Azure FOTA with the Azure IoT Hub library or handle device twin messages in your application.
+
+With the Azure IoT Hub library
+==============================
+
+The :ref:`lib_azure_iot_hub` library calls :c:func:`azure_fota_init` and requests the device twin after subscribing.
+It passes the full twin and desired property updates to :c:func:`azure_fota_msg_process`.
+It sends reports on :c:enumerator:`AZURE_IOT_HUB_TOPIC_TWIN_REPORTED` and forwards update events as ``AZURE_IOT_HUB_EVT_FOTA_*`` events.
+Reboot the device when your application receives :c:enumerator:`AZURE_IOT_HUB_EVT_FOTA_DONE`.
+
+Without the Azure IoT Hub library
+=================================
+
+1. Call :c:func:`azure_fota_init` with your event handler.
+#. Request the device twin and pass it and subsequent desired property updates to :c:func:`azure_fota_msg_process`.
+   Pass a null-terminated buffer because the function ignores the ``size`` parameter.
+#. Check ``event->report`` only for :c:enumerator:`AZURE_FOTA_EVT_REPORT`, :c:enumerator:`AZURE_FOTA_EVT_START`, :c:enumerator:`AZURE_FOTA_EVT_DONE`, and :c:enumerator:`AZURE_FOTA_EVT_ERROR`.
+   If the report is not ``NULL``, publish it to the reported properties of the device twin or copy it for later publication.
+   The library frees the report when the callback returns.
+#. Reboot the device when your event handler receives :c:enumerator:`AZURE_FOTA_EVT_DONE`.
+
+Samples using the library
+*************************
+
+The :ref:`azure_iot_hub` sample shows how to use Azure FOTA with the Azure IoT Hub library.
 
 Limitations
 ***********
 
-The library requires a ``Content-Range`` header to be present in the HTTP response from the server.
-This limitation is inherited from the :ref:`lib_downloader` library.
+* The library is :ref:`experimental <software_maturity>`.
+* The server must include the ``Content-Range`` header in responses to HTTP range requests.
+  Azure FOTA uses range requests when ``fwFragmentSize`` is greater than ``0``.
+
+Dependencies
+************
+
+Azure FOTA uses the following libraries:
+
+* :ref:`lib_fota_download` (:kconfig:option:`CONFIG_FOTA_DOWNLOAD`)
+* cJSON (:kconfig:option:`CONFIG_CJSON_LIB`)
+* :ref:`lib_azure_iot_hub` (optional)
 
 API documentation
 *****************
 
 | Header file: :ncs-file:`/include/net/azure_fota.h`
-| Source files: :file:`subsys/net/lib/azure_fota/`
+| Source files: :ncs-file:`/subsys/net/lib/azure_fota/`
 
 .. doxygengroup:: azure_fota
