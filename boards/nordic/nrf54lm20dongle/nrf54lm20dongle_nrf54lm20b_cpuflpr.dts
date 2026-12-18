@@ -6,11 +6,12 @@
 
 /dts-v1/;
 #include <vendor/nordic/nrf54lm20b_cpuflpr.dtsi>
+#include <vendor/nordic/nrf54lm20_a_b_ipc_shared_ram.dtsi>
 #include "nrf54lm20dongle_nrf54lm20b-common.dtsi"
 
 / {
-	model = "Nordic nRF54LM20 Dongle nRF54LM20B FLPR MCU";
 	compatible = "nordic,nrf54lm20dongle_nrf54lm20b-cpuflpr";
+	model = "Nordic nRF54LM20 Dongle nRF54LM20B FLPR MCU";
 
 	chosen {
 		zephyr,console = &uart30;
@@ -27,14 +28,14 @@
 
 &cpuflpr_rram {
 	partitions {
+		ranges;
 		#address-cells = <1>;
 		#size-cells = <1>;
-		ranges;
 
 		cpuflpr_code_partition: partition@0 {
 			compatible = "zephyr,mapped-partition";
-			label = "image-0";
 			reg = <0x0 DT_SIZE_K(96)>;
+			label = "image-0";
 		};
 	};
 };
