@@ -28,6 +28,26 @@ endif # NRF_CLOUD_MQTT
 
 rsource "Kconfig.nrf_cloud_coap"
 
+config NRF_CLOUD_TLS_1_3
+	bool "TLS 1.3 support"
+	depends on NET_NATIVE && NET_SOCKETS_SOCKOPT_TLS
+	depends on NRF_CLOUD_MQTT || NRF_CLOUD_HTTPS_DOWNLOADS
+	default y
+	select MBEDTLS_CIPHERSUITE_TLS1_3_AES_128_GCM_SHA256
+	select MBEDTLS_SSL_TLS1_3_KEY_EXCHANGE_MODE_EPHEMERAL_ENABLED
+	select MBEDTLS_SSL_KEEP_PEER_CERTIFICATE
+	select MBEDTLS_X509_RSASSA_PSS_SUPPORT
+	select PSA_WANT_ALG_RSA_PSS
+	select PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY
+	help
+	  Enable TLS 1.3 in Mbed TLS for the MQTT and HTTPS connections to nRF Cloud
+	  that use the native networking stack. TLS 1.2 stays enabled as a fallback,
+	  and the server selects the version.
+	  The nRF Cloud servers use RSA certificates, so this option also enables
+	  RSA-PSS, which TLS 1.3 requires for RSA server authentication.
+	  Connections offloaded to the nRF91 Series modem and CoAP connections (DTLS)
+	  are not affected.
+
 endmenu # "Transport"
 
 menu "Credentials"
