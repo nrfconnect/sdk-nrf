@@ -228,13 +228,13 @@ After programming the test to your development kit, complete the following steps
 
          .. group-tab:: Merged slot configuration
 
-            .. code-block:: console
+            .. west-command::
 
                west build -p -b nrf54h20dk/nrf54h20/cpuapp
 
          .. group-tab:: Split slot configuration
 
-            .. code-block:: console
+            .. west-command::
 
                west build -p -b nrf54h20dk/nrf54h20/cpuapp -- -DFILE_SUFFIX=split_slot
 

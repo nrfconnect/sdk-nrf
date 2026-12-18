@@ -103,7 +103,7 @@ Build the application using the following command:
 
 .. west-command::
 
-   west build -b <board_name> -S nordic-bt-rpc -- -DSB_CONFIG_NETCORE_IPC_RADIO=y -DSB_CONFIG_NETCORE_IPC_RADIO_BT_RPC=y
+   west build -b <board_target> -S nordic-bt-rpc -- -DSB_CONFIG_NETCORE_IPC_RADIO=y -DSB_CONFIG_NETCORE_IPC_RADIO_BT_RPC=y
 
 .. note::
    The samples that support the Bluetooth Low Energy RPC use the :makevar:`FILE_SUFFIX` variable along with :makevar:`SNIPPET` to adjust the selection and configuration of the network and radio core firmware.

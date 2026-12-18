@@ -69,13 +69,13 @@ Building and running
 You can build the sample using either the RPMsg or ICMSG backend.
 For the default RPMsg backend, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf5340dk/nrf5340/cpuapp
 
 For the ICMSG backend, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf5340dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_icmsg_default .
 
@@ -84,14 +84,14 @@ Use these overlays when building the IPC sample to test the following scenarios:
 
 * Either the network or application core is sending data through the IPC service using RPMsg:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf5340dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_rpmsg_cpuapp_sending .
      west build -p -b nrf5340dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_rpmsg_cpunet_sending .
 
 * Either the network or application core is sending data through the IPC service using the :ref:`zephyr:ipc_service_backend_icmsg` backend:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf5340dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_icmsg_cpuapp_sending .
      west build -p -b nrf5340dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_icmsg_cpunet_sending .
@@ -101,13 +101,13 @@ Use these overlays when building the IPC sample to test the following scenarios:
  You can build the sample using either the RPMsg or ICMSG backend.
  For the default RPMsg backend, use the following command:
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf7002dk/nrf5340/cpuapp
 
  For the ICMSG backend, use the following command:
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf7002dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_icmsg_default .
 
@@ -116,14 +116,14 @@ Use these overlays when building the IPC sample to test the following scenarios:
 
  * Either the network or application core is sending data through the IPC service using RPMsg:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -p -b nrf7002dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_rpmsg_cpuapp_sending .
       west build -p -b nrf7002dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_rpmsg_cpunet_sending .
 
  * Either the network or application core is sending data through the IPC service using the :ref:`zephyr:ipc_service_backend_icmsg` backend:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -p -b nrf7002dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_icmsg_cpuapp_sending .
       west build -p -b nrf7002dk/nrf5340/cpuapp -T sample.ipc.ipc_service.nrf5340dk_icmsg_cpunet_sending .
@@ -132,13 +132,13 @@ Use these overlays when building the IPC sample to test the following scenarios:
 
 To build the sample to test IPC between the application and radio domains using the default :ref:`zephyr:ipc_service_backend_icbmsg` backend, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54h20dk/nrf54h20/cpuapp
 
 To build the sample to test IPC between the application and PPR core using the :ref:`zephyr:ipc_service_backend_icmsg` backend, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54h20dk/nrf54h20/cpuapp -T sample.ipc.ipc_service.nrf54h20dk_cpuapp_cpuppr_icmsg .
 

@@ -43,14 +43,14 @@ See the following examples:
 nRF5340 DK
   You can build the test for application and network cores as follows:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf5340dk/nrf5340/cpuapp -T benchmarks.multicore.idle.nrf5340dk_cpuapp_cpunet .
 
 nRF54H20 DK
   You can build the test for application and radio cores as follows:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf54h20dk/nrf54h20/cpuapp -T benchmarks.multicore.idle.nrf54h20dk_cpuapp_cpurad .
 
@@ -58,13 +58,13 @@ nRF54H20 DK
   This configuration does not provide console output.
   Use the following build command:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf54h20dk/nrf54h20/cpuapp -T benchmarks.multicore.idle.nrf54h20dk_cpuapp_cpurad.s2ram .
 
   You can build the test for application and PPR cores as follows:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf54h20dk/nrf54h20/cpuapp -T benchmarks.multicore.idle.nrf54h20dk_cpuapp_cpuppr .
 
@@ -76,7 +76,7 @@ nRF54H20 DK
   This configuration uses :ref:`zephyr:nordic-ppr-xip` and enables :kconfig:option:`CONFIG_XIP` on the PPR core.
   You can build the sample as follows:
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf54h20dk/nrf54h20/cpuapp -T benchmarks.multicore.idle.nrf54h20dk_cpuapp_cpuppr_xip .
 

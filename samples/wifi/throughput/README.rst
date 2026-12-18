@@ -51,7 +51,7 @@ Building and running
 To build for the nRF7002 DK, use the ``nrf7002dk/nrf5340/cpuapp`` board target.
 The following is an example of the CLI command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf7002dk/nrf5340/cpuapp
 
@@ -63,7 +63,7 @@ To build for the nRF7002 DK with different profiles for Station mode, use the fo
 
       To build for the nRF7002 DK, with the IoT device profile for Station mode, use the ``iot-devices`` overlay configuration.
 
-      .. code-block:: console
+      .. west-command::
 
          west build -p -b nrf7002dk/nrf5340/cpuapp -- -DEXTRA_CONF_FILE=overlay-iot-devices.conf
 
@@ -71,7 +71,7 @@ To build for the nRF7002 DK with different profiles for Station mode, use the fo
 
       To build for the nRF7002 DK, with the memory-optimized profile for Station mode, use the ``memory-optimized`` overlay configuration.
 
-      .. code-block:: console
+      .. west-command::
 
          west build -p -b nrf7002dk/nrf5340/cpuapp -- -DEXTRA_CONF_FILE=overlay-memory-optimized.conf
 
@@ -79,7 +79,7 @@ To build for the nRF7002 DK with different profiles for Station mode, use the fo
 
       To build for the nRF7002 DK, with the high performance profile for Station mode, use the ``high-performance`` overlay configuration.
 
-      .. code-block:: console
+      .. west-command::
 
          west build -p -b nrf7002dk/nrf5340/cpuapp -- -DEXTRA_CONF_FILE=overlay-high-performance.conf
 
@@ -87,7 +87,7 @@ To build for the nRF7002 DK with different profiles for Station mode, use the fo
 
       To build for the nRF7002 DK, with the TX prioritized profile for Station mode, use the ``tx-prio`` overlay configuration.
 
-      .. code-block:: console
+      .. west-command::
 
          west build -p -b nrf7002dk/nrf5340/cpuapp -- -DEXTRA_CONF_FILE=overlay-tx-prio.conf
 
@@ -95,7 +95,7 @@ To build for the nRF7002 DK with different profiles for Station mode, use the fo
 
       To build for the nRF7002 DK, with the RX prioritized profile for Station mode, use the ``rx-prio`` overlay configuration.
 
-      .. code-block:: console
+      .. west-command::
 
          west build -p -b nrf7002dk/nrf5340/cpuapp -- -DEXTRA_CONF_FILE=overlay-rx-prio.conf
 

@@ -708,10 +708,9 @@ The release build reduces the code size and RAM usage of the sample by disabling
 See :ref:`cmake_options` for detailed instructions on how to add the ``FILE_SUFFIX=release`` option to your build.
 For example, when building from the command line, you can add it as follows:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DFILE_SUFFIX=release
+   west build -b <board_target> -- -DFILE_SUFFIX=release
 
 DFU build with the key storage in KMU
 =====================================
@@ -729,8 +728,7 @@ To trigger KMU provisioning during flashing, use the ``west flash`` command with
 This ensures that both the firmware and the MCUboot public key are correctly programmed onto the target device using KMU-based key storage.
 Use the following command to perform the operation:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west flash --recover
 
@@ -750,10 +748,9 @@ The :kconfig:option:`CONFIG_DULT_MOTION_DETECTOR_TEST_MODE` Kconfig option also 
 See :ref:`configuring_kconfig` for detailed instructions on how to enable the :kconfig:option:`CONFIG_DULT_MOTION_DETECTOR_TEST_MODE` Kconfig option in your build.
 For example, when building from the command line, you can enable it as follows:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DCONFIG_DULT_MOTION_DETECTOR_TEST_MODE=y
+   west build -b <board_target> -- -DCONFIG_DULT_MOTION_DETECTOR_TEST_MODE=y
 
 .. _fast_pair_locator_tag_testing:
 

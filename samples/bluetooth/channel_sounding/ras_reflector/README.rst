@@ -55,8 +55,7 @@ Building for testing with Android 16 ranging module
 In order to enable Bluetooth configurations required to test Channel sounding with Android 16 phones with Channel sounding support,
 the android_ranging.conf fragment can be applied. For example, using the following command:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
    west build -bnrf54l15dk/nrf54l15/cpuapp -- -DEXTRA_CONF_FILE="android_ranging.conf"
 

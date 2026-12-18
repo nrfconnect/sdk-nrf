@@ -223,9 +223,12 @@ Before you build and run on the ``native_sim`` board, you need to perform the st
 
 When these steps are completed, you can build and run the sample by using the following commands:
 
-.. code-block:: console
+.. west-command::
 
    west build -b native_sim samples/net/mqtt
+
+.. code-block:: console
+
    ./samples/net/mqtt/build/zephyr/zephyr.exe
 
 Troubleshooting

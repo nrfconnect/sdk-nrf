@@ -152,7 +152,7 @@ The easiest way to enable the devicetree path is the :ref:`snippet-memfault-core
 
 .. west-command::
 
-   west build -b <board> -S memfault-coredump <application>
+   west build -b <board_target> -S memfault-coredump <application>
 
 For boards not covered by the snippet, add a node similar to the following to your application overlay:
 

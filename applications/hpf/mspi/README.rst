@@ -319,9 +319,9 @@ The process involves building a test or user application that is using MSPI driv
       You can use the tests listed in the :ref:`hpf_mspi_example_testing` section.
       To build them, execute the following command in their respective directories:
 
-      .. code-block:: console
+      .. west-command::
 
-         west build -p -b <build_target>
+         west build -p -b <board_target>
 
    .. tab:: Building with User Application
 
