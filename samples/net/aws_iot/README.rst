@@ -255,8 +255,9 @@ To test a FOTA update on a development kit that supports it (see `FOTA`_), compl
       <inf> dfu_target_mcuboot: MCUBoot image-0 upgrade scheduled. Reset device to apply
       <inf> aws_iot_sample: AWS_IOT_EVT_FOTA_DL_PROGRESS, (100%)
       <inf> aws_iot_sample: AWS_IOT_EVT_FOTA_DONE
-      <inf> aws_iot_sample: AWS_IOT_EVT_DISCONNECTED
       <inf> aws_iot_sample: Application FOTA done, rebooting
+      <inf> aws_iot_sample: AWS_IOT_EVT_DISCONNECTED
+      <inf> aws_iot_sample: Stopped connecting to AWS IoT
 
 #. Observe that, after the reboot, the sample starts with the new version and reports it to the AWS IoT shadow:
 
