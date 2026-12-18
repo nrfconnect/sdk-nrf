@@ -73,7 +73,8 @@ configdefault LOG_BUFFER_SIZE
 	  size in the logging subsystem to prevent logs from dropping.
 
 configdefault LOG_PROCESS_THREAD_STACK_SIZE
-	default 1024
+	default 1024 if !ASSERT && !SPIN_VALIDATE && !NO_OPTIMIZATIONS && !COVERAGE_GCOV && \
+			!LOG_BACKEND_FS && !LOG_BACKEND_NET
 	help
 	  nRF Desktop logging configuration increases the default stack size
 	  for the log processing thread to prevent stack overflows.
