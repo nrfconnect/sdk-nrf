@@ -1076,6 +1076,8 @@ Networking samples
     * Wi-Fi builds to use only IPv4, because Azure IoT Hub, DPS and Azure Blob Storage do not have IPv6 addresses.
     * The :kconfig:option:`CONFIG_DOWNLOADER_MAX_FILENAME_SIZE` Kconfig option in Wi-Fi builds from ``255`` to ``1024``, so that the FOTA image path can include a shared access signature (SAS).
     * The FOTA testing steps in the sample documentation to refer to the :ref:`lib_azure_fota` library documentation for the ``firmware`` object.
+    * The sample to disconnect from Azure IoT Hub before rebooting to apply a FOTA update.
+      The sample now waits for the device twin to accept the FOTA status report instead of waiting for a fixed 5 seconds.
 
   * Fixed:
 
