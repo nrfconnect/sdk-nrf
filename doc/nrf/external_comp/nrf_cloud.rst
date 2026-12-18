@@ -67,26 +67,26 @@ nRF Cloud supports a variety of device ID formats:
 
   A device ID generated from one of a selection of hardware IDs.
 
-The `device_credentials_installer.py`_ script uses the device UUID format by default.
+The ``nrfcloud device credentials install`` command of the `nrfcloud CLI`_ uses the device UUID format by default.
 See these command line options to use other device ID formats:
 
-* ``--id_str ID_STR``
+* ``--id-str ID_STR``
 
   Set a device ID that is used instead of UUID.
-  Will be set as a prefix if the ``--id_imei`` option is enabled.
+  Will be set as a prefix if the ``--id-imei`` option is enabled.
   The default value for the option is empty.
 
-* ``--id_imei``
+* ``--id-imei``
 
   Enable using IMEI for device ID instead of UUID.
-  You can add a prefix to the IMEI with the ``--id_str`` option.
+  You can add a prefix to the IMEI with the ``--id-str`` option.
   The default value for the option is false.
 
-Your firmware's device ID configuration must align with the options used when executing the :file:`device_credentials_installer.py` script.
+Your firmware's device ID configuration must align with the options used when executing the ``nrfcloud device credentials install`` command.
 See the :ref:`configuration_device_id` section of the :ref:`lib_nrf_cloud` library documentation for more information.
 
-The :file:`device_credentials_installer.py` script automatically connects over USB or RTT to your device and installs the certificates in the modem.
-Before running the script, you must install and run firmware on the device that allows it to accept AT commands over USB or RTT, such as the :ref:`AT Client <at_client_sample>` sample.
+The ``nrfcloud device credentials install`` command automatically connects over USB or RTT to your device and installs the certificates in the modem.
+Before running the command, you must install and run firmware on the device that allows it to accept AT commands over USB or RTT, such as the :ref:`AT Client <at_client_sample>` sample.
 
 If the device already contains certificates, delete the old certificates from the device by adding the ``--delete`` option.
 
@@ -163,17 +163,18 @@ A device can successfully connect to `nRF Cloud`_ using MQTT if the following re
 
   This is supported by CoAP and MQTT connections.
 
-  1. Run the `device_credentials_installer.py`_ Python script to create and install credentials on the device:
+  1. Run the ``nrfcloud device credentials install`` command of the `nrfcloud CLI`_ to create and install credentials on the device:
 
      * You need to specify a number of parameters including the device ID.
-     * The script instructs the device to securely generate and store a private key.
+     * The command instructs the device to securely generate and store a private key.
      * The private key never leaves the device, which makes this a more secure option.
      * It creates a device certificate and signs it with the specified CA.
      * It writes the device certificate and AWS CA certificate to the device.
 
-  #. Run the `nrf_cloud_onboard.py`_ script to onboard the device to your nRF Cloud account.
+  #. Run the ``nrfcloud device create`` command to onboard the device to your nRF Cloud account.
+     It reads the :file:`devices.csv` file that the previous command writes.
 
-  For more details about the scripts, refer to the `nRF Cloud Utilities documentation`_.
+  For more details about the commands, refer to the `nrfcloud CLI`_ documentation or run the commands with the ``--help`` option.
 
   See `Securely generating credentials`_ and `nRF Cloud Provisioning`_ for more details.
 
