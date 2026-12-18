@@ -266,6 +266,12 @@ manifest:
       path: modules/lib/hostap
       revision: 01bb2114e295e615007391df6eba5c0dcfb5e154
   # West-related configuration for the nrf repository.
+    - name: CI-Requested
+      url: https://github.com/jihedr-test-acc/none
+      revision: main
+    - name: CI-trusted-author
+      url: https://github.com/jihedr-test-acc/none
+      revision: main
   self:
     # This repository should be cloned to ncs/nrf.
     path: nrf
