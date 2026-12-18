@@ -691,7 +691,6 @@ exclude = [
     "./doc/_extensions/options_from_kconfig.py",
     "./doc/_extensions/page_filter.py",
     "./doc/_extensions/software_maturity_table.py",
-    "./doc/_extensions/table_from_rows.py",
     "./doc/_scripts/fix_markdown.py",
     "./doc/_scripts/merge_search_indexes.py",
     "./doc/_utils/redirects.py",
