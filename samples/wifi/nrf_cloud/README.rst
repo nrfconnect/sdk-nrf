@@ -161,9 +161,19 @@ By default, the sample reports the following data:
 * Coredumps on crash (:kconfig:option:`CONFIG_MEMFAULT_FAULT_HANDLER_RETURN`).
   Coredumps are stored in RAM and uploaded after the reboot (:kconfig:option:`CONFIG_MEMFAULT_RAM_BACKED_COREDUMP`).
   The ``nrf7002dk/nrf5340/cpuapp/ns`` board target reduces the coredump size to fit in RAM (see :ncs-file:`/samples/wifi/nrf_cloud/boards/nrf7002dk_nrf5340_cpuapp_ns.conf`).
-* Recent log lines, captured along with coredumps (:kconfig:option:`CONFIG_MEMFAULT_LOGGING_ENABLE`).
+* Recent log lines at the info level and higher (:kconfig:option:`CONFIG_MEMFAULT_LOGGING_ENABLE`), in a 2 kB RAM buffer (:kconfig:option:`CONFIG_MEMFAULT_LOGGING_RAM_SIZE`).
+  The logs are captured along with coredumps and uploaded with each periodic upload (:kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_LOGS`).
+  See `Memfault: Logging`_ for details.
+* Trace events (:option:`CONFIG_SAMPLE_MEMFAULT_TRACE_EVENTS`), with a short log message.
+  The sample defines the following trace reasons in the :ncs-file:`/samples/wifi/nrf_cloud/config/memfault_trace_reason_user_config.def` file:
+
+  * ``fota_download_failed`` - Downloading a FOTA update failed.
+  * ``button_pressed`` - The third button was pressed (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+
+  Trace events are disabled on the ``nrf7002dk/nrf5340/cpuapp/ns`` board target to save RAM.
+  See `Memfault: Trace events`_ for details.
 * Heartbeat metrics, collected every :kconfig:option:`CONFIG_MEMFAULT_METRICS_HEARTBEAT_INTERVAL_SECS` seconds (one hour by default).
-  The sample uses the built-in |NCS| metrics (:kconfig:option:`CONFIG_MEMFAULT_NCS_USE_DEFAULT_METRICS`) and does not define custom metrics.
+  The sample uses the built-in |NCS| metrics (:kconfig:option:`CONFIG_MEMFAULT_NCS_USE_DEFAULT_METRICS`).
   These include the following:
 
   * Wi-Fi connection metrics, such as connected time, disconnect count, RSSI, channel, and TX rate (:kconfig:option:`CONFIG_MEMFAULT_METRICS_WIFI`).
@@ -176,8 +186,24 @@ By default, the sample reports the following data:
 
   See `Memfault: Built-in metrics for nRF Connect SDK`_ for the full list.
 
+* Custom heartbeat metrics to show how an application defines and updates a gauge, a counter, a timer, and a string.
+  The sample defines them in the :ncs-file:`/samples/wifi/nrf_cloud/config/memfault_metrics_heartbeat_config.def` file and updates them using the :ncs-file:`/samples/wifi/nrf_cloud/src/custom_metrics.h` macros:
+
+  * ``die_temp_c`` - The last die temperature reading, in whole degrees Celsius, with the fraction dropped (gauge).
+  * ``device_msg_sent_count`` - The number of device messages sent to nRF Cloud (counter).
+  * ``cloud_connected_time_ms`` - The time spent connected to nRF Cloud (timer).
+  * ``cloud_disconnect_reason`` - Reason for the lost connection to nRF Cloud: ``network_lost``, ``transport_error``, or ``cloud_disconnected`` (string).
+
+  See `Memfault: Metrics`_ for details.
+
+* Custom Data Recordings (:option:`CONFIG_SAMPLE_MEMFAULT_WIFI_STATS_CDR`), to upload data in a custom format.
+  When you press the first button, the sample uploads the Wi-Fi interface statistics as JSON (see the :ncs-file:`/samples/wifi/nrf_cloud/src/wifi_stats_cdr.c` file).
+  Memfault accepts one Custom Data Recording for each device every 24 hours.
+  To upload more often while testing, enable `Memfault Server-Side Developer Mode`_ for the device.
+  See `Memfault: Custom Data Recordings`_ for details.
+
 See :ref:`mod_memfault` for the configuration options of the Memfault integration.
-To try out triggering crashes and defining custom metrics, see the :ref:`memfault_sample` sample.
+For more examples of triggering crashes and defining custom metrics, see the :ref:`memfault_sample` sample.
 
 The device appears on Memfault with its nRF Cloud device ID as serial.
 This data is uploaded through nRF Cloud's CoAP endpoint (:kconfig:option:`CONFIG_MEMFAULT_USE_NRF_CLOUD_COAP`), reusing the sample's existing nRF Cloud CoAP connection.
@@ -196,15 +222,43 @@ Memfault button actions
 The periodic-upload timer fires only once in :kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_INTERVAL_SECS`, and metrics heartbeats are only captured once in :kconfig:option:`CONFIG_MEMFAULT_METRICS_HEARTBEAT_INTERVAL_SECS` (one hour by default).
 To show how an application can drive Memfault on demand, the sample also uses the following DK buttons (:option:`CONFIG_SAMPLE_MEMFAULT_BUTTONS`, see the :ncs-file:`/samples/wifi/nrf_cloud/src/memfault_buttons.c` file) to trigger these actions:
 
-* First button (``sw0`` devicetree alias) - Captures a metrics heartbeat (:c:func:`memfault_metrics_heartbeat_debug_trigger`) and posts all pending Memfault chunks (:c:func:`memfault_zephyr_port_post_data_return_size`).
+* First button (``sw0`` devicetree alias) - Captures a metrics heartbeat (:c:func:`memfault_metrics_heartbeat_debug_trigger`) and the recent logs (:c:func:`memfault_log_trigger_collection`), and posts all pending Memfault chunks (:c:func:`memfault_zephyr_port_post_data_return_size`).
+  It also captures a Custom Data Recording, if the :option:`CONFIG_SAMPLE_MEMFAULT_WIFI_STATS_CDR` Kconfig option is enabled.
 * Second button (``sw1`` devicetree alias) - Checks for a FOTA update (:c:func:`memfault_zephyr_fota_start`), requires :ref:`wifi_nrf_cloud_fota` to be enabled.
+* Third button (``sw2`` devicetree alias) - Reports a ``button_pressed`` trace event (:c:macro:`MEMFAULT_TRACE_EVENT_WITH_LOG`), requires the :option:`CONFIG_SAMPLE_MEMFAULT_TRACE_EVENTS` Kconfig option to be enabled.
+  The event is uploaded with the next periodic upload or when you press the first button.
 
-Depending on the DK, these buttons are labeled as **Button 1** and **Button 2**, or **Button 0** and **Button 1**.
+Depending on the DK, these buttons are labeled as **Button 1** to **Button 3**, or **Button 0** to **Button 2**.
 The sample logs the labels of the buttons at startup.
 Button presses are ignored until the sample is connected to nRF Cloud.
 
 .. note::
    Button actions are disabled on the ``nrf7002dk/nrf5340/cpuapp/ns``, ``nrf54lm20dk/nrf54lm20a/cpuapp/ns``, and ``nrf54lm20dk/nrf54lm20b/cpuapp/ns`` board targets.
+   Use the :ref:`wifi_nrf_cloud_memfault_shell` instead.
+
+.. _wifi_nrf_cloud_memfault_shell:
+
+Memfault shell
+==============
+
+When built with the CoAP transport, the sample also includes the Memfault shell (:kconfig:option:`CONFIG_MEMFAULT_SHELL`).
+It is available on all board targets.
+Run the ``mflt help`` command to list all commands.
+The following commands are useful with this sample:
+
+* ``mflt test heartbeat`` - Captures a metrics heartbeat.
+* ``mflt test log_capture`` - Captures the recent logs.
+* ``mflt test trace`` - Reports a test trace event.
+* ``mflt post_chunks`` - Posts all pending Memfault chunks.
+* ``mflt get_latest_release`` - Checks for a FOTA update and downloads it, if available.
+* ``mflt test help`` - Lists the commands that trigger test faults.
+  Run the ``mflt test assert`` or ``mflt test busfault`` command to trigger a crash, which is uploaded as a coredump after the reboot.
+
+.. note::
+   On ``/ns`` board targets, TF-M handles HardFaults, so Memfault does not capture a coredump for them.
+   The ``mflt test hardfault`` command only records the reboot.
+
+See `Memfault Demo CLI`_ for details.
 
 .. _wifi_nrf_cloud_fota:
 
@@ -217,7 +271,7 @@ The :ncs-file:`/samples/wifi/nrf_cloud/coap.conf` file enables it with the :opti
 * Uses nRF Cloud CoAP as the download transport for Memfault (:kconfig:option:`CONFIG_MEMFAULT_USE_NRF_CLOUD_COAP`) and Memfault's FOTA Download backend (:kconfig:option:`CONFIG_MEMFAULT_ZEPHYR_FOTA_BACKEND_NCS`).
 * Confirms the running image at startup (see :ncs-file:`/samples/wifi/nrf_cloud/src/memfault_fota_support.c`), so MCUboot does not roll back after a successful FOTA update reboot.
 * Checks for updates on the Memfault periodic-upload timer (:kconfig:option:`CONFIG_MEMFAULT_PERIODIC_FOTA_CHECK`).
-* Lets you trigger a FOTA check on demand with a button press (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+* Lets you trigger a FOTA check on demand with a button press or a shell command (see :ref:`wifi_nrf_cloud_memfault_buttons` and :ref:`wifi_nrf_cloud_memfault_shell`).
 * Reboots automatically (through the sample's reboot helper) to apply a downloaded update.
 
 This sample intentionally uses only Memfault's FOTA mechanism, and not nRF Cloud's native FOTA job-polling API, for application updates.
@@ -427,7 +481,7 @@ To test :ref:`wifi_nrf_cloud_memfault`, build and program the sample with the :n
 Then, complete the following steps:
 
 1. Upload the :file:`build/nrf_cloud/zephyr/zephyr.elf` file as a symbol file, using the `Memfault Dashboards`_ (**Software** > **Symbol Files**) or the `Memfault CLI tool`_.
-   Memfault needs the symbol file to decode metrics and coredumps.
+   Memfault needs the symbol file to decode metrics, trace events, and coredumps.
    It matches the symbol file to the firmware running on the device by its GNU build ID, so you do not need to link it to the device.
    Upload a new symbol file every time you rebuild the sample.
    See `Memfault: Upload a symbol file`_ for details.
@@ -439,13 +493,15 @@ Then, complete the following steps:
    * **Reboots** - Reboot events with reboot reasons and software versions.
    * **Reports** - Heartbeat reports.
      Click :guilabel:`Expand All` to view the metric values of each report.
-   * **Timeline** - Metrics and reboots over time.
+   * **Log Files** - Logs uploaded by the device.
+   * **Timeline** - Metrics, reboots, logs, trace events, and Custom Data Recordings over time.
 
-   Coredumps from crashes are grouped as issues under **Monitoring** > **Issues**.
+   Coredumps and trace events are grouped as issues under **Monitoring** > **Issues**.
    Fleet-wide data is shown under **Fleet** > **Dashboards**.
 
-By default, the device sends the first heartbeat report after one hour of uptime.
-To see data sooner while testing, press the first button to capture a heartbeat and upload the pending data (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+By default, the device sends the first heartbeat report and logs after one hour of uptime.
+To see data sooner while testing, press the first button to capture a heartbeat and the logs, and upload the pending data (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+Alternatively, run the ``mflt test heartbeat``, ``mflt test log_capture``, and ``mflt post_chunks`` commands (see :ref:`wifi_nrf_cloud_memfault_shell`).
 You can also reduce the values of the :kconfig:option:`CONFIG_MEMFAULT_METRICS_HEARTBEAT_INTERVAL_SECS` and :kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_INTERVAL_SECS` Kconfig options.
 Memfault might throttle devices that upload too often, which is shown as ``Device Reporting Throttled`` in the **Processing Log** tab.
 
@@ -459,11 +515,15 @@ Then, complete the following steps:
 
 1. Create a new version of the sample by increasing the ``PATCHLEVEL`` value in the :ncs-file:`/samples/wifi/nrf_cloud/VERSION` file.
 #. Build the sample again, but do not program it.
-#. Upload the :file:`build/nrf_cloud/zephyr/zephyr.signed.bin` file as a new release and deploy it to your device, using the `nRF Cloud`_ portal or the `Memfault CLI tool`_.
+#. Upload the :file:`build/nrf_cloud/zephyr/zephyr.signed.bin` file as a new release using the `nRF Cloud`_ portal or the `Memfault CLI tool`_.
    See the `Memfault OTA Integration Guide`_ for details.
+#. Activate the release on the cohort of your device.
+   A cohort is a group of devices and each device belongs to exactly one cohort (``default`` at creation).
+   To update only some devices, move them to a separate cohort first.
+   See `Memfault: Cohorts`_, `Memfault: Add a device to a cohort`_, and `Memfault: Activating a Release`_ for details.
 #. Wait for the device to check for updates.
    The first check runs within :kconfig:option:`CONFIG_MEMFAULT_PERIODIC_UPLOAD_INTERVAL_SECS` seconds plus one minute after the device connects to nRF Cloud.
-   To check for updates immediately, press the second button (see :ref:`wifi_nrf_cloud_memfault_buttons`).
+   To check for updates immediately, press the second button (see :ref:`wifi_nrf_cloud_memfault_buttons`) or run the ``mflt get_latest_release`` command.
    You can also reduce the value of this option.
 #. Observe that the sample downloads the update and reboots to apply it:
 

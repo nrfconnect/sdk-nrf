@@ -50,6 +50,13 @@ if(CONFIG_SAMPLE_MEMFAULT_BUTTONS)
   target_sources(app PRIVATE src/memfault_buttons.c)
 endif()
 
+if(CONFIG_SAMPLE_MEMFAULT_WIFI_STATS_CDR)
+  target_sources(app PRIVATE src/wifi_stats_cdr.c)
+endif()
+
 # NORDIC SDK APP END
+
+# Memfault trace reasons and custom metrics
+zephyr_include_directories_ifdef(CONFIG_MEMFAULT config)
 
 zephyr_include_directories(src)

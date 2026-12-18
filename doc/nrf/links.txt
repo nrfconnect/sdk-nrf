@@ -1737,10 +1737,17 @@
 .. _`Memfault MCU Guide`: https://docs.nrfcloud.com/docs/mcu/introduction
 .. _`Memfault: Reboot tracking`: https://docs.nrfcloud.com/docs/mcu/reboot-reason-tracking
 .. _`Memfault: Coredumps`: https://docs.nrfcloud.com/docs/mcu/coredumps
+.. _`Memfault: Logging`: https://docs.nrfcloud.com/docs/mcu/logging
+.. _`Memfault: Trace events`: https://docs.nrfcloud.com/docs/mcu/trace-events
+.. _`Memfault: Metrics`: https://docs.nrfcloud.com/docs/mcu/metrics-api
+.. _`Memfault: Custom Data Recordings`: https://docs.nrfcloud.com/docs/mcu/custom-data-recording
 .. _`Memfault: Upload a symbol file`: https://docs.nrfcloud.com/docs/mcu/nordic-nrf-connect-sdk-guide#upload-a-symbol-file
 .. _`Memfault: Built-in metrics for nRF Connect SDK`: https://docs.nrfcloud.com/docs/mcu/nordic-nrf-connect-sdk-guide#built-in-metrics-for-ncs
 .. _`Memfault nRF Modem FOTA`: https://docs.nrfcloud.com/docs/mcu/nrf-modem-fota
 .. _`Memfault OTA Integration Guide`: https://docs.nrfcloud.com/docs/mcu/releases-integration-guide
+.. _`Memfault: Activating a Release`: https://docs.nrfcloud.com/docs/platform/ota#activating-a-release
+.. _`Memfault: Cohorts`: https://docs.nrfcloud.com/docs/platform/projects-and-fleets#cohorts
+.. _`Memfault: Add a device to a cohort`: https://docs.nrfcloud.com/docs/ci/add-device-to-cohort-api
 .. _`Memfault CLI tool`: https://docs.nrfcloud.com/docs/ci/install-memfault-cli
 
 .. ### Source: *.nrfcloud.com, https://docs.nordicsemi.com/bundle/nrf-cloud/

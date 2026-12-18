@@ -16,6 +16,7 @@
 #include "cloud_connection.h"
 
 #include "led_control.h"
+#include "custom_metrics.h"
 
 LOG_MODULE_REGISTER(message_queue, CONFIG_WIFI_NRF_CLOUD_LOG_LEVEL);
 
@@ -172,6 +173,7 @@ static int consume_device_message(void)
 		free_queued_dev_msg_message(queued_msg);
 
 		LOG_DBG("Enqueued device message consumed successfully");
+		METRIC_ADD(device_msg_sent_count, 1);
 
 		/* Either overwrite the existing pattern with a short success pattern, or just
 		 * disable the previously requested pattern, depending on if we are in verbose mode.

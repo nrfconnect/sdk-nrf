@@ -218,8 +218,11 @@ config SAMPLE_MEMFAULT_BUTTONS
 	help
 	  Lets the application trigger Memfault actions on demand, instead of
 	  waiting for the Memfault SDK's periodic upload timer:
-	  The first button (sw0) captures a metrics heartbeat and posts all pending chunks.
+	  The first button (sw0) captures a metrics heartbeat (and a Wi-Fi statistics
+	  recording, if SAMPLE_MEMFAULT_WIFI_STATS_CDR is enabled) and posts all pending chunks.
 	  The second button (sw1) checks for a FOTA update (requires SAMPLE_MEMFAULT_FOTA).
+	  The third button (sw2), if present, reports a trace event (requires
+	  SAMPLE_MEMFAULT_TRACE_EVENTS).
 
 config SAMPLE_MEMFAULT_BUTTONS_THREAD_STACK_SIZE
 	int "Memfault buttons thread stack size (bytes)"
@@ -228,6 +231,29 @@ config SAMPLE_MEMFAULT_BUTTONS_THREAD_STACK_SIZE
 	help
 	  Sets the stack size (in bytes) for the thread that runs the
 	  button-triggered Memfault actions.
+
+config SAMPLE_MEMFAULT_TRACE_EVENTS
+	bool "Report Memfault trace events"
+	default y
+	depends on MEMFAULT
+	help
+	  Reports a Memfault trace event when downloading a FOTA update fails,
+	  and when the trace button is pressed (if SAMPLE_MEMFAULT_BUTTONS is
+	  enabled).
+
+config SAMPLE_MEMFAULT_WIFI_STATS_CDR
+	bool "Upload Wi-Fi statistics as Memfault Custom Data Recordings"
+	default y
+	depends on SAMPLE_MEMFAULT_BUTTONS
+	depends on MEMFAULT_CDR_ENABLE
+	depends on NET_L2_WIFI_MGMT
+	select NET_STATISTICS
+	select NET_STATISTICS_USER_API
+	select NET_STATISTICS_WIFI
+	help
+	  Captures the Wi-Fi interface statistics as a JSON Custom Data
+	  Recording when the first button (sw0) is pressed, and uploads it
+	  with the Memfault chunks.
 
 endif
 
