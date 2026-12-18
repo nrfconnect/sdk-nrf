@@ -145,6 +145,13 @@ static struct k_work_delayable reboot_request;
 static struct k_work_delayable background_erase;
 static struct k_work_delayable background_store;
 
+static void restart_dfu_timeout(void)
+{
+	/* Cancel cannot fail if executed from another work's context. */
+	(void)k_work_cancel_delayable(&dfu_timeout);
+	(void)k_work_schedule(&dfu_timeout, DFU_TIMEOUT);
+}
+
 static const struct flash_area *flash_area;
 static uint32_t cur_offset;
 static uint32_t img_csum;
@@ -422,7 +429,7 @@ static void background_store_handler(struct k_work *work)
 
 	if (store_offset < sync_offset) {
 		k_work_reschedule(&background_store, BACKGROUND_FLASH_STORE_TIMEOUT);
-		k_work_reschedule(&dfu_timeout, DFU_TIMEOUT);
+		restart_dfu_timeout();
 	} else {
 		complete_dfu_data_store();
 	}
@@ -476,7 +483,7 @@ static void handle_dfu_data(const uint8_t *data, size_t size)
 
 	LOG_DBG("DFU chunk collected");
 
-	k_work_reschedule(&dfu_timeout, DFU_TIMEOUT);
+	restart_dfu_timeout();
 
 	return;
 }
@@ -600,7 +607,7 @@ static void handle_dfu_start(const uint8_t *data, const size_t size)
 		if (IS_ENABLED(CONFIG_CAF_POWER_MANAGER_EVENTS)) {
 			power_manager_restrict(MODULE_IDX(MODULE), POWER_MANAGER_LEVEL_SUSPENDED);
 		}
-		k_work_reschedule(&dfu_timeout, DFU_TIMEOUT);
+		restart_dfu_timeout();
 	}
 }
 
