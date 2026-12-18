@@ -190,7 +190,7 @@ nRF Cloud certificates
 ======================
 
 When using nRF Cloud for any location data, you must have the certificate provisioned.
-To provision and onboard your device, install `nRF Cloud Utils`_ and follow the instructions in the README.
+To provision and onboard your device, install the `nrfcloud CLI`_ and follow the instructions in its documentation.
 
 Location service accounts
 =========================

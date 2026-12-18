@@ -67,8 +67,8 @@ nRF Cloud supports a variety of device ID formats:
 
   A device ID generated from one of a selection of hardware IDs.
 
-Your firmware's device ID configuration must match the device ID used when provisioning the device with the `device_credentials_installer.py`_ script, which uses the device UUID by default.
-See the :ref:`configuration_device_id` section of the :ref:`lib_nrf_cloud` library documentation for the firmware options and the `nRF Cloud Utilities documentation`_ for the script options.
+Your firmware's device ID configuration must match the device ID used when provisioning the device with the ``nrfcloud device credentials install`` command of the `nrfcloud CLI`_, which uses the device UUID by default.
+See the :ref:`configuration_device_id` section of the :ref:`lib_nrf_cloud` library documentation for the firmware options and run ``nrfcloud device credentials install --help`` for the command options.
 
 Choosing a protocol: CoAP and MQTT
 ***************************************
@@ -142,12 +142,12 @@ A device can successfully connect to `nRF Cloud`_ using MQTT if the following re
 * Preconnect provisioning
 
   This is supported by CoAP and MQTT connections.
-  Use the `device_credentials_installer.py`_ script to provision the device.
-  The script has the device generate and store a private key, which never leaves the device, then signs a device certificate with your CA and installs it on the device.
+  Use the ``nrfcloud device credentials install`` command of the `nrfcloud CLI`_ to provision the device.
+  The command causes the device to generate and store a private key, which never leaves the device, then signs a device certificate with your CA and installs it on the device.
   Then onboard the device to your nRF Cloud account using the ``nrfcloud device create`` command, as described in the `nRF Cloud device onboarding quickstart`_.
 
   For devices without a Nordic cellular modem, see :ref:`lib_nrf_cloud_preconnect_provisioning`.
-  For more details about the scripts, refer to the `nRF Cloud Utilities documentation`_.
+  For more details about the commands, refer to the `nrfcloud CLI`_ documentation or run the commands with the ``--help`` option.
   See `Securely generating credentials`_ and `nRF Cloud Provisioning`_ for more details.
 
 

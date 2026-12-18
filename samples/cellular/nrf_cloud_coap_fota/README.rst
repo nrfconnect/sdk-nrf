@@ -46,7 +46,7 @@ Setup
 You must onboard your device to nRF Cloud for this sample to function.
 You only need to do this once for each device.
 
-To onboard your device, install `nRF Cloud Utils`_ and follow the instructions in the README.
+To onboard your device, install the `nrfcloud CLI`_ and follow the instructions in its documentation.
 
 Configuration
 *************

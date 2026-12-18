@@ -72,7 +72,7 @@ Finally, after the download completes, the sample switches back to the previous 
 
 .. note::
    To download assistance data, your device must be onboarded to nRF Cloud and have a valid certificate.
-   To onboard your device, install `nRF Cloud Utils`_ and follow the instructions in the README.
+   To onboard your device, install the `nrfcloud CLI`_ and follow the instructions in its documentation.
 
 Minimal assistance
 ==================

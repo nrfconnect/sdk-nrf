@@ -455,7 +455,7 @@ Glossary
 
       .. note::
            JITP is deprecated.
-           Refer to `nRF Cloud Utils`_ for onboarding.
+           Refer to `nrfcloud CLI`_ for onboarding.
 
    Kconfig file
       A configuration file for a module or a sample, written in the :term:`Kconfig language` syntax.

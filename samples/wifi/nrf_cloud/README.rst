@@ -20,7 +20,7 @@ The sample also requires the following:
 
 * A Wi-Fi access point with Internet access.
 * An `nRF Cloud`_ account.
-* The `nRF Cloud Utils`_ Python package, to provision and onboard the device (see :ref:`prerequisites for nRF Cloud preconnect provisioning <nrf_cloud_preconnect_prerequisites>`).
+* The `nrfcloud CLI`_ (Memfault CLI version 1.13.0 or later), to provision and onboard the device (see :ref:`prerequisites for nRF Cloud preconnect provisioning <nrf_cloud_preconnect_prerequisites>`).
 
 .. include:: /includes/tfm.txt
 
