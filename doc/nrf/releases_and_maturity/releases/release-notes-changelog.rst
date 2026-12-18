@@ -202,6 +202,7 @@ Security
   * Support for storing AES-CCM* keys in the KMU, including keys with the ``PSA_ALG_CCM_STAR_ANY_TAG`` wildcard policy.
   * Support for the Zigbee AES-MMO hash algorithm in the CRACEN driver on the nRF54L Series devices.
     Enable it with the :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_MMO_ZIGBEE` Kconfig option.
+  * The nRF9251 SoC to the :ref:`ug_crypto_supported_features` page and to the security feature tables on the :ref:`software_maturity_security_features` page.
 
 * Updated:
 
