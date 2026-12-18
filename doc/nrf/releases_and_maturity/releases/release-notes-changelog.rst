@@ -1091,6 +1091,7 @@ Networking samples
     * The sample to also trust the DigiCert Global Root G3 certificate.
       Provision it under the security tag set by the :kconfig:option:`CONFIG_MQTT_HELPER_SECONDARY_SEC_TAG` Kconfig option (``11``).
       The IoT hub device endpoint uses a certificate chain to this root CA certificate when the device supports ECDSA.
+    * The sample to stop its connection loop and wait 2 seconds after disconnecting from Azure IoT Hub before rebooting to apply a FOTA update, instead of rebooting after a fixed 5 seconds without disconnecting.
 
   * Fixed:
 
