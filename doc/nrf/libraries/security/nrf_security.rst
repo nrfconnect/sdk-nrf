@@ -70,6 +70,9 @@ To enable TLS and X.509 support, set the :kconfig:option:`CONFIG_MBEDTLS` Kconfi
    These options configure the crypto stack, not Mbed TLS.
 
 For the Mbed TLS version included in the |NCS|, see :ref:`security_index`.
+For configuration guidance, including cipher suites and an example configuration, see :ref:`ug_tls_configuration`.
+
+.. _nrf_security_heap_config:
 
 Configuring the PSA Crypto/Mbed TLS heap
 ========================================
