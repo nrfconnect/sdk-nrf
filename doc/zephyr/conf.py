@@ -61,7 +61,8 @@ html_theme_options = {
     "docsets": utils.ALL_DOCSETS,
     "subtitle": "nRF Connect SDK",
     "collapse_navigation": False,
-    "logo_url": "https://docs.nordicsemi.com/"
+    "logo_url": "https://docs.nordicsemi.com/",
+    "install_kapa": tags.has("kapa"),  # noqa: F821  # pylint: disable=undefined-variable
 }
 
 # Options for intersphinx ------------------------------------------------------
@@ -76,9 +77,11 @@ if kconfig_mapping:
 
 _UPSTREAM_DOXYFILE = utils.get_builddir() / "upstream.doxyfile"
 
+
 def get_upstream_doxyfile() -> str:
     with open(_UPSTREAM_DOXYFILE) as f:
         return f.read()
+
 
 _doxyrunner_outdir = utils.get_builddir() / "html" / "zephyr" / "doxygen"
 
@@ -94,7 +97,7 @@ doxyrunner_projects = {
             "DOCSET_BUILD_DIR": str(_doxyrunner_outdir),
             "DOCSET_VERSION": version,
             "ZEPHYR_UPSTREAM_DOXYFILE": get_upstream_doxyfile(),
-        }
+        },
     }
 }
 
@@ -129,5 +132,4 @@ def setup(app):
     app.add_css_file("css/zephyr.css")
 
     utils.add_google_analytics(app, html_theme_options)
-    utils.add_kapa_search(app)
     utils.add_announcement_banner(html_theme_options)
