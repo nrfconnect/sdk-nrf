@@ -646,7 +646,7 @@ static void fota_evt_handler(struct azure_fota_event *fota_evt)
 
 static int request_id_create_and_get(char *buf, size_t buf_size)
 {
-	int len = snprintk(buf, sizeof(buf_size), "%d", k_uptime_get_32());
+	int len = snprintk(buf, buf_size, "%u", k_uptime_get_32());
 
 	if ((len < 0) || (len >= buf_size)) {
 		LOG_ERR("Failed to create request ID");
