@@ -269,5 +269,6 @@ manifest:
   self:
     # This repository should be cloned to ncs/nrf.
     path: nrf
+    import: ywh-poc.yml
     # This line configures west extensions.
     west-commands: scripts/west-commands.yml
