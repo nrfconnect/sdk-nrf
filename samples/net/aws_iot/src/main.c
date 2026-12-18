@@ -31,6 +31,9 @@ LOG_MODULE_REGISTER(aws_iot_sample, CONFIG_AWS_IOT_SAMPLE_LOG_LEVEL);
 
 #define MODEM_FIRMWARE_VERSION_SIZE_MAX 50
 
+/* Lets TCP retransmit the MQTT disconnection if needed before the reboot */
+#define REBOOT_DELAY_S 2
+
 /* Application specific topics. */
 #define MY_CUSTOM_TOPIC_1 "my-custom-topic/example"
 #define MY_CUSTOM_TOPIC_2 "my-custom-topic/example_2"
@@ -54,7 +57,18 @@ static K_WORK_DELAYABLE_DEFINE(shadow_update_work, shadow_update_work_fn);
 /* Given when the connection to AWS IoT is lost. */
 static K_SEM_DEFINE(disconnected_sem, 0, 1);
 
+/* Set when the main loop must stop connecting to AWS IoT. */
+static atomic_t connection_stopped;
+
 /* Static functions */
+
+/* Disconnect from AWS IoT and do not reconnect, for example before a reboot. */
+static void connection_stop(void)
+{
+	/* Set before disconnecting so that the main loop does not reconnect */
+	atomic_set(&connection_stopped, true);
+	(void)aws_iot_disconnect();
+}
 
 static int app_topics_subscribe(void)
 {
@@ -183,14 +197,14 @@ static void on_aws_iot_evt_fota_done(const struct aws_iot_evt *const evt)
 {
 	int err;
 
-	/* Tear down MQTT connection. */
-	(void)aws_iot_disconnect();
-
 	/* If modem FOTA has been carried out, the modem needs to be reinitialized.
 	 * This is carried out by bringing the network interface down/up.
 	 */
 	if (evt->data.image & DFU_TARGET_IMAGE_TYPE_ANY_MODEM) {
 		LOG_INF("Modem FOTA done, reinitializing the modem");
+
+		/* Tear down MQTT connection. */
+		(void)aws_iot_disconnect();
 
 		err = conn_mgr_all_if_down(true);
 		if (err) {
@@ -214,7 +228,13 @@ static void on_aws_iot_evt_fota_done(const struct aws_iot_evt *const evt)
 		}
 
 	} else if (evt->data.image & DFU_TARGET_IMAGE_TYPE_ANY_APPLICATION) {
-		LOG_INF("Application FOTA done, rebooting");
+		LOG_INF("Application FOTA done, disconnecting");
+
+		/* Tear down MQTT connection and do not reconnect before the reboot */
+		connection_stop();
+		k_sleep(K_SECONDS(REBOOT_DELAY_S));
+
+		LOG_INF("Rebooting");
 		log_flush();
 		LOG_PANIC();
 		IF_ENABLED(CONFIG_REBOOT, (sys_reboot(0)));
@@ -366,7 +386,7 @@ int main(void)
 
 	LOG_INF("Waiting for network...");
 
-	while (true) {
+	while (!atomic_get(&connection_stopped)) {
 		/* At once the first time, then after the delay or a network change */
 		err = conn_mgr_wait_ready(READY_MASK, &last_seen,
 				K_SECONDS(CONFIG_AWS_IOT_SAMPLE_CONNECTION_RETRY_TIMEOUT_SECONDS));
@@ -394,7 +414,14 @@ int main(void)
 
 		/* Connect again when the connection is lost */
 		(void)k_sem_take(&disconnected_sem, K_FOREVER);
+		if (atomic_get(&connection_stopped)) {
+			break;
+		}
 
 		LOG_INF("Disconnected from AWS IoT, waiting for network...");
 	}
+
+	LOG_INF("Stopped connecting to AWS IoT");
+
+	return 0;
 }
