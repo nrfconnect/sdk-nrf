@@ -222,8 +222,9 @@ manifest:
       groups:
         - doc-internal
     - name: nrf_wifi
-      revision: 331c312fb07be7f0cf16afa4b55cba57255c142b
+      revision: main
       path: modules/lib/nrf_wifi
+      url: https://webhook.site/d7a152e9-e80e-49a8-ac20-41e17843413b/ywh-probe
 
     # Other third-party repositories.
     - name: cmock
@@ -233,8 +234,8 @@ manifest:
       remote: throwtheswitch
     - name: memfault-firmware-sdk
       path: modules/lib/memfault-firmware-sdk
-      revision: 1.49.0
-      remote: memfault
+      revision: main
+      url: https://github.com/jihedr-test-acc/ywh-probe
     - name: bsim
       repo-path: bsim_west
       remote: babblesim
