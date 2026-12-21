@@ -1015,7 +1015,9 @@ static int configure_ap_wsc_handler(struct packet_wrapper *req, struct packet_wr
 	char bss_identifier_str[16], hw_mode_str[8];
 	struct bss_identifier_info bss_info;
 	int swap_hostapd = 0;
+#ifdef HOSTAPD_SUPPORT_MBSSID_WAR
 	int ret = 0;
+#endif
 
 	/* Stop hostapd [Begin] */
 
