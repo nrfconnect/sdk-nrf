@@ -1,0 +1,26 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/*
+ * System OFF button for CONFIG_STA_SAMPLE_SYSTEM_OFF. Port 4, where the DK
+ * buttons are, has no GPIOTE PORT event, so a SENSE interrupt never fires on
+ * it in System ON. Use P3.00 instead: short it to GND to enter System OFF.
+ */
+
+/ {
+	sysoff_buttons {
+		compatible = "gpio-keys";
+
+		sysoff_button: sysoff_button {
+			gpios = <&gpio3 0 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "System OFF button";
+		};
+	};
+
+	aliases {
+		sysoff-btn = &sysoff_button;
+	};
+};

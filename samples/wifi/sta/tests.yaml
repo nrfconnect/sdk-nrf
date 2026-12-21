@@ -12,6 +12,18 @@ tests:
       - ci_build
       - sysbuild
       - ci_samples_wifi
+  sample.nrf7002.sta.system_off:
+    sysbuild: true
+    build_only: true
+    extra_configs:
+      - CONFIG_STA_SAMPLE_SYSTEM_OFF=y
+    integration_platforms:
+      - nrf7002dk/nrf5340/cpuapp
+    platform_allow: nrf7002dk/nrf5340/cpuapp
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_wifi
   sample.nrf7002.sta.no_wifi_ready:
     sysbuild: true
     build_only: true
@@ -125,6 +137,23 @@ tests:
   sample.nrf7120.sta:
     sysbuild: true
     build_only: true
+    integration_platforms:
+      - nrf7120dk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp/ns
+    platform_allow:
+      - nrf7120dk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp/ns
+      - nrf7120dk/nrf7120e/cpuapp
+      - nrf7120dk/nrf7120e/cpuapp/ns
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_nrf71_wifi
+  sample.nrf7120.sta.system_off:
+    sysbuild: true
+    build_only: true
+    extra_configs:
+      - CONFIG_STA_SAMPLE_SYSTEM_OFF=y
     integration_platforms:
       - nrf7120dk/nrf7120/cpuapp
       - nrf7120dk/nrf7120/cpuapp/ns

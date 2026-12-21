@@ -1290,6 +1290,7 @@ Wi-Fi samples
 * :ref:`wifi_station_sample` sample:
 
   * Added the :option:`CONFIG_STA_SAMPLE_ULTRA_LOW_POWER` Kconfig option for the nRF71 Series, which ignores the broadcast TIM once DHCP is bound on each connection.
+  * Added the :option:`CONFIG_STA_SAMPLE_SYSTEM_OFF` Kconfig option to enter System OFF on a button press and wake up on the ``sw0`` button, on the nRF7002 DK and nRF7120 DK.
   * Updated the nRF7120 DK board configurations to keep the console and logging enabled.
 
 * :ref:`wifi_p2p_sample` sample:
