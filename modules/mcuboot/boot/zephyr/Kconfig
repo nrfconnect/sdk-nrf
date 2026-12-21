@@ -90,19 +90,16 @@ config NCS_MCUBOOT_BL_MPC
 		SOC_NRF54LV10A_CPUAPP || SOC_NRF54LC10A_CPUAPP
 	select BL_MPC
 	help
-	  Before hand-off, MCUboot programs and locks MPC00 override regions
-	  built from the devicetree slot and storage partitions and the FICR,
-	  UICR and SICR. The whole booted slot of each image is read-execute
-	  (read-only in RAM-load modes). The other slots and the storage
-	  partition are read-write. The FICR, UICR and SICR that are in the
-	  devicetree are read-only.
-	  Boot requests with the retention backend are mandatory, because the
-	  application confirms the booted image with a boot request instead of
-	  writing its slot. A pending boot request is held in RAM and lost on
-	  power loss.
-	  After the first boot, a debug probe cannot program the slots until the
-	  device is recovered, so run "nrfutil device recover" before flashing.
-	  MCUboot calls bl_mpc_mcuboot_protect() directly. The slots and every
-	  region after merging must be aligned to 4 KB, otherwise the build or
-	  boot fails.
-	  Set by SB_CONFIG_NCS_MCUBOOT_BL_MPC.
+	  Before hand-off, MCUboot programs and locks MPC00 override regions built from the
+	  devicetree slot and storage partitions and the FICR, UICR and SICR. The whole booted slot
+	  of each image is read-execute (read-only in RAM-load modes). The other slots and the
+	  storage partition are read-write. The FICR, UICR and SICR that are in the devicetree are
+	  read-only.
+	  Boot requests with the retention or the flash backend are mandatory, because the
+	  application confirms the booted image with a boot request instead of writing its slot.
+	  With the flash backend, the 4 KB page with the boot request partitions is read-write.
+	  After the first boot, a debug probe cannot program the slots until the device is
+	  recovered, so run "nrfutil device recover" before flashing.
+	  MCUboot calls bl_mpc_mcuboot_protect() directly. The slots and every region after merging
+	  must be aligned to 4 KB, otherwise the build or boot fails.
+	  This option is set by sysbuild with SB_CONFIG_NCS_MCUBOOT_BL_MPC.

@@ -27,7 +27,10 @@
  * - Partitions with a status other than okay are not covered. Listing one fails the build.
  * - The MCUboot partition is not covered. It is protected by RRAMC or BOOTCONF.
  * - The application confirms the booted image with a boot request, which MCUboot applies
- *   before the lock. Boot requests live in retained RAM, which is not covered.
+ *   before the lock. With the retention backend, boot requests live in retained RAM, which is
+ *   not covered. With the flash backend, the 4 KB page that holds the nrf,bootloader-request
+ *   and nrf,bootloader-request-backup partitions is read-write, and must not hold other
+ *   partitions.
  *
  * Contiguous regions with the same permissions are merged into one region. Memory between
  * two read-write regions that belongs to no enabled partition of the zephyr,flash memory is

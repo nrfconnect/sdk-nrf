@@ -294,17 +294,41 @@ config NCS_MCUBOOT_BL_MPC
 	depends on !MCUBOOT_MODE_FIRMWARE_UPDATER
 	depends on !MCUBOOT_MODE_SINGLE_APP_RAM_LOAD
 	help
-	  Enable CONFIG_NCS_MCUBOOT_BL_MPC in MCUboot, which locks MPC00 protection
-	  of the slots, the storage partition and the FICR, UICR and SICR
-	  before hand-off. Also enable boot requests with the retention backend
-	  in MCUboot and in every updateable image, because the application
-	  cannot write the booted slot to confirm the image.
-	  The devicetrees of MCUboot and of the application need the same
-	  nrf,bootloader-request zephyr,retention node, with a prefix and a
-	  checksum, in a retained RAM area outside zephyr,sram. Add it to both
-	  devicetrees.
-	  A pending boot request is lost on power loss, so reboot soon after
-	  confirming an image or selecting a slot.
+	  Enable CONFIG_NCS_MCUBOOT_BL_MPC in MCUboot, which locks MPC00 protection of the slots,
+	  the storage partition and the FICR, UICR and SICR before hand-off. Also enable boot
+	  requests with the backend selected in NCS_MCUBOOT_BL_MPC_BOOT_REQUEST in MCUboot and in
+	  every updateable image, because the application cannot write the booted slot to confirm
+	  the image.
+	  Not available with NSIB (SECURE_BOOT_APPCORE), because MCUboot is then a second-stage
+	  bootloader, which is not supported.
+
+if NCS_MCUBOOT_BL_MPC
+
+choice NCS_MCUBOOT_BL_MPC_BOOT_REQUEST
+	prompt "Boot request backend"
+	default NCS_MCUBOOT_BL_MPC_BOOT_REQUEST_RETENTION
+
+config NCS_MCUBOOT_BL_MPC_BOOT_REQUEST_RETENTION
+	bool "Retained RAM"
+	help
+	  The devicetrees of MCUboot and of the application need the same nrf,bootloader-request
+	  zephyr,retention node, with a prefix and a checksum, in a retained RAM area outside
+	  zephyr,sram. Add it to both devicetrees.
+	  A pending boot request is lost on power loss, and on a pin, watchdog or brownout reset,
+	  so reboot soon after confirming an image or selecting a slot.
+
+config NCS_MCUBOOT_BL_MPC_BOOT_REQUEST_FLASH
+	bool "Internal flash partition"
+	help
+	  The devicetrees of MCUboot and of the application need the same nrf,bootloader-request
+	  partition, and optionally the nrf,bootloader-request-backup partition, in the partitions
+	  node of the slots. MCUboot makes the 4 KB page with these partitions read-write, so no
+	  other partition can be in that page.
+	  A pending boot request survives power loss.
+
+endchoice
+
+endif # NCS_MCUBOOT_BL_MPC
 
 config MCUBOOT_SIGNATURE_USING_ITS
 	bool "Use ITS stored keys for signature verification [EXPERIMENTAL]"

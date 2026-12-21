@@ -64,6 +64,21 @@ function(include_hpf)
   include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/hpf.cmake)
 endfunction()
 
+# Enable boot requests with the backend that SB_CONFIG_NCS_MCUBOOT_BL_MPC_BOOT_REQUEST selects.
+function(bl_mpc_mcuboot_boot_request_set image)
+  set_config_bool(${image} CONFIG_CRC y)
+  set_config_bool(${image} CONFIG_NRF_MCUBOOT_BOOT_REQUEST y)
+
+  if(SB_CONFIG_NCS_MCUBOOT_BL_MPC_BOOT_REQUEST_FLASH)
+    set_config_bool(${image} CONFIG_FLASH y)
+    set_config_bool(${image} CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_FLASH y)
+  else()
+    set_config_bool(${image} CONFIG_RETAINED_MEM y)
+    set_config_bool(${image} CONFIG_RETENTION y)
+    set_config_bool(${image} CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION y)
+  endif()
+endfunction()
+
 function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
   cmake_parse_arguments(PRE_CMAKE "" "" "IMAGES" ${ARGN})
   restore_ncs_vars()
@@ -328,11 +343,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
       endif()
 
       if(SB_CONFIG_NCS_MCUBOOT_BL_MPC)
-        set_config_bool(${image} CONFIG_RETAINED_MEM y)
-        set_config_bool(${image} CONFIG_RETENTION y)
-        set_config_bool(${image} CONFIG_CRC y)
-        set_config_bool(${image} CONFIG_NRF_MCUBOOT_BOOT_REQUEST y)
-        set_config_bool(${image} CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION y)
+        bl_mpc_mcuboot_boot_request_set(${image})
       endif()
     endforeach()
 
@@ -788,11 +799,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
     set_config_bool(mcuboot CONFIG_NCS_MCUBOOT_BL_MPC "${SB_CONFIG_NCS_MCUBOOT_BL_MPC}")
 
     if(SB_CONFIG_NCS_MCUBOOT_BL_MPC)
-      set_config_bool(mcuboot CONFIG_RETAINED_MEM y)
-      set_config_bool(mcuboot CONFIG_RETENTION y)
-      set_config_bool(mcuboot CONFIG_CRC y)
-      set_config_bool(mcuboot CONFIG_NRF_MCUBOOT_BOOT_REQUEST y)
-      set_config_bool(mcuboot CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION y)
+      bl_mpc_mcuboot_boot_request_set(mcuboot)
     endif()
   endif()
 
@@ -1082,23 +1089,42 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
   endif()
 
   if(SB_CONFIG_NCS_MCUBOOT_BL_MPC)
+    if(SB_CONFIG_NCS_MCUBOOT_BL_MPC_BOOT_REQUEST_FLASH)
+      set(backend flash)
+      set(hint "select an internal flash partition with the nrf,bootloader-request chosen property")
+    else()
+      set(backend retention)
+      set(hint "add the nrf,bootloader-request zephyr,retention node")
+    endif()
+
+    string(TOUPPER ${backend} backend_upper)
     UpdateableImage_Get(updateable_images ALL)
 
+    # MCUboot and the application must use the same backend, otherwise the requests are lost.
     # An application without boot requests would fault when confirming an image.
-    foreach(image ${updateable_images})
+    foreach(image mcuboot ${updateable_images})
       # sysbuild_get() keeps the previous value if the image does not have the symbol.
       set(bootutil_lib)
-      set(boot_request_retention)
+      set(boot_request_impl)
 
       sysbuild_get(bootutil_lib IMAGE ${image} VAR CONFIG_MCUBOOT_BOOTUTIL_LIB KCONFIG)
-      sysbuild_get(boot_request_retention IMAGE ${image}
-        VAR CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION KCONFIG
-      )
+      if(NOT image STREQUAL "mcuboot" AND NOT bootutil_lib)
+        continue()
+      endif()
 
-      if(bootutil_lib AND NOT boot_request_retention)
-        message(WARNING "SB_CONFIG_NCS_MCUBOOT_BL_MPC requires boot requests with the retention "
-          "backend in image ${image}, otherwise confirming an image fails: add the "
-          "nrf,bootloader-request zephyr,retention node"
+      sysbuild_get(boot_request_impl IMAGE ${image}
+        VAR CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_${backend_upper} KCONFIG
+      )
+      # The flash backend does not depend on the devicetree, so a retention node is not
+      # rejected by Kconfig.
+      dt_chosen(request_node TARGET ${image} PROPERTY "nrf,bootloader-request")
+      dt_comp_path(retention_nodes TARGET ${image} COMPATIBLE "zephyr,retention")
+
+      if(NOT boot_request_impl OR
+        (backend STREQUAL "flash" AND request_node AND request_node IN_LIST retention_nodes)
+      )
+        message(FATAL_ERROR "SB_CONFIG_NCS_MCUBOOT_BL_MPC requires boot requests with the ${backend} "
+          "backend in image ${image}, otherwise confirming an image fails: ${hint}"
         )
       endif()
     endforeach()

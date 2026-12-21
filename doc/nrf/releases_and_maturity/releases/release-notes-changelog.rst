@@ -71,12 +71,9 @@ Bootloaders and DFU
   * The :kconfig:option:`SB_CONFIG_SECURE_BOOT_SIGNATURE_ED25519_DIGEST` sysbuild Kconfig option for the nRF54L Series devices, which makes |NSIB| verify Ed25519 signatures over the SHA-512 digest of the image to support digest-only signers, such as KMS services.
     The signature format is fixed once |NSIB| is provisioned.
     The default Ed25519 configuration is unchanged.
-  * The :kconfig:option:`SB_CONFIG_NCS_MCUBOOT_BL_MPC` sysbuild Kconfig option to lock MPC protection of the MCUboot slots, the storage partition, and the FICR, UICR, and SICR before MCUboot boots the application.
-    The option is available on the nRF54L Series.
-    It requires a ``zephyr,retention`` boot request node in retained RAM in the devicetrees of MCUboot and of the application.
-    A pending boot request is lost on power loss.
-    Partitions listed in a ``nordic,mpc-partitions`` devicetree node are also protected.
-    The single-slot mode (without RAM load) is supported.
+  * The :kconfig:option:`SB_CONFIG_NCS_MCUBOOT_BL_MPC` sysbuild Kconfig option to lock MPC protection of the MCUboot slots, the storage partition, and the FICR, UICR, and SICR before MCUboot boots the application on the nRF54L Series.
+    The option requires boot requests in retained RAM or in an internal flash partition.
+    See :ref:`ug_bootloader_nrf54l_memory_protection_mpc` for details.
 
 * Updated:
 
