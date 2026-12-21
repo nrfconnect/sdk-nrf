@@ -1290,6 +1290,7 @@ Wi-Fi samples
 * :ref:`wifi_station_sample` sample:
 
   * Added the :option:`CONFIG_STA_SAMPLE_ULTRA_LOW_POWER` Kconfig option for the nRF71 Series, which ignores the broadcast TIM once DHCP is bound on each connection.
+  * Updated the nRF7120 DK board configurations to keep the console and logging enabled.
 
 * :ref:`wifi_p2p_sample` sample:
 
