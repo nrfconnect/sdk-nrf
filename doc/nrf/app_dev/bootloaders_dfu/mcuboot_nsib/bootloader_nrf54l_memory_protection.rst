@@ -137,27 +137,92 @@ The regions have the following permissions:
   This is because covering them would need a second override.
 
 Because the booted slot is read-only, the application cannot write the image trailer to confirm the image.
-Boot requests with the retention backend are therefore mandatory.
-The :kconfig:option:`SB_CONFIG_NCS_MCUBOOT_BL_MPC` option enables the following options in MCUboot and in every updateable image:
-
-* :kconfig:option:`CONFIG_RETAINED_MEM`
-* :kconfig:option:`CONFIG_RETENTION`
-* :kconfig:option:`CONFIG_NRF_MCUBOOT_BOOT_REQUEST`
-* :kconfig:option:`CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION`
+Boot requests are therefore mandatory.
+The :kconfig:option:`SB_CONFIG_NCS_MCUBOOT_BL_MPC` option enables the :kconfig:option:`CONFIG_NRF_MCUBOOT_BOOT_REQUEST` Kconfig option in MCUboot and in every updateable image, with the backend that you select (see :ref:`ug_bootloader_nrf54l_memory_protection_boot_requests`).
 
 When the application confirms the image, for example with ``boot_write_img_confirmed()``, it stores a boot request instead of writing the slot.
 On the next boot, MCUboot writes the image trailer before it locks the MPC.
 This also applies to the Direct-XIP mode with revert.
 
+Contiguous regions with the same permissions are merged into one region.
+MCUboot adds the gap between two read-write regions to them if no enabled partition of the internal flash overlaps the gap.
+The two regions then become one region, and fewer MPC overrides are used.
+A gap that overlaps any partition is never added.
+This applies to every partition, for example the MCUboot partition or a partition that MCUboot does not protect.
+The partition then keeps its own access.
+Each region after merging must start and end at a multiple of 4 KB, which is the MPC granularity.
+A partition other than a slot can therefore start or end inside a 4 KB page only if it is merged there with a region of the same permissions, for example the next read-write partition.
+If a region after merging is not aligned, MCUboot does not boot the image.
+
+The number of regions after merging must not exceed the number of general-purpose MPC00 overrides of the SoC.
+The number of overrides is five on the nRF54L05, nRF54L10, and nRF54L15, and seven on the nRF54LM20A, nRF54LM20B, nRF54LV10A, and nRF54LC10A.
+If the number of regions exceeds the number of overrides, MCUboot does not boot the image.
+In the Direct-XIP and RAM-load modes, MCUboot checks the number for every combination of booted slots, not only for the slots that it boots.
+A layout that fits only when booting from slot 0 therefore fails on the first boot, and not after an update selects slot 1.
+If MCUboot cannot build or lock the region list for any other reason, it also does not boot the image.
+
+Memory that is not covered keeps the MPC default access (Secure read, write, and execute).
+This applies to the MCUboot partition, the scratch partition of the swap using scratch mode, and the retained RAM with the boot requests.
+It also applies to gaps that are not between two read-write regions.
+The same is true for partitions other than the slots, ``storage_partition``, and the partitions that you list (see :ref:`ug_bootloader_nrf54l_memory_protection_user_partitions`).
+
+The build fails in the following cases:
+
+* A slot is not aligned to 4 KB.
+  Any slot can be the booted one, which has other permissions than its neighbors.
+* A slot that MCUboot can boot from is not in the internal flash.
+* The ``storage_partition`` partition overlaps a slot, the MCUboot partition, or the FICR, UICR, and SICR range.
+* Boot requests are not enabled in MCUboot, for example because the ``nrf,bootloader-request`` node is missing.
+* The boot request node or partitions do not meet the requirements of the selected backend (see :ref:`ug_bootloader_nrf54l_memory_protection_boot_requests`).
+* MCUboot has more than two images, because boot requests store entries for two images.
+* MCUboot has the :kconfig:option:`CONFIG_BOOT_GO_HOOKS` option enabled, because the hook can boot an image without MCUboot knowing the booted slot.
+
+The build fails if MCUboot or an updateable image that uses the MCUboot bootutil library does not use boot requests with the selected backend, for example because its ``nrf,bootloader-request`` node does not match the backend.
+Fix the devicetree before you use the image.
+Otherwise, MCUboot does not find the boot requests of the application, or confirming an image writes to the locked slot and causes a fault.
+
+MCUboot calls the ``bl_mpc_mcuboot_protect()`` function directly before hand-off, with the booted slot of each image.
+The function is declared in the :ncs-file:`include/bootloader/bl_mpc_mcuboot.h </include/bootloader/bl_mpc_mcuboot.h>` header file.
+The :kconfig:option:`SB_CONFIG_NCS_MCUBOOT_BL_MPC` option is available on the nRF54L05, nRF54L10, nRF54L15, nRF54LM20A, nRF54LM20B, nRF54LV10A, and nRF54LC10A SoCs.
+It is not available in the following cases:
+
+* MCUboot is in the firmware loader mode or in the single-slot RAM-load mode.
+* MCUboot is a second-stage MCUboot (:kconfig:option:`SB_CONFIG_SECURE_BOOT_APPCORE`).
+* The board target is non-secure (``/ns``), because TF-M configures the MPC itself.
+
 .. note::
-   A pending boot request, for example a confirmation or a slot preference, is held in RAM and is lost on power loss.
+   After the first boot with this option, MCUboot locks MPC00 again on every reset before a debug probe can program the slots.
+   The default ``west flash`` runner then fails with a memory access error at the start of the primary slot.
+   To reprogram the device, run ``nrfutil device recover`` first, then flash it with the default runner.
+   The recovery erases the whole device, including the UICR.
+
+.. _ug_bootloader_nrf54l_memory_protection_boot_requests:
+
+Boot request backends
+~~~~~~~~~~~~~~~~~~~~~
+
+Select where MCUboot and the application store boot requests with the following sysbuild Kconfig options:
+
+* :kconfig:option:`SB_CONFIG_NCS_MCUBOOT_BL_MPC_BOOT_REQUEST_RETENTION` (default) - Boot requests are stored in retained RAM.
+  The option enables :kconfig:option:`CONFIG_RETAINED_MEM`, :kconfig:option:`CONFIG_RETENTION`, :kconfig:option:`CONFIG_CRC`, and :kconfig:option:`CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION` in MCUboot and in every updateable image.
+* :kconfig:option:`SB_CONFIG_NCS_MCUBOOT_BL_MPC_BOOT_REQUEST_FLASH` - Boot requests are stored in a partition of the internal flash.
+  The option enables :kconfig:option:`CONFIG_FLASH`, :kconfig:option:`CONFIG_CRC`, and :kconfig:option:`CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_FLASH` in MCUboot and in every updateable image.
+
+MCUboot and the application must use the same area.
+
+Retained RAM
+^^^^^^^^^^^^
+
+.. note::
+   A pending boot request, for example a confirmation or a slot preference, is held in RAM.
+   It survives a soft reset, but is lost on power loss, and on a pin, watchdog, or brownout reset.
    Reboot soon after you confirm an image or select a slot.
    Otherwise, a confirmed test image can be reverted.
 
 The devicetrees of MCUboot and of the application must both have the same ``zephyr,retention`` node in a ``zephyr,retained-ram`` area.
 Select the node with the ``nrf,bootloader-request`` property of ``/chosen``.
 You must add this area to both devicetrees yourself.
-The ``nrf,bootloader-request-backup`` property is not supported.
+The ``nrf,bootloader-request-backup`` property is not supported with this backend.
 For example, on the nRF54L15 DK, use the last 16 bytes of the SRAM and shrink ``cpuapp_sram_app`` by the same size:
 
 .. code-block:: devicetree
@@ -204,57 +269,52 @@ The following requirements apply to the area:
 * The area must be outside ``zephyr,sram`` of both images, so that the heap cannot overwrite it.
   With a RAM-load memory map, it must also be outside the executable RAM and the SRAM of MCUboot, for example in the free SRAM after ``boot_info0``.
 
-Contiguous regions with the same permissions are merged into one region.
-MCUboot adds the gap between two read-write regions to them if no enabled partition of the internal flash overlaps the gap.
-The two regions then become one region, and fewer MPC overrides are used.
-A gap that overlaps any partition is never added.
-This applies to every partition, for example the MCUboot partition or a partition that MCUboot does not protect.
-The partition then keeps its own access.
-The number of regions after merging must not exceed the number of general-purpose MPC00 overrides of the SoC.
-The number of overrides is five on the nRF54L05, nRF54L10, and nRF54L15, and seven on the nRF54LM20A, nRF54LM20B, nRF54LV10A, and nRF54LC10A.
-If the number of regions exceeds the number of overrides, MCUboot does not boot the image.
-In the Direct-XIP and RAM-load modes, MCUboot checks the number for every combination of booted slots, not only for the slots that it boots.
-A layout that fits only when booting from slot 0 therefore fails on the first boot, and not after an update selects slot 1.
-Each region after merging must start and end at a multiple of 4 KB, which is the MPC granularity.
-A partition other than a slot can therefore start or end inside a 4 KB page only if it is merged there with a region of the same permissions, for example the next read-write partition.
-If a region after merging is not aligned, MCUboot does not boot the image.
-Memory that is not covered keeps the MPC default access (Secure read, write, and execute).
-This applies to the MCUboot partition, the scratch partition of the swap using scratch mode, and the retained RAM with the boot requests.
-It also applies to gaps that are not between two read-write regions.
-The same is true for partitions other than the slots, ``storage_partition``, and the partitions that you list (see :ref:`ug_bootloader_nrf54l_memory_protection_user_partitions`).
-If MCUboot cannot build or lock the region list, it does not boot the image.
+Internal flash partition
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+A pending boot request survives power loss and every reset.
+The devicetrees of MCUboot and of the application must both have the same partition for the boot requests.
+Select it with the ``nrf,bootloader-request`` property of ``/chosen``.
+To keep the slot preference across resets, also add a backup partition of the same size and select it with the ``nrf,bootloader-request-backup`` property.
+Keep the partitions small, for example 16 bytes, because the backend copies a whole partition to the stack.
+
+The application writes boot requests after MCUboot has locked the MPC, so MCUboot makes the whole 4 KB page that holds the partitions read-write.
+Place the page next to the ``storage_partition`` partition, so that it is merged with it and does not use another MPC override.
+For example, on the nRF54L15 DK, shrink the ``storage_partition`` partition by 4 KB and use the freed page:
+
+.. code-block:: devicetree
+
+   &storage_partition {
+           reg = <0x174000 DT_SIZE_K(32)>;
+   };
+
+   &cpuapp_rram {
+           partitions {
+                   boot_request: partition@17c000 {
+                           compatible = "zephyr,mapped-partition";
+                           reg = <0x17c000 16>;
+                   };
+
+                   boot_request_backup: partition@17c010 {
+                           compatible = "zephyr,mapped-partition";
+                           reg = <0x17c010 16>;
+                   };
+           };
+   };
+
+   / {
+           chosen {
+                   nrf,bootloader-request = &boot_request;
+                   nrf,bootloader-request-backup = &boot_request_backup;
+           };
+   };
 
 The build fails in the following cases:
 
-* A slot is not aligned to 4 KB.
-  Any slot can be the booted one, which has other permissions than its neighbors.
-* A slot that MCUboot can boot from is not in the internal flash.
-* The ``storage_partition`` partition overlaps a slot, the MCUboot partition, or the FICR, UICR, and SICR range.
-* Boot requests with the retention backend are not enabled in MCUboot.
-  For example, the ``nrf,bootloader-request`` node is missing or is not a ``zephyr,retention`` node.
-* The ``nrf,bootloader-request`` node has no ``prefix`` or no ``checksum``.
-* MCUboot has the ``nrf,bootloader-request-backup`` property.
-* MCUboot has more than two images, because boot requests store entries for two images.
-* MCUboot has the :kconfig:option:`CONFIG_BOOT_GO_HOOKS` option enabled, because the hook can boot an image without MCUboot knowing the booted slot.
-
-Sysbuild prints a warning if an updateable image that uses the MCUboot bootutil library does not use boot requests with the retention backend.
-Fix the devicetree before you use the image.
-Otherwise, confirming an image writes to the locked slot and causes a fault.
-
-MCUboot calls the ``bl_mpc_mcuboot_protect()`` function directly before hand-off, with the booted slot of each image.
-The function is declared in the :file:`include/bootloader/bl_mpc_mcuboot.h` header file.
-The :kconfig:option:`SB_CONFIG_NCS_MCUBOOT_BL_MPC` option is available on the nRF54L05, nRF54L10, nRF54L15, nRF54LM20A, nRF54LM20B, nRF54LV10A, and nRF54LC10A SoCs.
-It is not available in the following cases:
-
-* MCUboot is in the firmware loader mode or in the single-slot RAM-load mode.
-* MCUboot is a second-stage MCUboot (:kconfig:option:`SB_CONFIG_SECURE_BOOT_APPCORE`).
-* The board target is non-secure (``/ns``), because TF-M configures the MPC itself.
-
-.. note::
-   After the first boot with this option, MCUboot locks MPC00 again on every reset before a debug probe can program the slots.
-   The default ``west flash`` runner then fails with a memory access error at the start of the primary slot.
-   To reprogram the device, run ``nrfutil device recover`` first, then flash it with the default runner.
-   The recovery erases the whole device, including the UICR.
+* A boot request partition is not in the internal flash, or not in the partitions node of the slots.
+* The 4 KB page of the boot request partitions holds another partition.
+* A boot request partition is listed in a ``nordic,mpc-partitions`` node.
+* The ``nrf,bootloader-request`` node of MCUboot is not a partition, for example a ``zephyr,retention`` node.
 
 .. _ug_bootloader_nrf54l_memory_protection_user_partitions:
 

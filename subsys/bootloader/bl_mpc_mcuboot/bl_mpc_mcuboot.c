@@ -41,18 +41,18 @@
 #endif
 
 /* The application confirms the booted image with a boot request, because its slot is read-only. */
-#if !defined(CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION)
-#error "bl_mpc_mcuboot requires boot requests with the retention backend"
-#else
+#if defined(CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_RETENTION)
 /* Without a prefix and a checksum, MCUboot cannot detect an invalid area after power-on. */
 BUILD_ASSERT(DT_NODE_HAS_PROP(DT_CHOSEN(nrf_bootloader_request), prefix) &&
 		     DT_PROP(DT_CHOSEN(nrf_bootloader_request), checksum) != 0,
 	     "bl_mpc_mcuboot requires a prefix and a checksum in the nrf,bootloader-request node");
-#endif
 
 /* The retention backend cannot clear a request that has a backup area. */
 #if defined(CONFIG_NRF_MCUBOOT_BOOT_REQUEST_PREFERENCE_KEEP)
 #error "bl_mpc_mcuboot does not support nrf,bootloader-request-backup with the retention backend"
+#endif
+#elif !defined(CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_FLASH)
+#error "bl_mpc_mcuboot requires boot requests with the retention or the flash backend"
 #endif
 
 BOOT_LOG_MODULE_DECLARE(mcuboot);
@@ -109,6 +109,41 @@ BOOT_LOG_MODULE_DECLARE(mcuboot);
 #define SLOTS_PARENT DT_PARENT(DT_NODELABEL(slot0_partition))
 #define IN_SLOTS_PARENT(node) IS_EQ(DT_DEP_ORD(DT_PARENT(node)), DT_DEP_ORD(SLOTS_PARENT))
 
+#if defined(CONFIG_NRF_MCUBOOT_BOOT_REQUEST_IMPL_FLASH)
+#define REQ_FLASH 1
+#define REQ_NODE  DT_CHOSEN(nrf_bootloader_request)
+#if DT_HAS_CHOSEN(nrf_bootloader_request_backup)
+#define REQ_BACKUP_NODE DT_CHOSEN(nrf_bootloader_request_backup)
+#else
+#define REQ_BACKUP_NODE REQ_NODE
+#endif
+/* The boot request partitions are smaller than an MPC region, so their whole page is read-write. */
+#define REQ_PAGE_START                                                                             \
+	ROUND_DOWN(MIN(NODE_START(REQ_NODE), NODE_START(REQ_BACKUP_NODE)),                         \
+		   BL_MPC_REGION_GRANULARITY)
+#define REQ_PAGE_END                                                                               \
+	ROUND_UP(MAX(NODE_END(REQ_NODE), NODE_END(REQ_BACKUP_NODE)), BL_MPC_REGION_GRANULARITY)
+#define IS_REQ_NODE(node)                                                                          \
+	(IS_EQ(DT_DEP_ORD(node), DT_DEP_ORD(REQ_NODE)) ||                                          \
+	 IS_EQ(DT_DEP_ORD(node), DT_DEP_ORD(REQ_BACKUP_NODE)))
+#define IN_REQ_PAGE_OR(node)                                                                       \
+	|| (PART_IN_FLASH(node) && !IS_REQ_NODE(node) &&                                           \
+	    RANGES_OVERLAP(DT_PARTITION_ADDR(node), DT_PARTITION_ADDR(node) + DT_REG_SIZE(node),   \
+			   REQ_PAGE_START, REQ_PAGE_END))
+
+BUILD_ASSERT(PART_IN_FLASH(REQ_NODE) && PART_IN_FLASH(REQ_BACKUP_NODE),
+	     "The boot request partitions must be in the internal flash");
+BUILD_ASSERT(IN_SLOTS_PARENT(REQ_NODE) && IN_SLOTS_PARENT(REQ_BACKUP_NODE),
+	     "The boot request partitions must be in the partitions node of the slots");
+BUILD_ASSERT(!(0 DT_FOREACH_CHILD_STATUS_OKAY(SLOTS_PARENT, IN_REQ_PAGE_OR)
+		       DT_FOREACH_STATUS_OKAY(zephyr_mapped_partition, IN_REQ_PAGE_OR)),
+	     "The 4 KB page of the boot request partitions must not contain other partitions");
+BUILD_ASSERT(OCC(DT_DEP_ORD(REQ_NODE)) == 0 && OCC(DT_DEP_ORD(REQ_BACKUP_NODE)) == 0,
+	     "The boot request partitions must not be listed in nordic,mpc-partitions");
+#else
+#define REQ_FLASH 0
+#endif
+
 /* Each image has one region per slot. */
 #define REGIONS_PER_IMAGE SLOT_COUNT
 /* Upper bound before merging, which sizes the region array. The number of regions after merging
@@ -116,7 +151,7 @@ BOOT_LOG_MODULE_DECLARE(mcuboot);
  */
 #define REGION_COUNT_MAX                                                                           \
 	(REGIONS_PER_IMAGE * MCUBOOT_IMAGE_NUMBER + PART_COVERED(storage_partition) + USER_COUNT + \
-	 1)
+	 REQ_FLASH + 1)
 
 #if defined(MCUBOOT_RAM_LOAD)
 #define CODE_PERM BL_MPC_PERM_R
@@ -212,6 +247,14 @@ static const struct part_range slots[MCUBOOT_IMAGE_NUMBER][SLOT_COUNT] = {
 
 static const struct part_range storage = PART_RANGE(storage_partition);
 
+#if REQ_FLASH
+/* The application writes boot requests after the lock. */
+static const struct part_range boot_request_page = {
+	.start = REQ_PAGE_START,
+	.end = REQ_PAGE_END,
+};
+#endif
+
 struct user_part {
 	struct part_range range;
 	uint32_t permissions;
@@ -296,6 +339,10 @@ static int regions_build(const enum boot_slot *active_slots, struct bl_mpc_regio
 		region_add(regions, count, user_parts[i].range.start, user_parts[i].range.end,
 			   user_parts[i].permissions);
 	}
+
+#if REQ_FLASH
+	region_add(regions, count, boot_request_page.start, boot_request_page.end, BL_MPC_PERM_RW);
+#endif
 
 	/* The FICR, UICR and SICR must not be changed after boot. One region covers all of them. */
 	region_add(regions, count, info.start, info.end, BL_MPC_PERM_R);
