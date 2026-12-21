@@ -1,3 +1,24 @@
+/* Variables normally set by the Zephyr light.css stylesheet, which this theme does not load.
+ * Used by the zephyr.domain board pages and board catalog.
+ */
+:root {
+  --admonition-note-title-background-color: #1a5c8a;
+  --admonition-note-title-color: #fff;
+  --admonition-tip-title-background-color: #00695c;
+  --admonition-tip-title-color: #fff;
+}
+
+/* nordic.css forces link colors with !important, which hides the text of the linked
+ * instance count badges in the board hardware features table.
+ */
+.rst-content table.docutils td a.count.okay-count.reference {
+  color: #fff !important;
+}
+
+.rst-content table.docutils td a.count.disabled-count.reference {
+  color: #000 !important;
+}
+
 /* Home page grid display */
 .grid {
   list-style-type: none !important;
