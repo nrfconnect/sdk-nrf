@@ -206,7 +206,7 @@ Pin debugging of RADIO events
 
 The sample can be built with an extra overlay file to enable pin debugging of RADIO events for nR54L series devices with the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -bnrf54l15dk/nrf54l15/cpuapp -p -- -DEXTRA_DTC_OVERLAY_FILE=pin_debug_54l.overlay
 
@@ -224,14 +224,14 @@ Remote USB CDC ACM Shell variant
 This sample can run the remote IPC Service Shell through the USB on the nRF5340 DK application core.
 For example, when building on the command line, use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build samples/peripheral/radio_test -b nrf5340dk/nrf5340/cpunet -- -DFILE_SUFFIX=usb
 
 You can also build this sample with the remote IPC Service Shell and support for the front-end module.
 You can use the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build samples/peripheral/radio_test -b nrf5340dk/nrf5340/cpunet -- -DSHIELD=nrf21540ek -DFILE_SUFFIX=usb
 

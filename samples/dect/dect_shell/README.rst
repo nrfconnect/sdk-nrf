@@ -660,15 +660,15 @@ LTE with `Serial Modem <ncs-serial-modem_>`_ running on external nRF9151 DK
   .. note::
      Change the current speed of uart2 to 1000000 (in the :file:`overlay-external-mcu.overlay` file) to reflect the DECT side speed where current speed of uart1 is 1000000.
 
-  .. code-block:: console
+  .. west-command::
 
      west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="overlay-ppp.conf;overlay-cmux.conf" -DEXTRA_DTC_OVERLAY_FILE=overlay-external-mcu.overlay -Dapp_SNIPPET=nrf91-modem-trace-uart
 
 * DeSh with FT/Sink configuration using Zephyr's cellular modem feature:
 
-  .. code-block:: console
+  .. west-command::
 
-     nrf/samples/dect/dect_shell:
+     cd nrf/samples/dect/dect_shell
      west build -p -b nrf9151dk/nrf9151/ns -- -DFILE_SUFFIX=sm
 
 * Wiring as in the DeSh :file:`boards/nrf9151dk_nrf9151_ns_sm.overlay` and `Serial Modem <ncs-serial-modem_>`_ :file:`ncs-serial-modem/app/overlay-external-mcu.overlay` files:
@@ -708,19 +708,19 @@ PT (or FT without the sink) device: DeSh with Zephyr's network management-based 
 
 nrf9151dk:
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns
 
 With iperf3 support with TX optimized (usually acts as iperf3 client in PT device):
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="iperf3-common.conf;iperf3-tx.conf" -DEXTRA_DTC_OVERLAY_FILE="iperf3-tx.overlay"
 
 With iperf3 support with RX optimized (usually acts as iperf3 server in FT device):
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="iperf3-common.conf;iperf3-rx.conf" -DEXTRA_DTC_OVERLAY_FILE="iperf3-rx.overlay"
 
@@ -751,7 +751,7 @@ MQTT
 
 nrf9151dk:
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="nrf_cloud_mqtt.conf"
 
@@ -760,7 +760,7 @@ CoAP
 
 nrf9151dk:
 
-.. code-block:: console
+.. west-command::
 
    $ west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="nrf_cloud_coap.conf -DDTC_OVERLAY_FILE="nrf_cloud_coap.overlay""
 

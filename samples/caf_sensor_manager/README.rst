@@ -42,7 +42,7 @@ The configuration is placed in the :file:`boards/<board>_singlecore.conf` file.
 
 To use this configuration, run the following command:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf5340dk/nrf5340/cpuapp -- -DFILE_SUFFIX=singlecore
 
@@ -67,13 +67,13 @@ Complete the following steps to program the sample:
       #. |open_terminal_window_with_environment|
       #. Run the following command to build the application code for the host and the remote:
 
-         .. code-block:: console
+         .. west-command::
 
             west build -b nrf5340dk/nrf5340/cpuapp
 
       #. Program both the cores:
 
-         .. code-block:: console
+         .. west-command::
 
             west flash
 

@@ -51,10 +51,9 @@ Building and running
 .. |sample path| replace:: :file:`samples/nrf5340/extxip_smp_svr`
 .. include:: /includes/build_and_run.txt
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target*
+   west build -b <board_target>
 
 The |NCS| build system generates all essential binaries, including the application for internal and external QSPI flash, the networking stack, and MCUboot.
 The build process involves signing all the application binaries except for MCUboot which does not require signing in this configuration.
