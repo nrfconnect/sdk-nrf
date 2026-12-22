@@ -5793,6 +5793,17 @@ SoftDevice Controller
 The issues in this section are related to :ref:`nrfxlib:softdevice_controller`.
 In addition to the known issues listed here, see also :ref:`softdevice_controller_limitations` for permanent limitations.
 
+.. rst-class:: v3-4-3 v3-4-2 v3-4-1 v3-4-0 v3-3-5 v3-3-4 v3-3-3 v3-3-2 v3-3-1 v3-3-0 v3-2-6 v3-2-5 v3-2-4 v3-2-3 v3-2-2 v3-2-1 v3-2-0 v3-1-1 v3-1-0 v3-0-2 v3-0-1 v3-0-0 v2-9-0-nRF54H20-1 v2-9-3 v2-9-2 v2-9-1 v2-9-0 v2-8-0
+
+DRGN-30633: The controller could assert when scanning and initiating in parallel with the same parameters
+  This could occur when the :kconfig:option:`CONFIG_BT_CTLR_SDC_ALLOW_PARALLEL_SCANNING_AND_INITIATING` Kconfig option is enabled and the initiator uses the same scan parameters as the ongoing scanner.
+  The assert could happen in either of the following cases:
+
+  * The host sends the LE Create Connection Cancel command after the connection has been established, but before the host has received the LE Connection Complete event.
+  * The host disables scanning shortly after sending the LE Create Connection command.
+
+  **Workaround:** Use a different scan interval or scan window for initiating than for scanning.
+
 .. rst-class:: v3-4-3 v3-4-2 v3-4-1 v3-4-0 v3-3-5 v3-3-4 v3-3-3 v3-3-2 v3-3-1 v3-3-0 v3-2-6 v3-2-5 v3-2-4 v3-2-3 v3-2-2 v3-2-1 v3-2-0 v3-1-1 v3-1-0 v3-0-2 v3-0-1 v3-0-0 v2-9-0-nRF54H20-1 v2-9-3 v2-9-2 v2-9-1 v2-9-0 v2-8-0 v2-7-0
 
 DRGN-30119: The controller asserts when calling the :c:func:`sdc_hci_cmd_vs_compat_mode_window_offset_set` function
