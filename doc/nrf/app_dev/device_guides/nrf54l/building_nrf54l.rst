@@ -60,11 +60,16 @@ Complete the following steps:
 
       This option automatically programs the FLPR core with :ref:`dedicated bootstrapping firmware <vpr_flpr_nrf54l_initiating>`.
 
-      To build and flash both images, run the following command that performs a pristine build:
+      To build both images, run the following command that performs a pristine build:
 
       .. west-command::
 
-         west build -p -b <board target>
+         west build -p -b <board_target>
+
+      Then, run the following command to flash both images:
+
+      .. west-command::
+
          west flash
 
    .. group-tab:: Using application that supports multi-image builds
@@ -73,11 +78,16 @@ Complete the following steps:
       You can do this by disabling the :kconfig:option:`SB_CONFIG_VPR_LAUNCHER` option when building for the FLPR target.
       For more details, see :ref:`how to configure Kconfig <configuring_kconfig>`.
 
-      To build and flash both images, run the following command that performs a pristine build:
+      To build both images, run the following command that performs a pristine build:
 
       .. west-command::
 
-         west build -p -b <board target> -- -DSB_CONFIG_VPR_LAUNCHER=n
+         west build -p -b <board_target> -- -DSB_CONFIG_VPR_LAUNCHER=n
+
+      Then, run the following command to flash both images:
+
+      .. west-command::
+
          west flash
 
 Separate images
@@ -120,7 +130,7 @@ Depending on the selected method, complete the following steps:
 
          .. west-command::
 
-            west build -p -b <board target> -S nordic-flpr --no-sysbuild
+            west build -p -b <board_target> -S nordic-flpr --no-sysbuild
 
       #. Program the application core image by running the `west flash` command :ref:`without --erase <programming_params_no_erase>`.
 
@@ -132,7 +142,7 @@ Depending on the selected method, complete the following steps:
 
          .. west-command::
 
-            west build -p -b <board target> --no-sysbuild
+            west build -p -b <board_target> --no-sysbuild
 
          You can also customize the command for additional options, by adding :ref:`build parameters <optional_build_parameters>`.
 

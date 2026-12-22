@@ -95,7 +95,7 @@ Once built and run, the sample performs the following operations:
    If :kconfig:option:`CONFIG_SAMPLE_AES_KW_KMU_DEMO` is set and the Key Encryption Key is blocked, it cannot be removed from the KMU.
    Reprogram the sample with the ``ERASEALL`` option by running the following command:
 
-   .. code-block:: console
+   .. west-command::
 
      west flash --erase
 

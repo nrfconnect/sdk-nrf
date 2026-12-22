@@ -137,9 +137,9 @@ If :kconfig:option:`CONFIG_MEMFAULT_NCS_INTERNAL_FLASH_BACKED_COREDUMP` is enabl
 
 When building without Partition Manager (|NCS| v3.4.0 or later), enable the :ref:`snippet-memfault-coredump` snippet to supply the coredump partition using devicetree:
 
-.. code-block:: console
+.. west-command::
 
-   west build -b <board> -S memfault-coredump samples/debug/memfault
+   west build -b <board_target> -S memfault-coredump samples/debug/memfault
 
 .. include:: /includes/wifi_credentials_shell.txt
 

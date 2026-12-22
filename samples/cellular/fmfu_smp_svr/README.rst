@@ -49,10 +49,9 @@ To use the UART overlay for increasing the transfer speed, add the ``-DEXTRA_DTC
 See :ref:`cmake_options` for instructions on how to add this flag.
 When building on the command line add the UART overlay in the following way, depending on the DK you are using:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -b *board_target* -- -DEXTRA_DTC_OVERLAY_FILE=uart.overlay
+   west build -b <board_target> -- -DEXTRA_DTC_OVERLAY_FILE=uart.overlay
 
 |board_target|
 

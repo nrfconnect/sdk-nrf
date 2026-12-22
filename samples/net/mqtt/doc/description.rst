@@ -131,13 +131,13 @@ To add a specific overlay configuration file to the build, add the ``-- -DEXTRA_
 See :ref:`cmake_options` for instructions on how to add this option to your build.
 For example, when building with the command line, the following commands can be used for the nRF9160 DK:
 
-.. code-block:: console
+.. west-command::
 
    west build -b nrf9160dk/nrf9160/ns -- -DEXTRA_CONF_FILE=overlay-tls-nrf91.conf
 
 For Thingy:91, with TLS and debug logging enabled for the :ref:`lib_mqtt_helper` library (for more information, see the related :ref:`sample output <mqtt_sample_output_IPv6>`):
 
-.. code-block:: console
+.. west-command::
 
    west build -b thingy91/nrf9160/ns -- -DEXTRA_CONF_FILE=overlay-tls-nrf91.conf -DCONFIG_MQTT_HELPER_LOG_LEVEL_DBG=y
 
@@ -277,7 +277,7 @@ Before you can build and the run native simulator, you need to perform the steps
 
 When the aforementioned steps are completed, you can build and run the sample by using the following commands:
 
-.. code-block:: console
+.. west-command::
 
    west build -b native_sim samples/net/mqtt
    west build -t run

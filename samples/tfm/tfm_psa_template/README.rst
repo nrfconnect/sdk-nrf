@@ -32,18 +32,30 @@ Building and running
 
 The sample requires that the device is provisioned using the :ref:`provisioning image <provisioning_image>` sample.
 Build and flash the provisioning image sample to provision the device with the PSA root-of-trust security parameters.
+Start by running the following command to build the provisioning image:
 
-.. code-block:: console
+.. west-command::
 
     west build -b nrf5340dk/nrf5340/cpuapp nrf/samples/tfm/provisioning_image -d build_provisioning_image
+
+Then, run the following command to program it:
+
+.. west-command::
+
     west flash --erase --recover -d build_provisioning_image
 
 Build and flash the TF-M PSA template sample.
 Do not flash with ``--erase`` as this will erase the PSA platform security parameters and they will be lost.
+Start by running the following command to build the sample:
 
-.. code-block:: console
+.. west-command::
 
     west build -b nrf5340dk/nrf5340/cpuapp/ns nrf/samples/tfm/tfm_psa_template
+
+Then, run the following command to program it:
+
+.. west-command::
+
     west flash
 
 Testing
@@ -170,7 +182,7 @@ To upload a new application image, complete the following steps:
 
 1. Build an application with an updated image version:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp/ns nrf/samples/tfm/tfm_psa_template -d build_update \
       -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\"1.2.3\"
@@ -206,7 +218,7 @@ To upload a new bootloader image, complete the following steps:
 
 1. Build a bootloader targeting the correct bootloader slot with an updated firmware image version:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp/ns nrf/samples/tfm/tfm_psa_template -d build_update \
       -Dmcuboot_CONFIG_FW_INFO_FIRMWARE_VERSION=2
@@ -241,7 +253,7 @@ To upload a new network core image, complete the following steps:
 
 1. Build the ``empty_net_core`` image with an updated firmware image version:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp/ns nrf/samples/tfm/tfm_psa_template -d build_update \
       -Dempty_net_core_CONFIG_FW_INFO_FIRMWARE_VERSION=2
@@ -285,7 +297,7 @@ To do this, complete the following steps:
 
 1. Build the application image with an updated image version and the network core image with an updated firmware image version:
 
-   .. code-block:: console
+   .. west-command::
 
       west build -b nrf5340dk/nrf5340/cpuapp/ns nrf/samples/tfm/tfm_psa_template -d build_update \
       -DCONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\"1.2.4\" -Dempty_net_core_CONFIG_FW_INFO_FIRMWARE_VERSION=3

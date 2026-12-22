@@ -77,7 +77,7 @@ The Wi-Fi network interface is automatically brought up when the Wi-Fi driver is
 You can disable it by setting the :kconfig:option:`CONFIG_NRF_WIFI_IF_AUTO_START` Kconfig option to ``n``.
 This is automatically set for One-shot mode.
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_NRF_WIFI_IF_AUTO_START=n
 
@@ -89,7 +89,7 @@ Adjust shutdown timeout
 
 In Continuous mode, you can configure the timeout period between shutdown and restart cycles using the :kconfig:option:`CONFIG_SHUTDOWN_TIMEOUT_S` option (in seconds):
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_SHUTDOWN_TIMEOUT_S=10
 
@@ -110,13 +110,13 @@ Continuous mode (Default)
 
 * For nRF7002 DK:
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf7002dk/nrf5340/cpuapp
 
 * For nRF7000 EK with nRF5340 DK:
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf5340dk/nrf5340/cpuapp -- -DSHIELD=nrf7002ek_nrf7000
 
@@ -125,13 +125,13 @@ One-shot mode
 
 * For nRF7002 DK:
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_OPERATION_MODE_ONE_SHOT=y -DCONFIG_NRF_WIFI_IF_AUTO_START=n
 
 * For nRF7000 EK with nRF5340 DK:
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf5340dk/nrf5340/cpuapp -- -DSHIELD=nrf7002ek_nrf7000 -DCONFIG_OPERATION_MODE_ONE_SHOT=y -DCONFIG_NRF_WIFI_IF_AUTO_START=n
 
@@ -140,13 +140,13 @@ Buttons mode
 
 * For nRF7002 DK:
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf7002dk/nrf5340/cpuapp -- -DCONFIG_OPERATION_MODE_BUTTONS=y
 
 * For nRF7000 EK with nRF5340 DK:
 
- .. code-block:: console
+ .. west-command::
 
     west build -p -b nrf5340dk/nrf5340/cpuapp -- -DSHIELD=nrf7002ek_nrf7000 -DCONFIG_OPERATION_MODE_BUTTONS=y
 

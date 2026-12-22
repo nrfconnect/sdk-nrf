@@ -7,7 +7,7 @@ Secondary app partition snippet (secondary-app-partition)
    :local:
    :depth: 2
 
-.. code-block:: console
+.. west-command::
 
    west build -S secondary-app-partition [...]
 

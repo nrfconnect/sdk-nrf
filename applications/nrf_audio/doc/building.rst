@@ -335,7 +335,7 @@ Complete the following steps to build the firmware for each device role you need
       #. Build the application using the standard :ref:`build steps <building>` for the command line.
          For example, if you want to build the firmware for the application core as a headset using the ``release`` application version, you can run the following command from the :file:`applications/nrf_audio/` directory:
 
-         .. code-block:: console
+         .. west-command::
 
             west build -b nrf5340_audio_dk/nrf5340/cpuapp --pristine -- -DEXTRA_CONF_FILE="unicast_server/overlay-unicast_server.conf" -DFILE_SUFFIX=release
 

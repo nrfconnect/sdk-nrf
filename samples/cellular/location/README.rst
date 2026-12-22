@@ -79,10 +79,9 @@ nRF91 Series DK with nRF7002 EK Wi-Fi support
 To build the sample with nRF91 Series DK and nRF7002 EK Wi-Fi support, use the ``-DSHIELD=nrf7002ek``, ``-DEXTRA_CONF_FILE=overlay-nrf700x-wifi-scan-only.conf``, ``-DSB_CONFIG_WIFI_NRF70=y``, and ``-DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y`` options.
 For example:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DSHIELD=nrf7002ek -DEXTRA_CONF_FILE=overlay-nrf700x-wifi-scan-only.conf -DSB_CONFIG_WIFI_NRF70=y -DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y
+   west build -p -b <board_target> -- -DSHIELD=nrf7002ek -DEXTRA_CONF_FILE=overlay-nrf700x-wifi-scan-only.conf -DSB_CONFIG_WIFI_NRF70=y -DSB_CONFIG_WIFI_NRF70_SCAN_ONLY=y
 
 |board_target|
 
@@ -97,10 +96,9 @@ P-GPS support
 
 To build the Location sample with P-GPS support, use the following commands:
 
-.. parsed-literal::
-   :class: highlight
+.. west-command::
 
-   west build -p -b *board_target* -- -DEXTRA_CONF_FILE=overlay-pgps.conf
+   west build -p -b <board_target> -- -DEXTRA_CONF_FILE=overlay-pgps.conf
 
 |board_target|
 

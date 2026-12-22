@@ -57,7 +57,7 @@ Building and running
 To build the test, use configuration setups from the :file:`testcase.yaml` file using the ``-T`` option.
 See the example:
 
-.. code-block:: console
+.. west-command::
 
    west build -p -b nrf54h20dk/nrf54h20/cpuapp -T benchmarks.multicore.idle_pwm_led.nrf54h20dk_cpuapp_cpurad.s2ram .
 
