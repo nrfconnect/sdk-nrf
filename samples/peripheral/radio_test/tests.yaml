@@ -177,7 +177,7 @@ tests:
     sysbuild: true
     build_only: true
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
       - CONFIG_WARN_DEPRECATED=n
     integration_platforms:
       - nrf5340dk/nrf5340/cpunet
@@ -212,7 +212,7 @@ tests:
     build_only: true
     extra_args: SHIELD=nrf21540ek
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
       - CONFIG_WARN_DEPRECATED=n
     integration_platforms:
       - nrf5340dk/nrf5340/cpunet
@@ -229,7 +229,8 @@ tests:
       - FILE_SUFFIX=usb
       - EXTRA_CONF_FILE=conf/usb.conf
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_250PPM=y
       - CONFIG_WARN_DEPRECATED=n
     integration_platforms:
       - nrf5340dk/nrf5340/cpunet
@@ -247,7 +248,8 @@ tests:
       - FILE_SUFFIX=usb
       - EXTRA_CONF_FILE=conf/usb.conf
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_75PPM=y
       - CONFIG_WARN_DEPRECATED=n
     integration_platforms:
       - nrf5340dk/nrf5340/cpunet
@@ -262,7 +264,8 @@ tests:
     build_only: true
     extra_args: SHIELD=nrf21540ek
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_500PPM=y
       - CONFIG_WARN_DEPRECATED=n
       - CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC=n
     integration_platforms:
@@ -278,7 +281,8 @@ tests:
     sysbuild: true
     build_only: true
     extra_configs:
-      - CONFIG_CLOCK_CONTROL_NRF=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_RC=y
+      - CONFIG_CLOCK_CONTROL_NRF_K32SRC_500PPM=y
       - CONFIG_WARN_DEPRECATED=n
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
