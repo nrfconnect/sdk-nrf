@@ -91,13 +91,7 @@ def test_rtt_logging(dut: DeviceAdapter):
         'nrf54ls05dk/nrf54ls05a/cpuapp': {
             'device': 'NRF54LS05A_M33',
         },
-        'nrf54ls05dk@0.2.0/nrf54ls05a/cpuapp': {
-            'device': 'NRF54LS05A_M33',
-        },
         'nrf54ls05dk/nrf54ls05b/cpuapp': {
-            'device': 'NRF54LS05B_M33',
-        },
-        'nrf54ls05dk@0.2.0/nrf54ls05b/cpuapp': {
             'device': 'NRF54LS05B_M33',
         },
         'nrf54lv10dk/nrf54lv10a/cpuapp': {

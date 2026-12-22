@@ -30,6 +30,11 @@
 	status = "disabled";
 };
 
+/* The nrfx-based entropy driver (rng) requires the CRACEN peripheral driver. */
+&cracen {
+	status = "okay";
+};
+
 &rng {
 	status = "okay";
 };
