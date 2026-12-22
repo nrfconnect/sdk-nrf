@@ -165,22 +165,7 @@ Setting up code relocation
 **************************
 
 Relocating code to QSPI XIP is a part of the project's :file:`CMakeLists.txt` file.
-You can set up the relocation on a file or library basis using the ``zephyr_code_relocate()`` function.
-For example, to relocate a file in the application, use the following configuration:
-
-.. code-block:: console
-
-   zephyr_code_relocate(FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/bluetooth.c LOCATION EXTFLASH_TEXT NOCOPY)
-   zephyr_code_relocate(FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/bluetooth.c LOCATION RAM_DATA)
-
-where the first line relocates the XIP code (.text) and the second line relocates the data initialization content section (.data).
-
-Similarly, it is possible to relocate certain libraries, for example:
-
-.. code-block:: console
-
-   zephyr_code_relocate(LIBRARY mcumgr_mgmt LOCATION EXTFLASH_TEXT NOCOPY)
-   zephyr_code_relocate(LIBRARY mcumgr_mgmt LOCATION RAM_DATA)
+To set it up, see the :ref:`Relocate code to QSPI flash <qspi_xip_split_image_code_relocation>` step of the QSPI XIP split image guide.
 
 Building the project
 ********************

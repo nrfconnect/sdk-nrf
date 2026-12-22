@@ -161,13 +161,15 @@ Configure :ref:`configuration_system_overview_sysbuild` to enable the required K
             SB_CONFIG_NETCORE_NONE=y
             SB_CONFIG_SECURE_BOOT_NETCORE=n
 
+.. _qspi_xip_split_image_code_relocation:
+
 .. rst-class:: numbered-step
 
 Relocate code to QSPI flash
 ***************************
 
-Relocate the code to run from the QSPI flash inside the applications :file:`CMakeLists.txt` file using the ``zephyr_code_relocate`` function.
-This can be used to relocate files and libraries.
+Relocate the code to run from the QSPI flash inside the application's :file:`CMakeLists.txt` file using the ``zephyr_code_relocate`` function.
+You can use it to relocate files and libraries.
 
 .. tabs::
 
@@ -175,21 +177,22 @@ This can be used to relocate files and libraries.
 
       .. code-block:: cmake
 
-         zephyr_code_relocate(FILES src/complex_sensor_calculcation_code.c LOCATION EXTFLASH_TEXT NOCOPY)
-         zephyr_code_relocate(FILES src/complex_sensor_calculcation_code.c LOCATION RAM_DATA)
+         zephyr_code_relocate(FILES src/complex_sensor_calculation_code.c LOCATION EXTFLASH_TEXT NOCOPY)
 
       .. note::
-          This assumes that the application has a :file:`src/complex_sensor_calculcation_code.c`` file.
+          This assumes that the application has a :file:`src/complex_sensor_calculation_code.c` file.
 
    .. group-tab:: Relocating libraries
 
       .. code-block:: cmake
 
          zephyr_code_relocate(LIBRARY mcumgr_mgmt LOCATION EXTFLASH_TEXT NOCOPY)
-         zephyr_code_relocate(LIBRARY mcumgr_mgmt LOCATION RAM_DATA)
 
       .. note::
           The library name comes from the Zephyr code.
+
+Only the executable code is placed in the external flash.
+Read-only data stays in the internal flash, and variables are placed in RAM, with their initial values stored in the internal flash.
 
 .. rst-class:: numbered-step
 
