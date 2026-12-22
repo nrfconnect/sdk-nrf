@@ -2006,6 +2006,15 @@ static int configure_sta_handler(struct packet_wrapper *req, struct packet_wrapp
 		CHECK_RET();
 	}
 
+	tlv = find_wrapper_tlv_by_id(req, TLV_MLD_FORCE_SINGLE_LINK);
+	if (tlv) {
+		memset(buffer, 0, sizeof(buffer));
+		CHECK_SNPRINTF(buffer, sizeof(buffer), ret, "SET mld_force_single_link %s",
+			       tlv->value);
+		ret = run_qt_command(buffer);
+		CHECK_RET();
+	}
+
 	tlv = find_wrapper_tlv_by_id(req, TLV_MLD_CONNECT_BAND_PREF);
 	if (tlv) {
 		int band = 0;
