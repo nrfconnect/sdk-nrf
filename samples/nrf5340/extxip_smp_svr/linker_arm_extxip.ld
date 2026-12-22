@@ -9,8 +9,8 @@
  * @file
  * @brief External QSPI flash Linker command/script file
  *
- * Linker script for moving desired .text and .data to the external
- * memory space.
+ * Linker script that adds the EXTFLASH memory region for code
+ * executed in place from the external QSPI flash.
  */
 
 #include <zephyr/linker/sections.h>
