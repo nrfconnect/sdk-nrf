@@ -46,6 +46,14 @@ LOG_MODULE_REGISTER(sta, CONFIG_LOG_DEFAULT_LEVEL);
 #include <drivers/wifi/nrf71/nrf71_wifi.h>
 #endif
 
+#ifdef CONFIG_STA_SAMPLE_SYSTEM_OFF
+#include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/hwinfo.h>
+#include <zephyr/logging/log_ctrl.h>
+#include <zephyr/pm/device.h>
+#include <zephyr/sys/poweroff.h>
+#endif /* CONFIG_STA_SAMPLE_SYSTEM_OFF */
+
 #define WIFI_SHELL_MODULE "wifi"
 
 #ifdef CONFIG_SAMPLE_STA_MAC_CONFIG_SUPPORT
@@ -560,6 +568,130 @@ static int sta_sample_register_wifi_ready(void)
 
 SYS_INIT(sta_sample_register_wifi_ready, APPLICATION, 94);
 #endif /* CONFIG_WIFI_READY_LIB */
+
+#ifdef CONFIG_STA_SAMPLE_SYSTEM_OFF
+#if DT_NODE_EXISTS(DT_ALIAS(sysoff_btn))
+#define SYS_OFF_BTN_NODE DT_ALIAS(sysoff_btn)
+#else
+#define SYS_OFF_BTN_NODE DT_ALIAS(sw1)
+#endif
+
+static const struct gpio_dt_spec sys_off_btn = GPIO_DT_SPEC_GET(SYS_OFF_BTN_NODE, gpios);
+static const struct gpio_dt_spec wake_btn = GPIO_DT_SPEC_GET(DT_ALIAS(sw0), gpios);
+static struct gpio_callback sys_off_btn_cb;
+static K_SEM_DEFINE(sys_off_sem, 0, 1);
+
+static void sys_off_btn_handler(const struct device *dev, struct gpio_callback *cb,
+				uint32_t pins)
+{
+	ARG_UNUSED(dev);
+	ARG_UNUSED(cb);
+	ARG_UNUSED(pins);
+
+	/* Level interrupt: keeps firing while the button is held */
+	gpio_pin_interrupt_configure_dt(&sys_off_btn, GPIO_INT_DISABLE);
+	k_sem_give(&sys_off_sem);
+}
+
+static int sys_off_init(void)
+{
+	int ret;
+
+#ifdef CONFIG_HWINFO
+	uint32_t cause = 0;
+
+	if (hwinfo_get_reset_cause(&cause) == 0 && (cause & RESET_LOW_POWER_WAKE)) {
+		LOG_INF("Woke up from System OFF");
+	}
+	hwinfo_clear_reset_cause();
+#endif /* CONFIG_HWINFO */
+
+	if (!gpio_is_ready_dt(&sys_off_btn) || !gpio_is_ready_dt(&wake_btn)) {
+		LOG_ERR("System OFF buttons not ready");
+		return -ENODEV;
+	}
+
+	ret = gpio_pin_configure_dt(&sys_off_btn, GPIO_INPUT);
+	if (ret) {
+		LOG_ERR("Failed to configure System OFF button: %d", ret);
+		return ret;
+	}
+
+	gpio_init_callback(&sys_off_btn_cb, sys_off_btn_handler, BIT(sys_off_btn.pin));
+
+	ret = gpio_add_callback_dt(&sys_off_btn, &sys_off_btn_cb);
+	if (ret) {
+		LOG_ERR("Failed to add System OFF button callback: %d", ret);
+		return ret;
+	}
+
+	/* Level (SENSE) rather than edge: an edge interrupt holds a GPIOTE
+	 * channel and adds to the System ON idle current.
+	 */
+	ret = gpio_pin_interrupt_configure_dt(&sys_off_btn, GPIO_INT_LEVEL_ACTIVE);
+	if (ret) {
+		LOG_ERR("Failed to configure System OFF button interrupt: %d", ret);
+		return ret;
+	}
+
+	LOG_INF("Press %s P%d.%02d to enter System OFF",
+		DT_PROP_OR(SYS_OFF_BTN_NODE, label, "button"),
+		DT_PROP(DT_GPIO_CTLR(SYS_OFF_BTN_NODE, gpios), port), sys_off_btn.pin);
+
+	return 0;
+}
+
+static void sys_off_suspend_console(void)
+{
+#if defined(CONFIG_PM_DEVICE) && DT_HAS_CHOSEN(zephyr_console)
+	const struct device *const cons = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
+
+	if (device_is_ready(cons)) {
+		(void)pm_device_action_run(cons, PM_DEVICE_ACTION_SUSPEND);
+	}
+#endif
+}
+
+static void sys_off_thread(void)
+{
+	struct net_if *iface = net_if_get_first_wifi();
+	int ret;
+
+	if (sys_off_init()) {
+		return;
+	}
+
+	k_sem_take(&sys_off_sem, K_FOREVER);
+
+	LOG_INF("Entering System OFF, press %s to wake up",
+		DT_PROP_OR(DT_ALIAS(sw0), label, "sw0"));
+
+	if (iface && net_if_is_admin_up(iface)) {
+		ret = net_if_down(iface);
+		if (ret && ret != -EALREADY) {
+			LOG_WRN("Cannot bring down Wi-Fi interface: %d", ret);
+		}
+	}
+
+	ret = gpio_pin_configure_dt(&wake_btn, GPIO_INPUT);
+	if (ret == 0) {
+		ret = gpio_pin_interrupt_configure_dt(&wake_btn, GPIO_INT_LEVEL_ACTIVE);
+	}
+
+	if (ret) {
+		LOG_ERR("Failed to configure wake-up button: %d, staying on", ret);
+		return;
+	}
+
+	log_panic();
+	sys_off_suspend_console();
+	sys_poweroff();
+}
+
+K_THREAD_DEFINE(sys_off_thread_id, CONFIG_STA_SAMPLE_SYSTEM_OFF_THREAD_STACK_SIZE,
+		sys_off_thread, NULL, NULL, NULL,
+		K_PRIO_COOP(CONFIG_NUM_COOP_PRIORITIES - 1), 0, 0);
+#endif /* CONFIG_STA_SAMPLE_SYSTEM_OFF */
 
 int main(void)
 {

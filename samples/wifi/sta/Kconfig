@@ -75,4 +75,31 @@ config STA_SAMPLE_ULTRA_LOW_POWER_DELAY_SEC
 	  Seconds to wait after DHCP is bound, for example for DNS or service
 	  discovery.
 
+config STA_SAMPLE_SYSTEM_OFF
+	bool "System OFF support"
+	depends on HAS_POWEROFF
+	depends on $(dt_alias_enabled,sw0)
+	select POWEROFF
+	select GPIO
+	help
+	  Put the SoC in System OFF when the System OFF button is pressed and
+	  wake it up again with the sw0 button. The System OFF button is the
+	  sysoff-btn devicetree alias if the board defines one, otherwise sw1.
+	  The Wi-Fi interface is brought down before entering System OFF so
+	  the Wi-Fi chip or core is also powered down.
+
+	  This allows measuring DTIM, System ON idle and System OFF current
+	  with the same firmware.
+
+if STA_SAMPLE_SYSTEM_OFF
+
+config STA_SAMPLE_SYSTEM_OFF_THREAD_STACK_SIZE
+	int "Stack size for the System OFF thread"
+	default 4096
+	help
+	  Stack size of the thread that brings Wi-Fi down and enters
+	  System OFF.
+
+endif # STA_SAMPLE_SYSTEM_OFF
+
 endmenu

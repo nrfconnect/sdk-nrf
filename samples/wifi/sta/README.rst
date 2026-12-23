@@ -23,9 +23,24 @@ Power management
 ****************
 
 On the ``nrf7120dk/nrf7120/cpuapp`` board target, the sample also enables the :ref:`lib_nrf71_idle_power` library and suspends the console while waiting for a connection state change to reduce the nRF71 Series application core's System ON idle current.
+The console and logging stay enabled, as the suspended UART does not add to the idle current.
 
 The sample uses the :ref:`lib_wifi_ready` library to check Wi-Fi readiness.
 To use the :ref:`lib_wifi_ready` library, enable the :kconfig:option:`CONFIG_WIFI_READY_LIB` Kconfig option.
+
+System OFF
+==========
+
+When you enable the :option:`CONFIG_STA_SAMPLE_SYSTEM_OFF` Kconfig option, the sample can put the SoC in System OFF on a button press.
+This allows measuring the DTIM, System ON idle, and System OFF current with the same firmware.
+
+Before entering System OFF, the sample brings the Wi-Fi interface down, which also powers down the nRF70 Series device or the nRF71 Series Wi-Fi core.
+The ``sw0`` button (**Button 1** on the nRF7002 DK, **Button 0** on the nRF7120 DK) wakes the SoC up, after which the sample boots and connects to the access point again.
+
+The System OFF button is the ``sysoff-btn`` devicetree alias if the board defines one, otherwise the ``sw1`` button.
+On the nRF7120 DK, the sample uses **P3.00** instead of **Button 1** (**P4.01**).
+Port 4 has no GPIOTE PORT event, so a low-power SENSE interrupt on it never fires in System ON.
+An edge interrupt keeps a GPIOTE channel active, which raises the idle current.
 
 Wi-Fi recovery
 ==============
@@ -58,6 +73,15 @@ LED 1:
    Starts blinking when the sample is connected to the access point.
 
    Stops blinking when the sample is disconnected from the access point.
+
+When the :option:`CONFIG_STA_SAMPLE_SYSTEM_OFF` Kconfig option is enabled, the sample also uses the following buttons:
+
+**Button 1** on the nRF7002 DK, **Button 0** on the nRF7120 DK:
+   Wakes the SoC up from System OFF.
+
+**Button 2** on the nRF7002 DK, pin P3.00 on the nRF7120 DK:
+   Puts the SoC in System OFF.
+   On the nRF7120 DK, short **P3.00** to GND, or wire it to the **Button 1** signal.
 
 Configuration
 *************
