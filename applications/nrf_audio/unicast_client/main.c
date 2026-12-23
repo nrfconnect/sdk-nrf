@@ -28,10 +28,8 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_REGISTER(main, CONFIG_NRF_AUDIO_MAIN_LOG_LEVEL);
 
-BUILD_ASSERT(CONFIG_NRF_AUDIO_BT_CONCURRENT_RX_STREAMS_MAX <=
-	     CONFIG_NRF_AUDIO_DECODE_CHANNELS_MAX);
-BUILD_ASSERT(CONFIG_NRF_AUDIO_BT_CONCURRENT_TX_STREAMS_MAX <=
-	     CONFIG_NRF_AUDIO_ENCODE_CHANNELS_MAX);
+BUILD_ASSERT(CONFIG_NRF_AUDIO_BT_CONCURRENT_RX_STREAMS_MAX <= CONFIG_NRF_AUDIO_DECODE_CHANNELS_MAX);
+BUILD_ASSERT(CONFIG_NRF_AUDIO_BT_CONCURRENT_TX_STREAMS_MAX <= CONFIG_NRF_AUDIO_ENCODE_CHANNELS_MAX);
 
 static enum stream_state strm_state = STATE_PAUSED;
 
@@ -132,7 +130,7 @@ static void button_msg_sub_thread(void)
 
 		switch (msg.button_pin) {
 		case BUTTON_PLAY_PAUSE:
-			if (!IS_ENABLED(CONFIG_NRF_AUDIO_CONTENT_CTRL_MEDIA)) {
+			if (!IS_ENABLED(CONFIG_NRF_AUDIO_BT_CONTENT_CTRL_MEDIA)) {
 				LOG_WRN("Play/pause not supported");
 				break;
 			}
@@ -401,14 +399,14 @@ static void le_audio_msg_sub_thread(void)
 
 			if (((IS_ENABLED(CONFIG_BT_AUDIO_TX) && msg.dir == BT_AUDIO_DIR_SINK) ||
 			     (!IS_ENABLED(CONFIG_BT_AUDIO_TX) && msg.dir == BT_AUDIO_DIR_SOURCE)) &&
-			    interval != CONFIG_NRF_AUDIO_BLE_ACL_CONN_INTERVAL_SLOW) {
+			    interval != CONFIG_NRF_AUDIO_BT_ACL_CONN_INTERVAL_SLOW) {
 				struct bt_le_conn_param param;
 
 				/* Set the ACL interval up to allow more time for ISO packets */
-				param.interval_min = CONFIG_NRF_AUDIO_BLE_ACL_CONN_INTERVAL_SLOW;
-				param.interval_max = CONFIG_NRF_AUDIO_BLE_ACL_CONN_INTERVAL_SLOW;
-				param.latency = CONFIG_NRF_AUDIO_BLE_ACL_SLAVE_LATENCY;
-				param.timeout = CONFIG_NRF_AUDIO_BLE_ACL_SUP_TIMEOUT;
+				param.interval_min = CONFIG_NRF_AUDIO_BT_ACL_CONN_INTERVAL_SLOW;
+				param.interval_max = CONFIG_NRF_AUDIO_BT_ACL_CONN_INTERVAL_SLOW;
+				param.latency = CONFIG_NRF_AUDIO_BT_ACL_SLAVE_LATENCY;
+				param.timeout = CONFIG_NRF_AUDIO_BT_ACL_SUP_TIMEOUT;
 
 				ret = bt_conn_le_param_update(msg.conn, &param);
 				if (ret != 0) {
@@ -416,7 +414,7 @@ static void le_audio_msg_sub_thread(void)
 				}
 
 				LOG_DBG("Updated ACL conn interval to %3.2f ms for conn 0x%p",
-					1.25 * CONFIG_NRF_AUDIO_BLE_ACL_CONN_INTERVAL_SLOW,
+					1.25 * CONFIG_NRF_AUDIO_BT_ACL_CONN_INTERVAL_SLOW,
 					msg.conn);
 			}
 
@@ -659,7 +657,7 @@ static int zbus_link_producers_observers(void)
 	}
 
 	ret = zbus_chan_add_obs(&cont_media_chan, &content_control_evt_sub,
-		ZBUS_ADD_OBS_TIMEOUT_MS);
+				ZBUS_ADD_OBS_TIMEOUT_MS);
 
 	return 0;
 }

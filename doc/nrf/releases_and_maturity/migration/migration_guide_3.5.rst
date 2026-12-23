@@ -261,6 +261,59 @@ Bluetooth Fast Pair samples
 
      If your application is based on one of these samples and targets an nRF52 or nRF53 Series device, continue using the |NCS| v3.4.0 release or migrate your design to a supported nRF54L Series device.
 
+.. _nrf_audio_migration_3.5:
+
+nRF Audio
+---------
+
+.. toggle::
+
+   * The Kconfig options defined in the :file:`applications/nrf_audio/src/bluetooth` directory now all use the ``NRF_AUDIO_BT_`` prefix.
+     If you set any of these options in your own :file:`prj.conf` files, overlays, build scripts, or Kconfig files, update them as follows.
+     Assigning an old name in a :file:`prj.conf` file, a configuration overlay, a board :file:`.conf` file, or a ``-DCONFIG_<name>=<value>`` build argument causes an undefined-symbol warning, which the build system treats as an error, and the configuration step aborts.
+     References to an old name in Kconfig expressions (for example ``depends on``, ``default``, or ``if``) and in C code are not reported, because an undefined symbol evaluates to ``n`` or is undeclared.
+     In those places, the old name silently has no effect.
+
+     .. list-table::
+        :header-rows: 1
+
+        * - Old option name pattern
+          - New option name pattern
+        * - ``CONFIG_NRF_AUDIO_TRANSPORT_BIS``, ``CONFIG_NRF_AUDIO_TRANSPORT_CIS``, ``CONFIG_NRF_AUDIO_TRANSPORT_MODE``
+          - ``CONFIG_NRF_AUDIO_BT_TRANSPORT_BIS``, ``CONFIG_NRF_AUDIO_BT_TRANSPORT_CIS``, ``CONFIG_NRF_AUDIO_BT_TRANSPORT_MODE``
+        * - ``CONFIG_NRF_AUDIO_BLE_*``
+          - ``CONFIG_NRF_AUDIO_BT_*``
+        * - ``CONFIG_NRF_AUDIO_BROADCAST_*``, ``CONFIG_NRF_AUDIO_BAP_*``, ``CONFIG_NRF_AUDIO_USE_BROADCAST_*``
+          - ``CONFIG_NRF_AUDIO_BT_BROADCAST_*``, ``CONFIG_NRF_AUDIO_BT_BAP_*``, ``CONFIG_NRF_AUDIO_BT_USE_BROADCAST_*``
+        * - ``CONFIG_NRF_AUDIO_AURACAST``, ``CONFIG_NRF_AUDIO_BITRATE_BROADCAST_SRC``, ``CONFIG_NRF_AUDIO_SCAN_DELEGATOR``
+          - ``CONFIG_NRF_AUDIO_BT_AURACAST``, ``CONFIG_NRF_AUDIO_BT_BITRATE_BROADCAST_SRC``, ``CONFIG_NRF_AUDIO_BT_SCAN_DELEGATOR``
+        * - ``CONFIG_NRF_AUDIO_SET_IDENTITY_RESOLVING_KEY*``
+          - ``CONFIG_NRF_AUDIO_BT_SET_IDENTITY_RESOLVING_KEY*``
+        * - ``CONFIG_NRF_AUDIO_PRES_DLY_*``, ``CONFIG_NRF_AUDIO_PRES_DELAY_SRCH_*``, ``CONFIG_NRF_AUDIO_PREFERRED_*_PRES_DLY_US``
+          - ``CONFIG_NRF_AUDIO_BT_PRES_DLY_*``, ``CONFIG_NRF_AUDIO_BT_PRES_DELAY_SRCH_*``, ``CONFIG_NRF_AUDIO_BT_PREFERRED_*_PRES_DLY_US``
+        * - ``CONFIG_NRF_AUDIO_PAC_REC_PRINT``, ``CONFIG_NRF_AUDIO_CODEC_CAP_COUNT_MAX``
+          - ``CONFIG_NRF_AUDIO_BT_PAC_REC_PRINT``, ``CONFIG_NRF_AUDIO_BT_CODEC_CAP_COUNT_MAX``
+        * - ``CONFIG_NRF_AUDIO_VOL_*``
+          - ``CONFIG_NRF_AUDIO_BT_VOL_*``
+        * - ``CONFIG_NRF_AUDIO_CONTENT_CTRL_MEDIA``
+          - ``CONFIG_NRF_AUDIO_BT_CONTENT_CTRL_MEDIA``
+        * - ``CONFIG_NRF_AUDIO_EXT_ADV_*``, ``CONFIG_NRF_AUDIO_DEVICE_MANUFACTURER_ID``
+          - ``CONFIG_NRF_AUDIO_BT_EXT_ADV_*``, ``CONFIG_NRF_AUDIO_BT_DEVICE_MANUFACTURER_ID``
+        * - ``CONFIG_NRF_AUDIO_MGMT_ADV_STACK_SIZE``, ``CONFIG_NRF_AUDIO_MGMT_ADV_WQ_PRIO``
+          - ``CONFIG_NRF_AUDIO_BT_MGMT_ADV_STACK_SIZE``, ``CONFIG_NRF_AUDIO_BT_MGMT_ADV_WQ_PRIO``
+        * - ``CONFIG_NRF_AUDIO_GATEWAY_SCAN_MODE``, ``CONFIG_NRF_AUDIO_SCAN_MODE_*``
+          - ``CONFIG_NRF_AUDIO_BT_GATEWAY_SCAN_MODE``, ``CONFIG_NRF_AUDIO_BT_SCAN_MODE_*``
+        * - ``CONFIG_NRF_AUDIO_MGMT_CONNECT_BY*``
+          - ``CONFIG_NRF_AUDIO_BT_MGMT_CONNECT_BY*``
+        * - ``CONFIG_NRF_AUDIO_CONNECT_TO_BT_ADDR_LE_STR``
+          - ``CONFIG_NRF_AUDIO_BT_CONNECT_TO_ADDR_LE_STR``
+        * - ``CONFIG_NRF_AUDIO_BT_TESTING_BLE_ADDRESS_RANDOM``
+          - ``CONFIG_NRF_AUDIO_BT_TESTING_ADDRESS_RANDOM``
+        * - ``CONFIG_NRF_AUDIO_BT_BLE_LOG_*``
+          - ``CONFIG_NRF_AUDIO_BT_LOG_*``
+        * - ``CONFIG_NRF_AUDIO_<MODULE>_LOG_*`` for ``MGMT``, ``MGMT_ADV``, ``MGMT_SCAN``, ``CONTENT_CTRL``, ``CONTENT_CTRL_MEDIA``, ``RENDERING_AND_CAPTURE``, ``VOL``, ``BROADCAST_SOURCE``, ``BROADCAST_SINK``, ``UNICAST_SERVER``, ``UNICAST_CLIENT``, and ``SERVER_STORE``
+          - ``CONFIG_NRF_AUDIO_BT_<MODULE>_LOG_*``
+
 .. _matter_migration_3.5:
 
 Matter

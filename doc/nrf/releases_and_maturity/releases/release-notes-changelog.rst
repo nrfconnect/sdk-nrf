@@ -509,6 +509,9 @@ nRF Audio (formerly nRF5340 Audio)
     * User interface behavior across supported development kits
 
   * Button and LED names to match development kit silkscreen labels.
+  * The Kconfig options defined in the nRF Audio Bluetooth source directory, including the log level options of the Bluetooth modules, to consistently use the ``NRF_AUDIO_BT_`` prefix.
+    The target lead time options (``NRF_AUDIO_TX_LEAD_TIME_*``) are unchanged.
+    See the :ref:`migration guide <nrf_audio_migration_3.5>` for the list of changes.
 
 nRF Desktop
 -----------
@@ -548,7 +551,7 @@ Thingy:53: Matter weather station
   See :ref:`migration_sdk_nrf_to_ncs_matter` for migration instructions.
 
 Installer (MCUboot Firmware Loader installer)
------------------------------------------------
+---------------------------------------------
 
 |no_changes_yet_note|
 

@@ -58,7 +58,7 @@ This application uses specific mapping for the following user interface elements
 Configuration
 *************
 
-The application-specific overlay file :ncs-file:`/applications/nrf_audio/broadcast_sink/overlay-broadcast_sink.conf` sets the ``CONFIG_NRF_AUDIO_TRANSPORT_BIS`` Kconfig option to ``y``, so you do not need to set it in the :ncs-file:`/applications/nrf_audio/prj.conf` file.
+The application-specific overlay file :ncs-file:`/applications/nrf_audio/broadcast_sink/overlay-broadcast_sink.conf` sets the ``CONFIG_NRF_AUDIO_BT_TRANSPORT_BIS`` Kconfig option to ``y``, so you do not need to set it in the :ncs-file:`/applications/nrf_audio/prj.conf` file.
 
 For other configuration options, see :ref:`nrf_audio_app_configuration`.
 

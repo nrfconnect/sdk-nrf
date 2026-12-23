@@ -26,7 +26,7 @@ config NRF_AUDIO_SAMPLE_RATE_48000_HZ
 	bool
 	default y
 
-config NRF_AUDIO_BT_BLE_LOG_LEVEL
+config NRF_AUDIO_BT_LOG_LEVEL
 	int
 	default 4
 

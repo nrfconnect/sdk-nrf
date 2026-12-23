@@ -25,7 +25,7 @@ ZBUS_CHAN_DEFINE(sdu_ref_chan, struct sdu_ref_msg, NULL, NULL, ZBUS_OBSERVERS_EM
 #define HANDLE_INVALID 0xFFFF
 
 BUILD_ASSERT(CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US > HCI_ISO_TX_SDU_ARRIVAL_MARGIN_US,
-	"CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US <= HCI_ISO_TX_SDU_ARRIVAL_MARGIN_US");
+	     "CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US <= HCI_ISO_TX_SDU_ARRIVAL_MARGIN_US");
 
 /* Maximum allowed time deviation for calling tx_send.
  * E.g. 0.2 = 20 % deviation from the common interval
@@ -680,8 +680,8 @@ int bt_le_audio_tx_send(struct bt_le_audio_tx_ctx *ctx, struct net_buf const *co
 				" %d(not in range : %u - %u) ",
 				time_diff_us,
 				(uint32_t)(CONFIG_NRF_AUDIO_TX_LEAD_TIME_BASE_US +
-					 common_interval_us),
-				(uint32_t) CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US);
+					   common_interval_us),
+				(uint32_t)CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US);
 
 			ctx->ts_ctlr_esti_us += common_interval_us;
 			ctx->last_data_status = STATUS_UNDERRUN_EMPTY_SDU_ON_AIR;
@@ -694,8 +694,8 @@ int bt_le_audio_tx_send(struct bt_le_audio_tx_ctx *ctx, struct net_buf const *co
 				" %d (not in range: %u - %u)",
 				time_diff_us,
 				(uint32_t)(CONFIG_NRF_AUDIO_TX_LEAD_TIME_BASE_US +
-				common_interval_us),
-				(uint32_t) CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US);
+					   common_interval_us),
+				(uint32_t)CONFIG_NRF_AUDIO_TX_LEAD_TIME_MIN_US);
 			ctx->ts_ctlr_esti_us -= common_interval_us;
 			ctx->last_data_status = STATUS_OVERRUN_FLUSHED;
 			goto finalize;
