@@ -148,7 +148,7 @@ manifest:
     - name: nrfxlib
       repo-path: sdk-nrfxlib
       path: nrfxlib
-      revision: 17f4b2d128bb01358a0727e0126b580cf7e56d53
+      revision: pull/2429/head
     - name: trusted-firmware-m
       repo-path: sdk-trusted-firmware-m
       path: modules/tee/tf-m/trusted-firmware-m
@@ -160,7 +160,7 @@ manifest:
     - name: nrf-802154
       repo-path: sdk-nrf-802154
       path: nrf-802154
-      revision: d5a6b6e78b200b6ffc79be6029772170689793cb
+      revision: 5dbad33cede370cfa47c560cec34232bcfdcd6e1
       groups:
         - nrf-802154
     - name: dragoon
