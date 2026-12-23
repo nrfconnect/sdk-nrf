@@ -14,6 +14,11 @@
 
 #include <system/fmac_structs.h>
 
+static inline bool nrf_wifi_fmac_is_ap_or_go(int if_type)
+{
+	return if_type == NRF_WIFI_IFTYPE_AP || if_type == NRF_WIFI_IFTYPE_P2P_GO;
+}
+
 int nrf_wifi_fmac_vif_check_if_limit(struct nrf_wifi_fmac_dev_ctx *fmac_dev_ctx,
 				     int if_type);
 

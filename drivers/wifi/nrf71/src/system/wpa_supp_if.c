@@ -25,6 +25,7 @@ LOG_MODULE_DECLARE(wifi_nrf, CONFIG_NRF71_WIFI_LOG_LEVEL);
 #include <system/wifi_mgmt.h>
 #include <system/wpa_supp_if.h>
 #include <system/fmac_peer.h>
+#include <system/fmac_vif.h>
 
 #include <wifi_kmu/wifi_kmu.h>
 
@@ -1264,18 +1265,30 @@ int nrf_wifi_wpa_supp_set_key(void *if_priv, const unsigned char *ifname, enum w
 	memset(&key_info, 0, sizeof(key_info));
 
 	if (alg != WPA_ALG_NONE) {
+		int db_id = 0;
+		bool ap_or_go = nrf_wifi_fmac_is_ap_or_go(vif_ctx_zep->if_type);
+		bool own_group_key = ap_or_go && (!addr || is_broadcast_ether_addr(addr));
+
 		suite = wpa_alg_to_cipher_suite(alg, key_len);
 
 		if (!suite) {
 			goto out;
 		}
-		bool own_group_key = (!addr || is_broadcast_ether_addr(addr)) &&
-				     (vif_ctx_zep->if_type == NRF_WIFI_IFTYPE_AP ||
-				      vif_ctx_zep->if_type == NRF_WIFI_IFTYPE_P2P_GO);
+
+		if (own_group_key) {
+			db_id = vif_ctx_zep->vif_idx;
+		} else if (ap_or_go) {
+			/* Each AP or GO client needs its own unicast key database entry. */
+			db_id = nrf_wifi_fmac_peer_get_id(rpu_ctx_zep->rpu_ctx, addr);
+			if (db_id < 0 || db_id >= MAX_PEERS) {
+				LOG_ERR("%s: Invalid AP/GO peer ID %d", __func__, db_id);
+				goto out;
+			}
+			LOG_DBG("%s: AP/GO pairwise key db_id=%d", __func__, db_id);
+		}
 
 		ret = wifi_import_key_to_crypto(suite, key, key_len, addr, key_idx,
-						own_group_key ? vif_ctx_zep->vif_idx : 0,
-						own_group_key);
+						db_id, own_group_key);
 		if (ret) {
 			LOG_ERR("%s: Failed to import key to crypto: %d", __func__, ret);
 			goto out;
@@ -1326,8 +1339,7 @@ int nrf_wifi_wpa_supp_set_key(void *if_priv, const unsigned char *ifname, enum w
 
 		if (status != NRF_WIFI_STATUS_SUCCESS) {
 			LOG_ERR("%s: nrf_wifi_sys_fmac_add_key failed", __func__);
-		} else {
-			ret = 0;
+			ret = -1;
 		}
 	}
 
