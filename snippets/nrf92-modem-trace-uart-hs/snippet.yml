@@ -1,0 +1,4 @@
+name: nrf92-modem-trace-uart-hs
+append:
+  EXTRA_DTC_OVERLAY_FILE: modem-trace-uart-hs-nrf9251.overlay
+  EXTRA_CONF_FILE: modem-trace-uart-hs-nrf9251.conf
