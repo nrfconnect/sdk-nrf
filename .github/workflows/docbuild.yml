@@ -124,7 +124,7 @@ jobs:
         working-directory: ncs/nrf
         run: |
           SPHINXOPTS_EXTRA="-q"
-          BUILD_CONF="-DNRFUTIL_COMMAND_CHECK=ON"
+          BUILD_CONF="-DNRFUTIL_COMMAND_CHECK=ON -DHW_FEATURES=ON"
           if [[ "${{ github.event_name }}" == "push" ]]; then
             BUILD_CONF="${BUILD_CONF} -DDTS_BINDINGS=ON -DHW_FEATURES=ON -DKCONFIGDIFF=ON"
           fi
