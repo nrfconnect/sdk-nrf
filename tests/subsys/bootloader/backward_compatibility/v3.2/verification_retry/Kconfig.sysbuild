@@ -1,0 +1,5 @@
+config PARTITION_MANAGER
+	bool
+	default n
+
+source "share/sysbuild/Kconfig"

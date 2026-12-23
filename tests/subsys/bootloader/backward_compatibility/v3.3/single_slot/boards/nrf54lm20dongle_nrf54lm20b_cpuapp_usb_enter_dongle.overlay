@@ -1,0 +1,19 @@
+#include "../../../../../../../samples/dfu/single_slot/boards/\
+nrf54lm20dongle_nrf54lm20b_cpuapp_usb_enter_dongle.overlay"
+
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+
+&cpuapp_rram {
+	partitions {
+		slot1_partition: partition@6000 {
+			reg = <0x6000 DT_SIZE_K(116)>;
+			label = "image-1";
+		};
+
+		slot0_partition: partition@23000 {
+			reg = <0x23000 DT_SIZE_K(1832)>;
+			label = "image-0";
+		};
+	};
+};

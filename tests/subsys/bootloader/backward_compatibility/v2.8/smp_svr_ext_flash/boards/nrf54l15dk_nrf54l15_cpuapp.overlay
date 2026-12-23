@@ -1,0 +1,43 @@
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&cpuapp_rram {
+	reg = <0x0 DT_SIZE_K(1524)>;
+
+	partitions {
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x0 DT_SIZE_K(80)>;
+			label = "mcuboot";
+		};
+
+		slot0_partition: partition@14000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x14000 DT_SIZE_K(1384)>;
+			label = "image-0";
+		};
+
+		storage_partition: partition@16e000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x16e000 DT_SIZE_K(36)>;
+			label = "storage";
+		};
+	};
+};
+
+&mx25r64 {
+	status = "okay";
+
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		slot1_partition: partition@0 {
+			reg = <0x0 DT_SIZE_K(1384)>;
+			label = "image-1";
+		};
+	};
+};

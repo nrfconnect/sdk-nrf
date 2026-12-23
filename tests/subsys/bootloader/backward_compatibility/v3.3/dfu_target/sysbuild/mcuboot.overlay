@@ -1,0 +1,7 @@
+#include "../boards/nrf54h20dk_nrf54h20_cpuapp.overlay"
+
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};

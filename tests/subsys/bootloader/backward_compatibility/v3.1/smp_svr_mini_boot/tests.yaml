@@ -1,0 +1,10 @@
+common:
+  sysbuild: true
+  build_only: true
+  tags:
+    - mcuboot
+    - ci_tests_subsys_bootloader
+tests:
+  mcuboot.backward_compatibility.v3_1.smp_svr_mini_boot:
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp
