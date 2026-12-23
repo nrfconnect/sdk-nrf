@@ -92,3 +92,10 @@ zephyr_include_directories(include common/include coap/include mqtt/include coap
 if(CONFIG_MCUBOOT_IMG_MANAGER)
   zephyr_library_link_libraries(MCUBOOT_BOOTUTIL)
 endif()
+
+if((CONFIG_NRF_CLOUD_MQTT OR CONFIG_NRF_CLOUD_COAP) AND
+   (CONFIG_NRF_CLOUD_PROVISION_CERTIFICATES OR
+    NOT (CONFIG_NRF_MODEM_LIB OR CONFIG_NRF_CLOUD_CREDENTIALS_KEYGEN)))
+  message(WARNING "The nRF Cloud device private key is not generated on the device. "
+                  "Do not use this configuration in production.")
+endif()
