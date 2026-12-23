@@ -224,12 +224,16 @@
 		t-enter-dpd = <3000>;
 		t-exit-dpd = <20000>;
 		jedec-id = [c8 60 19];
+		enter-4byte-addr = <0x01>;
 		sfdp-bfp = [e5 20 f3 ff ff ff ff 0f 44 eb 08 6b 08 3b 42 bb
 			    fe ff ff ff ff ff 00 ff ff ff 42 eb 0c 20 0f 52
 			    10 d8 00 ff d4 31 a5 fe 84 df 14 4f ec 62 16 33
 			    7a 75 7a 75 04 b3 d5 5c 19 06 14 00 08 50 00 01];
 		reset-gpios = <&gpio5 0 GPIO_ACTIVE_LOW>;
 		wp-gpios = <&gpio5 3 GPIO_ACTIVE_LOW>;
+		/* Workaround for unreliable SPIM120 transfers, request power for FAST_ACTIVE_1 */
+		power-domains = <&gdpwr_fast_active_1>;
+		zephyr,pm-device-runtime-auto;
 		status = "disabled";
 	};
 };
