@@ -181,6 +181,8 @@ static int __wifi_args_to_params(struct wifi_connect_req_params *params)
 	params->security = 2;
 #elif defined(CONFIG_SOFTAP_SAMPLE_KEY_MGMT_WPA3)
 	params->security = 3;
+	/* WPA3-Personal mandates PMF, stations refuse SAE without it */
+	params->mfp = WIFI_MFP_REQUIRED;
 #else
 	params->security = 0;
 #endif

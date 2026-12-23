@@ -1294,6 +1294,10 @@ Wi-Fi samples
   * Added the :ref:`lib_nrf71_idle_power` library to the ``nrf7120dk/nrf7120/cpuapp`` board configuration, reducing the System ON idle current.
     The Station and Scan samples also suspend the console while idle between connection or scan events.
 
+* :ref:`wifi_softap_sample` sample:
+
+  * Fixed an issue where the ``CONFIG_SOFTAP_SAMPLE_KEY_MGMT_WPA3`` Kconfig option started the access point without Protected Management Frames (PMF), so WPA3 stations could not connect.
+
 * :ref:`wifi_station_sample` sample:
 
   * Added the :option:`CONFIG_STA_SAMPLE_ULTRA_LOW_POWER` Kconfig option for the nRF71 Series, which ignores the broadcast TIM once DHCP is bound on each connection.
