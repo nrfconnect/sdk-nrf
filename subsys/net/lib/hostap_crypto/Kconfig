@@ -55,7 +55,7 @@ config HOSTAP_CRYPTO_ALT_PSA
 	select PSA_WANT_ALG_SHA_224 if !HOSTAP_CRYPTO_ENTERPRISE
 	select PSA_WANT_ALG_PBKDF2_AES_CMAC_PRF_128 if !HOSTAP_CRYPTO_ENTERPRISE
 	select PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY if !HOSTAP_CRYPTO_ENTERPRISE
-	# Internal SAE (SoftAP) still uses mbedtls ECP via crypto alt. The EC
+	# Internal SAE still uses mbedtls ECP via crypto alt. The EC
 	# math runs in mbedtls_ecp_mul()/mbedtls_mpi_exp_mod() (not PSA), so it
 	# needs the optimized P-256 software path; without these the SAE
 	# handshake is ~10x slower. WPA3 EXT uses PSA and is unaffected.
@@ -134,7 +134,7 @@ if HOSTAP_CRYPTO_ALT_PSA
 
 config HOSTAP_CRYPTO_WPA3_PSA
 	bool "WPA3 PSA support"
-	depends on !SOC_SERIES_NRF54H && !WIFI_NM_WPA_SUPPLICANT_AP
+	depends on !SOC_SERIES_NRF54H
 	default y
 	select PSA_WANT_ALG_WPA3_SAE_FIXED
 	select PSA_WANT_ALG_WPA3_SAE_H2E
@@ -153,9 +153,12 @@ config HEAP_MEM_POOL_ADD_SIZE_WPA3_PSA
 	default 4096
 	help
 	  Covers the SAE PSA context in wpa3_psa.c: one contiguous
-	  struct wpa3_psa_operation (2696 bytes, mostly the embedded
+	  struct wpa3_psa_operation (1872 bytes, mostly the embedded
 	  psa_pake_operation_t). Zephyr sums HEAP_MEM_POOL_ADD_SIZE_* into the
 	  system heap; wpa3_psa.c build-asserts that the context fits.
+
+	  In SoftAP mode there is one context per station doing SAE, which
+	  the AP heap baseline already covers.
 
 	  With WIFI_NM_WPA_SUPPLICANT_GLOBAL_HEAP=n the supplicant uses its own
 	  pool; size WIFI_NM_WPA_SUPPLICANT_HEAP instead.

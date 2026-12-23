@@ -72,6 +72,14 @@ if(DEFINED CONFIG_HOSTAP_CRYPTO_ALT_PSA)
     zephyr_library_sources(
       wpa3_psa.c
     )
+    # hostapd encrypts SAE Password Identifiers with AES-SIV, but Zephyr only
+    # builds aes-siv.c for DPP or the internal SAE implementation.
+    if((CONFIG_WIFI_NM_WPA_SUPPLICANT_AP OR CONFIG_WIFI_NM_HOSTAPD_AP) AND
+       NOT CONFIG_WIFI_NM_WPA_SUPPLICANT_DPP)
+      zephyr_library_sources(
+        ${HOSTAP_SRC_BASE}/crypto/aes-siv.c
+      )
+    endif()
     zephyr_library_compile_definitions(
       CONFIG_SAE
       CONFIG_ECC
