@@ -47,7 +47,7 @@
 #define OBJ_TO_CTX(obj) ((struct nrf_sock_ctx *)obj)
 
 /* Offloading context related to nRF socket. */
-static struct nrf_sock_ctx {
+static __net_socket struct nrf_sock_ctx {
 	int nrf_fd; /* nRF socket descriptor. */
 	int zvfs_fd; /* ZVFS socket descriptor. */
 	struct k_mutex *lock; /* Mutex associated with the socket. */
