@@ -63,7 +63,8 @@ html_theme_options = {
     "docsets": utils.ALL_DOCSETS,
     "subtitle": "nRF Connect SDK",
     "collapse_navigation": False,
-    "logo_url": "https://docs.nordicsemi.com"
+    "logo_url": "https://docs.nordicsemi.com",
+    "install_kapa": tags.has("kapa"),  # noqa: F821  # pylint: disable=undefined-variable
 }
 
 # Options for intersphinx ------------------------------------------------------
@@ -103,5 +104,4 @@ sitemap_url_scheme = "{link}"
 
 def setup(app):
     utils.add_google_analytics(app, html_theme_options)
-    utils.add_kapa_search(app)
     utils.add_announcement_banner(html_theme_options)

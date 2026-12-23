@@ -63,7 +63,12 @@ html_show_sourcelink = True
 html_show_sphinx = False
 html_baseurl = utils.get_baseurl("nrfxlib")
 
-html_theme_options = {"docset": "nrfxlib", "docsets": utils.ALL_DOCSETS, "logo_url": "https://docs.nordicsemi.com/"}
+html_theme_options = {
+    "docset": "nrfxlib",
+    "docsets": utils.ALL_DOCSETS,
+    "logo_url": "https://docs.nordicsemi.com/",
+    "install_kapa": tags.has("kapa"),  # noqa: F821  # pylint: disable=undefined-variable
+}
 
 # Options for intersphinx ------------------------------------------------------
 
@@ -96,7 +101,7 @@ doxyrunner_projects = {
             "DOCSET_SOURCE_BASE": str(NRFXLIB_BASE),
             "DOCSET_BUILD_DIR": str(_doxyrunner_outdir),
             "DOCSET_VERSION": version,
-        }
+        },
     }
 }
 
@@ -127,5 +132,4 @@ def setup(app):
     app.add_css_file("css/nrfxlib.css")
 
     utils.add_google_analytics(app, html_theme_options)
-    utils.add_kapa_search(app)
     utils.add_announcement_banner(html_theme_options)
