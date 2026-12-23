@@ -5,11 +5,6 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
-# Defining MCUBOOT symbol here to avoid an issue discovered when building
-# multi image zephyr/mcuboot.
-config MCUBOOT
-	bool
-
 config HW_CC3XX_FORCE_ALT
 	bool
 	depends on SOC_COMPATIBLE_NRF
