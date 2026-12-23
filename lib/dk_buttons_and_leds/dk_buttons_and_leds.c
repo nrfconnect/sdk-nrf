@@ -23,20 +23,25 @@ LOG_MODULE_REGISTER(dk_buttons_and_leds, CONFIG_DK_LIBRARY_LOG_LEVEL);
 #define BUTTONS_NODE DT_PATH(buttons)
 #define LEDS_NODE DT_PATH(leds)
 
-#define GPIO0_DEV DEVICE_DT_GET(DT_NODELABEL(gpio0))
-#define GPIO1_DEV DEVICE_DT_GET_OR_NULL(DT_NODELABEL(gpio1))
-
-/* GPIO0, GPIO1 and GPIO expander devices require different interrupt flags. */
-#define FLAGS_GPIO_0_1_ACTIVE GPIO_INT_LEVEL_ACTIVE
-#define FLAGS_GPIO_EXP_ACTIVE (GPIO_INT_EDGE | GPIO_INT_HIGH_1 | GPIO_INT_LOW_0 | GPIO_INT_ENABLE)
+/* GPIO peripherals and GPIO expander devices require different interrupt flags. */
+#define INT_FLAGS_AND_COMMA(button) \
+	COND_CODE_1(DT_NODE_HAS_COMPAT(DT_GPIO_CTLR(button, gpios), nordic_nrf_gpio), \
+		(GPIO_INT_LEVEL_ACTIVE), \
+		(GPIO_INT_EDGE | GPIO_INT_HIGH_1 | GPIO_INT_LOW_0 | GPIO_INT_ENABLE)),
 
 #define GPIO_SPEC_AND_COMMA(button_or_led) GPIO_DT_SPEC_GET(button_or_led, gpios),
 
+static const gpio_flags_t int_flags[] = {
+#if DT_NODE_EXISTS(BUTTONS_NODE)
+	DT_FOREACH_CHILD(BUTTONS_NODE, INT_FLAGS_AND_COMMA)
+#endif
+};
 static const struct gpio_dt_spec buttons[] = {
 #if DT_NODE_EXISTS(BUTTONS_NODE)
 	DT_FOREACH_CHILD(BUTTONS_NODE, GPIO_SPEC_AND_COMMA)
 #endif
 };
+static struct gpio_callback gpio_cb[ARRAY_SIZE(buttons)];
 
 static const struct gpio_dt_spec leds[] = {
 #if DT_NODE_EXISTS(LEDS_NODE)
@@ -53,7 +58,6 @@ static enum state state;
 static struct k_work_delayable buttons_scan;
 static button_handler_t button_handler_cb;
 static atomic_t my_buttons;
-static struct gpio_callback gpio_cb;
 static struct k_spinlock lock;
 static sys_slist_t button_handlers;
 static struct k_mutex button_handler_mut;
@@ -69,9 +73,7 @@ static int callback_ctrl(bool enable)
 	 */
 	for (size_t i = 0; (i < ARRAY_SIZE(buttons)) && !err; i++) {
 		if (enable) {
-			flags = ((buttons[i].port == GPIO0_DEV || buttons[i].port == GPIO1_DEV) ?
-					 FLAGS_GPIO_0_1_ACTIVE :
-					 FLAGS_GPIO_EXP_ACTIVE);
+			flags = int_flags[i];
 		} else {
 			flags = GPIO_INT_DISABLE;
 		}
@@ -206,12 +208,13 @@ static void button_pressed(const struct device *gpio_dev, struct gpio_callback *
 {
 	int err;
 	k_spinlock_key_t key = k_spin_lock(&lock);
+	int button_idx = ARRAY_INDEX(gpio_cb, cb);
 
 	switch (state) {
 	case STATE_WAITING:
-		if (gpio_dev == GPIO0_DEV || gpio_dev == GPIO1_DEV) {
-			/* GPIO0 & GPIO1 has active high triggered interrupts and must be
-			 * disabled here to avoid successive events from blocking the
+		if (!(int_flags[button_idx] & GPIO_INT_EDGE)) {
+			/* Level active interrupts must be disabled here
+			 * to avoid successive events from blocking the
 			 * buttons_scan_fn function.
 			 */
 			err = callback_ctrl(false);
@@ -236,7 +239,6 @@ static void button_pressed(const struct device *gpio_dev, struct gpio_callback *
 
 int dk_buttons_init(button_handler_t button_handler)
 {
-	uint32_t pin_mask = 0;
 	int err;
 
 	button_handler_cb = button_handler;
@@ -265,19 +267,16 @@ int dk_buttons_init(button_handler_t button_handler)
 		err = gpio_pin_interrupt_configure_dt(&buttons[i],
 						      GPIO_INT_DISABLE);
 		if (err) {
-			LOG_ERR("Cannot disable callbacks()");
+			LOG_ERR("Cannot disable callback for button %d", i);
 			return err;
 		}
 
-		pin_mask |= BIT(buttons[i].pin);
-	}
+		gpio_init_callback(&gpio_cb[i], button_pressed,
+			BIT(buttons[i].pin));
 
-	gpio_init_callback(&gpio_cb, button_pressed, pin_mask);
-
-	for (size_t i = 0; i < ARRAY_SIZE(buttons); i++) {
-		err = gpio_add_callback(buttons[i].port, &gpio_cb);
+		err = gpio_add_callback(buttons[i].port, &gpio_cb[i]);
 		if (err) {
-			LOG_ERR("Cannot add callback");
+			LOG_ERR("Cannot add callback for button %d", i);
 			return err;
 		}
 	}
