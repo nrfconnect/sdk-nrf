@@ -8,7 +8,7 @@
 
 int foo_init(void *handle)
 {
-	/* This implementation will be wrapped and mocked. */
+	/* This implementation will be wrapped and mocked by the test. */
 	return 0;
 }
 
