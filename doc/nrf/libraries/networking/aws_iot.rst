@@ -7,31 +7,43 @@ AWS IoT
    :local:
    :depth: 2
 
-The Amazon Web Services Internet-of-Things (AWS IoT) library enables applications to connect to, and exchange messages with the `AWS IoT Core`_ service.
-The library supports the following technologies:
+The Amazon Web Services Internet of Things (AWS IoT) library lets applications exchange messages with `AWS IoT Core`_.
+Applications can use a device shadow to synchronize device state with the cloud.
 
-* TLS secured MQTT transmission protocol
-* Firmware-Over-The-Air (FOTA)
+Overview
+********
+
+The library uses MQTT over TLS to connect to AWS IoT Core.
+It supports the following features:
+
+* Device shadow requests and updates
+* Publishing and subscribing to application-specific topics
+* Direct messages to a device by client ID
+* Optional firmware over-the-air (FOTA) updates
+
+Requirements
+************
+
+Set up AWS IoT Core for your device.
 
 .. _aws_setup_and_configuration:
 
-Setup and configuration
-***********************
+AWS setup
+=========
 
-To connect a device to AWS IOT Core, complete the following steps:
+Complete the following steps before :ref:`enabling the library <configuring_the_library>`:
 
 1. :ref:`aws_setup_and_permissions`
 #. :ref:`generating_and_provisioning_certificates`
 #. :ref:`creating_a_policy`
 #. :ref:`creating_a_thing`
-#. :ref:`Configuring the library <configuring_the_library>`
 
 .. rst-class:: numbered-step
 
 .. _aws_setup_and_permissions:
 
 Setting up AWS and configuring permissions
-==========================================
+------------------------------------------
 
 The initial AWS account setup required for using AWS IoT Core is described in `Set up your AWS account`_.
 
@@ -58,7 +70,7 @@ To complete the steps described in this document, make sure that the following p
 .. _generating_and_provisioning_certificates:
 
 Generating and provisioning certificates
-========================================
+----------------------------------------
 
 *Things* in AWS IoT are typically authenticated using device certificates.
 There are multiple ways to generate and register these certificates:
@@ -260,8 +272,8 @@ There are multiple ways to generate and register these certificates:
       #. Place the PEM files from steps 1 and 3 into the folder path specified by the :kconfig:option:`CONFIG_MQTT_HELPER_CERTIFICATES_FOLDER` option, default is :file:`<app_src_dir>/certs/`.
          Ensure that the :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option is set.
 
-		   .. note::
-		      It is not necessary to set the :kconfig:option:`CONFIG_MQTT_HELPER_CERTIFICATES_FOLDER` Kconfig option if the file is placed in a folder named :file:`certs` under the application source directory.
+         .. note::
+            You do not need to set :kconfig:option:`CONFIG_MQTT_HELPER_CERTIFICATES_FOLDER` if you place the files in the :file:`certs` folder under the application source directory.
 
       #. If the files are placed correctly, the :ref:`lib_mqtt_helper` library finds the certificates and provisions them to the Mbed TLS stack when connecting to AWS IoT.
 
@@ -270,7 +282,7 @@ There are multiple ways to generate and register these certificates:
 .. _creating_a_policy:
 
 Creating a policy
-=================
+-----------------
 
 AWS IoT Core policies determine which permissions a *Thing* has and are required to connect to the AWS IoT data plane.
 To create a policy, complete these steps:
@@ -314,9 +326,9 @@ To create a policy, complete these steps:
 .. _creating_a_thing:
 
 Creating a Thing
-================
+----------------
 
-Create a *Thing* in AWS IoT core by completing the following steps:
+Create a *Thing* in AWS IoT Core by completing the following steps:
 
 1. Create a *Thing* using the following command:
 
@@ -334,16 +346,24 @@ Create a *Thing* in AWS IoT core by completing the following steps:
 
    where ``<certificate arn>`` is the ARN of the previously generated device certificate and ``<thing name>`` is the previously chosen name of the *Thing*.
 
-.. rst-class:: numbered-step
+Configuration
+*************
+
+Configure the connection to the AWS IoT Core endpoint for your account.
 
 .. _configuring_the_library:
 
-Configuring the library
-=======================
+Enabling the library
+====================
 
 Complete the following steps to set the required library options:
 
-1. Obtain the AWS IoT broker endpoint using the following command:
+1. Set :kconfig:option:`CONFIG_AWS_IOT` to ``y``.
+
+   .. note::
+      If your application sets ``CLOUD_SERVICE_SELECTOR := choice``, select :guilabel:`AWS IoT library` under :guilabel:`Cloud Service` in Kconfig.
+
+#. Obtain the AWS IoT broker endpoint using the following command:
 
    .. code-block:: console
 
@@ -354,56 +374,70 @@ Complete the following steps to set the required library options:
 #. Set the :kconfig:option:`CONFIG_AWS_IOT_CLIENT_ID_STATIC` Kconfig option to the name of the *Thing* created earlier.
    For information on how to set this value at runtime, refer to :ref:`lib_set_client_id`.
 #. Set the :kconfig:option:`CONFIG_MQTT_HELPER_SEC_TAG` to the security tag for which the key and certificate were provisioned earlier.
-#. Enable the :kconfig:option:`CONFIG_MBEDTLS_SSL_SERVER_NAME_INDICATION` Kconfig option to use the TLS Server Name Indication (SNI) extension, as AWS recommends.
+#. If you use Mbed TLS, keep :kconfig:option:`CONFIG_MBEDTLS_SSL_SERVER_NAME_INDICATION` enabled.
+   AWS recommends using the TLS Server Name Indication (SNI) extension.
    With SNI enabled, the device sends the broker hostname to AWS IoT Core.
    See `Transport security in AWS IoT Core`_ for more information.
 
-Optional library options
-------------------------
+Kconfig options
+===============
 
-To subscribe to the various `AWS IoT Device Shadow Topics`_ , set the following options:
+Use the following options to select the `AWS IoT Device Shadow Topics`_ to subscribe to:
 
-* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_GET_ACCEPTED_SUBSCRIBE`
-* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_GET_REJECTED_SUBSCRIBE`
-* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_UPDATE_ACCEPTED_SUBSCRIBE`
-* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_UPDATE_REJECTED_SUBSCRIBE`
-* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_UPDATE_DELTA_SUBSCRIBE`
-* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_DELETE_ACCEPTED_SUBSCRIBE`
-* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_DELETE_REJECTED_SUBSCRIBE`
+* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_GET_ACCEPTED_SUBSCRIBE` - Shadow documents returned by successful requests.
+* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_GET_REJECTED_SUBSCRIBE` - Errors when retrieving the shadow.
+* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_UPDATE_ACCEPTED_SUBSCRIBE` - Successful updates.
+* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_UPDATE_REJECTED_SUBSCRIBE` - Rejected updates.
+* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_UPDATE_DELTA_SUBSCRIBE` - Differences between the desired and reported states.
+* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_DELETE_ACCEPTED_SUBSCRIBE` - Successful deletions.
+* :kconfig:option:`CONFIG_AWS_IOT_TOPIC_DELETE_REJECTED_SUBSCRIBE` - Rejected deletions.
 
-Other options:
+The following options control the connection:
 
-* :kconfig:option:`CONFIG_AWS_IOT_BROKER_HOST_NAME`
-* :kconfig:option:`CONFIG_AWS_IOT_CLIENT_ID_STATIC`
-* :kconfig:option:`CONFIG_AWS_IOT_CLIENT_ID_MAX_LEN`
-* :kconfig:option:`CONFIG_AWS_IOT_CONNECT_TIMEOUT_SECONDS`
-* :kconfig:option:`CONFIG_AWS_IOT_AUTO_DEVICE_SHADOW_REQUEST`
+* :kconfig:option:`CONFIG_AWS_IOT_CLIENT_ID_MAX_LEN` - Maximum length of the static or runtime client ID.
+* :kconfig:option:`CONFIG_AWS_IOT_CONNECT_TIMEOUT_SECONDS` - Connection timeout in seconds.
+* :kconfig:option:`CONFIG_MQTT_KEEPALIVE` - MQTT keepalive interval in seconds.
+  The default is 60 seconds.
+* :kconfig:option:`CONFIG_AWS_IOT_AUTO_DEVICE_SHADOW_REQUEST` - Request the shadow automatically when the device connects.
 
-MQTT helper library specific options:
+Use the following :ref:`lib_mqtt_helper` options to configure MQTT:
 
-* :kconfig:option:`CONFIG_MQTT_HELPER_SEND_TIMEOUT`
-* :kconfig:option:`CONFIG_MQTT_HELPER_SEND_TIMEOUT_SEC`
-* :kconfig:option:`CONFIG_MQTT_HELPER_SEC_TAG`
-* :kconfig:option:`CONFIG_MQTT_HELPER_SECONDARY_SEC_TAG`
-* :kconfig:option:`CONFIG_MQTT_HELPER_PORT`
-* :kconfig:option:`CONFIG_MQTT_HELPER_RX_TX_BUFFER_SIZE`
-* :kconfig:option:`CONFIG_MQTT_HELPER_PAYLOAD_BUFFER_LEN`
-* :kconfig:option:`CONFIG_MQTT_HELPER_STACK_SIZE`
-* :kconfig:option:`CONFIG_MQTT_HELPER_NATIVE_TLS`
-* :kconfig:option:`CONFIG_MQTT_HELPER_LAST_WILL`
-* :kconfig:option:`CONFIG_MQTT_HELPER_LAST_WILL_TOPIC`
-* :kconfig:option:`CONFIG_MQTT_HELPER_LAST_WILL_MESSAGE`
+* :kconfig:option:`CONFIG_MQTT_HELPER_PORT` - Broker port.
+* :kconfig:option:`CONFIG_MQTT_HELPER_NATIVE_TLS` - Native TLS sockets.
+* :kconfig:option:`CONFIG_MQTT_HELPER_SECONDARY_SEC_TAG` - Additional security tag for TLS credentials.
+* :kconfig:option:`CONFIG_MQTT_HELPER_SEND_TIMEOUT` - Enables the socket send timeout.
+  Use :kconfig:option:`CONFIG_MQTT_HELPER_SEND_TIMEOUT_SEC` to set the timeout in seconds.
+* :kconfig:option:`CONFIG_MQTT_HELPER_RX_TX_BUFFER_SIZE` - Size of the receive and transmit buffers.
+  This size excludes the MQTT PUBLISH payload.
+* :kconfig:option:`CONFIG_MQTT_HELPER_PAYLOAD_BUFFER_LEN` - Buffer size for incoming message payloads.
+* :kconfig:option:`CONFIG_MQTT_HELPER_STACK_SIZE` - Stack size of the connection thread.
+* :kconfig:option:`CONFIG_MQTT_HELPER_LAST_WILL` - Last will with the topic and message set by :kconfig:option:`CONFIG_MQTT_HELPER_LAST_WILL_TOPIC` and :kconfig:option:`CONFIG_MQTT_HELPER_LAST_WILL_MESSAGE`.
 
-.. note::
-   If you are using a longer client ID that is either set by the option :kconfig:option:`CONFIG_AWS_IOT_CLIENT_ID_STATIC` or passed in during connect, it might be required to increase the value of the option :kconfig:option:`CONFIG_AWS_IOT_CLIENT_ID_MAX_LEN` to reserve enough space for the client ID string.
+.. _lib_set_client_id:
+
+Setting the client ID at runtime
+================================
+
+The library supports passing in the client ID at runtime.
+To use this feature, set the ``client_id`` entry in the :c:struct:`aws_iot_config` structure that is passed in the :c:func:`aws_iot_connect` function when connecting.
+The ``client_id`` entry must be a null-terminated string.
+If the client ID exceeds the configured length, increase :kconfig:option:`CONFIG_AWS_IOT_CLIENT_ID_MAX_LEN`.
+
+.. _lib_set_aws_hostname:
+
+Setting the AWS host name at runtime
+====================================
+
+The library supports passing in the broker host name at runtime.
+To use this feature, set the ``host_name`` entry in the :c:struct:`aws_iot_config` structure that is passed in the :c:func:`aws_iot_connect` function when connecting.
+The ``host_name`` entry must be a null-terminated string.
 
 .. _aws_iot_usage:
 
 Usage
 *****
 
-The :ref:`aws_iot` sample showcases the use of this library and can be used to verify a connection to AWS IoT.
-To configure and run the sample, complete the steps described in :ref:`aws_iot_sample_server_setup` and :ref:`aws_iot_sample_building_and_running`.
+Initialize the library and connect to the broker before exchanging messages.
 
 Initializing the library
 ========================
@@ -417,12 +451,27 @@ Connecting to the AWS IoT MQTT broker
 After the initialization, the :c:func:`aws_iot_connect` function must be called to connect to the AWS IoT broker.
 If this API call fails, the application must retry the connection by calling :c:func:`aws_iot_connect` again.
 
-.. note::
-   The connection attempt can fail due to several reasons related to the network.
-   Due to this its recommended to implement a routine that tries to reconnect the device upon a disconnect.
-
 During an attempt to connect to the AWS IoT broker, the library tries to establish a connection using a TLS handshake, which usually spans a few seconds.
 When the library has established a connection and subscribed to all the configured and passed-in topics, it will propagate the :c:enumerator:`AWS_IOT_EVT_CONNECTED` event to signify that the library is connected and ready to be used.
+
+Using the device shadow
+=======================
+
+By default, the library requests the shadow before it reports :c:enumerator:`AWS_IOT_EVT_CONNECTED`.
+To skip this request, disable :kconfig:option:`CONFIG_AWS_IOT_AUTO_DEVICE_SHADOW_REQUEST`.
+Enable :kconfig:option:`CONFIG_AWS_IOT_TOPIC_GET_ACCEPTED_SUBSCRIBE` to receive the shadow document.
+If the shadow does not exist, AWS IoT Core sends an error on the ``get/rejected`` topic.
+Enable :kconfig:option:`CONFIG_AWS_IOT_TOPIC_GET_REJECTED_SUBSCRIBE` to receive these errors.
+To receive changes to the desired state that differ from the reported state, enable :kconfig:option:`CONFIG_AWS_IOT_TOPIC_UPDATE_DELTA_SUBSCRIBE`.
+
+To send a request, set ``topic.type`` in :c:struct:`aws_iot_data` to one of the following :c:enum:`aws_iot_shadow_topic_type` values:
+
+* :c:enumerator:`AWS_IOT_SHADOW_TOPIC_GET`
+* :c:enumerator:`AWS_IOT_SHADOW_TOPIC_UPDATE`
+* :c:enumerator:`AWS_IOT_SHADOW_TOPIC_DELETE`
+
+Pass the structure to :c:func:`aws_iot_send`.
+For each :c:enumerator:`AWS_IOT_EVT_DATA_RECEIVED` event, check ``data.msg.topic.type_received`` to distinguish an accepted request from a delta or an error.
 
 Subscribing to non-AWS specific topics
 ======================================
@@ -433,8 +482,8 @@ The following code example shows how to subscribe to non-AWS specific topics:
 
 .. code-block:: c
 
-	#define CUSTOM_TOPIC_1	"my-custom-topic/example"
-	#define CUSTOM_TOPIC_2	"my-custom-topic/example2"
+        #define MY_CUSTOM_TOPIC_1 "my-custom-topic/example"
+        #define MY_CUSTOM_TOPIC_2 "my-custom-topic/example2"
 
 	static const struct mqtt_topic topic_list[] = {
 		{
@@ -461,11 +510,10 @@ Publishing to non-AWS specific topics
 
 To publish to a non-AWS specific topic, complete the following steps:
 
-* Populate a :c:struct:`aws_iot_topic_data` with the custom topics that you want to publish to.
-  It is not necessary to set the topic type when populating the :c:struct:`aws_iot_topic_data` structure.
-  This type is reserved for AWS IoT shadow topics.
-* Pass in the entry that corresponds to the topic that the payload is to be published to in the message structure :c:struct:`aws_iot_data`.
-  This structure is then passed into the :c:func:`aws_iot_send` function.
+1. Set ``str`` and ``len`` in :c:struct:`aws_iot_topic_data` to the topic name and its length.
+   Leave ``type`` set to zero for non-shadow topics.
+#. Assign the topic to the ``topic`` field of :c:struct:`aws_iot_data`.
+#. Pass the message to :c:func:`aws_iot_send`.
 
 The following code example shows how to publish to non-AWS specific topics:
 
@@ -549,23 +597,19 @@ The ``persistent_session`` field of the :c:enumerator:`AWS_IOT_EVT_CONNECTED` ev
 If it did, resend each unacknowledged message with the :c:func:`aws_iot_send` function.
 Use the original message ID, and set the ``dup_flag`` field to ``1``.
 
-.. _lib_set_client_id:
+Disconnecting
+=============
 
-Setting client ID at run-time
-=============================
+Call :c:func:`aws_iot_disconnect` to disconnect from the broker.
+If you receive :c:enumerator:`AWS_IOT_EVT_DISCONNECTED` after an unexpected disconnect, schedule a work item or signal another thread to call :c:func:`aws_iot_connect`.
+Do not call :c:func:`aws_iot_connect` from the event handler.
+The event handler can run in the MQTT helper thread.
+The connection attempt waits for that thread to process MQTT events.
 
-The library supports passing in the client ID at runtime.
-To use this feature, set the ``client_id`` entry in the :c:struct:`aws_iot_config` structure that is passed in the :c:func:`aws_iot_connect` function when connecting.
-The ``client_id`` entry must be a null-terminated string.
+AWS FOTA
+========
 
-.. _lib_set_aws_hostname:
-
-Setting the AWS host name at runtime
-====================================
-
-The library supports passing in the endpoint URL at runtime.
-To use this feature, set the ``host_name`` entry in the :c:struct:`aws_iot_config` structure that is passed in the :c:func:`aws_iot_connect` function when connecting.
-The ``host_name`` entry must be a null-terminated string.
+For instructions on implementing firmware updates, see the :ref:`lib_aws_fota` guide.
 
 .. _aws_iot_testing_and_debugging:
 
@@ -588,19 +632,31 @@ Troubleshooting
 For issues related to the library and |NCS| in general, refer to :ref:`known_issues`.
 
 * If you are experiencing unexpected disconnects from AWS IoT, try decreasing the value of the :kconfig:option:`CONFIG_MQTT_KEEPALIVE` option or publishing data more frequently.
-  AWS IoT specifies a maximum allowed keepalive of 1200 seconds (20 minutes), however in certain LTE networks, the Network Address Translation (NAT) timeout can be considerably lower.
-  As a recommendation to prevent the likelihood of unexpected disconnects, set the option :kconfig:option:`CONFIG_MQTT_KEEPALIVE` to the highest value of the network NAT and maximum allowed MQTT keepalive.
+  AWS IoT Core allows a maximum keepalive interval of 1200 seconds (20 minutes).
+  On LTE networks with a shorter network address translation (NAT) timeout, use an interval below that timeout.
 * If publishing larger payloads fails, you might need to increase the value of the :kconfig:option:`CONFIG_MQTT_HELPER_RX_TX_BUFFER_SIZE` option.
-* For nRF91 Series devices, the size of incoming messages cannot exceed approximately 2 kB.
-  This is due to a limitation of the modem's internal TLS buffers.
-  Messages that exceed this limitation will be dropped.
 
-AWS FOTA
-========
+Samples using the library
+*************************
 
-The library supports FOTA using the :ref:`lib_aws_fota` library.
-This library can be enabled by setting the :kconfig:option:`CONFIG_AWS_FOTA` Kconfig option.
-To create a FOTA job, refer to the :ref:`lib_aws_fota` documentation.
+Use the :ref:`aws_iot` sample to verify the connection to AWS IoT Core.
+To configure and run the sample, see :ref:`aws_iot_sample_server_setup` and :ref:`aws_iot_sample_building_and_running`.
+
+Limitations
+***********
+
+On nRF91 Series devices that use modem TLS, the modem's internal TLS buffers limit incoming messages to approximately 2 kB.
+The modem drops larger messages.
+
+Dependencies
+************
+
+AWS IoT uses the following components:
+
+* :ref:`lib_mqtt_helper` - AWS IoT selects :kconfig:option:`CONFIG_MQTT_HELPER`.
+* MQTT over TLS - AWS IoT selects :kconfig:option:`CONFIG_MQTT_LIB_TLS`.
+  With Mbed TLS, it also implies :kconfig:option:`CONFIG_MBEDTLS_SSL_SERVER_NAME_INDICATION`.
+* :ref:`lib_aws_fota` - Required only for firmware updates.
 
 API documentation
 *****************

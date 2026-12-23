@@ -101,8 +101,10 @@ Setting up AWS IoT
 ==================
 
 Before you can use this sample, you must set up an AWS IoT server instance for the device to connect to.
-Complete the steps described in the :ref:`aws_setup_and_configuration` section of the AWS IoT library documentation.
-This process provides the AWS IoT broker *hostname* and the *client ID* of the device, and provisions a device certificate to a *security tag*.
+Follow the steps in :ref:`aws_setup_and_configuration` to provision the device certificate and create a *Thing*.
+Use the name of the *Thing* as the client ID.
+Set the MQTT security tag to the security tag you used for the certificate.
+To get the broker host name, run the ``aws iot describe-endpoint`` command shown in :ref:`configuring_the_library`.
 
 Set the following options in the project configuration file :ncs-file:`/samples/net/aws_iot/prj.conf`:
 
