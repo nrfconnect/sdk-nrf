@@ -1895,6 +1895,18 @@ static int configure_sta_handler(struct packet_wrapper *req, struct packet_wrapp
 			CHECK_RET();
 			ret = run_qt_command("SET_NETWORK 0 ieee80211w 2");
 			CHECK_RET();
+		} else if (strstr(tlv->value, "OWE") != NULL) {
+			/* OWE requires PMF: use the TLV value if given, else required (2) */
+			tlv = find_wrapper_tlv_by_id(req, TLV_STA_IEEE80211_W);
+			if (tlv != NULL) {
+				CHECK_SNPRINTF(buffer, sizeof(buffer), ret,
+					       "SET_NETWORK 0 ieee80211w %s", tlv->value);
+				ret = run_qt_command(buffer);
+				CHECK_RET();
+			} else {
+				ret = run_qt_command("SET_NETWORK 0 ieee80211w 2");
+				CHECK_RET();
+			}
 #ifdef CONFIG_WIFI_NM_WPA_SUPPLICANT_CRYPTO_ENTERPRISE
 		} else if (strstr(tlv->value, "WPA-EAP")) {
 			/*
