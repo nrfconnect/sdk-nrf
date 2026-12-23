@@ -26,10 +26,21 @@
 #include "device_location.h"
 
 #if (CONFIG_NRF_AUDIO_SW_CODEC_G722)
-#define G722_SAMPLE_RATE_HZ	 16000
-#define G722_BITRATE_BPS	 64000
+#define G722_SAMPLE_RATE_HZ 16000
+/* The highest bit rate, 64000 for mode 1. It sizes the buffers. The mode in use is set at run time
+ * with the bit rate of the encoder and the decoder: 64000, or the bit rate of the packer that the
+ * application registered. An application can define this before this header is included.
+ */
+#ifndef G722_BITRATE_BPS
+#define G722_BITRATE_BPS 64000
+#endif
 #define G722_MAX_FRAME_SIZE_US	 10000
 #define G722_ENC_MONO_FRAME_SIZE (G722_BITRATE_BPS * G722_MAX_FRAME_SIZE_US / (8 * USEC_PER_SEC))
+
+/* Size in bytes of an encoded frame of a bit rate. */
+#define G722_FRAME_SIZE(bitrate) ((bitrate) * G722_MAX_FRAME_SIZE_US / (8 * USEC_PER_SEC))
+
+#define G722_PCM_SAMPLES_MONO (G722_SAMPLE_RATE_HZ * G722_MAX_FRAME_SIZE_US / USEC_PER_SEC)
 
 /* PCM buffers hold audio at the application rate before/after sample rate conversion */
 #define G722_PCM_NUM_BYTES_MONO                                                                    \
@@ -100,12 +111,16 @@ struct lc3_decoder_context {
 	struct lc3_decoder_handle *lc3_dec_channel[CONFIG_NRF_AUDIO_DECODE_CHANNELS_MAX];
 };
 
+struct bit_packer;
+
 /**
  * @brief Software codec encoder configuration structure.
  */
 struct sw_codec_encoder {
 	bool enabled;
 	int bitrate;
+	/* Only used by G.722 at a bit rate below 64000, else NULL. */
+	const struct bit_packer *g722_packer;
 	uint8_t num_ch;
 	enum bt_audio_location audio_loc;
 	uint32_t sample_rate_hz;
@@ -117,6 +132,10 @@ struct sw_codec_encoder {
  */
 struct sw_codec_decoder {
 	bool enabled;
+	/* Only used by G.722, which has more than one bit rate. */
+	int bitrate;
+	/* Only used by G.722 at a bit rate below 64000, else NULL. */
+	const struct bit_packer *g722_packer;
 	uint8_t num_ch;
 	enum bt_audio_location audio_loc;
 	uint32_t sample_rate_hz;

@@ -15,6 +15,21 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* For bit rates below 64 kbit/s, the payload is packed using a bit_packer
+ * instance (g722_packer) supplied with the bit rate in the encoder and decoder
+ * configuration.
+ *
+ * Each codeword contains 6 bits at 48 kbit/s and 7 bits at 56 kbit/s. The
+ * packer is stored in the context of each channel. At 64 kbit/s, no packing is
+ * needed.
+ *
+ * The codec uses libg722 in one-byte-per-codeword mode. Payload layout is
+ * therefore controlled by the packer, regardless of the G.722 profile:
+ * - BIT_PACKER_LSB() uses the LSB-first layout of libg722 (G722_PACKED).
+ * - BIT_PACKER_MSB() uses the MSB-first layout.
+ * - BIT_PACKER_USER() uses an application-defined layout.
+ */
+
 struct audio_metadata;
 struct sw_codec_config;
 struct sample_rate_converter_ctx;
@@ -26,9 +41,10 @@ struct sample_rate_converter_ctx;
  * and channel-count checks run only when their format and location prerequisites are valid.
  *
  * @param[in]	pcm	Non-NULL application-rate PCM metadata.
- * @param[in]	encoded	Non-NULL codec-rate metadata for 80-byte mono channel frames.
+ * @param[in]	encoded	Non-NULL codec-rate metadata for mono channel frames of
+ *			G722_FRAME_SIZE(bitrate) bytes: 80 at 64000, 70 at 56000, 60 at 48000 bit/s.
  * @param[in]	encoder	True for encoding; false for decoding. Initial decoder output
-			block size is not required to describe a complete 10 ms frame.
+			block size is not required to describe a complete frame.
  * @param[in]	current	Non-NULL selector state supplying initialized channel limits.
  *
  * @retval	0	Metadata is supported.
@@ -68,17 +84,23 @@ void sw_codec_g722_enc_uninit_all(void);
 void sw_codec_g722_dec_uninit_all(void);
 
 /**
- * @brief Encode one mono 10 ms frame without allocating memory.
+ * @brief Encode one mono frame without allocating memory.
  *
  * @param[in]	pcm_data		Non-NULL, int16-aligned PCM samples.
- * @param[in]	pcm_data_size		Input size in bytes; exactly 320 (160 samples).
- * @param[in]	bitrate			Encoded bitrate; must be 64000 bit/s.
+ * @param[in]	pcm_data_size		Input size in bytes; exactly one frame
+ *					(G722_PCM_SAMPLES_MONO samples).
+ * @param[in]	bitrate			Encoded bitrate; must equal the bit rate the encoder was
+ *					initialized with: 64000, 56000 or 48000 bit/s. It sets the
+ *					size of the encoded frame, G722_FRAME_SIZE(@p bitrate).
  * @param[in]	audio_ch		Initialized encoder context index, not a location bit.
- * @param[in]	g722_data_buf_size	Output capacity in bytes.
- * @param[out]	g722_data		Non-NULL output storage for at least 80 bytes.
+ * @param[in]	g722_data_buf_size	Output capacity in bytes; at least
+ *					G722_FRAME_SIZE(@p bitrate).
+ * @param[out]	g722_data		Non-NULL output storage for at least
+ *					G722_FRAME_SIZE(@p bitrate) bytes: 80 at 64000,
+ *					70 at 56000, 60 at 48000 bit/s.
  * @param[out]	g722_data_wr_size	Non-NULL destination for bytes written on success.
  *
- * @retval	0	Exactly 80 encoded bytes written.
+ * @retval	0	Exactly G722_FRAME_SIZE(@p bitrate) encoded bytes written (80, 70 or 60).
  * @retval	-EINVAL	Invalid context, profile, input size or alignment.
  * @retval	-ENOMEM	Insufficient output capacity.
  * @retval	-EIO	Unexpected library output length.
@@ -88,18 +110,20 @@ int sw_codec_g722_enc_run(void const *const pcm_data, uint32_t pcm_data_size, ui
 			  uint16_t *const g722_data_wr_size);
 
 /**
- * @brief Decode one mono 10 ms frame, or emit silence for a lost channel.
+ * @brief Decode one mono frame, or emit silence for a lost channel.
  *
  * @param[in]	g722_data		Encoded input; may be NULL only when @p bad_frame is true.
- * @param[in]	g722_data_size		Input bytes; must be 80 unless @p bad_frame is true.
+ * @param[in]	g722_data_size		Input bytes; must be G722_FRAME_SIZE of the bit rate the
+ *					decoder was initialized with (80 at 64000, 70 at 56000,
+ *					60 at 48000 bit/s) unless @p bad_frame is true.
  * @param[in]	pcm_data_buf_size	Output capacity in bytes.
  * @param[in]	audio_ch		Initialized decoder context index, not a location bit.
- * @param[out]	pcm_data		Non-NULL, int16-aligned storage for 320 PCM bytes.
+ * @param[out]	pcm_data		Non-NULL, int16-aligned storage for one PCM frame.
  * @param[out]	pcm_data_wr_size	Non-NULL destination for bytes written on success.
  * @param[in]	bad_frame		Ignore payload and emit silence without advancing predictor
  *					state.
  *
- * @retval	0	Exactly 320 PCM bytes written.
+ * @retval	0	Exactly one PCM frame written.
  * @retval	-EINVAL	Invalid context or valid-frame payload.
  * @retval	-ENOMEM	Insufficient output capacity or misaligned PCM storage.
  * @retval	-EIO	Unexpected library sample count.
@@ -127,8 +151,6 @@ int sw_codec_g722_dec_run(uint8_t const *const g722_data, uint16_t g722_data_siz
  * @retval	0		Requested directions initialized.
  * @retval	-EINVAL		Invalid profile, channel count or empty direction selection.
  * @retval	-EALREADY	A requested direction is already initialized.
- * @return	Allocation or converter initialization error on failure; newly acquired
- *		contexts are released and existing directions remain unchanged.
  */
 int sw_codec_g722_init(struct sw_codec_config cfg, struct sw_codec_config *current,
 		       struct sample_rate_converter_ctx *encoder_converters,

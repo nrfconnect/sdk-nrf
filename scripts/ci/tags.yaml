@@ -706,6 +706,7 @@ ci_applications_nrf_audio:
     - modules/lib/cmsis-dsp/
     - nrf/applications/ipc_radio/
     - nrf/applications/nrf_audio/
+    - nrf/lib/bit_packer/
     - nrf/lib/pcm_mix/
     - nrf/lib/pcm_stream_channel_modifier/
     - nrf/lib/sample_rate_converter/
@@ -1095,6 +1096,11 @@ ci_tests_lib_nrf_802154_callbacks_dispatcher:
     - nrf/tests/lib/nrf_802154_callbacks_dispatcher/
     - nrfxlib/nrf_802154/common/include/
 
+ci_tests_lib_bit_packer:
+  files:
+    - nrf/lib/bit_packer/
+    - nrf/tests/lib/bit_packer/
+
 ci_tests_lib_pcm_mix:
   files:
     - nrf/lib/pcm_mix/
@@ -1250,6 +1256,7 @@ ci_tests_nrf_audio:
   files:
     - modules/lib/cmsis-dsp/
     - nrf/applications/nrf_audio/
+    - nrf/lib/bit_packer/
     - nrf/tests/nrf_audio/
     - nrfxlib/lc3/
 

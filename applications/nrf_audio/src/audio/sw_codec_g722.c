@@ -8,6 +8,7 @@
 
 #include <errno.h>
 #include <string.h>
+#include <bit_packer.h>
 #include <sample_rate_converter.h>
 #include <zephyr/logging/log.h>
 
@@ -16,17 +17,90 @@
 
 LOG_MODULE_REGISTER(sw_codec_g722, CONFIG_NRF_AUDIO_SW_CODEC_SELECT_LOG_LEVEL);
 
-/* G722_DEFAULT: 16 kHz linear PCM in/out, one 8-bit code word per two samples at 64 kbps */
-#define G722_PCM_SAMPLES_PER_OCTET 2
-#define G722_PCM_FRAME_BYTES                                                                       \
-	(G722_ENC_MONO_FRAME_SIZE * G722_PCM_SAMPLES_PER_OCTET * sizeof(int16_t))
+/* 16 kHz linear PCM in/out, one code word per two samples. At 64000 bit/s a code word is 8 bits,
+ * and the library gives one byte per code word. At a lower bit rate the library gives one byte per
+ * code word too, and the registered packer packs them in the payload.
+ */
+#define G722_PCM_FRAME_BYTES (G722_PCM_SAMPLES_MONO * sizeof(int16_t))
 
-/* The library defines both context types as void. */
-static void *g722_enc_ctx[CONFIG_NRF_AUDIO_ENCODE_CHANNELS_MAX];
-static void *g722_dec_ctx[CONFIG_NRF_AUDIO_DECODE_CHANNELS_MAX];
+/* G722_BITRATE_BPS is the highest bit rate, which sizes the buffers. */
+#define G722_BITRATE_FULL 64000
 
-void sw_codec_g722_enc_uninit_all(void);
-void sw_codec_g722_dec_uninit_all(void);
+/* The number of code words in a frame, which the library gives and takes one byte of each. */
+#define G722_CODEWORDS_MONO (G722_PCM_SAMPLES_MONO / 2)
+
+BUILD_ASSERT(G722_PCM_SAMPLES_MONO % 2 == 0, "A frame holds a whole number of code words");
+BUILD_ASSERT(G722_FRAME_SIZE(G722_BITRATE_FULL) == G722_CODEWORDS_MONO,
+	     "A frame of the highest bit rate is one byte per code word");
+
+/* Per-channel state for one encoder or decoder:
+ * - ctx: opaque context created by the G.722 library for the selected bit rate.
+ * - bitrate: bit rate used to create the context.
+ * - packer: payload packer for that bit rate; NULL at 64000 bit/s.
+ */
+struct g722_handle {
+	void *ctx;
+	uint32_t bitrate;
+	const struct bit_packer *packer;
+};
+
+static struct g722_handle g722_enc[CONFIG_NRF_AUDIO_ENCODE_CHANNELS_MAX];
+static struct g722_handle g722_dec[CONFIG_NRF_AUDIO_DECODE_CHANNELS_MAX];
+
+/**
+ * @brief Check that a frame of the bit rate holds a whole number of bytes.
+ *
+ * If a frame's size is not byte-aligned, the calculation truncates it, so
+ * the result cannot represent a complete frame.
+ *
+ * @param[in]	bitrate		Bit rate of the G.722 mode.
+ *
+ * @return	true if the frame is byte aligned, false otherwise.
+ */
+static bool g722_frame_is_byte_aligned(uint32_t bitrate)
+{
+	if ((((uint64_t)bitrate * G722_MAX_FRAME_SIZE_US) % (8ULL * USEC_PER_SEC)) == 0) {
+		return true;
+	}
+
+	return false;
+}
+
+/**
+ * @brief Check that a bit rate and packer form a supported configuration.
+ *
+ * Supported bit rates are 64000, 56000, and 48000 bit/s, and each must produce
+ * a byte-aligned frame. At 56000 and 48000 bit/s, `packer` must be valid and
+ * configured for 7 or 6 bits per codeword, respectively. No packer is needed
+ * at 64000 bit/s.
+ *
+ * @param[in]	bitrate		Bit rate of the G.722 mode.
+ * @param[in]	packer		Packer of the bit rate, NULL for 64000.
+ *
+ * @return	true if it is valid configuration, false otherwise.
+ */
+static bool g722_config_valid(uint32_t bitrate, const struct bit_packer *packer)
+{
+	/* A packer changes the layout of the payload, not the coding modes of G.722. */
+	if (bitrate != G722_BITRATE_FULL && bitrate != 56000 && bitrate != 48000) {
+		return false;
+	}
+
+	if (!g722_frame_is_byte_aligned(bitrate)) {
+		return false;
+	}
+
+	if (bitrate == G722_BITRATE_FULL) {
+		return true;
+	}
+
+	/* A codeword has bitrate / 8000 bits: 6 at 48000 and 7 at 56000. */
+	if (!bit_packer_is_valid(packer) || packer->bits != bitrate / 8000) {
+		return false;
+	}
+
+	return true;
+}
 
 /**
  * @brief Allocate one independent encoder context per channel.
@@ -35,46 +109,56 @@ void sw_codec_g722_dec_uninit_all(void);
  * @pre Profile and channel count have been validated by sw_codec_g722_init().
  *
  * @param[in]	num_ch		Number of channels within the configured encoder limit.
+ * @param[in]	bitrate		Bit rate of the G.722 mode.
+ * @param[in]	packer		Packer of the bit rate, NULL for 64000.
  *
  * @retval	0	All contexts allocated.
  * @retval	-ENOMEM	Allocation failed; all encoder contexts have been released.
  */
-static int sw_codec_g722_enc_init(uint8_t num_ch)
+static int sw_codec_g722_enc_init(uint8_t num_ch, uint32_t bitrate, const struct bit_packer *packer)
 {
 	for (int i = 0; i < num_ch; i++) {
-		g722_enc_ctx[i] = g722_encoder_new(G722_BITRATE_BPS, G722_DEFAULT);
+		g722_enc[i].ctx = g722_encoder_new(bitrate, G722_DEFAULT);
 
-		if (g722_enc_ctx[i] == NULL) {
+		if (g722_enc[i].ctx == NULL) {
 			LOG_ERR("Failed to allocate G.722 encoder for channel %d", i);
 			sw_codec_g722_enc_uninit_all();
 			return -ENOMEM;
 		}
+
+		g722_enc[i].bitrate = bitrate;
+		g722_enc[i].packer = bitrate == G722_BITRATE_FULL ? NULL : packer;
 	}
 
 	return 0;
 }
 
 /**
- * @brief Allocate one independent 64 kbit/s decoder context per channel.
+ * @brief Allocate one independent decoder context per channel.
  *
  * @pre No decoder direction is currently initialized.
  * @pre Profile and channel count have been validated by sw_codec_g722_init().
  *
  * @param[in]	num_ch		Number of channels within the configured decoder limit.
+ * @param[in]	bitrate		Bit rate of the G.722 mode.
+ * @param[in]	packer		Packer of the bit rate, NULL for 64000.
  *
  * @retval	0	All contexts allocated.
  * @retval	-ENOMEM	Allocation failed; all decoder contexts have been released.
  */
-static int sw_codec_g722_dec_init(uint8_t num_ch)
+static int sw_codec_g722_dec_init(uint8_t num_ch, uint32_t bitrate, const struct bit_packer *packer)
 {
 	for (int i = 0; i < num_ch; i++) {
-		g722_dec_ctx[i] = g722_decoder_new(G722_BITRATE_BPS, G722_DEFAULT);
+		g722_dec[i].ctx = g722_decoder_new(bitrate, G722_DEFAULT);
 
-		if (g722_dec_ctx[i] == NULL) {
+		if (g722_dec[i].ctx == NULL) {
 			LOG_ERR("Failed to allocate G.722 decoder for channel %d", i);
 			sw_codec_g722_dec_uninit_all();
 			return -ENOMEM;
 		}
+
+		g722_dec[i].bitrate = bitrate;
+		g722_dec[i].packer = bitrate == G722_BITRATE_FULL ? NULL : packer;
 	}
 
 	return 0;
@@ -86,7 +170,10 @@ int sw_codec_g722_metadata_check(const struct audio_metadata *pcm,
 {
 	uint8_t pcm_channels = audio_metadata_num_loc_get(pcm);
 	uint8_t encoded_channels = audio_metadata_num_loc_get(encoded);
-	uint8_t channels_max = encoder ? current->encoder.num_ch : current->decoder.num_ch;
+	uint8_t channels_max;
+	uint32_t bitrate;
+	const struct bit_packer *packer;
+	uint8_t pcm_channels_max;
 	bool invalid = false;
 
 	/* Check all metadata for validity, print all individual errors for ease of debugging,
@@ -96,8 +183,20 @@ int sw_codec_g722_metadata_check(const struct audio_metadata *pcm,
 	/* Both streams use the same fixed 10 ms frame duration. */
 	if (pcm->data_len_us != G722_MAX_FRAME_SIZE_US ||
 	    encoded->data_len_us != G722_MAX_FRAME_SIZE_US) {
-		LOG_ERR("G.722 requires 10 ms frames");
+		LOG_ERR("G.722 requires %d us frames", G722_MAX_FRAME_SIZE_US);
 		invalid = true;
+	}
+
+	if (encoder) {
+		channels_max = current->encoder.num_ch;
+		bitrate = current->encoder.bitrate;
+		packer = current->encoder.g722_packer;
+		pcm_channels_max = CONFIG_NRF_AUDIO_INPUT_CHANNELS;
+	} else {
+		channels_max = current->decoder.num_ch;
+		bitrate = current->decoder.bitrate;
+		packer = current->decoder.g722_packer;
+		pcm_channels_max = CONFIG_NRF_AUDIO_OUTPUT_CHANNELS;
 	}
 
 	/* Validate encoded frame metadata. */
@@ -106,14 +205,18 @@ int sw_codec_g722_metadata_check(const struct audio_metadata *pcm,
 		invalid = true;
 	}
 
-	if (encoded->bytes_per_location != G722_ENC_MONO_FRAME_SIZE) {
+	if (!g722_config_valid(bitrate, packer)) {
+		LOG_ERR("Unsupported G.722 bitrate: %u", bitrate);
+		invalid = true;
+	} else if (encoded->bytes_per_location != G722_FRAME_SIZE(bitrate)) {
 		LOG_ERR("G.722 encoded frame requires %d bytes per channel",
-			G722_ENC_MONO_FRAME_SIZE);
+			G722_FRAME_SIZE(bitrate));
 		invalid = true;
 	}
 
-	if (encoder && encoded->bitrate_bps != G722_BITRATE_BPS) {
-		LOG_ERR("G.722 encoder requires %d bps", G722_BITRATE_BPS);
+	/* Only the encoder sets the bit rate of the frame; a received frame does not carry it. */
+	if (encoder && encoded->bitrate_bps != bitrate) {
+		LOG_ERR("G.722 encoder requires %u bps", bitrate);
 		invalid = true;
 	}
 
@@ -143,23 +246,22 @@ int sw_codec_g722_metadata_check(const struct audio_metadata *pcm,
 	/* Frame sizing depends on a supported rate and sample format. */
 	if (supported_pcm_rate && pcm->bits_per_sample == 16 &&
 	    pcm->carried_bits_per_sample == 16) {
-		if (encoder &&
-		    pcm->bytes_per_location != pcm->sample_rate_hz / 100 * sizeof(int16_t)) {
+		size_t pcm_frame_bytes = pcm->sample_rate_hz * G722_MAX_FRAME_SIZE_US /
+					 USEC_PER_SEC * sizeof(int16_t);
+
+		if (encoder && pcm->bytes_per_location != pcm_frame_bytes) {
 			LOG_ERR("Invalid G.722 encoder PCM frame size: %u bytes",
 				pcm->bytes_per_location);
 			invalid = true;
 		}
 
-		if (pcm->sample_rate_hz / 100 * sizeof(int16_t) > PCM_NUM_BYTES_MONO) {
+		if (pcm_frame_bytes > PCM_NUM_BYTES_MONO) {
 			LOG_ERR("G.722 PCM frame exceeds buffer capacity");
 			invalid = true;
 		}
 	}
 
 	/* Validate channel locations and counts. */
-	uint8_t pcm_channels_max =
-		encoder ? CONFIG_NRF_AUDIO_INPUT_CHANNELS : CONFIG_NRF_AUDIO_OUTPUT_CHANNELS;
-
 	if (pcm->locations & ~BT_AUDIO_LOCATION_ANY) {
 		LOG_ERR("Unsupported G.722 PCM channel location");
 		invalid = true;
@@ -190,7 +292,9 @@ int sw_codec_g722_decode_validate(size_t payload_size, const struct audio_metada
 		return ret;
 	}
 
-	if (payload_size > G722_ENC_MONO_FRAME_SIZE * audio_metadata_num_loc_get(encoded)) {
+	uint32_t frame_size = G722_FRAME_SIZE(current->decoder.bitrate);
+
+	if (payload_size > frame_size * audio_metadata_num_loc_get(encoded)) {
 		LOG_ERR("Oversized G.722 payload");
 		return -EINVAL;
 	}
@@ -204,11 +308,9 @@ int sw_codec_g722_decode_validate(size_t payload_size, const struct audio_metada
 			continue;
 		}
 
-		if (!(encoded->bad_data & bit)) {
-			if (payload_size < (channel + 1) * G722_ENC_MONO_FRAME_SIZE) {
-				LOG_ERR("Truncated valid G.722 channel");
-				return -EINVAL;
-			}
+		if (!(encoded->bad_data & bit) && (payload_size < (channel + 1) * frame_size)) {
+			LOG_ERR("Truncated valid G.722 channel");
+			return -EINVAL;
 		}
 
 		channel++;
@@ -219,21 +321,23 @@ int sw_codec_g722_decode_validate(size_t payload_size, const struct audio_metada
 
 void sw_codec_g722_enc_uninit_all(void)
 {
-	for (int i = 0; i < ARRAY_SIZE(g722_enc_ctx); i++) {
-		if (g722_enc_ctx[i] != NULL) {
-			g722_encoder_destroy(g722_enc_ctx[i]);
-			g722_enc_ctx[i] = NULL;
+	for (int i = 0; i < ARRAY_SIZE(g722_enc); i++) {
+		if (g722_enc[i].ctx != NULL) {
+			g722_encoder_destroy(g722_enc[i].ctx);
 		}
+
+		g722_enc[i] = (struct g722_handle){0};
 	}
 }
 
 void sw_codec_g722_dec_uninit_all(void)
 {
-	for (int i = 0; i < ARRAY_SIZE(g722_dec_ctx); i++) {
-		if (g722_dec_ctx[i] != NULL) {
-			g722_decoder_destroy(g722_dec_ctx[i]);
-			g722_dec_ctx[i] = NULL;
+	for (int i = 0; i < ARRAY_SIZE(g722_dec); i++) {
+		if (g722_dec[i].ctx != NULL) {
+			g722_decoder_destroy(g722_dec[i].ctx);
 		}
+
+		g722_dec[i] = (struct g722_handle){0};
 	}
 }
 
@@ -244,24 +348,24 @@ int sw_codec_g722_enc_run(void const *const pcm_data, uint32_t pcm_data_size, ui
 	int ret;
 	int num_samples = pcm_data_size / sizeof(int16_t);
 
-	if (audio_ch >= ARRAY_SIZE(g722_enc_ctx)) {
+	if (audio_ch >= ARRAY_SIZE(g722_enc)) {
 		LOG_ERR("G.722 encoder channel index out of range: %u", audio_ch);
 		return -EINVAL;
 	}
 
-	if (g722_enc_ctx[audio_ch] == NULL) {
+	if (g722_enc[audio_ch].ctx == NULL) {
 		LOG_ERR("G.722 encoder for channel %d not initialized", audio_ch);
 		return -EINVAL;
 	}
 
-	if (bitrate != G722_BITRATE_BPS) {
+	if (bitrate != g722_enc[audio_ch].bitrate) {
 		LOG_ERR("Unsupported G.722 bitrate: %u", bitrate);
 		return -EINVAL;
 	}
 
 	if (pcm_data_size != G722_PCM_FRAME_BYTES) {
-		LOG_ERR("G.722 requires an aligned 160-sample PCM frame, got %u bytes",
-			pcm_data_size);
+		LOG_ERR("G.722 requires an aligned %d-sample PCM frame, got %u bytes",
+			G722_PCM_SAMPLES_MONO, pcm_data_size);
 		return -EINVAL;
 	}
 
@@ -270,14 +374,29 @@ int sw_codec_g722_enc_run(void const *const pcm_data, uint32_t pcm_data_size, ui
 		return -EINVAL;
 	}
 
-	if (g722_data_buf_size < G722_ENC_MONO_FRAME_SIZE) {
+	if (g722_data_buf_size < G722_FRAME_SIZE(bitrate)) {
 		LOG_ERR("G.722 encoder output buffer too small: %u", g722_data_buf_size);
 		return -ENOMEM;
 	}
 
-	ret = g722_encode(g722_enc_ctx[audio_ch], (const int16_t *)pcm_data, num_samples,
-			  g722_data);
-	if (ret != G722_ENC_MONO_FRAME_SIZE) {
+	if (g722_enc[audio_ch].packer != NULL) {
+		uint8_t codewords[G722_CODEWORDS_MONO];
+
+		ret = g722_encode(g722_enc[audio_ch].ctx, (const int16_t *)pcm_data, num_samples,
+				  codewords);
+		if (ret != G722_CODEWORDS_MONO) {
+			LOG_ERR("Unexpected G.722 encoder output length: %d", ret);
+			return -EIO;
+		}
+
+		ret = bit_packer_pack(g722_enc[audio_ch].packer, codewords, G722_CODEWORDS_MONO,
+				      g722_data, g722_data_buf_size);
+	} else {
+		ret = g722_encode(g722_enc[audio_ch].ctx, (const int16_t *)pcm_data, num_samples,
+				  g722_data);
+	}
+
+	if (ret != G722_FRAME_SIZE(bitrate)) {
 		LOG_ERR("Unexpected G.722 encoder output length: %d", ret);
 		return -EIO;
 	}
@@ -294,12 +413,12 @@ int sw_codec_g722_dec_run(uint8_t const *const g722_data, uint16_t g722_data_siz
 	int ret;
 	size_t pcm_bytes = G722_PCM_FRAME_BYTES;
 
-	if (audio_ch >= ARRAY_SIZE(g722_dec_ctx)) {
+	if (audio_ch >= ARRAY_SIZE(g722_dec)) {
 		LOG_ERR("G.722 decoder channel index out of range: %u", audio_ch);
 		return -EINVAL;
 	}
 
-	if (g722_dec_ctx[audio_ch] == NULL) {
+	if (g722_dec[audio_ch].ctx == NULL) {
 		LOG_ERR("G.722 decoder for channel %d not initialized", audio_ch);
 		return -EINVAL;
 	}
@@ -321,7 +440,7 @@ int sw_codec_g722_dec_run(uint8_t const *const g722_data, uint16_t g722_data_siz
 		return 0;
 	}
 
-	if (g722_data_size != G722_ENC_MONO_FRAME_SIZE) {
+	if (g722_data_size != G722_FRAME_SIZE(g722_dec[audio_ch].bitrate)) {
 		LOG_ERR("Invalid G.722 payload length: %u", g722_data_size);
 		return -EINVAL;
 	}
@@ -331,7 +450,23 @@ int sw_codec_g722_dec_run(uint8_t const *const g722_data, uint16_t g722_data_siz
 		return -EINVAL;
 	}
 
-	ret = g722_decode(g722_dec_ctx[audio_ch], g722_data, g722_data_size, (int16_t *)pcm_data);
+	if (g722_dec[audio_ch].packer != NULL) {
+		uint8_t codewords[G722_CODEWORDS_MONO];
+
+		ret = bit_packer_unpack(g722_dec[audio_ch].packer, g722_data, g722_data_size,
+					codewords, sizeof(codewords));
+		if (ret != G722_CODEWORDS_MONO) {
+			LOG_ERR("Failed to unpack the G.722 payload: %d", ret);
+			return -EINVAL;
+		}
+
+		ret = g722_decode(g722_dec[audio_ch].ctx, codewords, G722_CODEWORDS_MONO,
+				  (int16_t *)pcm_data);
+	} else {
+		ret = g722_decode(g722_dec[audio_ch].ctx, g722_data, g722_data_size,
+				  (int16_t *)pcm_data);
+	}
+
 	if (ret != G722_PCM_FRAME_BYTES / sizeof(int16_t)) {
 		LOG_ERR("Unexpected G.722 decoder output length: %d", ret);
 		return -EIO;
@@ -362,7 +497,7 @@ int sw_codec_g722_init(struct sw_codec_config cfg, struct sw_codec_config *curre
 			invalid = true;
 		}
 
-		if (cfg.encoder.num_ch > ARRAY_SIZE(g722_enc_ctx)) {
+		if (cfg.encoder.num_ch > ARRAY_SIZE(g722_enc)) {
 			LOG_ERR("G.722 encoder channel count exceeds context capacity");
 			invalid = true;
 		}
@@ -372,8 +507,8 @@ int sw_codec_g722_init(struct sw_codec_config cfg, struct sw_codec_config *curre
 			invalid = true;
 		}
 
-		if (cfg.encoder.bitrate != G722_BITRATE_BPS) {
-			LOG_ERR("G.722 encoder only supports %d bps", G722_BITRATE_BPS);
+		if (!g722_config_valid(cfg.encoder.bitrate, cfg.encoder.g722_packer)) {
+			LOG_ERR("G.722 encoder does not support %d bps", cfg.encoder.bitrate);
 			invalid = true;
 		}
 	}
@@ -384,13 +519,18 @@ int sw_codec_g722_init(struct sw_codec_config cfg, struct sw_codec_config *curre
 			invalid = true;
 		}
 
-		if (cfg.decoder.num_ch > ARRAY_SIZE(g722_dec_ctx)) {
+		if (cfg.decoder.num_ch > ARRAY_SIZE(g722_dec)) {
 			LOG_ERR("G.722 decoder channel count exceeds context capacity");
 			invalid = true;
 		}
 
 		if (cfg.decoder.sample_rate_hz != G722_SAMPLE_RATE_HZ) {
 			LOG_ERR("G.722 decoder only supports %d Hz", G722_SAMPLE_RATE_HZ);
+			invalid = true;
+		}
+
+		if (!g722_config_valid(cfg.decoder.bitrate, cfg.decoder.g722_packer)) {
+			LOG_ERR("G.722 decoder does not support %d bps", cfg.decoder.bitrate);
 			invalid = true;
 		}
 	}
@@ -414,14 +554,16 @@ int sw_codec_g722_init(struct sw_codec_config cfg, struct sw_codec_config *curre
 	}
 
 	if (cfg.encoder.enabled) {
-		ret = sw_codec_g722_enc_init(cfg.encoder.num_ch);
+		ret = sw_codec_g722_enc_init(cfg.encoder.num_ch, cfg.encoder.bitrate,
+					     cfg.encoder.g722_packer);
 		if (ret != 0) {
 			return ret;
 		}
 	}
 
 	if (cfg.decoder.enabled) {
-		ret = sw_codec_g722_dec_init(cfg.decoder.num_ch);
+		ret = sw_codec_g722_dec_init(cfg.decoder.num_ch, cfg.decoder.bitrate,
+					     cfg.decoder.g722_packer);
 		if (ret != 0) {
 			goto rollback;
 		}
