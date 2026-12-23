@@ -774,6 +774,7 @@ Cellular samples
 
     * Wi-Fi scan parameter options to the ``location get`` command.
     * The ``--ntn_fdd``, ``--ntn_fdd_gnss``, ``--ntn_tdd``, and ``--ntn_tdd_gnss`` options to the ``link sysmode`` command.
+    * The ``gnss config ref_week`` command to set the GPS reference week number.
 
   * Updated:
 

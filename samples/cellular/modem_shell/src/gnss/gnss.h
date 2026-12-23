@@ -317,6 +317,19 @@ int gnss_set_1pps_mode(const struct gnss_1pps_mode *config);
 int gnss_set_timing_source(enum gnss_timing_source source);
 
 /**
+ * @brief Sets the GPS reference week number.
+ *
+ * GNSS must be stopped when the reference week number is set.
+ *
+ * @param week Reference week number, as the number of weeks since 1980-01-06.
+ *             Range 0...NRF_MODEM_GNSS_MAX_REF_WEEK.
+ *
+ * @retval 0 if the operation was successful.
+ *         Otherwise, a (negative) error code is returned.
+ */
+int gnss_set_ref_week(uint16_t week);
+
+/**
  * @brief Sets which A-GNSS data is allowed to be injected to the modem (either
  *        automatically or manually). By default all types are enabled.
  *

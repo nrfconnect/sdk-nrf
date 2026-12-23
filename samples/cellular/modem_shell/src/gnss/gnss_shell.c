@@ -294,6 +294,22 @@ static int cmd_gnss_config_timing_tcxo(const struct shell *shell, size_t argc, c
 	return gnss_set_timing_source(GNSS_TIMING_SOURCE_TCXO) == 0 ? 0 : -ENOEXEC;
 }
 
+static int cmd_gnss_config_ref_week(const struct shell *shell, size_t argc, char **argv)
+{
+	int err = 0;
+	unsigned long week;
+
+	week = shell_strtoul(argv[1], 10, &err);
+
+	if (err != 0 || week > NRF_MODEM_GNSS_MAX_REF_WEEK) {
+		mosh_error("ref_week: invalid week value %s, the value must be 0...%d",
+			   argv[1], NRF_MODEM_GNSS_MAX_REF_WEEK);
+		return -EINVAL;
+	}
+
+	return gnss_set_ref_week(week) == 0 ? 0 : -ENOEXEC;
+}
+
 static int cmd_gnss_priority_enable(const struct shell *shell, size_t argc, char **argv)
 {
 	return gnss_set_priority_time_windows(true) == 0 ? 0 : -ENOEXEC;
@@ -834,6 +850,12 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 	SHELL_CMD(qzss, &sub_gnss_config_qzss, "QZSS configuration.", mosh_print_help_shell),
 	SHELL_CMD(timing, &sub_gnss_config_timing, "Timing source during sleep.",
 		  mosh_print_help_shell),
+	SHELL_CMD_ARG(ref_week, NULL,
+		      "<week>\n"
+		      "GPS reference week number, as the number of weeks since 1980-01-06. Used "
+		      "for resolving the GPS week number ambiguity, for example with old signal "
+		      "recordings.",
+		      cmd_gnss_config_ref_week, 2, 0),
 	SHELL_SUBCMD_SET_END
 	);
 
