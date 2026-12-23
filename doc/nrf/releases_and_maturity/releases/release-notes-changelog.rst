@@ -1394,6 +1394,8 @@ This section provides detailed lists of changes by :ref:`driver <drivers>`.
   * The :ref:`nrf71_sr_coex` driver, which coordinates Wi-Fi and short-range coexistence on an nRF71 Series device.
   * The :ref:`saadct` driver, which uses an external TIMER and GPPI to trigger SAADC sampling at a configured rate.
   * The :ref:`can_scan` device driver, which integrates the :ref:`sCAN` soft peripheral, exposing it through the :ref:`can` device driver API.
+  * The :ref:`lib_tac5112` driver for the Texas Instruments TAC5112 audio codec, which is controlled over I2C and implements the Zephyr :ref:`audio codec <audio_codec_api>` API.
+    The driver also provides functions to configure and trim the codec PLL and to report codec faults through a callback.
 
 SPI drivers
 -----------
