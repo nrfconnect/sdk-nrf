@@ -7,29 +7,50 @@ Azure IoT Hub
    :local:
    :depth: 2
 
+Overview
+********
+
 The Azure IoT Hub library provides an API to connect to an `Azure IoT Hub`_ instance and interact with it.
-It connects to Azure IoT Hub using MQTT over TLS.
-
-Optionally, the library supports `Azure IoT Hub Device Provisioning Service (DPS)`_.
-DPS can be enabled at compile time to make use of the device provisioning services for onboarding of devices to Azure IoT Hub.
-When the device provisioning is complete, the library automatically connects to the assigned Azure IoT Hub.
-
-The library also has integrated support for a proprietary FOTA solution.
-For more information on Azure FOTA, see the documentation on :ref:`lib_azure_fota` library and :ref:`azure_iot_hub` sample.
-
-The library uses `Azure SDK for Embedded C`_ for message processing and other operations.
-For more information on how Azure SDK for Embedded C is integrated in this library, see :module_file:`Azure SDK for Embedded C IoT client libraries<azure-sdk-for-c: sdk/docs/iot/README.md>`.
 
 .. important::
    If the server sends a device-bound message when the device is unavailable for a period of time, for instance while in LTE Power Saving Mode, the server will most likely terminate the TCP connection.
    This will result in additional data traffic as the device has to reconnect to the server, which in turn requires a new TLS handshake and MQTT connection establishment.
 
+Implementation
+==============
+
+The library uses :ref:`lib_mqtt_helper` for MQTT over TLS and `Azure SDK for Embedded C`_ for message processing.
+For details, see :module_file:`Azure SDK for Embedded C IoT client libraries<azure-sdk-for-c: sdk/docs/iot/README.md>`.
+
+On each connection, the library subscribes to the following topics described in `Azure IoT Hub MQTT protocol support`_:
+
+* ``devices/+/messages/devicebound/#`` for cloud-to-device messages
+* ``$iothub/twin/PATCH/properties/desired/#`` for desired property updates
+* ``$iothub/twin/res/#`` for device twin responses
+* ``$iothub/methods/POST/#`` for direct method requests
+
+Supported features
+==================
+
+Your application can use the library to perform the following tasks:
+
+* Send telemetry and receive cloud-to-device messages.
+* Synchronize device settings through the device twin.
+* Respond to direct method requests.
+* Provision devices with `Azure IoT Hub Device Provisioning Service (DPS)`_.
+* Download firmware over the air (FOTA) using :ref:`lib_azure_fota`.
+
 .. _prereq_connect_to_azure_iot_hub:
 
-Setup and configuration
-***********************
+Requirements
+************
 
-To connect a device to Azure IoT Hub, complete the following steps:
+Before using the library, you must set up Azure IoT Hub and provision the required certificates on the device.
+
+Azure setup
+===========
+
+Complete the following steps:
 
 1. :ref:`azure_set_up`
 #. :ref:`azure_authenticate`
@@ -44,7 +65,7 @@ To connect a device to Azure IoT Hub, complete the following steps:
 .. _azure_set_up:
 
 Setting up Azure IoT Hub
-========================
+------------------------
 
 If you do not have an Azure account, you need to create one.
 
@@ -63,7 +84,7 @@ To get started with testing the Azure IoT Hub, make sure that the following prer
 .. _azure_authenticate:
 
 Authenticate Azure CLI
-======================
+----------------------
 
 Authenticate the Azure CLI tool to use your Azure account in the default browser with the following command:
 
@@ -78,7 +99,7 @@ For other authentication options, see the `Sign in with Azure CLI`_ documentatio
 .. _azure_create_iot_hub:
 
 Create an IoT Hub
-=================
+-----------------
 
 1. When creating an IoT Hub, you must create it in a resource group.
    You can create a resource group through Azure's CLI using the following command:
@@ -110,7 +131,7 @@ For information on how to set up creating an Azure IoT Hub instance using the Az
 .. _azure_dps_create:
 
 Device Provisioning Service (optional)
-======================================
+--------------------------------------
 
 Azure IoT Hub DPS is a helper service for IoT Hub that enables just-in-time provisioning to the right IoT hub without pre-registering each device manually.
 
@@ -139,7 +160,7 @@ To use DPS, you need to set up an Azure IoT Hub Device Provisioning Service (DPS
 .. _azure_generating_certificates:
 
 Generating certificates
-=======================
+-----------------------
 
 The connection to the Azure IoT Hub with MQTT is secured using TLS.
 To create the device certificate, you need a Certificate Authority (CA) certificate and a private key that is used to sign all of your client certificates.
@@ -154,7 +175,7 @@ Either call the script relative from the current working directory or add it to 
    See the available arguments by running the ``--help`` argument to the script.
 
 Generate test CA certificates
------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * To generate the root CA certificate, use the following command:
 
@@ -175,7 +196,7 @@ Generate test CA certificates
 .. _azure_device_provisioning:
 
 Proof of possession
--------------------
+~~~~~~~~~~~~~~~~~~~
 
 To prove possession of the root CA key, you need to sign a verification code using the root CA certificate and upload the resulting certificate to Azure.
 
@@ -249,7 +270,7 @@ When using DPS, you need to upload and verify the root CA certificate with the D
 .. _azure_generate_certificates:
 
 Generate and provision device certificates
-------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The following are the ways to generate and register device certificates:
 
@@ -506,7 +527,7 @@ The following are the ways to generate and register device certificates:
 .. _azure_create_device:
 
 Register a device in Azure IoT Hub
-==================================
+----------------------------------
 
 .. tabs::
 
@@ -540,7 +561,7 @@ Register a device in Azure IoT Hub
 .. _azure_iot_hub_flash_certs:
 
 Provision root CA certificates
-==============================
+------------------------------
 
 The Azure IoT Hub library requires provisioning of the following certificates and a private key for a successful TLS connection:
 
@@ -606,14 +627,16 @@ To provision the certificates, use any of the following methods, depending on th
 In the commands, ``<sec tag>`` is the security tag for DigiCert Global Root G2, and ``<secondary sec tag>`` is the security tag for DigiCert Global Root G3.
 They must match the :kconfig:option:`CONFIG_MQTT_HELPER_SEC_TAG` and :kconfig:option:`CONFIG_MQTT_HELPER_SECONDARY_SEC_TAG` Kconfig options, respectively.
 
-
-Configuring the library
-=======================
+Configuration
+*************
 
 You can configure the library to connect to Azure IoT Hub with or without using DPS.
 For both methods, you need to set the device ID, or registration ID, and the security tag used to store the certificates.
 
-The following Kconfig options are common for both methods:
+Enabling the library
+====================
+
+Complete these steps for both methods:
 
 1. Set the :kconfig:option:`CONFIG_AZURE_IOT_HUB` Kconfig option to ``y`` to enable the Azure IoT Hub library.
 #. Set the :kconfig:option:`CONFIG_MQTT_HELPER_SEC_TAG` Kconfig option to the security tag used while :ref:`provisioning root CA certificates <azure_iot_hub_flash_certs>`.
@@ -649,10 +672,10 @@ The following Kconfig options are common for both methods:
 
          az iot dps show --name <dps_name> --query "properties.idScope"
 
-      Alternatively, you can set the registration ID at runtime.
+      Alternatively, you can set the ID scope at runtime using the :ref:`azure_iot_hub_dps_api`.
 
-Device ID and Registration ID
------------------------------
+Device ID and registration ID
+=============================
 
 The device ID is used to identify the device in the Azure IoT Hub.
 Registration ID is used to identify the device on the DPS server.
@@ -689,178 +712,105 @@ The hardware identifier of the device needs to match the CN in the certificate o
          CONFIG_HW_ID_LIBRARY_SOURCE_NET_MAC=y
 
 You can also set the device ID at runtime by populating the ``device_id`` member of the :c:struct:`azure_iot_hub_config` structure passed to the :c:func:`azure_iot_hub_connect` function when connecting.
-If the ``device_id.size`` buffer size is zero, the compile-time option :kconfig:option:`CONFIG_AZURE_IOT_HUB_DEVICE_ID` is used.
+If DPS support is disabled and ``device_id.size`` is zero, the library uses :kconfig:option:`CONFIG_AZURE_IOT_HUB_DEVICE_ID`.
 
-Application integration
-***********************
+Kconfig options
+===============
 
-This section describes how to initialize the library, use the DPS service, and connect to Azure IoT Hub.
+You can configure the following options when using this library:
 
-Initializing the library
-========================
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_HOSTNAME` - Sets the Azure IoT Hub host name.
+  You can also provide the host name at runtime.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DEVICE_ID` - Configures the device ID.
+  You can also set the device ID at runtime.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_USER_NAME_BUF_SIZE` - Sets the user name buffer size.
+  You can adjust the buffer size to reduce stack usage if you know the approximate size of your device ID.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_AUTO_DEVICE_TWIN_REQUEST` - Automatically requests the device twin upon connection to an IoT Hub.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_TOPIC_MAX_LEN` - Sets the maximum topic length.
+  The topic buffers are allocated on the stack.
+  You may have to adjust this option to match the length of your device ID.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_MSG_PROPERTY_RECV_MAX_COUNT` - Sets the maximum number of message properties that can be parsed from an incoming message's topic.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_MSG_PROPERTY_BUFFER_SIZE` - Sets the size of the internal buffer for outgoing message properties.
+  You can adjust the buffer size to control stack usage.
 
-To initialize the library, call the :c:func:`azure_iot_hub_init` function.
-The initialization must be successful to make the other APIs in the library available for the application.
-An event handler is passed as the only argument to the :c:func:`azure_iot_hub_init` function.
-The library calls this function with data associated to the application, such as incoming data and other events.
-For an exhaustive list of event types and associated data, see :c:enum:`azure_iot_hub_evt_type`.
+Use the following options of the :ref:`lib_mqtt_helper` library to configure MQTT:
 
-Using the Device Provisioning Service
-=====================================
+* :kconfig:option:`CONFIG_MQTT_HELPER_SEND_TIMEOUT` - Enables timeout when sending data to an IoT Hub.
+* :kconfig:option:`CONFIG_MQTT_HELPER_SEND_TIMEOUT_SEC` - Sets the send timeout value (in seconds) to use when sending data.
+* :kconfig:option:`CONFIG_MQTT_HELPER_SEC_TAG` - Sets the security tag where the Azure IoT Hub certificates are stored.
+* :kconfig:option:`CONFIG_MQTT_HELPER_SECONDARY_SEC_TAG` - Sets the security tag where the DigiCert Global Root G3 certificate is stored.
+* :kconfig:option:`CONFIG_MQTT_HELPER_PORT` - Sets the TCP port number to connect to.
+* :kconfig:option:`CONFIG_MQTT_HELPER_RX_TX_BUFFER_SIZE` - Sets the size of the MQTT RX and TX buffer that limits the message size, excluding the payload size.
+* :kconfig:option:`CONFIG_MQTT_HELPER_PAYLOAD_BUFFER_LEN` - Sets the MQTT payload buffer size.
+* :kconfig:option:`CONFIG_MQTT_HELPER_STACK_SIZE` - Sets the stack size for the internal thread in the library.
+* :kconfig:option:`CONFIG_MQTT_HELPER_NATIVE_TLS` - Configures the socket to be native for TLS instead of offloading TLS operations to the modem.
 
-You can use the Azure IoT Hub Device Provisioning Service to provision the device to an IoT Hub.
-When the registration process has completed successfully, the device receives its assigned hostname and device ID to use when connecting to Azure IoT Hub.
-The assigned host name and device ID are stored to the non-volatile memory on the device and are available also after a reset and power outage.
+Use the following options to configure DPS:
 
-This code example shows how to configure and use DPS:
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS` - Enables Azure IoT Hub DPS.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_TIMEOUT_SEC` - Sets the DPS timeout in seconds.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_HOSTNAME` - Sets the host name of the DPS server.
+  Do not change this unless you have configured DPS to use a different host name.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_REG_ID` - Sets the registration ID to use in the registration request to DPS.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_HOSTNAME_MAX_LEN` - Sets the maximum length of the assigned host name received from DPS.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_DEVICE_ID_MAX_LEN` - Sets the maximum length of the assigned device ID received from DPS.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_TOPIC_BUFFER_SIZE` - Sets the size of the internal topic buffers in the DPS library.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_USER_NAME_BUFFER_SIZE` - Sets the user name buffer size.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_ID_SCOPE` - Sets the Azure IoT Hub DPS ID scope that is used while provisioning the device.
+* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_OPERATION_ID_BUFFER_SIZE` - Sets the size of the operation ID buffer.
+  DPS sends the operation ID during registration.
+
+Usage
+*****
+
+The application receives connection and message events through a single event handler.
+
+Initialization and connection
+=============================
+
+Pass your event handler to :c:func:`azure_iot_hub_init`.
+After initialization succeeds, call :c:func:`azure_iot_hub_connect`.
+
+If :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS` is disabled, pass ``NULL`` to use :kconfig:option:`CONFIG_AZURE_IOT_HUB_HOSTNAME` and :kconfig:option:`CONFIG_AZURE_IOT_HUB_DEVICE_ID`.
+To override either value at runtime, pass a :c:struct:`azure_iot_hub_config` with the corresponding buffer and size.
+
+If :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS` is enabled, pass a :c:struct:`azure_iot_hub_config` and choose how to connect:
+
+* To provision the device during connection, set ``use_dps`` to ``true``.
+  The library uses the device ID you provide as the registration ID, or :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_REG_ID` if you omit it.
+  The library uses :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_ID_SCOPE` as the ID scope and connects to the assigned hub after provisioning.
+* To connect directly, set ``use_dps`` to ``false`` and provide both the assigned host name and device ID.
+
+Event handling
+==============
+
+The :c:enumerator:`AZURE_IOT_HUB_EVT_CONNECTED` event indicates that the MQTT connection is established.
+Wait for :c:enumerator:`AZURE_IOT_HUB_EVT_READY` before sending data so that the subscriptions are in place.
+The handler also receives messages, device twin data, and direct method requests.
+For all event types, see :c:enum:`azure_iot_hub_evt_type`.
+
+Sending and receiving data
+==========================
+
+Use :c:func:`azure_iot_hub_send` to publish telemetry on the device-to-cloud topic.
+The following example sends a temperature reading:
 
 .. code-block:: c
 
-   static void dps_handler(enum azure_iot_hub_dps_reg_status state)
+   static int send_temperature(void)
    {
-      switch (state) {
-      case AZURE_IOT_HUB_DPS_REG_STATUS_NOT_STARTED:
-         LOG_INF("AZURE_IOT_HUB_DPS_REG_STATUS_NOT_STARTED");
-         break;
-      case AZURE_IOT_HUB_DPS_REG_STATUS_ASSIGNING:
-         LOG_INF("AZURE_IOT_HUB_DPS_REG_STATUS_ASSIGNING");
-         break;
-      case AZURE_IOT_HUB_DPS_REG_STATUS_ASSIGNED:
-         LOG_INF("AZURE_IOT_HUB_DPS_REG_STATUS_ASSIGNED");
+      static char payload[] = "{\"temperature\":21}";
+      struct azure_iot_hub_msg msg = {
+         .topic.type = AZURE_IOT_HUB_TOPIC_EVENT,
+         .payload.ptr = payload,
+         .payload.size = sizeof(payload) - 1,
+      };
 
-         /* Act on assignment */
-         k_sem_give(&dps_assigned_sem);
-         break;
-      case AZURE_IOT_HUB_DPS_REG_STATUS_FAILED:
-         LOG_INF("ZURE_IOT_HUB_DPS_REG_STATUS_FAILED");
-
-         /* Act on registration failure */
-         k_sem_give(&dps_registration_failed_sem);
-         break;
-      default:
-         LOG_WRN("Unhandled DPS registration status: %d", state);
-         break;
-      }
+      return azure_iot_hub_send(&msg);
    }
 
-   ...
-
-   int err;
-   struct azure_iot_hub_buf assigned_hostname;
-   struct azure_iot_hub_buf assigned_device_id;
-	struct azure_iot_hub_dps_config dps_cfg = {
-		.handler = dps_handler,
-
-      /* Can be left out to use CONFIG_AZURE_IOT_HUB_DPS_REG_ID instead. */
-		.reg_id = {
-			.ptr = device_id_buf,
-			.size = device_id_len,
-		},
-
-      /* Can be left out to use CONFIG_AZURE_IOT_HUB_DPS_ID_SCOPE instead. */
-      .id_scope = {
-			.ptr = id_scope_buf,
-			.size = id_scope_len,
-		},
-	};
-
-	err = azure_iot_hub_dps_init(&dps_cfg);
-   /* Error handling */
-
-   err = azure_iot_hub_dps_start();
-	if (err == 0) {
-		LOG_INF("The DPS process has started");
-
-      /* Wait for the registration process to complete. */
-      err = k_sem_take(&dps_done_sem, K_SECONDS(SOME_TIMEOUT));
-      /* Error handling */
-	} else if (err == -EALREADY) {
-		LOG_INF("Already assigned to an IoT hub, skipping DPS");
-	} else {
-      /* Error handling */
-	}
-	err = azure_iot_hub_dps_hostname_get(assigned_hostname);
-   /* Error handling */
-
-	err = azure_iot_hub_dps_device_id_get(assigned_device_id);
-   /* Error handling */
-
-   /* Use the hostname and device ID to connect to IoT Hub. */
-
-After the device has been successfully registered, the application can proceed to connect to the assigned IoT Hub using the obtained device ID.
-
-When a device has been assigned to an IoT Hub and the information is stored to the non-volatile memory, the DPS APIs always return the stored information and do not trigger a new registration.
-To delete the stored assignment information, call the :c:func:`azure_iot_hub_dps_reset` function.
-Alternatively, you can call the functions :c:func:`azure_iot_hub_dps_hostname_delete` or :c:func:`azure_iot_hub_dps_device_id_delete` to delete specific information.
-After calling the :c:func:`azure_iot_hub_dps_reset` function, the library must be initialized again.
-After the initialization, a new registration with the DPS can be started by calling the :c:func:`azure_iot_hub_dps_start` function.
-
-The DPS APIs are documented in the :ref:`azure_iot_hub_dps_api` section.
-
-Connecting to Azure IoT Hub
-===========================
-
-After the initialization, calling the :c:func:`azure_iot_hub_connect` function connects the device to the configured IoT hub or DPS instance, depending on the configuration.
-The initial TLS handshake takes a few seconds to complete, depending on the network conditions and the TLS cipher suite used.
-During the TLS handshake, the :c:func:`azure_iot_hub_connect` function blocks.
-Consider this when deciding the context from which the API is called.
-Optionally, DPS registration can be run automatically as part of the call to the :c:func:`azure_iot_hub_connect` function.
-
-.. note::
-   The :c:func:`azure_iot_hub_connect` function blocks when DPS registration is pending.
-   Running DPS as part of the :c:func:`azure_iot_hub_connect` function also limits the DPS configuration options as follows:
-
-   * The device ID is used as registration ID when registering with the DPS server.
-   * The ID scope is set in the :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_ID_SCOPE` option.
-
-   Use the DPS APIs directly if you need more control over the DPS registration process.
-
-When using the :c:func:`azure_iot_hub_connect` function, you can choose to provide the host name to the IoT Hub and device ID at runtime, or let the library use Kconfig options.
-
-Here is an example for setting the host name and device ID at runtime:
-
-.. code-block:: c
-
-   struct azure_iot_hub_config cfg = {
-      .hostname = {
-         .ptr = hostname_buffer,
-         .size = hostname_length,
-      },
-      .device_id = {
-         .ptr = device_id_buffer,
-         .size = device_id_length,
-      },
-      .use_dps = false,
-   };
-
-   err = azure_iot_hub_connect(&cfg);
-   /* Error handling */
-
-You can pass ``NULL`` or a zeroed-out configuration to the :c:func:`azure_iot_hub_connect` function.
-The library uses the values for host name and device ID from the Kconfig options :kconfig:option:`CONFIG_AZURE_IOT_HUB_HOSTNAME` and :kconfig:option:`CONFIG_AZURE_IOT_HUB_DEVICE_ID`, respectively.
-
-This code example uses a Kconfig value for the device ID (and by extension DPS registration ID) and runs DPS to acquire the assigned IoT Hub host name and assigned device ID.
-
-.. code-block:: c
-
-   struct azure_iot_hub_config cfg = {
-      .use_dps = true,
-   };
-
-   err = azure_iot_hub_connect(&cfg);
-   /* Error handling */
-
-After a successful connection, the library automatically subscribes to the following standard Azure IoT Hub MQTT topics (See `Azure IoT Hub MQTT protocol support`_ for details):
-
-* ``devices/<device ID>/messages/devicebound/#`` (cloud-to-device messages)
-* ``$iothub/twin/PATCH/properties/desired/#`` (desired properties update notifications)
-* ``$iothub/twin/res/#`` (operation responses)
-* ``$iothub/methods/POST/#`` (direct method requests)
-
-Currently, the library does not support persistent MQTT sessions.
-Hence subscriptions are requested for each connection to the IoT hub.
-
-For more information about the available APIs, see the :ref:`azure_iot_hub_api` section.
+Read incoming cloud-to-device messages from ``evt->data.msg.payload`` when the handler receives :c:enumerator:`AZURE_IOT_HUB_EVT_DATA_RECEIVED`.
+For details, see the :ref:`azure_iot_hub_api` section.
 
 .. _lib_azure_iot_hub_message_delivery:
 
@@ -885,48 +835,84 @@ After a reconnect, resend each unacknowledged QoS 1 message with the :c:func:`az
 Use the original message ID, and set the ``dup_flag`` field of the :c:struct:`azure_iot_hub_msg` structure to ``1``.
 
 
-Configuration
-*************
+Device twin
+===========
 
-To use the Azure IoT Hub library, you must enable the :kconfig:option:`CONFIG_AZURE_IOT_HUB` Kconfig option.
+The library requests the device twin after subscribing if either :kconfig:option:`CONFIG_AZURE_IOT_HUB_AUTO_DEVICE_TWIN_REQUEST` or :kconfig:option:`CONFIG_AZURE_FOTA` is enabled.
+To request it manually, call :c:func:`azure_iot_hub_send` with :c:enumerator:`AZURE_IOT_HUB_TOPIC_TWIN_REQUEST`.
+The handler receives the full twin in :c:enumerator:`AZURE_IOT_HUB_EVT_TWIN_RECEIVED` and subsequent desired property changes in :c:enumerator:`AZURE_IOT_HUB_EVT_TWIN_DESIRED_RECEIVED`.
 
-You can configure the following options when using this library:
+After applying a change, send the updated reported properties as JSON on :c:enumerator:`AZURE_IOT_HUB_TOPIC_TWIN_REPORTED`.
+The library reports the outcome through :c:enumerator:`AZURE_IOT_HUB_EVT_TWIN_RESULT_SUCCESS` or :c:enumerator:`AZURE_IOT_HUB_EVT_TWIN_RESULT_FAIL`.
 
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_HOSTNAME` - Sets the Azure IoT Hub host name. Note that the host name can also be provided at runtime.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DEVICE_ID` - Configures the device ID. The device ID can also be set at runtime.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_USER_NAME_BUF_SIZE` - Sets the user name buffer size. You can adjust the  buffer size to reduce stack usage, if you know the approximate size of your device ID.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_AUTO_DEVICE_TWIN_REQUEST` - Automatically requests the device twin upon connection to an IoT Hub.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_TOPIC_MAX_LEN` - Sets the maximum topic length. The topic buffers are allocated on the stack. You may have to adjust this option to match with your device ID length.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_MSG_PROPERTY_RECV_MAX_COUNT` - Sets the maximum number of message properties that can be parsed from an incoming message's topic.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_MSG_PROPERTY_BUFFER_SIZE` - Sets the size of the internal message property buffer used when sending messages with message properties, allocated on the stack. You can adjust this to fit your needs.
+Direct methods
+==============
 
-MQTT helper library specific options:
+The :c:enumerator:`AZURE_IOT_HUB_EVT_DIRECT_METHOD` event carries the method name, payload, and request ID.
+Call :c:func:`azure_iot_hub_method_respond` with the same request ID and the result.
 
-* :kconfig:option:`CONFIG_MQTT_HELPER_SEND_TIMEOUT` - Enables timeout when sending data to an IoT Hub.
-* :kconfig:option:`CONFIG_MQTT_HELPER_SEND_TIMEOUT_SEC` - Sets the send timeout value (in seconds) to use when sending data.
-* :kconfig:option:`CONFIG_MQTT_HELPER_SEC_TAG` - Sets the security tag where the Azure IoT Hub certificates are stored.
-* :kconfig:option:`CONFIG_MQTT_HELPER_SECONDARY_SEC_TAG` - Sets the security tag where the DigiCert Global Root G3 certificate is stored.
-* :kconfig:option:`CONFIG_MQTT_HELPER_PORT` - Sets the TCP port number to connect to.
-* :kconfig:option:`CONFIG_MQTT_HELPER_RX_TX_BUFFER_SIZE` - Sets the size of the MQTT RX and TX buffer that limits the message size, excluding the payload size.
-* :kconfig:option:`CONFIG_MQTT_HELPER_PAYLOAD_BUFFER_LEN` - Sets the MQTT payload buffer size.
-* :kconfig:option:`CONFIG_MQTT_HELPER_STACK_SIZE` - Sets the stack size for the internal thread in the library.
-* :kconfig:option:`CONFIG_MQTT_HELPER_NATIVE_TLS` - Configures the socket to be native for TLS instead of offloading TLS operations to the modem.
+Disconnection
+=============
 
-DPS-specific configuration:
+Call :c:func:`azure_iot_hub_disconnect` to close the connection.
+The handler receives :c:enumerator:`AZURE_IOT_HUB_EVT_DISCONNECTED` when the connection closes.
 
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS` - Enables Azure IoT Hub DPS.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_HOSTNAME` - Host name of the DPS server.
-  Do not change this unless you have configured DPS to use a different host name.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_REG_ID` - Registration ID to use in the registration request to DPS.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_HOSTNAME_MAX_LEN` - Maximum length of the assigned host name received from DPS.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_DEVICE_ID_MAX_LEN` - Maximum length of the assigned device ID received from DPS.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_TOPIC_BUFFER_SIZE` - Size of the internal topic buffers in the DPS library.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_USER_NAME_BUFFER_SIZE` - User name buffer size.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_ID_SCOPE` - Sets the Azure IoT Hub DPS ID scope that is used while provisioning the device.
-* :kconfig:option:`CONFIG_AZURE_IOT_HUB_DPS_OPERATION_ID_BUFFER_SIZE` - Size of the operation ID buffer. The operation ID is received from the IoT Hub during registration.
+Device provisioning
+===================
+
+To specify a separate registration ID or a runtime ID scope, use the :ref:`azure_iot_hub_dps_api` before connecting:
+
+1. Call :c:func:`azure_iot_hub_dps_init` with your registration status handler and configuration.
+   Keep the configuration buffers unchanged until provisioning finishes.
+#. Call :c:func:`azure_iot_hub_dps_start`.
+   If the function returns ``0``, wait for the registration result.
+   If it returns ``-EALREADY`` and :c:func:`azure_iot_hub_dps_hostname_get` succeeds, the device has a stored assignment and you can skip the wait.
+   Continue when the registration status handler receives :c:enumerator:`AZURE_IOT_HUB_DPS_REG_STATUS_ASSIGNED`.
+   When the handler receives :c:enumerator:`AZURE_IOT_HUB_DPS_REG_STATUS_FAILED`, stop waiting and handle the error.
+#. Retrieve the assignment with :c:func:`azure_iot_hub_dps_hostname_get` and :c:func:`azure_iot_hub_dps_device_id_get`.
+#. Pass the host name and device ID to :c:func:`azure_iot_hub_connect` with ``use_dps`` set to ``false``.
+
+DPS stores the assignment through the Settings subsystem (:kconfig:option:`CONFIG_SETTINGS`) so it survives resets and power loss.
+To delete one value, call :c:func:`azure_iot_hub_dps_hostname_delete` or :c:func:`azure_iot_hub_dps_device_id_delete`.
+To register again, call :c:func:`azure_iot_hub_dps_reset` to erase both values, then initialize and start DPS again.
+
+Firmware updates
+================
+
+For information about firmware updates, see :ref:`lib_azure_fota`.
+
+Samples using the library
+*************************
+
+The :ref:`azure_iot_hub` sample shows how to connect a device and exchange messages.
+
+Limitations
+***********
+
+* The library is :ref:`experimental <software_maturity>`.
+* Call :c:func:`azure_iot_hub_init` only once.
+* The :c:func:`azure_iot_hub_connect` function blocks during provisioning and the TLS handshake, which can take several seconds.
+* The library does not support persistent MQTT sessions.
+
+Dependencies
+************
+
+The Azure IoT Hub library uses the following dependencies:
+
+* `Azure SDK for Embedded C`_ (``CONFIG_AZURE_SDK``)
+* :ref:`lib_mqtt_helper` (:kconfig:option:`CONFIG_MQTT_HELPER`)
+* MQTT over TLS (:kconfig:option:`CONFIG_MQTT_LIB_TLS`)
+* :ref:`lib_azure_fota` (optional)
+
+DPS has the following additional dependencies:
+
+* Settings (:kconfig:option:`CONFIG_SETTINGS`) - Required by DPS.
+* cJSON (:kconfig:option:`CONFIG_CJSON_LIB`) - Selected by DPS.
 
 API documentation
 *****************
+
+The library provides separate APIs for hub communication and provisioning.
 
 .. _azure_iot_hub_api:
 
