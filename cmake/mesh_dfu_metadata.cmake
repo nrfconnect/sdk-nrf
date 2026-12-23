@@ -11,7 +11,7 @@ function(mesh_dfu_metadata)
   set(metadata_depends ${CMAKE_BINARY_DIR}/dfu_application.zip)
 
   add_custom_command(
-    OUTPUT ${PROJECT_BINARY_DIR}/dfu_application.zip_ble_mesh_metadata.json
+    OUTPUT ${metadata_dir}/dfu_application.zip_ble_mesh_metadata.json
     COMMAND
     ${PYTHON_EXECUTABLE}
     ${ZEPHYR_NRF_MODULE_DIR}/scripts/bluetooth/mesh/mesh_dfu_metadata.py
@@ -22,19 +22,23 @@ function(mesh_dfu_metadata)
   add_custom_target(
     parse_mesh_metadata
     ALL
-    DEPENDS ${PROJECT_BINARY_DIR}/dfu_application.zip_ble_mesh_metadata.json
+    DEPENDS ${metadata_dir}/dfu_application.zip_ble_mesh_metadata.json
   )
 
   add_custom_target(
-    # Prints already generated metadata
+    # Prints the metadata, generating it first if needed.
     ble_mesh_dfu_metadata
     COMMAND
     ${PYTHON_EXECUTABLE}
     ${ZEPHYR_NRF_MODULE_DIR}/scripts/bluetooth/mesh/mesh_dfu_metadata.py
-    --bin-path ${PROJECT_BINARY_DIR}
+    --bin-path ${metadata_dir}
     --print-metadata
     COMMAND_EXPAND_LISTS
+    COMMENT "Printing Bluetooth Mesh DFU metadata..."
   )
+
+  # The metadata must be generated before it can be printed.
+  add_dependencies(ble_mesh_dfu_metadata parse_mesh_metadata)
 endfunction()
 
 mesh_dfu_metadata()
