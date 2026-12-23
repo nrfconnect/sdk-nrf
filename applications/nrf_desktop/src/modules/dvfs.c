@@ -416,8 +416,9 @@ static bool app_event_handler(const struct app_event_header *aeh)
 			&dvfs_state_timeouts[DVFS_STATE_SMP_TRANSFER];
 		if (smp_transfer_timeout->timeout_ms > 0) {
 			process_dvfs_states(DVFS_STATE_SMP_TRANSFER, true);
-			(void) k_work_reschedule(&smp_transfer_timeout->timeout_work,
-						K_MSEC(smp_transfer_timeout->timeout_ms));
+			(void)k_work_cancel_delayable(&smp_transfer_timeout->timeout_work);
+			(void)k_work_schedule(&smp_transfer_timeout->timeout_work,
+					      K_MSEC(smp_transfer_timeout->timeout_ms));
 		}
 
 		return false;
@@ -428,8 +429,9 @@ static bool app_event_handler(const struct app_event_header *aeh)
 			&dvfs_state_timeouts[DVFS_STATE_CONFIG_CHANNEL];
 		if (config_channel_timeout->timeout_ms > 0) {
 			process_dvfs_states(DVFS_STATE_CONFIG_CHANNEL, true);
-			(void) k_work_reschedule(&config_channel_timeout->timeout_work,
-						K_MSEC(config_channel_timeout->timeout_ms));
+			(void)k_work_cancel_delayable(&config_channel_timeout->timeout_work);
+			(void)k_work_schedule(&config_channel_timeout->timeout_work,
+					      K_MSEC(config_channel_timeout->timeout_ms));
 		}
 
 		return false;
