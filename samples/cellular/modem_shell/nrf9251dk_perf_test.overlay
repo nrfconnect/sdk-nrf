@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
-/delete-node/ &cpuapp_cpucell_ipc_shm_ctrl;
-/delete-node/ &cpuapp_cpucell_ipc_shm_heap;
-/delete-node/ &cpucell_cpuapp_ipc_shm_heap;
+#include <zephyr/dt-bindings/memory-attr/memory-attr.h>
+#include <zephyr/dt-bindings/reserved-memory/nordic-owned-memory.h>
+
+/delete-node/ &cpuapp_cpucell_ram0x_region;
 
 /* Reduce size of application RAM. */
 &cpuapp_ram0x_sram {
@@ -14,17 +15,30 @@
 	ranges = <0x0 0x2f000000 0x54000>;
 };
 
-/* Bump TX buffer size to 36 kB. */
-&cpuapp_cpucell_ram0x_region {
-	cpuapp_cpucell_ipc_shm_ctrl: memory@4000 {
-		reg = <0x4000 DT_SIZE_K(4)>;
-	};
+/* Grow the shared memory region down by 20 kB and bump TX buffer size to 36 kB. */
+/ {
+	reserved-memory {
+		cpuapp_cpucell_ram0x_region: memory@2f054000 {
+			compatible = "nordic,owned-memory";
+			reg = <0x2f054000 DT_SIZE_K(48)>;
+			ranges = <0x0 0x2f054000 0xc000>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			nordic,access = <NRF_OWNER_ID_APPLICATION NRF_PERM_RW>,
+					<NRF_OWNER_ID_CELL NRF_PERM_RW>;
+			status = "okay";
 
-	cpuapp_cpucell_ipc_shm_heap: memory@5000 {
-		reg = <0x5000 DT_SIZE_K(36)>;
-	};
+			cpuapp_cpucell_ipc_shm_ctrl: memory@0 {
+				reg = <0x0 DT_SIZE_K(4)>;
+			};
 
-	cpucell_cpuapp_ipc_shm_heap: memory@e000 {
-		reg = <0xe000 DT_SIZE_K(8)>;
+			cpuapp_cpucell_ipc_shm_heap: memory@1000 {
+				reg = <0x1000 DT_SIZE_K(36)>;
+			};
+
+			cpucell_cpuapp_ipc_shm_heap: memory@a000 {
+				reg = <0xa000 DT_SIZE_K(8)>;
+			};
+		};
 	};
 };
