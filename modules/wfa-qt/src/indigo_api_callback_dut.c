@@ -1015,7 +1015,9 @@ static int configure_ap_wsc_handler(struct packet_wrapper *req, struct packet_wr
 	char bss_identifier_str[16], hw_mode_str[8];
 	struct bss_identifier_info bss_info;
 	int swap_hostapd = 0;
+#ifdef HOSTAPD_SUPPORT_MBSSID_WAR
 	int ret = 0;
+#endif
 
 	/* Stop hostapd [Begin] */
 
@@ -2002,6 +2004,35 @@ static int configure_sta_handler(struct packet_wrapper *req, struct packet_wrapp
 		CHECK_SNPRINTF(buffer, sizeof(buffer), ret, "SET sae_pwe %s", tlv->value);
 		ret = run_qt_command(buffer);
 		CHECK_RET();
+	}
+
+	tlv = find_wrapper_tlv_by_id(req, TLV_MLD_FORCE_SINGLE_LINK);
+	if (tlv) {
+		memset(buffer, 0, sizeof(buffer));
+		CHECK_SNPRINTF(buffer, sizeof(buffer), ret, "SET mld_force_single_link %s",
+			       tlv->value);
+		ret = run_qt_command(buffer);
+		CHECK_RET();
+	}
+
+	tlv = find_wrapper_tlv_by_id(req, TLV_MLD_CONNECT_BAND_PREF);
+	if (tlv) {
+		int band = 0;
+
+		if (!strncmp(tlv->value, "2.4GHz", 6)) {
+			band = 1;
+		} else if (!strncmp(tlv->value, "5GHz", 4)) {
+			band = 2;
+		} else if (!strncmp(tlv->value, "6GHz", 4)) {
+			band = 3;
+		}
+
+		memset(buffer, 0, sizeof(buffer));
+		CHECK_SNPRINTF(buffer, sizeof(buffer), ret, "SET mld_connect_band_pref %d", band);
+		/* Only supported by wpa_supplicant built with CONFIG_TESTING_OPTIONS */
+		if (run_qt_command(buffer) < 0) {
+			indigo_logger(LOG_LEVEL_WARNING, "%s not supported, ignored", buffer);
+		}
 	}
 
 	ret = run_qt_command("SET_NETWORK 0 scan_ssid 1");
