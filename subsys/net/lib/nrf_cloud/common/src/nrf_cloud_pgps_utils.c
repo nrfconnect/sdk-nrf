@@ -460,12 +460,25 @@ void *npgps_block_to_pointer(int block)
 
 int npgps_download_init(npgps_buffer_handler_t buf_handler, npgps_eot_handler_t end_handler)
 {
+	static bool dl_initialized;
+	int err;
+
 	__ASSERT(buf_handler != NULL, "Must specify buffer handler");
 	__ASSERT(end_handler != NULL, "Must specify end of transfer handler");
 	buffer_handler = buf_handler;
 	eot_handler = end_handler;
 
-	return downloader_init(&dl, &dl_cfg);
+	/* Initializing the downloader again would re-create thread on the same thread object. */
+	if (dl_initialized) {
+		return 0;
+	}
+
+	err = downloader_init(&dl, &dl_cfg);
+	if (err == 0) {
+		dl_initialized = true;
+	}
+
+	return err;
 }
 
 int npgps_download_start(const char *host, const char *file, int sec_tag, uint8_t pdn_id,
