@@ -1554,6 +1554,21 @@ int gnss_set_timing_source(enum gnss_timing_source source)
 	return err;
 }
 
+int gnss_set_ref_week(uint16_t week)
+{
+	int err;
+
+	gnss_api_init();
+
+	err = nrf_modem_gnss_ref_week_set(week);
+	if (err != 0) {
+		mosh_error("GNSS: Failed to set reference week, error: %d (%s)",
+			   err, gnss_err_to_str(err));
+	}
+
+	return err;
+}
+
 int gnss_set_agnss_data_enabled(bool ephe, bool alm, bool utc, bool klob, bool neq,
 				bool time, bool pos, bool integrity, bool ggto)
 {
