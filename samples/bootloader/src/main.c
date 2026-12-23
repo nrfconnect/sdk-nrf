@@ -25,6 +25,8 @@
 #include <nrfx_nvmc.h>
 #elif defined(CONFIG_NRFX_RRAMC)
 #include <nrfx_rramc.h>
+#elif defined(CONFIG_NRFX_MRAMC)
+#include <nrfx_mramc.h>
 #else
 #error "No NRFX memory backend selected"
 #endif
@@ -69,8 +71,19 @@ static const uint32_t b0_size = PARTITION_SIZE(b0_partition);
  */
 static const uint32_t huk_flag_addr = PARTITION_ADDRESS(hw_unique_key_partition);
 
-#if defined(CONFIG_NRFX_RRAMC) && !defined(CONFIG_SOC_FLASH_NRF_RRAM_UICR)
-static bool rramc_configure(void)
+#if defined(CONFIG_SOC_FLASH_NRF_UICR) || defined(CONFIG_SOC_FLASH_NRF_RRAM_UICR)
+#define HUK_BACKEND_FLASH_API
+#elif defined(CONFIG_NRFX_NVMC)
+#define HUK_BACKEND_NVMC
+#elif defined(CONFIG_NRFX_RRAMC) || defined(CONFIG_NRFX_MRAMC)
+#define HUK_BACKEND_XRAMC
+#endif
+
+#if defined(HUK_BACKEND_XRAMC)
+#if defined(CONFIG_NRFX_RRAMC)
+#define XRAMC_WORD_WRITE(address, value) nrfx_rramc_word_write(address, value)
+
+static bool xramc_configure(void)
 {
 	nrfx_rramc_config_t config = NRFX_RRAMC_DEFAULT_CONFIG(0);
 
@@ -79,13 +92,21 @@ static bool rramc_configure(void)
 
 	int err = nrfx_rramc_init(&config, NULL);
 
-	if (err != 0 && err != -EALREADY) {
-		return false;
-	}
+	return err == 0 || err == -EALREADY;
+}
+#else /* CONFIG_NRFX_MRAMC */
+#define XRAMC_WORD_WRITE(address, value) nrfx_mramc_word_write(address, value)
 
-	return true;
+static bool xramc_configure(void)
+{
+	nrfx_mramc_config_t config = NRFX_MRAMC_DEFAULT_CONFIG();
+
+	int err = nrfx_mramc_init(&config, NULL);
+
+	return err == 0 || err == -EALREADY;
 }
 #endif
+#endif /* HUK_BACKEND_XRAMC */
 
 int load_huk(void)
 {
@@ -94,7 +115,7 @@ int load_huk(void)
 		if (*(uint32_t *)huk_flag_addr == 0xFFFFFFFF) {
 			printk("First boot, expecting app to write HUK.\n");
 			/* Write done via NRFX API */
-#if defined(CONFIG_SOC_FLASH_NRF_UICR) || defined(CONFIG_SOC_FLASH_NRF_RRAM_UICR)
+#if defined(HUK_BACKEND_FLASH_API)
 			const uint32_t data = 0;
 			const struct device *dev =
 				DEVICE_DT_GET(DT_CHOSEN(zephyr_flash_controller));
@@ -106,23 +127,22 @@ int load_huk(void)
 				k_panic();
 				return -1;
 			}
-#elif defined(CONFIG_NRFX_NVMC)
+#elif defined(HUK_BACKEND_NVMC)
 			nrfx_nvmc_word_write(huk_flag_addr, 0);
-#elif defined(CONFIG_NRFX_RRAMC)
-			if (rramc_configure()) {
-				nrfx_rramc_word_write(huk_flag_addr, 0);
-			} else {
+#elif defined(HUK_BACKEND_XRAMC)
+			if (!xramc_configure()) {
 				printk("Error: Unable to set Hardware Unique Key.\n");
 				k_panic();
 				return -1;
 			}
+
+			XRAMC_WORD_WRITE(huk_flag_addr, 0);
 #endif
 			return 0;
 		}
 		printk("Error: Hardware Unique Key not present.\n");
 		k_panic();
 		return -1;
-
 	}
 
 	if (hw_unique_key_load_kdr() != HW_UNIQUE_KEY_SUCCESS) {
@@ -136,7 +156,6 @@ int load_huk(void)
 
 SYS_INIT(load_huk, PRE_KERNEL_2, 0);
 #endif
-
 
 static void validate_and_boot(const struct fw_info *fw_info, counter_t slot)
 {
