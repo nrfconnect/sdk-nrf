@@ -9,6 +9,30 @@ Migration notes for |NCS| v3.5.0 (Working draft)
 
 This document describes the changes required or recommended when migrating your application from |NCS| v3.4.0 to |NCS| v3.5.0.
 
+.. _migration_3_5_nrf52_ncs_main:
+
+nRF52 Series product support on |NCS| main
+******************************************
+
+nRF52 Series devices are no longer supported as product platforms on |NCS| main.
+|NCS| v3.4.x LTS remains the support line for nRF52-based products.
+
+If your application targets an nRF52 SoC, you have the following options:
+
+* Continue development and maintenance on the |NCS| v3.4.x LTS branch.
+* Migrate the product to a currently supported platform, such as the nRF54L or nRF53 Series.
+
+Board definitions for nRF52 hardware remain available in :ref:`zephyr:boards` for upstream Zephyr development.
+On ``main``, |NCS| integration for nRF52 product platforms is reduced.
+Samples, applications, and CI no longer treat nRF52 boards as product targets.
+Application guidance for nRF52 Series products is maintained in the |NCS| v3.4.x LTS documentation.
+See `Developing with nRF52 Series in nRF Connect SDK v3.4.x LTS`_.
+
+When moving an nRF52-based design to a supported Series, use the corresponding FOTA documentation:
+
+* For Bluetooth LE SMP FOTA, see :ref:`ug_nrf54l_developing_ble_fota` and :ref:`ug_nrf53_developing_ble_fota`.
+* For MCUboot direct XiP mode, see :ref:`ug_nrf54l_developing_ble_fota_mcuboot_direct_xip_mode`.
+
 .. HOWTO
    Add changes in the following format:
    Component (for example, application, sample or libraries)

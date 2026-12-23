@@ -1224,7 +1224,6 @@ ci_tests_drivers_flash:
     - nrf/drivers/flash/
     - nrf/subsys/nrf_rpc/
     - nrf/tests/drivers/flash/
-    - nrf/tests/drivers/flash_patch/
     - nrfxlib/nrf_rpc/
     - zephyr/drivers/flash/
     - nrf/tests/zephyr/boards/nrf/rram/

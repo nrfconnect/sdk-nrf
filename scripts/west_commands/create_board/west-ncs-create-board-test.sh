@@ -8,17 +8,6 @@ NCS_BASE="$SCRIPTDIR/../../.."
 SOC=${1}
 
 declare -a SOCS=(
-	"nRF52805-CAAA"
-	"nRF52810-QFAA"
-	"nRF52811-QFAA"
-	"nRF52820-QDAA"
-	"nRF52832-CIAA"
-	"nRF52832-QFAA"
-	"nRF52832-QFAB"
-	"nRF52833-QDAA"
-	"nRF52833-QIAA"
-	"nRF52840-QFAA"
-	"nRF52840-QIAA"
 	"nRF5340-QKAA"
 	"nRF54L05-QFAA"
 	"nRF54L10-QFAA"
@@ -58,9 +47,7 @@ for soc in "${SOCS[@]}"; do
 
 	echo "Building hello_world for: $board"
 
-	if [[ $soc == nRF52* ]]; then
-		west build -p -b $board $HELLO_WORLD
-	elif [[ $soc == nRF53* ]]; then
+	if [[ $soc == nRF53* ]]; then
 		west build -p -b $board/$soc_name/cpuapp $HELLO_WORLD
 		west build -p -b $board/$soc_name/cpuapp/ns $HELLO_WORLD
 		west build -p -b $board/$soc_name/cpunet $HELLO_WORLD
