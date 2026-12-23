@@ -11,8 +11,6 @@ You can use the BH1749 driver to measure the illuminance and color temperature o
 BH1749 is a color sensor IC that senses Red, Green, Blue (RBG) and Infrared and converts them to digital values.
 See `BH1749NUC-E`_ for more information about BH1749.
 
-The :ref:`bh1749` sample demonstrates how to run this library in an application.
-
 API documentation
 *****************
 
