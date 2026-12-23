@@ -6,15 +6,19 @@
 #include <zephyr/dfu/mcuboot.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/logging/log_ctrl.h>
+#include <zephyr/sys/reboot.h>
 #include <memfault/components.h>
 #include <net/fota_download.h>
 
 #include "memfault_fota_support.h"
 #include "cloud_connection.h"
-#include "sample_reboot.h"
 #include "trace_events.h"
 
 LOG_MODULE_REGISTER(memfault_fota_support, CONFIG_WIFI_NRF_CLOUD_LOG_LEVEL);
+
+/* Lets the network stack close DTLS before the reboot */
+#define REBOOT_DELAY_S 2
 
 /* Custom FOTA download callback (enabled through CONFIG_MEMFAULT_FOTA_DOWNLOAD_CALLBACK_CUSTOM)
  * so that the sample can cleanly disconnect from nRF Cloud before rebooting to apply the update.
@@ -23,9 +27,14 @@ void memfault_fota_download_callback(const struct fota_download_evt *evt)
 {
 	switch (evt->id) {
 	case FOTA_DOWNLOAD_EVT_FINISHED:
-		LOG_INF("FOTA update downloaded, rebooting to apply it");
-		disconnect_cloud();
-		sample_reboot_normal();
+		LOG_INF("FOTA update downloaded, disconnecting");
+		cloud_connection_stop();
+		k_sleep(K_SECONDS(REBOOT_DELAY_S));
+
+		LOG_INF("Rebooting");
+		log_flush();
+		LOG_PANIC();
+		sys_reboot(SYS_REBOOT_COLD);
 		break;
 	case FOTA_DOWNLOAD_EVT_ERROR:
 		LOG_ERR("FOTA download failed, cause: %d", evt->cause);

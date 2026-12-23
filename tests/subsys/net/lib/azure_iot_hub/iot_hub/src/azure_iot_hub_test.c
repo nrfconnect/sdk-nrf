@@ -7,11 +7,13 @@
 #include <stdbool.h>
 #include <zephyr/kernel.h>
 #include <string.h>
+#include <stdlib.h>
 #include <zephyr/init.h>
 
 #include <net/azure_iot_hub.h>
 
 #include "cmock_mqtt_helper.h"
+#include "cmock_azure_fota.h"
 
 #define TEST_DEVICE_ID			"run-time-test-device-id"
 #define TEST_DEVICE_ID_LEN		(sizeof(TEST_DEVICE_ID) - 1)
@@ -66,6 +68,16 @@
 					TEST_MSG_PROP_2_KEY "=" TEST_MSG_PROP_2_VALUE
 #define TEST_EXPECTED_TOPIC_2_PROPS_LEN	(sizeof(TEST_EXPECTED_TOPIC_2_PROPS) - 1)
 
+#define TEST_FOTA_REPORT		"{\"firmware\":{\"fwUpdateStatus\":\"applying\"}}"
+#define TEST_OTHER_REQUEST_ID		"1"
+
+/* The library waits up to 5 seconds for the device twin to acknowledge the FOTA report */
+#define TEST_FOTA_REPORT_TIMEOUT_MS	5000
+/* Upper bound for a FOTA done event that did not wait for the timeout */
+#define TEST_FOTA_DONE_FAST_MS		1000
+/* Delay of a device twin answer that arrives while the library waits for it */
+#define TEST_TWIN_ANSWER_DELAY_MS	100
+
 /* Copy of the Azure IoT Hub internal states definitions. */
 enum iot_hub_state {
 	STATE_UNINIT,
@@ -86,10 +98,42 @@ enum iot_hub_state {
 extern int unity_main(void);
 extern void iot_hub_state_set(enum iot_hub_state state);
 extern enum iot_hub_state iot_hub_state;
+extern void on_publish(struct mqtt_helper_buf topic, struct mqtt_helper_buf payload);
+
+/* How the device twin answers the FOTA report published in the publish stub. */
+enum twin_answer {
+	TWIN_ANSWER_NONE,
+	/* Answer before the library starts waiting for it. */
+	TWIN_ANSWER_EARLY,
+	/* Answer while the library waits for it. */
+	TWIN_ANSWER_DELAYED,
+	/* Failure answer before the library starts waiting for it. */
+	TWIN_ANSWER_FAILURE,
+	/* Answer to another request. */
+	TWIN_ANSWER_OTHER_ID,
+};
+
+static azure_fota_callback_t fota_callback;
+static enum twin_answer twin_answer;
+static char published_request_id[20];
+static int fota_done_count;
+
+static int azure_fota_init_stub(azure_fota_callback_t evt_handler, int num_calls)
+{
+	fota_callback = evt_handler;
+
+	return 0;
+}
 
 void setUp(void)
 {
 	iot_hub_state = STATE_UNINIT;
+	twin_answer = TWIN_ANSWER_NONE;
+	published_request_id[0] = '\0';
+	fota_done_count = 0;
+
+	__cmock_azure_fota_init_Stub(azure_fota_init_stub);
+	__cmock_azure_fota_msg_process_IgnoreAndReturn(0);
 }
 
 /* Stubs */
@@ -221,11 +265,102 @@ static int mqtt_helper_publish_method_respond_stub(const struct mqtt_publish_par
 	return 0;
 }
 
+/* Gives a device twin answer to the library, like the MQTT helper does when it receives one. */
+static void twin_answer_send(int status, const char *request_id)
+{
+	char topic[64];
+	struct mqtt_helper_buf topic_buf = {
+		.ptr = topic,
+	};
+	struct mqtt_helper_buf payload_buf = { 0 };
+
+	topic_buf.size = snprintk(topic, sizeof(topic), "$iothub/twin/res/%d/?$rid=%s",
+				  status, request_id);
+
+	on_publish(topic_buf, payload_buf);
+}
+
+static void twin_answer_work_fn(struct k_work *work)
+{
+	twin_answer_send(204, published_request_id);
+}
+
+static K_WORK_DELAYABLE_DEFINE(twin_answer_work, twin_answer_work_fn);
+
+static int mqtt_helper_publish_twin_report_stub(const struct mqtt_publish_param *param,
+						int num_calls)
+{
+	char topic[CONFIG_AZURE_IOT_HUB_TOPIC_MAX_LEN + 1];
+	const char *request_id;
+
+	/* The library must not give the FOTA done event before the report is sent. */
+	TEST_ASSERT_EQUAL(0, fota_done_count);
+
+	TEST_ASSERT_LESS_THAN(sizeof(topic), param->message.topic.topic.size);
+	memcpy(topic, param->message.topic.topic.utf8, param->message.topic.topic.size);
+	topic[param->message.topic.topic.size] = '\0';
+
+	request_id = strstr(topic, "$rid=");
+	TEST_ASSERT_NOT_NULL(request_id);
+	request_id += strlen("$rid=");
+	TEST_ASSERT_LESS_THAN(sizeof(published_request_id), strlen(request_id));
+	strcpy(published_request_id, request_id);
+
+	switch (twin_answer) {
+	case TWIN_ANSWER_EARLY:
+		twin_answer_send(204, published_request_id);
+		break;
+	case TWIN_ANSWER_DELAYED:
+		k_work_schedule(&twin_answer_work, K_MSEC(TEST_TWIN_ANSWER_DELAY_MS));
+		break;
+	case TWIN_ANSWER_FAILURE:
+		twin_answer_send(400, published_request_id);
+		break;
+	case TWIN_ANSWER_OTHER_ID:
+		twin_answer_send(204, TEST_OTHER_REQUEST_ID);
+		break;
+	default:
+		break;
+	}
+
+	return 0;
+}
 
 /* Event handler used in tests. */
 void evt_handler(struct azure_iot_hub_evt *evt)
 {
-	/* Nothing to do yet. */
+	if (evt->type == AZURE_IOT_HUB_EVT_FOTA_DONE) {
+		fota_done_count++;
+	}
+}
+
+/* Initializes and connects the library, and sends a FOTA done event from Azure FOTA.
+ * Returns the time in milliseconds until the library returned from the FOTA event.
+ */
+static uint32_t fota_done_run(void)
+{
+	struct azure_fota_event fota_evt = {
+		.type = AZURE_FOTA_EVT_DONE,
+		.report = TEST_FOTA_REPORT,
+	};
+	uint32_t start;
+
+	TEST_ASSERT_EQUAL(0, azure_iot_hub_init(evt_handler));
+	TEST_ASSERT_NOT_NULL(fota_callback);
+
+	__cmock_mqtt_helper_init_ExpectAnyArgsAndReturn(0);
+	__cmock_mqtt_helper_connect_ExpectAnyArgsAndReturn(0);
+	TEST_ASSERT_EQUAL(0, azure_iot_hub_connect(NULL));
+
+	iot_hub_state = STATE_CONNECTED;
+
+	__cmock_mqtt_helper_msg_id_get_ExpectAndReturn(1);
+	__cmock_mqtt_helper_publish_Stub(mqtt_helper_publish_twin_report_stub);
+
+	start = k_uptime_get_32();
+	fota_callback(&fota_evt);
+
+	return k_uptime_get_32() - start;
 }
 
 void test_azure_iot_hub_init_valid_handler(void)
@@ -658,6 +793,75 @@ void test_azure_iot_hub_method_respond_mqtt_fail(void)
 	__cmock_mqtt_helper_msg_id_get_ExpectAndReturn(1);
 
 	TEST_ASSERT_EQUAL(-ENXIO, azure_iot_hub_method_respond(&result));
+}
+
+void test_azure_iot_hub_request_id_not_truncated(void)
+{
+	struct azure_iot_hub_msg msg = {
+		.topic.type = AZURE_IOT_HUB_TOPIC_TWIN_REPORTED,
+		.payload = {
+			.ptr = TEST_UPDATE_REPORTED_MSG,
+			.size = TEST_UPDATE_REPORTED_MSG_LEN,
+		},
+	};
+	uint32_t before;
+	uint32_t after;
+	uint32_t request_id;
+
+	/* Make the uptime, used as request ID, at least 4 digits long. */
+	if (k_uptime_get_32() < 1000) {
+		k_msleep(1000 - k_uptime_get_32());
+	}
+
+	__cmock_mqtt_helper_publish_Stub(mqtt_helper_publish_twin_report_stub);
+	__cmock_mqtt_helper_msg_id_get_ExpectAndReturn(1);
+
+	iot_hub_state = STATE_CONNECTED;
+
+	before = k_uptime_get_32();
+	TEST_ASSERT_EQUAL(0, azure_iot_hub_send(&msg));
+	after = k_uptime_get_32();
+
+	request_id = strtoul(published_request_id, NULL, 10);
+	TEST_ASSERT_GREATER_OR_EQUAL(before, request_id);
+	TEST_ASSERT_LESS_OR_EQUAL(after, request_id);
+}
+
+void test_azure_iot_hub_fota_done_after_early_twin_answer(void)
+{
+	twin_answer = TWIN_ANSWER_EARLY;
+
+	TEST_ASSERT_LESS_THAN(TEST_FOTA_DONE_FAST_MS, fota_done_run());
+	TEST_ASSERT_EQUAL(1, fota_done_count);
+}
+
+void test_azure_iot_hub_fota_done_after_delayed_twin_answer(void)
+{
+	uint32_t duration;
+
+	twin_answer = TWIN_ANSWER_DELAYED;
+
+	duration = fota_done_run();
+	TEST_ASSERT_GREATER_OR_EQUAL(TEST_TWIN_ANSWER_DELAY_MS, duration);
+	TEST_ASSERT_LESS_THAN(TEST_FOTA_DONE_FAST_MS, duration);
+	TEST_ASSERT_EQUAL(1, fota_done_count);
+}
+
+void test_azure_iot_hub_fota_done_after_twin_failure(void)
+{
+	twin_answer = TWIN_ANSWER_FAILURE;
+
+	TEST_ASSERT_LESS_THAN(TEST_FOTA_DONE_FAST_MS, fota_done_run());
+	TEST_ASSERT_EQUAL(1, fota_done_count);
+}
+
+void test_azure_iot_hub_fota_done_after_timeout(void)
+{
+	/* An answer to another request must not end the wait. */
+	twin_answer = TWIN_ANSWER_OTHER_ID;
+
+	TEST_ASSERT_GREATER_OR_EQUAL(TEST_FOTA_REPORT_TIMEOUT_MS, fota_done_run());
+	TEST_ASSERT_EQUAL(1, fota_done_count);
 }
 
 int main(void)

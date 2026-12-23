@@ -328,9 +328,12 @@ If a new FOTA update is initiated, the console output is like this:
    <inf> downloader: Downloaded 1037380/1037380 bytes (100%)
    <inf> downloader: Download complete
    <inf> dfu_target_mcuboot: MCUBoot image-0 upgrade scheduled. Reset device to apply
-   <inf> azure_iot_hub_sample: AZURE_IOT_HUB_EVT_FOTA_DONE
-   <inf> azure_iot_hub_sample: The device will reboot in 5 seconds to apply update
    <inf> azure_iot_hub_sample: AZURE_IOT_HUB_EVT_TWIN_RESULT_SUCCESS, ID: 196
+   <inf> azure_iot_hub_sample: AZURE_IOT_HUB_EVT_FOTA_DONE, disconnecting
+   <wrn> azure_iot_hub: DISCONNECT, result: 0
+   <inf> azure_iot_hub_sample: AZURE_IOT_HUB_EVT_DISCONNECTED
+   <inf> azure_iot_hub_sample: Stopped connecting to IoT Hub
+   <inf> azure_iot_hub_sample: Rebooting
 
 Troubleshooting
 ===============

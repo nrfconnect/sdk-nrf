@@ -31,7 +31,6 @@ target_sources(app PRIVATE src/cloud_connection.c)
 target_sources(app PRIVATE src/message_queue.c)
 target_sources(app PRIVATE src/temperature.c)
 target_sources(app PRIVATE src/led_control.c)
-target_sources(app PRIVATE src/sample_reboot.c)
 target_sources(app PRIVATE src/shadow_config.c)
 
 if(CONFIG_LOCATION_TRACKING)

@@ -1006,15 +1006,16 @@ Networking samples
     * Support for TLS 1.3 in Wi-Fi builds (:file:`wifi.conf`), with TLS 1.2 kept as a fallback.
       The TLS version used depends on the security policy configured for the AWS IoT Core endpoint.
 
-  * Updated the Wi-Fi configuration to generate the private key on the device with the experimental :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option.
-    In Wi-Fi builds, the sample no longer reads the credentials from the :file:`certs/` folder.
-    You install the certificates with the TLS credentials shell.
-    To keep the previous behavior, enable the :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option instead.
+  * Updated:
+
+    * The Wi-Fi configuration to generate the private key on the device with the experimental :kconfig:option:`CONFIG_MQTT_HELPER_CREDENTIALS_KEYGEN` Kconfig option.
+      In Wi-Fi builds, the sample no longer reads the credentials from the :file:`certs/` folder.
+      You install the certificates with the TLS credentials shell.
+      To keep the previous behavior, enable the :kconfig:option:`CONFIG_MQTT_HELPER_PROVISION_CERTIFICATES` Kconfig option instead.
+    * The sample to stop its connection loop and wait 2 seconds after disconnecting from AWS IoT before rebooting to apply an application FOTA update.
 
   * Fixed:
 
-    * An issue where the sample could try to connect to AWS IoT before DNS was available and stop with a fatal error.
-      The sample now connects once the Connection Manager reports both IP connectivity and DNS as ready.
     * An issue where the sample could try to connect to AWS IoT before DNS was available and stop with a fatal error.
       The sample now connects once the Connection Manager reports both IP connectivity and DNS as ready.
     * An issue where a FOTA download in Wi-Fi builds failed after a stall, because the reconnect found no free network connection.
@@ -1096,6 +1097,7 @@ Networking samples
     * The sample to also trust the DigiCert Global Root G3 certificate.
       Provision it under the security tag set by the :kconfig:option:`CONFIG_MQTT_HELPER_SECONDARY_SEC_TAG` Kconfig option (``11``).
       The IoT hub device endpoint uses a certificate chain to this root CA certificate when the device supports ECDSA.
+    * The sample to stop its connection loop and wait 2 seconds after disconnecting from Azure IoT Hub before rebooting to apply a FOTA update, instead of rebooting after a fixed 5 seconds without disconnecting.
 
   * Fixed:
 
@@ -1786,6 +1788,8 @@ Libraries for networking
     * The documentation of the :c:func:`aws_iot_connect` function to list the positive error code that it returns when the broker host name cannot be resolved.
     * The library to enable the TLS Server Name Indication (SNI) extension (:kconfig:option:`CONFIG_MBEDTLS_SSL_SERVER_NAME_INDICATION`) by default when Mbed TLS is used.
       Azure IoT Hub rejects TLS connections without SNI, so applications that did not enable the option failed to connect.
+    * The library to send the :c:enumerator:`AZURE_IOT_HUB_EVT_FOTA_DONE` event only after the device twin acknowledges the FOTA status report, or after 5 seconds without an answer.
+      The application can reboot when it receives the event, without losing the report.
 
   * Fixed:
 
@@ -1794,6 +1798,7 @@ Libraries for networking
       This happened when the topic ended with a classic shadow operation.
     * An issue where the device did not load the stored DPS assignment after a reboot when the NVS settings backend was used.
       The device then ran the DPS registration again.
+    * An issue where the library cut the request IDs that it created to three characters.
 
 * :ref:`lib_modem_antenna`:
 

@@ -43,6 +43,8 @@ LOG_MODULE_REGISTER(azure_iot_hub_sample, CONFIG_AZURE_IOT_HUB_SAMPLE_LOG_LEVEL)
 #define EVENT_INTERVAL		20
 #define RECV_BUF_SIZE		1024
 #define APP_WORK_Q_STACK_SIZE	KB(8)
+/* Lets TCP retransmit the MQTT disconnection if needed before the reboot */
+#define REBOOT_DELAY_S		2
 
 static struct method_data {
 	struct k_work work;
@@ -52,7 +54,6 @@ static struct method_data {
 } method_data;
 static struct k_work twin_report_work;
 static struct k_work_delayable send_event_work;
-static struct k_work_delayable reboot_work;
 
 static char recv_buf[RECV_BUF_SIZE];
 static void direct_method_handler(struct k_work *work);
@@ -64,6 +65,9 @@ static bool dps_assigned;
 
 /* Given when the IoT Hub connection ends, to start a new connection */
 static K_SEM_DEFINE(disconnected_sem, 0, 1);
+
+/* Set when the main loop must stop connecting to IoT Hub */
+static atomic_t connection_stopped;
 
 /* A work queue is created to execute potentially blocking calls from.
  * This is done to avoid blocking for example the system work queue for extended
@@ -171,13 +175,12 @@ static void on_evt_direct_method(struct azure_iot_hub_method *method)
 	k_work_submit_to_queue(&application_work_q, &method_data.work);
 }
 
-static void reboot_work_fn(struct k_work *work)
+/* Disconnect from IoT Hub and do not reconnect, for example before a reboot */
+static void connection_stop(void)
 {
-	ARG_UNUSED(work);
-
-	log_flush();
-	LOG_PANIC();
-	sys_reboot(SYS_REBOOT_COLD);
+	/* Set before disconnecting so that the main loop does not reconnect */
+	atomic_set(&connection_stopped, true);
+	(void)azure_iot_hub_disconnect();
 }
 
 static void azure_event_handler(struct azure_iot_hub_evt *const evt)
@@ -254,9 +257,16 @@ static void azure_event_handler(struct azure_iot_hub_evt *const evt)
 		LOG_INF("AZURE_IOT_HUB_EVT_FOTA_START");
 		break;
 	case AZURE_IOT_HUB_EVT_FOTA_DONE:
-		LOG_INF("AZURE_IOT_HUB_EVT_FOTA_DONE");
-		LOG_INF("The device will reboot in 5 seconds to apply update");
-		k_work_schedule(&reboot_work, K_SECONDS(5));
+		LOG_INF("AZURE_IOT_HUB_EVT_FOTA_DONE, disconnecting");
+
+		/* Disconnect and do not reconnect before the reboot */
+		connection_stop();
+		k_sleep(K_SECONDS(REBOOT_DELAY_S));
+
+		LOG_INF("Rebooting");
+		log_flush();
+		LOG_PANIC();
+		sys_reboot(SYS_REBOOT_COLD);
 		break;
 	case AZURE_IOT_HUB_EVT_FOTA_ERASE_PENDING:
 		LOG_INF("AZURE_IOT_HUB_EVT_FOTA_ERASE_PENDING");
@@ -442,7 +452,6 @@ static void work_init(void)
 	k_work_init(&method_data.work, direct_method_handler);
 	k_work_init(&twin_report_work, twin_report_work_fn);
 	k_work_init_delayable(&send_event_work, send_event);
-	k_work_init_delayable(&reboot_work, reboot_work_fn);
 
 	k_work_queue_start(&application_work_q, application_stack_area,
 		       K_THREAD_STACK_SIZEOF(application_stack_area),
@@ -647,7 +656,7 @@ int main(void)
 	/* After a connection is established, the Azure IoT Hub library generates
 	 * events, see azure_event_handler(). The loop connects again when it ends.
 	 */
-	while (true) {
+	while (!atomic_get(&connection_stopped)) {
 		/* At once the first time, then after the delay or a network change */
 		err = conn_mgr_wait_ready(READY_MASK, &last_seen,
 					  K_SECONDS(CONFIG_SAMPLE_RECONNECT_DELAY_SECONDS));
@@ -665,7 +674,15 @@ int main(void)
 			(void)k_sem_take(&disconnected_sem, K_FOREVER);
 		}
 
+		if (atomic_get(&connection_stopped)) {
+			break;
+		}
+
 		LOG_INF("Next connection retry in %d seconds, or when the network changes",
 			CONFIG_SAMPLE_RECONNECT_DELAY_SECONDS);
 	}
+
+	LOG_INF("Stopped connecting to IoT Hub");
+
+	return 0;
 }
