@@ -9,6 +9,16 @@ if PSA_CRYPTO
 config MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER
 	bool
 
+config MBEDTLS_PSA_KEY_ATTRIBUTES_RESERVE_OWNER
+	bool
+	depends on !MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER
+	default y if PSA_SSF_CRYPTO_CLIENT
+	help
+	  Add a reserved field in place of the key owner to
+	  psa_key_attributes_t, so that the struct has the same size and
+	  layout as in a crypto service whose key IDs encode the owner.
+	  IronSide SE requires this of its clients.
+
 rsource "Kconfig.psa.defconfig"
 
 rsource "src/core/Kconfig"
