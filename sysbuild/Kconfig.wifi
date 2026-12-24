@@ -64,6 +64,30 @@ config WIFI_PATCHES_EXT_FLASH_STORE
 
 endchoice
 
+config WIFI_PATCHES_DFU
+	bool "nRF70 firmware patch DFU"
+	depends on WIFI_PATCHES_EXT_FLASH_STORE
+	depends on BOOTLOADER_MCUBOOT
+	depends on !MCUBOOT_MODE_SINGLE_APP
+	help
+	  Make the nRF70 firmware patch stored in external memory a separate MCUboot image, so
+	  that it can be updated independently of the application.
+
+	  The patch is registered as the first MCUboot extra image, so it gets the image number
+	  that follows the application, network core, QSPI XIP and MCUboot images, for example
+	  1 on an nRF5340 without a network core update slot. The primary slot of that image
+	  must start with the MCUboot header, immediately followed by the
+	  nrf70_wifi_fw_partition partition.
+
+config WIFI_PATCHES_DFU_VERSION
+	string "nRF70 firmware patch image version"
+	depends on WIFI_PATCHES_DFU
+	default "0.0.0+0"
+	help
+	  Version of the signed nRF70 firmware patch MCUboot image. It is independent of the
+	  application image version. Increase it when shipping a new patch if MCUboot is
+	  configured with downgrade prevention.
+
 endif # WIFI_NRF70
 
 endmenu

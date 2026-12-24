@@ -114,7 +114,9 @@ config MCUBOOT_COMPRESSED_IMAGE_SUPPORT
 
 config MCUBOOT_EXTRA_IMAGES
 	int "Extra images"
+	default 1 if WIFI_PATCHES_DFU
 	default 0
+	range 1 2 if WIFI_PATCHES_DFU
 	range 0 2
 	depends on !MCUBOOT_MODE_SINGLE_APP
 
@@ -161,6 +163,9 @@ config MCUBOOT_MIN_ADDITIONAL_UPDATEABLE_IMAGES
 config MCUBOOT_UPDATEABLE_IMAGES
 	int "Updateable images"
 	range MCUBOOT_MIN_UPDATEABLE_IMAGES MCUBOOT_MAX_UPDATEABLE_IMAGES
+	default 4 if WIFI_PATCHES_DFU && MCUBOOT_MIN_UPDATEABLE_IMAGES = 3
+	default 3 if WIFI_PATCHES_DFU && MCUBOOT_MIN_UPDATEABLE_IMAGES = 2
+	default 2 if WIFI_PATCHES_DFU
 	help
 	  The number of images that MCUboot will be built with. Note that if
 	  ``MCUBOOT_ADDITIONAL_UPDATEABLE_IMAGES`` is set to a non-zero value then that value will

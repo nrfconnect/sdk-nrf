@@ -30,6 +30,13 @@ config MCUBOOT_EXTRA_2_IMAGE_NUMBER
 	int "Extra 2 image number (informative only, do not change)"
 	default -1
 
+config MCUBOOT_WIFI_PATCHES_IMAGE_NUMBER
+	int "nRF70 firmware patch image number (informative only, do not change)"
+	default -1
+	help
+	  MCUboot image number of the nRF70 firmware patch when it is updated as a separate image
+	  (SB_CONFIG_WIFI_PATCHES_DFU), or -1 otherwise.
+
 if MCUBOOT
 
 config MCUBOOT_MCUBOOT_S0_S1_VERSION_MAJOR
