@@ -7,10 +7,10 @@
 #include "cracen_ml_kem_internal.h"
 #include "cracen_ml_kem_sampling.h"
 
-#include <internal/pqc/cracen_pqc_bits.h>
 #include <internal/pqc/cracen_pqc_xof.h>
 #include <cracen_psa_primitives.h>
 #include <cracen_psa_xof.h>
+#include <cracen/common.h>
 #include <nrf_security_mem_helpers.h>
 #include <string.h>
 #include <zephyr/sys/util.h>
@@ -20,8 +20,15 @@
 /* The number of bytes reqired by a single iteration of the rejection loop. */
 #define ML_KEM_XOF_BYTES_PER_SQUEEZE	3
 
-/* Largest eta of any parameter set, bounding the PRF output (64 * eta bytes). */
+/* The eta values of the parameter sets (FIPS 203, Table 2). The largest one
+ * bounds the PRF output (64 * eta bytes).
+ */
+#define ML_KEM_ETA_2			2
 #define ML_KEM_ETA_MAX			3
+
+/* Bit masks selecting every second (eta = 2) or every third (eta = 3) bit. */
+#define ML_KEM_CBD2_MASK		0x55555555u
+#define ML_KEM_CBD3_MASK		0x00249249u
 
 /* FIPS203, Section 4.1: PRF_eta returns (64*eta)-byte output. */
 #define ML_KEM_MAX_PRF_OUT_SZ_BYTES	(64u * ML_KEM_ETA_MAX)
@@ -101,6 +108,41 @@ exit:
 	return status;
 }
 
+/* FIPS 203, Algorithm 8 for eta = 2. */
+static void cbd2(const uint8_t *buf, ml_kem_poly_t *out)
+{
+	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT / 8; i++) {
+		uint32_t t = cracen_get_le32(&buf[4 * i]);
+		uint32_t d = (t & ML_KEM_CBD2_MASK) + ((t >> 1) & ML_KEM_CBD2_MASK);
+
+		for (uint32_t j = 0; j < 8; j++) {
+			int16_t x = (d >> (4 * j)) & 0x3u;
+			int16_t y = (d >> (4 * j + 2)) & 0x3u;
+
+			out->coeffs[8 * i + j] = x - y;
+		}
+	}
+}
+
+/* FIPS 203, Algorithm 8 for eta = 3. */
+static void cbd3(const uint8_t *buf, ml_kem_poly_t *out)
+{
+	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT / 4; i++) {
+		uint32_t t = (uint32_t)buf[3 * i] |
+			      ((uint32_t)buf[3 * i + 1] << 8) |
+			      ((uint32_t)buf[3 * i + 2] << 16);
+		uint32_t d = (t & ML_KEM_CBD3_MASK) + ((t >> 1) & ML_KEM_CBD3_MASK) +
+			     ((t >> 2) & ML_KEM_CBD3_MASK);
+
+		for (uint32_t j = 0; j < 4; j++) {
+			int16_t x = (d >> (6 * j)) & 0x7u;
+			int16_t y = (d >> (6 * j + 3)) & 0x7u;
+
+			out->coeffs[4 * i + j] = x - y;
+		}
+	}
+}
+
 psa_status_t cracen_ml_kem_sample_poly_cbd(const uint8_t *seed, uint8_t nonce, uint8_t eta,
 					   ml_kem_poly_t *out)
 {
@@ -109,7 +151,7 @@ psa_status_t cracen_ml_kem_sample_poly_cbd(const uint8_t *seed, uint8_t nonce, u
 	uint8_t prf_out_bytes[ML_KEM_MAX_PRF_OUT_SZ_BYTES];
 	size_t prf_out_bytes_len = 64u * eta;
 
-	if (eta > ML_KEM_ETA_MAX) {
+	if (eta != ML_KEM_ETA_2 && eta != ML_KEM_ETA_MAX) {
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
@@ -126,26 +168,16 @@ psa_status_t cracen_ml_kem_sample_poly_cbd(const uint8_t *seed, uint8_t nonce, u
 		goto exit;
 	}
 
-	struct pqc_bit_reader reader = {.next = prf_out_bytes, .acc = 0, .acc_bits = 0};
-
-	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT; i++) {
-		int16_t x = 0;
-		int16_t y = 0;
-
-		/** FIPS 203, Algorithm 8: two sums of eta consecutive bits each. Their
-		 *  difference lies in [-eta, eta], which is already a signed
-		 *  representative of (x - y) mod q; the canonical form is produced when
-		 *  the coefficient is encoded or compressed (e.g. by calling cracen_ml_kem_ntt()).
-		 */
-		for (uint8_t j = 0; j < eta; j++) {
-			x += (int16_t)cracen_pqc_read_bits(&reader, 1);
-		}
-
-		for (uint8_t j = 0; j < eta; j++) {
-			y += (int16_t)cracen_pqc_read_bits(&reader, 1);
-		}
-
-		out->coeffs[i] = (int16_t)(x - y);
+	/** FIPS 203, Algorithm 8: two sums of eta consecutive bits each. Their
+	 *  difference lies in [-eta, eta], which is already a signed
+	 *  representative of (x - y) mod q; the canonical form is produced when
+	 *  the coefficient is encoded or compressed (e.g. by calling cracen_ml_kem_ntt()).
+	 *  eta is a parameter of the set, so this branch does not depend on secret data.
+	 */
+	if (eta == ML_KEM_ETA_2) {
+		cbd2(prf_out_bytes, out);
+	} else {
+		cbd3(prf_out_bytes, out);
 	}
 
 exit:
