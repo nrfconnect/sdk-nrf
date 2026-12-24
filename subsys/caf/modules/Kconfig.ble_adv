@@ -197,6 +197,24 @@ config CAF_BLE_ADV_BLE_BOND_SUPPORTED
 	  advertising module should not start advertising before the Bluetooth LE bond module is
 	  initialized.
 
+config CAF_BLE_ADV_EXT_ADV
+	bool "Use Extended Advertising"
+	depends on BT_EXT_ADV
+	depends on !CAF_BLE_ADV_DIRECT_ADV
+	help
+	  Use Extended Advertising instead of Standard Advertising for undirected advertising.
+	  The combination of directed and extended advertising is not supported yet.
+
+if CAF_BLE_ADV_EXT_ADV
+
+config CAF_BLE_ADV_EXT_ADV_TX_POWER
+	bool "Include TX power in Extended Advertising Header"
+	depends on !BT_ADV_PROV_TX_POWER
+	help
+	  Include the selected TX power in the Extended Advertising parameters.
+
+endif # CAF_BLE_ADV_EXT_ADV
+
 module = CAF_BLE_ADV
 module-str = caf module BLE advertising
 source "subsys/logging/Kconfig.template.log_config"
