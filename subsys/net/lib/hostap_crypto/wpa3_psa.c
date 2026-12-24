@@ -68,8 +68,14 @@ struct wpa3_psa_setup_params {
 	bool gdh;
 };
 
-/* Internal PSA operation context */
+/*
+ * Internal PSA operation context, stored in sae_data->tmp. The supplicant
+ * reads and writes sae->tmp fields directly (bssid, own_addr, peer_addr,
+ * peer_rejected_groups, ...), so a real struct sae_temporary_data must
+ * sit at offset 0.
+ */
 struct wpa3_psa_operation {
+	struct sae_temporary_data tmp;
 	psa_pake_operation_t pake_op;
 	psa_pake_cipher_suite_t cipher_suite;
 	psa_key_id_t password_key;
@@ -97,6 +103,9 @@ struct wpa3_psa_operation {
 	u16 send_confirm;
 	u16 rc;
 };
+
+BUILD_ASSERT(offsetof(struct wpa3_psa_operation, tmp) == 0,
+	     "sae_data->tmp must point at the embedded sae_temporary_data");
 
 /*
  * init_psa_op() allocates this as one contiguous chunk. It is mostly the
@@ -191,8 +200,7 @@ static int init_psa_op(struct sae_data *sae)
 	os_memset(op->kck, 0, sizeof(op->kck));
 	os_memset(op->pmkid, 0, sizeof(op->pmkid));
 
-	/* Store in sae_data->tmp */
-	sae->tmp = (struct sae_temporary_data *)op;
+	sae->tmp = &op->tmp;
 
 	return 0;
 }
@@ -1777,6 +1785,19 @@ static void wpa3_psa_cleanup_operation(struct wpa3_psa_operation *op)
 		psa_destroy_key(op->password_key);
 		op->password_key = PSA_KEY_ID_NULL;
 	}
+
+	wpabuf_free(op->tmp.anti_clogging_token);
+	op->tmp.anti_clogging_token = NULL;
+	wpabuf_free(op->tmp.own_rejected_groups);
+	op->tmp.own_rejected_groups = NULL;
+	wpabuf_free(op->tmp.peer_rejected_groups);
+	op->tmp.peer_rejected_groups = NULL;
+	os_free(op->tmp.pw_id);
+	op->tmp.pw_id = NULL;
+	os_free(op->tmp.parsed_pw_id);
+	op->tmp.parsed_pw_id = NULL;
+	os_free(op->tmp.dec_pw_id);
+	op->tmp.dec_pw_id = NULL;
 
 	/* Clear sensitive data */
 	os_memset(op->password, 0, sizeof(op->password));
