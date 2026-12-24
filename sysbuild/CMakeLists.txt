@@ -250,6 +250,20 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
 
         set(${current_cache_name} ${value} CACHE INTERNAL "" FORCE)
       endforeach()
+
+      # The extra image flashers are added before the application sysbuild.cmake registers its
+      # binaries, so point them at the signed hex files once all binaries are known.
+      get_property(extra_names GLOBAL PROPERTY DFU_EXTRA_NAMES)
+      list(LENGTH extra_names extra_names_count)
+      foreach(index RANGE ${extra_images_last_index})
+        if(index LESS extra_names_count)
+          list(GET extra_names ${index} extra_name)
+          math(EXPR extra_number "${index} + 1")
+          set(dfu_extra_${extra_number}_HEX_FILE "${CMAKE_BINARY_DIR}/${extra_name}.signed.hex"
+            CACHE FILEPATH "Hex file to flash" FORCE
+          )
+        endif()
+      endforeach()
     endif()
 
     # Output details on image IDs
