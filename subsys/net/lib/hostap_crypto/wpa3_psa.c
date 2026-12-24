@@ -651,6 +651,18 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 		return WLAN_STATUS_UNSPECIFIED_FAILURE;
 	}
 
+	/*
+	 * IEEE Std 802.11-2020, 12.4.8.6.1: once Accepted, a new commit must
+	 * not reuse the accepted peer-scalar. The PAKE operation is single use
+	 * and keeps nothing to compare against, so only take a commit while
+	 * Committed, which is also the only state the SME calls this in.
+	 */
+	if (sae->state != SAE_COMMITTED) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: Unexpected commit in state %s",
+			   sae_state_txt(sae->state));
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
 	if (len < WPA3_PSA_SAE_GROUP_LEN) {
 		return WLAN_STATUS_UNSPECIFIED_FAILURE;
 	}
