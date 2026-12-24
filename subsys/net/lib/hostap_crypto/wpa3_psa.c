@@ -238,14 +238,15 @@ int sae_set_group(struct sae_data *sae, int group)
 
 	/* Handle group selection - group 0 means auto-select, default to group 19 (NIST P-256) */
 	if (group == 0) {
-		group = 19;
-	} else if (group != 19) {
+		group = WPA3_PSA_SAE_GROUP_19;
+	} else if (group != WPA3_PSA_SAE_GROUP_19) {
 		wpa_printf(MSG_DEBUG, "WPA3-PSA: Only group 19 (NIST P-256) is supported, got %d",
 			   group);
 		return -1;
 	}
 
 	op->group = group;
+	sae->group = group;
 	return 0;
 }
 
@@ -474,10 +475,20 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 		     size_t *token_len, int *allowed_groups, int h2e, int *ie_offset)
 {
 	struct wpa3_psa_operation *op;
+	u16 res;
 
 	op = get_psa_op(sae);
 	if (!op) {
 		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	if (len < WPA3_PSA_SAE_GROUP_LEN) {
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	res = sae_group_allowed(sae, allowed_groups, WPA_GET_LE16(data));
+	if (res != WLAN_STATUS_SUCCESS) {
+		return res;
 	}
 
 	/* Update H2E flag if peer indicates H2E support */
@@ -526,10 +537,6 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 	if (token) {
 		*token = NULL;
 		*token_len = 0;
-	}
-
-	if (allowed_groups) {
-		*allowed_groups = 0; /* No groups specified */
 	}
 
 	if (ie_offset) {
@@ -645,11 +652,25 @@ int sae_check_confirm(struct sae_data *sae, const u8 *data, size_t len, int *ie_
  */
 u16 sae_group_allowed(struct sae_data *sae, int *allowed_groups, u16 group)
 {
-	/* Only allow group 19 */
-	if (group == 19) {
-		return WLAN_STATUS_SUCCESS;
+	if (allowed_groups && !int_array_includes(allowed_groups, group)) {
+		wpa_printf(MSG_DEBUG,
+			   "WPA3-PSA: Proposed group %u not enabled in the current configuration",
+			   group);
+		return WLAN_STATUS_FINITE_CYCLIC_GROUP_NOT_SUPPORTED;
 	}
-	return WLAN_STATUS_FINITE_CYCLIC_GROUP_NOT_SUPPORTED;
+
+	if (sae->state == SAE_COMMITTED && group != sae->group) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: Do not allow group to be changed (%u -> %u)",
+			   sae->group, group);
+		return WLAN_STATUS_FINITE_CYCLIC_GROUP_NOT_SUPPORTED;
+	}
+
+	if (group != WPA3_PSA_SAE_GROUP_19) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: Unsupported Finite Cyclic Group %u", group);
+		return WLAN_STATUS_FINITE_CYCLIC_GROUP_NOT_SUPPORTED;
+	}
+
+	return WLAN_STATUS_SUCCESS;
 }
 
 /**
