@@ -1940,6 +1940,12 @@ This section provides detailed lists of changes by :ref:`script <scripts>`.
     The argument accepts a floating-point peripheral synchronization event offset in microseconds and is applied before clock drift compensation.
     This allows tuning merged results for the repeatable, constant delays.
 
+* Partition Manager-to-DTS conversion script (:file:`scripts/pm_to_dts.py`), described on the :ref:`migration_partitions` page:
+
+  * Fixed the conversion of layouts with the nRF70 Series firmware patch DFU.
+    The script placed the ``nrf70_wifi_fw_partition`` label on the start of the MCUboot slot instead of the firmware patch, which starts after the MCUboot image header.
+    It now generates the firmware patch partition as a subpartition of the slot.
+
 Integrations
 ============
 
