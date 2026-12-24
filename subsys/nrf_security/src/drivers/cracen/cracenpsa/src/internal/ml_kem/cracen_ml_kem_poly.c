@@ -7,6 +7,8 @@
 #include "cracen_ml_kem_internal.h"
 #include "cracen_ml_kem_poly.h"
 
+#include <zephyr/toolchain.h>
+
 /* q^(-1) mod 2^16, used by the Montgomery reduction. The value is 62209, given
  * here as its int16_t representative.
  */
@@ -45,7 +47,7 @@ static const int16_t zetas[ML_KEM_POLY_COEFFS_COUNT / 2] = {
 /* Computes a * R^(-1) mod q for |a| < 2^15 * q.
  * Result lies in (-q, q).
  */
-static int16_t montgomery_reduce(int32_t a)
+static ALWAYS_INLINE int16_t montgomery_reduce(int32_t a)
 {
 	int16_t t = (int16_t)a * ML_KEM_QINV;
 
@@ -53,7 +55,7 @@ static int16_t montgomery_reduce(int32_t a)
 }
 
 /* Reduces any int16_t to a representative in (-q, q). */
-static int16_t barrett_reduce(int16_t a)
+static ALWAYS_INLINE int16_t barrett_reduce(int16_t a)
 {
 	int16_t t = (int16_t)(((int32_t)ML_KEM_BARRETT_V * a + (1 << 25)) >> 26);
 
@@ -116,7 +118,8 @@ void cracen_ml_kem_ntt_inversed(ml_kem_poly_t *poly)
 /* One degree-1 base multiplication in Z_q[X]/(X^2 - zeta)
  * (FIPS 203, Algorithm 12, BaseCaseMultiply).
  */
-static void base_case_multiply(int16_t *out, const int16_t *a, const int16_t *b, int16_t zeta)
+static ALWAYS_INLINE void base_case_multiply(int16_t *out, const int16_t *a, const int16_t *b,
+					     int16_t zeta)
 {
 	int16_t c0;
 	int16_t c1;
