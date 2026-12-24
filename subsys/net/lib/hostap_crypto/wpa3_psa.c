@@ -432,7 +432,17 @@ int sae_write_commit(struct sae_data *sae, struct wpabuf *buf, const struct wpab
 	}
 	wpabuf_put_data(buf, scalar_elem, WPA3_PSA_SAE_COMMIT_PSA_LEN);
 
+	/* Kept so sae_parse_commit() can check that the peer echoes it */
+	os_free(op->tmp.pw_id);
+	op->tmp.pw_id = NULL;
+	op->tmp.pw_id_len = 0;
 	if (identifier) {
+		op->tmp.pw_id = os_memdup(identifier, identifier_len);
+		if (!op->tmp.pw_id) {
+			return -1;
+		}
+		op->tmp.pw_id_len = identifier_len;
+
 		wpabuf_put_u8(buf, WLAN_EID_EXTENSION);
 		wpabuf_put_u8(buf, 1 + identifier_len);
 		wpabuf_put_u8(buf, WLAN_EID_EXT_PASSWORD_IDENTIFIER);
@@ -458,6 +468,61 @@ int sae_write_commit(struct sae_data *sae, struct wpabuf *buf, const struct wpab
 	return 0;
 }
 
+static bool wpa3_psa_is_ext_elem(const u8 *pos, const u8 *end, u8 ext_id)
+{
+	return end - pos >= 3 && pos[0] == WLAN_EID_EXTENSION && pos[1] >= 1 &&
+	       end - pos - 2 >= pos[1] && pos[2] == ext_id;
+}
+
+/**
+ * wpa3_psa_parse_password_id - Validate the peer's Password Identifier element
+ * @sae: SAE data
+ * @op: PSA operation holding the identifier sent in our commit
+ * @h2e: Whether the peer commit uses H2E
+ * @pos: Current position in the commit, advanced past the element if present
+ * @end: End of the commit
+ *
+ * The peer must echo the identifier we sent (IEEE Std 802.11-2020, 12.4.5.4),
+ * and may only use one with H2E.
+ *
+ * Returns: WLAN_STATUS_SUCCESS or WLAN_STATUS_UNKNOWN_PASSWORD_IDENTIFIER
+ */
+static u16 wpa3_psa_parse_password_id(struct sae_data *sae, struct wpa3_psa_operation *op,
+				      int h2e, const u8 **pos, const u8 *end)
+{
+	const u8 *id;
+	size_t id_len;
+
+	if (!wpa3_psa_is_ext_elem(*pos, end, WLAN_EID_EXT_PASSWORD_IDENTIFIER)) {
+		if (op->tmp.pw_id) {
+			wpa_printf(MSG_DEBUG,
+				   "WPA3-PSA: No Password Identifier included, but expected one");
+			return WLAN_STATUS_UNKNOWN_PASSWORD_IDENTIFIER;
+		}
+		return WLAN_STATUS_SUCCESS;
+	}
+
+	id = *pos + 3;
+	id_len = (*pos)[1] - 1;
+	wpa_hexdump_ascii(MSG_DEBUG, "WPA3-PSA: Peer Password Identifier", id, id_len);
+
+	if (!h2e) {
+		wpa_printf(MSG_DEBUG,
+			   "WPA3-PSA: Password Identifier included, but H2E is not used");
+		return WLAN_STATUS_UNKNOWN_PASSWORD_IDENTIFIER;
+	}
+
+	if (sae->no_pw_id || !op->tmp.pw_id || id_len != op->tmp.pw_id_len ||
+	    os_memcmp(id, op->tmp.pw_id, id_len) != 0) {
+		wpa_printf(MSG_DEBUG,
+			   "WPA3-PSA: Password Identifier does not match the one we sent");
+		return WLAN_STATUS_UNKNOWN_PASSWORD_IDENTIFIER;
+	}
+
+	*pos = id + id_len;
+	return WLAN_STATUS_SUCCESS;
+}
+
 /**
  * sae_parse_commit - Parse and process received commit message (exact same API as original)
  * @sae: SAE data
@@ -469,12 +534,14 @@ int sae_write_commit(struct sae_data *sae, struct wpabuf *buf, const struct wpab
  * @h2e: H2E flag
  * @ie_offset: IE offset
  *
- * Returns: 0 on success, SAE_SILENTLY_DISCARD on discard, -1 on failure
+ * Returns: WLAN_STATUS_SUCCESS on success, SAE_SILENTLY_DISCARD on discard,
+ * another WLAN_STATUS_* code on failure
  */
 u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 **token,
 		     size_t *token_len, int *allowed_groups, int h2e, int *ie_offset)
 {
 	struct wpa3_psa_operation *op;
+	const u8 *pos, *end;
 	u16 res;
 
 	op = get_psa_op(sae);
@@ -498,9 +565,21 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 		wpa_printf(MSG_DEBUG, "WPA3-PSA: Peer indicates H2E support");
 	}
 
-	/* SAE commit on wire is 98 bytes: [group][scalar][element] */
-	if (len != WPA3_PSA_SAE_COMMIT_WIRE_LEN) {
+	/* [group][scalar][element], optionally followed by elements */
+	if (len < WPA3_PSA_SAE_COMMIT_WIRE_LEN) {
 		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	pos = data + WPA3_PSA_SAE_COMMIT_WIRE_LEN;
+	end = data + len;
+	if (end > pos) {
+		wpa_hexdump(MSG_DEBUG, "WPA3-PSA: Elements after the commit-element", pos,
+			    end - pos);
+	}
+
+	res = wpa3_psa_parse_password_id(sae, op, h2e, &pos, end);
+	if (res != WLAN_STATUS_SUCCESS) {
+		return res;
 	}
 
 	/*
@@ -516,13 +595,13 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 		return SAE_SILENTLY_DISCARD;
 	}
 
-	/* Store the full commit message for PSA processing */
-	os_memcpy(op->shared_key, data, len);
-	op->shared_key_len = len;
+	/* Store the commit message for PSA processing, the elements are already handled */
+	os_memcpy(op->shared_key, data, WPA3_PSA_SAE_COMMIT_WIRE_LEN);
+	op->shared_key_len = WPA3_PSA_SAE_COMMIT_WIRE_LEN;
 
 	/* Also store for context calculation */
-	os_memcpy(op->peer_commit, data, len);
-	op->peer_commit_len = len;
+	os_memcpy(op->peer_commit, data, WPA3_PSA_SAE_COMMIT_WIRE_LEN);
+	op->peer_commit_len = WPA3_PSA_SAE_COMMIT_WIRE_LEN;
 
 	/*
 	 * Process the commit using PSA. Do not propagate the -1 error as u16, it
@@ -540,7 +619,7 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 	}
 
 	if (ie_offset) {
-		*ie_offset = len; /* No IE offset since we use the full message */
+		*ie_offset = WPA3_PSA_SAE_COMMIT_WIRE_LEN;
 	}
 
 	return WLAN_STATUS_SUCCESS;
