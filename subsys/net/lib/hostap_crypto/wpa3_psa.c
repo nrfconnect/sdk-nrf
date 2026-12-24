@@ -451,6 +451,15 @@ int sae_write_commit(struct sae_data *sae, struct wpabuf *buf, const struct wpab
 			   (int)identifier_len, identifier);
 	}
 
+	if (sae->h2e && op->tmp.own_rejected_groups) {
+		wpabuf_put_u8(buf, WLAN_EID_EXTENSION);
+		wpabuf_put_u8(buf, 1 + wpabuf_len(op->tmp.own_rejected_groups));
+		wpabuf_put_u8(buf, WLAN_EID_EXT_REJECTED_GROUPS);
+		wpabuf_put_buf(buf, op->tmp.own_rejected_groups);
+		wpa_hexdump_buf(MSG_DEBUG, "WPA3-PSA: own Rejected Groups",
+				op->tmp.own_rejected_groups);
+	}
+
 	if (sae->h2e && token) {
 		wpabuf_put_u8(buf, WLAN_EID_EXTENSION);
 		wpabuf_put_u8(buf, 1 + wpabuf_len(token));
@@ -524,6 +533,47 @@ static u16 wpa3_psa_parse_password_id(struct sae_data *sae, struct wpa3_psa_oper
 }
 
 /**
+ * wpa3_psa_parse_rejected_groups - Store the peer's Rejected Groups element
+ * @op: PSA operation
+ * @pos: Current position in the commit, advanced past the element if present
+ * @end: End of the commit
+ *
+ * The list is left in sae->tmp->peer_rejected_groups, where the SME checks
+ * it against the groups enabled locally to detect a downgrade.
+ *
+ * Returns: WLAN_STATUS_SUCCESS or WLAN_STATUS_UNSPECIFIED_FAILURE
+ */
+static u16 wpa3_psa_parse_rejected_groups(struct wpa3_psa_operation *op, const u8 **pos,
+					  const u8 *end)
+{
+	const u8 *groups;
+	size_t groups_len;
+
+	if (!wpa3_psa_is_ext_elem(*pos, end, WLAN_EID_EXT_REJECTED_GROUPS)) {
+		return WLAN_STATUS_SUCCESS;
+	}
+
+	groups = *pos + 3;
+	groups_len = (*pos)[1] - 1;
+	if (groups_len == 0 || (groups_len & 1)) {
+		wpa_printf(MSG_DEBUG,
+			   "WPA3-PSA: Invalid length of the Rejected Groups element payload: %zu",
+			   groups_len);
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	op->tmp.peer_rejected_groups = wpabuf_alloc_copy(groups, groups_len);
+	if (!op->tmp.peer_rejected_groups) {
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+	wpa_hexdump_buf(MSG_DEBUG, "WPA3-PSA: Peer Rejected Groups",
+			op->tmp.peer_rejected_groups);
+
+	*pos = groups + groups_len;
+	return WLAN_STATUS_SUCCESS;
+}
+
+/**
  * sae_parse_commit - Parse and process received commit message (exact same API as original)
  * @sae: SAE data
  * @data: Commit message data
@@ -580,6 +630,15 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 	res = wpa3_psa_parse_password_id(sae, op, h2e, &pos, end);
 	if (res != WLAN_STATUS_SUCCESS) {
 		return res;
+	}
+
+	wpabuf_free(op->tmp.peer_rejected_groups);
+	op->tmp.peer_rejected_groups = NULL;
+	if (h2e) {
+		res = wpa3_psa_parse_rejected_groups(op, &pos, end);
+		if (res != WLAN_STATUS_SUCCESS) {
+			return res;
+		}
 	}
 
 	/*
@@ -818,6 +877,22 @@ int sae_prepare_commit_pt(struct sae_data *sae, const struct sae_pt *pt, const u
 	/* Store addresses for the SAE flow */
 	os_memcpy(op->own_addr, addr1, ETH_ALEN);
 	os_memcpy(op->peer_addr, addr2, ETH_ALEN);
+
+	/* Groups the AP rejected so far, advertised in our H2E commit */
+	if (rejected_groups && int_array_len(rejected_groups) > 0) {
+		size_t count = int_array_len(rejected_groups);
+		struct wpabuf *groups;
+		size_t i;
+
+		groups = wpabuf_alloc(count * 2);
+		if (!groups) {
+			return -1;
+		}
+		for (i = 0; i < count; i++) {
+			wpabuf_put_le16(groups, rejected_groups[i]);
+		}
+		op->tmp.own_rejected_groups = groups;
+	}
 
 	/* Retrieve password and SSID from PT password map if not already set */
 	if (op->password_len == 0 || op->ssid_len == 0) {
