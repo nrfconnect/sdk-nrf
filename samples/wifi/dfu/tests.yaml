@@ -1,0 +1,46 @@
+sample:
+  description: Wi-Fi DFU of the application and the nRF70 firmware patch
+  name: Wi-Fi DFU
+common:
+  sysbuild: true
+  build_only: true
+  tags:
+    - ci_build
+    - sysbuild
+    - ci_samples_wifi
+tests:
+  sample.wifi.dfu:
+    integration_platforms:
+      - nrf7002dk/nrf5340/cpuapp
+      - nrf7002dk/nrf5340/cpuapp/ns
+    platform_allow:
+      - nrf7002dk/nrf5340/cpuapp
+      - nrf7002dk/nrf5340/cpuapp/ns
+  sample.wifi.dfu.patch_ext:
+    extra_args:
+      - FILE_SUFFIX=patch_ext
+    integration_platforms:
+      - nrf7002dk/nrf5340/cpuapp
+      - nrf7002dk/nrf5340/cpuapp/ns
+    platform_allow:
+      - nrf7002dk/nrf5340/cpuapp
+      - nrf7002dk/nrf5340/cpuapp/ns
+  sample.wifi.dfu.nrf7002ek:
+    extra_args:
+      - SHIELD=nrf7002ek
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp
+      - nrf5340dk/nrf5340/cpuapp/ns
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp
+      - nrf5340dk/nrf5340/cpuapp/ns
+  sample.wifi.dfu.nrf7002ek.patch_ext:
+    extra_args:
+      - SHIELD=nrf7002ek
+      - FILE_SUFFIX=patch_ext
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp
+      - nrf5340dk/nrf5340/cpuapp/ns
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp
+      - nrf5340dk/nrf5340/cpuapp/ns
