@@ -87,8 +87,6 @@ static psa_status_t matrix_vector_multiply(const ml_kem_params_t *params, const 
 	ml_kem_poly_t tmp;
 
 	for (uint8_t i = 0; i < params->k; i++) {
-		safe_memzero(&vec_out[i], sizeof(ml_kem_poly_t));
-
 		for (uint8_t j = 0; j < params->k; j++) {
 			status = cracen_ml_kem_sample_ntt(rho,
 							  transposed ? i : j,
@@ -98,8 +96,13 @@ static psa_status_t matrix_vector_multiply(const ml_kem_params_t *params, const 
 				goto exit;
 			}
 
-			cracen_ml_kem_multiply_ntt(&tmp, &tmp, &vec_in[j]);
-			cracen_ml_kem_add(&vec_out[i], &vec_out[i], &tmp);
+			/* The first product initializes vec_out[i], so it need not be cleared. */
+			if (j == 0) {
+				cracen_ml_kem_multiply_ntt(&vec_out[i], &tmp, &vec_in[j]);
+			} else {
+				cracen_ml_kem_multiply_ntt(&tmp, &tmp, &vec_in[j]);
+				cracen_ml_kem_add(&vec_out[i], &vec_out[i], &tmp);
+			}
 			cracen_ml_kem_reduce(&vec_out[i]);
 		}
 	}
@@ -214,11 +217,11 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 	const uint8_t *seed_rho;
 	uint8_t nonce_n;
 
-	ml_kem_poly_vec_t t_hat = {}; /* Public key vector */
-	ml_kem_poly_vec_t y_hat = {};
-	ml_kem_poly_vec_t u = {};
-	ml_kem_poly_t poly_v = {};
-	ml_kem_poly_t tmp = {};
+	ml_kem_poly_vec_t t_hat; /* Public key vector */
+	ml_kem_poly_vec_t y_hat;
+	ml_kem_poly_vec_t u;
+	ml_kem_poly_t poly_v;
+	ml_kem_poly_t tmp;
 
 	/* t_hat = ByteDecode_12(ek_pke) */
 	for (uint8_t i = 0; i < params->k; i++) {
@@ -263,7 +266,9 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 	}
 
 	/* Line 21: v = t_hat^T (.) y_hat */
-	for (uint8_t i = 0; i < params->k; i++) {
+	cracen_ml_kem_multiply_ntt(&poly_v, &t_hat[0], &y_hat[0]);
+	cracen_ml_kem_reduce(&poly_v);
+	for (uint8_t i = 1; i < params->k; i++) {
 		/** Note: t_hat is a vector and transposing it as t_hat^T (as psecified in FIPS203)
 		 *  just changes its representation which do not require implementation changes
 		 *  (as done above for transposed matrix A).
@@ -323,10 +328,10 @@ static void kpke_decrypt(const ml_kem_params_t *params, const uint8_t *dk,
 {
 	size_t u_poly_size = ciphertext_u_poly_size(params);
 
-	ml_kem_poly_vec_t s_hat = {};
-	ml_kem_poly_vec_t u = {};
-	ml_kem_poly_t poly_w = {};
-	ml_kem_poly_t tmp = {};
+	ml_kem_poly_vec_t s_hat;
+	ml_kem_poly_vec_t u;
+	ml_kem_poly_t poly_w;
+	ml_kem_poly_t tmp;
 
 	/* u' = Decompress_du(ByteDecode_du(c1)) */
 	for (uint8_t i = 0; i < params->k; i++) {
@@ -342,7 +347,9 @@ static void kpke_decrypt(const ml_kem_params_t *params, const uint8_t *dk,
 	}
 
 	/*Line 4: w = NTT^(-1)(s_hat^T (.) NTT(u')) */
-	for (uint8_t j = 0; j < params->k; j++) {
+	cracen_ml_kem_multiply_ntt(&poly_w, &s_hat[0], &u[0]);
+	cracen_ml_kem_reduce(&poly_w);
+	for (uint8_t j = 1; j < params->k; j++) {
 		cracen_ml_kem_multiply_ntt(&tmp, &s_hat[j], &u[j]);
 		cracen_ml_kem_add(&poly_w, &poly_w, &tmp);
 		cracen_ml_kem_reduce(&poly_w);

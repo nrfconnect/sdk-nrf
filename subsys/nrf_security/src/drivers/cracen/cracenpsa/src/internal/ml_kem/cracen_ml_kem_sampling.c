@@ -93,7 +93,10 @@ psa_status_t cracen_ml_kem_sample_ntt(const uint8_t *rho, uint8_t index0, uint8_
 	}
 
 exit:
-	safe_memzero(bytes, sizeof(bytes));
+	/* Note: no need to clear XOF output (bytes array) as it contains intermediate data used
+	 * to compute public matrix A_hat from the public seed rho.
+	 * Rationale: FIPS 203, Section 3.3.
+	 */
 	(void)cracen_xof_abort(&operation);
 	return status;
 }
