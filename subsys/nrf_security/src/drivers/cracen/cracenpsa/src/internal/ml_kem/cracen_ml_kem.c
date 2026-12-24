@@ -73,42 +73,38 @@ static psa_status_t hash_chunks(psa_algorithm_t alg,
 
 /** Combines two algorithms:
  *  1. SampleNTT(rho || j || i) to expand one cell of the A matrix at a time in NTT form (A_hat),
- *     see Algorithms 7 (SampleNTT) and lines 4...8 of Algorithm 14 (K-PKE.Encrypt) of FIPS203.
- *     Note:  A_hat is never held in memory.
+ *     see Algorithms 7 (SampleNTT) and lines 4...8 of Algorithms 13 and 14 of FIPS203.
+ *     Note:  A_hat or its row is never held in memory.
  *
- *  2. Calculate output vector per cell as follows: vec_out = A_hat (.) vec_in.
+ *  2. Calculate output vector per cell as follows: out = sum_j A_hat[i][j] (.) vec_in[j]
+ *     (or A_hat^T when transposed).
  *     Note: The output vector is in NTT domain.
  */
-static psa_status_t matrix_vector_multiply(const ml_kem_params_t *params, const uint8_t *rho,
-					   bool transposed, const ml_kem_poly_vec_t vec_in,
-					   ml_kem_poly_vec_t vec_out)
+static psa_status_t matrix_row_multiply(const ml_kem_params_t *params, const uint8_t *rho,
+					uint8_t i, bool transposed, const ml_kem_poly_vec_t vec_in,
+					ml_kem_poly_t *out, ml_kem_poly_t *tmp)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	ml_kem_poly_t tmp;
 
-	for (uint8_t i = 0; i < params->k; i++) {
-		for (uint8_t j = 0; j < params->k; j++) {
-			status = cracen_ml_kem_sample_ntt(rho,
-							  transposed ? i : j,
-							  transposed ? j : i,
-							  &tmp);
-			if (status != PSA_SUCCESS) {
-				goto exit;
-			}
-
-			/* The first product initializes vec_out[i], so it need not be cleared. */
-			if (j == 0) {
-				cracen_ml_kem_multiply_ntt(&vec_out[i], &tmp, &vec_in[j]);
-			} else {
-				cracen_ml_kem_multiply_ntt(&tmp, &tmp, &vec_in[j]);
-				cracen_ml_kem_add(&vec_out[i], &vec_out[i], &tmp);
-			}
-			cracen_ml_kem_reduce(&vec_out[i]);
+	for (uint8_t j = 0; j < params->k; j++) {
+		status = cracen_ml_kem_sample_ntt(rho,
+						  transposed ? i : j,
+						  transposed ? j : i,
+						  tmp);
+		if (status != PSA_SUCCESS) {
+			return status;
 		}
+
+		/* The first product initializes out, so it need not be cleared. */
+		if (j == 0) {
+			cracen_ml_kem_multiply_ntt(out, tmp, &vec_in[j]);
+		} else {
+			cracen_ml_kem_multiply_ntt(tmp, tmp, &vec_in[j]);
+			cracen_ml_kem_add(out, out, tmp);
+		}
+		cracen_ml_kem_reduce(out);
 	}
 
-exit:
-	safe_memzero(&tmp, sizeof(tmp));
 	return status;
 }
 
@@ -128,11 +124,10 @@ static psa_status_t kpke_keygen(const ml_kem_params_t *params, const uint8_t *d,
 	uint8_t g_output[ML_KEM_G_OUTPUT_SZ_BYTES];
 	const uint8_t *rho;
 	const uint8_t *sigma;
-	uint8_t nonce = 0;
 
 	ml_kem_poly_vec_t s_hat;
-	ml_kem_poly_vec_t t_hat;
-	ml_kem_poly_vec_t e;
+	ml_kem_poly_t t_hat_i;
+	ml_kem_poly_t tmp;
 
 	/* (rho, sigma) = G(d || k) */
 	const uint8_t *g_inputs[]      = {d, &params->k};
@@ -147,41 +142,39 @@ static psa_status_t kpke_keygen(const ml_kem_params_t *params, const uint8_t *d,
 	rho = g_output;
 	sigma = g_output + ML_KEM_SEED_HALF_SZ_BYTES;
 
-	for (uint8_t i = 0; i < params->k; i++, nonce++) {
-		status = cracen_ml_kem_sample_poly_cbd(sigma, nonce,
-						       params->eta1, &s_hat[i]);
-		if (status != PSA_SUCCESS) {
-			goto exit;
-		}
-
-		status = cracen_ml_kem_sample_poly_cbd(sigma, params->k + nonce,
-						       params->eta1, &e[i]);
+	/* Lines 8...11: s[i] = SamplePolyCBD(PRF(sigma, N = i)), s_hat = NTT(s) */
+	for (uint8_t i = 0; i < params->k; i++) {
+		status = cracen_ml_kem_sample_poly_cbd(sigma, i, params->eta1, &s_hat[i]);
 		if (status != PSA_SUCCESS) {
 			goto exit;
 		}
 
 		cracen_ml_kem_ntt(&s_hat[i]);
-		cracen_ml_kem_ntt(&e[i]);
-	}
-
-	/** Line 18: t_hat = A_hat (.) s_hat */
-	status = matrix_vector_multiply(params, rho, false, s_hat, t_hat);
-	if (status != PSA_SUCCESS) {
-		goto exit;
 	}
 
 	for (uint8_t i = 0; i < params->k; i++) {
+		/** Line 18: t_hat[i] = sum_j A_hat[i][j] (.) s_hat[j] */
+		status = matrix_row_multiply(params, rho, i, false, s_hat, &t_hat_i, &tmp);
+		if (status != PSA_SUCCESS) {
+			goto exit;
+		}
+
 		/** t_hat is in the NTT domain, but the R^(-1) factor left by the
 		 *  products has to be cancelled here by a call to cracen_ml_kem_to_montgomery().
 		 */
-		cracen_ml_kem_to_montgomery(&t_hat[i]);
-		cracen_ml_kem_add(&t_hat[i], &t_hat[i], &e[i]);
-		cracen_ml_kem_reduce(&t_hat[i]);
-	}
+		cracen_ml_kem_to_montgomery(&t_hat_i);
 
-	/* ek_pke = ByteEncode_12(t_hat) || rho */
-	for (uint8_t i = 0; i < params->k; i++) {
-		cracen_ml_kem_poly_pack(&t_hat[i], &ek[(size_t)i * ML_KEM_POLY_PACKED_SZ_BYTES]);
+		/* Lines 12...15 and 18: e[i] = SamplePolyCBD(PRF(sigma, N = k + i)), + NTT(e[i]) */
+		status = cracen_ml_kem_sample_poly_cbd(sigma, params->k + i, params->eta1, &tmp);
+		if (status != PSA_SUCCESS) {
+			goto exit;
+		}
+		cracen_ml_kem_ntt(&tmp);
+		cracen_ml_kem_add(&t_hat_i, &t_hat_i, &tmp);
+		cracen_ml_kem_reduce(&t_hat_i);
+
+		/* ek_pke = ByteEncode_12(t_hat) || rho */
+		cracen_ml_kem_poly_pack(&t_hat_i, &ek[(size_t)i * ML_KEM_POLY_PACKED_SZ_BYTES]);
 	}
 	memcpy(&ek[(size_t)params->k * ML_KEM_POLY_PACKED_SZ_BYTES], rho,
 	       ML_KEM_SEED_HALF_SZ_BYTES);
@@ -196,8 +189,8 @@ static psa_status_t kpke_keygen(const ml_kem_params_t *params, const uint8_t *d,
 
 exit:
 	safe_memzero(s_hat, sizeof(s_hat));
-	safe_memzero(t_hat, sizeof(t_hat));
-	safe_memzero(e, sizeof(e));
+	safe_memzero(&t_hat_i, sizeof(t_hat_i));
+	safe_memzero(&tmp, sizeof(tmp));
 	safe_memzero(g_output, sizeof(g_output));
 	return status;
 }
@@ -214,27 +207,15 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
 	size_t u_poly_size = ciphertext_u_poly_size(params);
-	const uint8_t *seed_rho;
-	uint8_t nonce_n;
+	const uint8_t *seed_rho = ek + (size_t)params->k * ML_KEM_POLY_PACKED_SZ_BYTES;
 
-	ml_kem_poly_vec_t t_hat; /* Public key vector */
 	ml_kem_poly_vec_t y_hat;
-	ml_kem_poly_vec_t u;
-	ml_kem_poly_t poly_v;
+	ml_kem_poly_t poly; /* u[i], then v */
 	ml_kem_poly_t tmp;
 
-	/* t_hat = ByteDecode_12(ek_pke) */
+	/* Lines 9...12: y[i] = SamplePolyCBD(PRF(r, N = i)), y_hat = NTT(y) */
 	for (uint8_t i = 0; i < params->k; i++) {
-		cracen_ml_kem_poly_unpack(&ek[(size_t)i * ML_KEM_POLY_PACKED_SZ_BYTES], &t_hat[i]);
-	}
-
-	seed_rho = ek + (size_t)params->k * ML_KEM_POLY_PACKED_SZ_BYTES;
-
-	/* Calculate y and transfer it to NTT-domain. */
-	nonce_n = 0;
-	for (uint8_t i = 0; i < params->k; i++, nonce_n++) {
-		status = cracen_ml_kem_sample_poly_cbd(randomness, nonce_n,
-						       params->eta1, &y_hat[i]);
+		status = cracen_ml_kem_sample_poly_cbd(randomness, i, params->eta1, &y_hat[i]);
 		if (status != PSA_SUCCESS) {
 			goto exit;
 		}
@@ -242,74 +223,66 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 		cracen_ml_kem_ntt(&y_hat[i]);
 	}
 
-	/* Line 19: u = A_hat^T (.) y_hat */
-	status = matrix_vector_multiply(params, seed_rho, true, y_hat, u);
-	if (status != PSA_SUCCESS) {
-		goto exit;
-	}
+	for (uint8_t i = 0; i < params->k; i++) {
+		/* Line 19: u[i] = NTT^(-1)(sum_j A_hat^T[i][j] (.) y_hat[j]) + e1[i] */
+		status = matrix_row_multiply(params, seed_rho, i, true, y_hat, &poly, &tmp);
+		if (status != PSA_SUCCESS) {
+			goto exit;
+		}
+		cracen_ml_kem_ntt_inversed(&poly);
 
-	/* Line 19: u = NTT^(-1)(u) + e1 */
-	for (uint8_t i = 0; i < params->k; i++, nonce_n++) {
-		cracen_ml_kem_ntt_inversed(&u[i]);
-
-		/* tmp contains a single poly of e1 sampled from CBD */
-		status = cracen_ml_kem_sample_poly_cbd(randomness, nonce_n, params->eta2, &tmp);
+		/* Lines 13...16: e1[i] = SamplePolyCBD(PRF(r, N = k + i)) */
+		status = cracen_ml_kem_sample_poly_cbd(randomness, params->k + i, params->eta2,
+						       &tmp);
 		if (status != PSA_SUCCESS) {
 			goto exit;
 		}
 
-		cracen_ml_kem_add(&u[i], &u[i], &tmp);
-		/** The vector u will later be compressed (Compress_du(u)).
-		 *  For that it must be reduced to have coefficients in range (-q, q).
+		cracen_ml_kem_add(&poly, &poly, &tmp);
+		/** u[i] is compressed next (Compress_du(u)), for which it must be reduced to
+		 *  have coefficients in range (-q, q).
 		 */
-		cracen_ml_kem_reduce(&u[i]);
+		cracen_ml_kem_reduce(&poly);
+
+		/* Line 22: c1 = ByteEncode_du(Compress_du(u)) */
+		cracen_ml_kem_poly_compress_encode(&poly, params->du,
+						   &ciphertext[i * u_poly_size]);
 	}
 
-	/* Line 21: v = t_hat^T (.) y_hat */
-	cracen_ml_kem_multiply_ntt(&poly_v, &t_hat[0], &y_hat[0]);
-	cracen_ml_kem_reduce(&poly_v);
-	for (uint8_t i = 1; i < params->k; i++) {
-		/** Note: t_hat is a vector and transposing it as t_hat^T (as psecified in FIPS203)
-		 *  just changes its representation which do not require implementation changes
-		 *  (as done above for transposed matrix A).
-		 */
-		cracen_ml_kem_multiply_ntt(&tmp, &t_hat[i], &y_hat[i]);
-		cracen_ml_kem_add(&poly_v, &poly_v, &tmp);
-		cracen_ml_kem_reduce(&poly_v);
+	/* Line 21: v = NTT^(-1)(t_hat^T (.) y_hat), with t_hat[i] = ByteDecode_12(&ek[384 * i]) */
+	for (uint8_t i = 0; i < params->k; i++) {
+		cracen_ml_kem_poly_unpack(&ek[(size_t)i * ML_KEM_POLY_PACKED_SZ_BYTES], &tmp);
+		if (i == 0) {
+			cracen_ml_kem_multiply_ntt(&poly, &tmp, &y_hat[i]);
+		} else {
+			cracen_ml_kem_multiply_ntt(&tmp, &tmp, &y_hat[i]);
+			cracen_ml_kem_add(&poly, &poly, &tmp);
+		}
+		cracen_ml_kem_reduce(&poly);
 	}
-	/* Line 21: v = NTT^(-1)(v) */
-	cracen_ml_kem_ntt_inversed(&poly_v);
+	cracen_ml_kem_ntt_inversed(&poly);
 
-	/** Lines 17 and 21: Computing e2 here and saving as tmp in order to decrease
-	 *  the number of temporary variables.
-	 *
-	 *  v = v + e2
-	 */
-	status = cracen_ml_kem_sample_poly_cbd(randomness, nonce_n, params->eta2, &tmp);
+	/* Lines 17 and 21: e2 = SamplePolyCBD(PRF(r, N = 2k)), v = v + e2 */
+	status = cracen_ml_kem_sample_poly_cbd(randomness, 2 * params->k, params->eta2, &tmp);
 	if (status != PSA_SUCCESS) {
 		goto exit;
 	}
-	cracen_ml_kem_add(&poly_v, &poly_v, &tmp);
+	cracen_ml_kem_add(&poly, &poly, &tmp);
 
 	/** Lines 20 and 21: v = v + mu.
 	 *  mu = Decompress_1(ByteDecode_1(msg)).
 	 */
 	cracen_ml_kem_poly_decode_decompress(msg, 1, &tmp);
-	cracen_ml_kem_add(&poly_v, &poly_v, &tmp);
-	cracen_ml_kem_reduce(&poly_v);
+	cracen_ml_kem_add(&poly, &poly, &tmp);
+	cracen_ml_kem_reduce(&poly);
 
-	/* c = ByteEncode_du(Compress_du(u)) || ByteEncode_dv(Compress_dv(v)) */
-	for (uint8_t i = 0; i < params->k; i++) {
-		cracen_ml_kem_poly_compress_encode(&u[i], params->du, &ciphertext[i * u_poly_size]);
-	}
-	cracen_ml_kem_poly_compress_encode(&poly_v, params->dv,
+	/* Line 23: c2 = ByteEncode_dv(Compress_dv(v)) */
+	cracen_ml_kem_poly_compress_encode(&poly, params->dv,
 					   &ciphertext[params->k * u_poly_size]);
 
 exit:
-	safe_memzero(t_hat, sizeof(t_hat));
 	safe_memzero(y_hat, sizeof(y_hat));
-	safe_memzero(u, sizeof(u));
-	safe_memzero(&poly_v, sizeof(poly_v));
+	safe_memzero(&poly, sizeof(poly));
 	safe_memzero(&tmp, sizeof(tmp));
 	return status;
 }
@@ -328,35 +301,31 @@ static void kpke_decrypt(const ml_kem_params_t *params, const uint8_t *dk,
 {
 	size_t u_poly_size = ciphertext_u_poly_size(params);
 
-	ml_kem_poly_vec_t s_hat;
-	ml_kem_poly_vec_t u;
 	ml_kem_poly_t poly_w;
+	ml_kem_poly_t s_hat_j;
 	ml_kem_poly_t tmp;
 
-	/* u' = Decompress_du(ByteDecode_du(c1)) */
-	for (uint8_t i = 0; i < params->k; i++) {
-		cracen_ml_kem_poly_decode_decompress(&ciphertext[i * u_poly_size],
-						     params->du,
-						     &u[i]);
-		cracen_ml_kem_ntt(&u[i]);
-	}
+	/* Line 6: w = NTT^(-1)(sum_j s_hat[j] (.) NTT(u'[j])) */
+	for (uint8_t j = 0; j < params->k; j++) {
+		/* Lines 3 and 5: u'[j] = Decompress_du(ByteDecode_du(c1[j])),
+		 * s_hat[j] = ByteDecode_12(dk_pke[384j:])
+		 */
+		cracen_ml_kem_poly_decode_decompress(&ciphertext[j * u_poly_size], params->du,
+						     &tmp);
+		cracen_ml_kem_ntt(&tmp);
+		cracen_ml_kem_poly_unpack(&dk[(size_t)j * ML_KEM_POLY_PACKED_SZ_BYTES], &s_hat_j);
 
-	/* Line 5: s_hat = ByteDecode_12(dk_pke) */
-	for (uint8_t i = 0; i < params->k; i++) {
-		cracen_ml_kem_poly_unpack(&dk[(size_t)i * ML_KEM_POLY_PACKED_SZ_BYTES], &s_hat[i]);
-	}
-
-	/*Line 4: w = NTT^(-1)(s_hat^T (.) NTT(u')) */
-	cracen_ml_kem_multiply_ntt(&poly_w, &s_hat[0], &u[0]);
-	cracen_ml_kem_reduce(&poly_w);
-	for (uint8_t j = 1; j < params->k; j++) {
-		cracen_ml_kem_multiply_ntt(&tmp, &s_hat[j], &u[j]);
-		cracen_ml_kem_add(&poly_w, &poly_w, &tmp);
+		if (j == 0) {
+			cracen_ml_kem_multiply_ntt(&poly_w, &s_hat_j, &tmp);
+		} else {
+			cracen_ml_kem_multiply_ntt(&tmp, &s_hat_j, &tmp);
+			cracen_ml_kem_add(&poly_w, &poly_w, &tmp);
+		}
 		cracen_ml_kem_reduce(&poly_w);
 	}
 	cracen_ml_kem_ntt_inversed(&poly_w);
 
-	/* Line 4: v' = Decompress_du(ByteDecode_du(c2)) */
+	/* Line 4: v' = Decompress_dv(ByteDecode_dv(c2)) */
 	cracen_ml_kem_poly_decode_decompress(&ciphertext[params->k * u_poly_size],
 					     params->dv,
 					     &tmp);
@@ -364,12 +333,11 @@ static void kpke_decrypt(const ml_kem_params_t *params, const uint8_t *dk,
 	cracen_ml_kem_subtract(&poly_w, &tmp, &poly_w);
 	cracen_ml_kem_reduce(&poly_w);
 
-	/* msg = ByteEncode_1(Compress_1(w)) */
+	/* Line 7: msg = ByteEncode_1(Compress_1(w)) */
 	cracen_ml_kem_poly_compress_encode(&poly_w, 1, msg);
 
-	safe_memzero(s_hat, sizeof(s_hat));
-	safe_memzero(u, sizeof(u));
 	safe_memzero(&poly_w, sizeof(poly_w));
+	safe_memzero(&s_hat_j, sizeof(s_hat_j));
 	safe_memzero(&tmp, sizeof(tmp));
 }
 
