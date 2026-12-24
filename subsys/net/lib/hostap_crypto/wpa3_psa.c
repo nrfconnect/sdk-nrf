@@ -314,6 +314,11 @@ int sae_prepare_commit(const u8 *addr1, const u8 *addr2, const u8 *password, siz
 		return -1;
 	}
 
+	if (wpa_key_mgmt_sae_ext_key(sae->akmp)) {
+		wpa_printf(MSG_ERROR, "WPA3-PSA: SAE-EXT-KEY AKM is not supported");
+		return -1;
+	}
+
 	/* Initialize PSA operation if not already done */
 	if (init_psa_op(sae) < 0) {
 		wpa_printf(MSG_ERROR, "WPA3-PSA: sae_prepare_commit failed - init_psa_op failed");
@@ -574,6 +579,53 @@ static u16 wpa3_psa_parse_rejected_groups(struct wpa3_psa_operation *op, const u
 }
 
 /**
+ * wpa3_psa_parse_akm_suite_selector - Check the peer's AKM Suite Selector element
+ * @sae: SAE data
+ * @pos: Current position in the commit
+ * @end: End of the commit
+ *
+ * The selector has to match ours (IEEE Std 802.11-2020, 12.4.5.4). It is only
+ * sent for the SAE-EXT-KEY AKMs, which need the group-dependent hash that
+ * this implementation does not support, so those are refused here as well.
+ *
+ * Returns: WLAN_STATUS_SUCCESS or WLAN_STATUS_UNSPECIFIED_FAILURE
+ */
+static u16 wpa3_psa_parse_akm_suite_selector(struct sae_data *sae, const u8 *pos,
+					     const u8 *end)
+{
+	if (wpa3_psa_is_ext_elem(pos, end, WLAN_EID_EXT_AKM_SUITE_SELECTOR)) {
+		if (pos[1] < 1 + RSN_SELECTOR_LEN) {
+			return WLAN_STATUS_UNSPECIFIED_FAILURE;
+		}
+		sae->peer_akm_suite_selector = RSN_SELECTOR_GET(pos + 3);
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: Peer AKM Suite Selector: %08x",
+			   sae->peer_akm_suite_selector);
+	}
+
+	if (sae->own_akm_suite_selector &&
+	    sae->own_akm_suite_selector != sae->peer_akm_suite_selector) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: AKM Suite Selector mismatch: own=%08x peer=%08x",
+			   sae->own_akm_suite_selector, sae->peer_akm_suite_selector);
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	if (!sae->akmp) {
+		if (sae->peer_akm_suite_selector == RSN_AUTH_KEY_MGMT_SAE_EXT_KEY) {
+			sae->akmp = WPA_KEY_MGMT_SAE_EXT_KEY;
+		} else if (sae->peer_akm_suite_selector == RSN_AUTH_KEY_MGMT_FT_SAE_EXT_KEY) {
+			sae->akmp = WPA_KEY_MGMT_FT_SAE_EXT_KEY;
+		}
+	}
+
+	if (wpa_key_mgmt_sae_ext_key(sae->akmp)) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: SAE-EXT-KEY AKM is not supported");
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	return WLAN_STATUS_SUCCESS;
+}
+
+/**
  * sae_parse_commit - Parse and process received commit message (exact same API as original)
  * @sae: SAE data
  * @data: Commit message data
@@ -639,6 +691,16 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 		if (res != WLAN_STATUS_SUCCESS) {
 			return res;
 		}
+
+		/* Only an AP sends one, skip it to reach the AKM Suite Selector */
+		if (wpa3_psa_is_ext_elem(pos, end, WLAN_EID_EXT_ANTI_CLOGGING_TOKEN)) {
+			pos += 2 + pos[1];
+		}
+	}
+
+	res = wpa3_psa_parse_akm_suite_selector(sae, pos, end);
+	if (res != WLAN_STATUS_SUCCESS) {
+		return res;
 	}
 
 	/*
@@ -859,6 +921,11 @@ int sae_prepare_commit_pt(struct sae_data *sae, const struct sae_pt *pt, const u
 
 	if (!sae || !pt) {
 		wpa_printf(MSG_DEBUG, "WPA3-PSA: Invalid parameters for PT commit");
+		return -1;
+	}
+
+	if (wpa_key_mgmt_sae_ext_key(sae->akmp)) {
+		wpa_printf(MSG_ERROR, "WPA3-PSA: SAE-EXT-KEY AKM is not supported");
 		return -1;
 	}
 
