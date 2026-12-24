@@ -1,0 +1,37 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/*
+ * nRF70 firmware patch as MCUboot image 1 (slot2/slot3) in external flash, after the
+ * application secondary slot.
+ *
+ * The patch partition starts right after the MCUboot image header (CONFIG_ROM_START_OFFSET,
+ * 0x200) of the primary slot, so the nRF70 driver reads the patch and MCUboot validates the
+ * same bytes. Each slot is 132 KB: header, 128 KB of patch and room for the image trailer.
+ */
+
+&mx25r64 {
+	partitions {
+		slot2_partition: partition@e2000 {
+			compatible = "fixed-subpartitions";
+			reg = <0xe2000 DT_SIZE_K(132)>;
+			ranges = <0x0 0xe2000 DT_SIZE_K(132)>;
+			label = "image-2";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			nrf70_wifi_fw_partition: nrf70_fw_partition: partition@200 {
+				reg = <0x200 DT_SIZE_K(128)>;
+				label = "nrf70-fw";
+			};
+		};
+
+		slot3_partition: partition@103000 {
+			reg = <0x103000 DT_SIZE_K(132)>;
+			label = "image-3";
+		};
+	};
+};

@@ -93,6 +93,13 @@ if(num_binaries GREATER 0)
 
   import_kconfig("CONFIG" ${CMAKE_BINARY_DIR}/${DEFAULT_IMAGE}/zephyr/.config)
 
+  # ROM_START_OFFSET is 0 in TF-M non-secure builds, as the MCUboot header is in front of TF-M.
+  if(CONFIG_BUILD_WITH_TFM)
+    set(header_size ${CONFIG_TFM_MCUBOOT_HEADER_SIZE})
+  else()
+    set(header_size ${CONFIG_ROM_START_OFFSET})
+  endif()
+
   foreach(index RANGE ${last_index})
     math(EXPR extra_image_number "${index} + 1")
 
@@ -151,7 +158,7 @@ if(num_binaries GREATER 0)
       --align ${write_block_size}
       --slot-size ${slot_size}
       --pad-header
-      --header-size ${CONFIG_ROM_START_OFFSET}
+      --header-size ${header_size}
       ${imgtool_rom_command}
     )
 

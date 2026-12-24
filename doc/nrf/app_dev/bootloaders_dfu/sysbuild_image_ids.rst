@@ -29,6 +29,8 @@ A value of ``-1`` indicates that the image is not present:
 +-------------------------------------------+------------------------------------------------------------+----------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------+
 | ``NCS_MCUBOOT_EXTRA_2_IMAGE_NUMBER``      | :kconfig:option:`CONFIG_MCUBOOT_EXTRA_2_IMAGE_NUMBER`      | Image number for extra image 2               | :kconfig:option:`SB_CONFIG_MCUBOOT_EXTRA_IMAGES`                                                                                         |
 +-------------------------------------------+------------------------------------------------------------+----------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------+
+| ``NCS_MCUBOOT_WIFI_PATCHES_IMAGE_NUMBER`` | :kconfig:option:`CONFIG_MCUBOOT_WIFI_PATCHES_IMAGE_NUMBER` | Image number for nRF70 firmware patch update | :kconfig:option:`SB_CONFIG_WIFI_PATCHES_DFU`, same value as the extra image it uses                                                      |
++-------------------------------------------+------------------------------------------------------------+----------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------+
 
 The following configuration options specify the number of images and how these image numbers are configured:
 

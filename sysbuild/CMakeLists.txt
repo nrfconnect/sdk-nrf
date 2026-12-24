@@ -250,7 +250,43 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
 
         set(${current_cache_name} ${value} CACHE INTERNAL "" FORCE)
       endforeach()
+
+      # The extra image flashers are added before the application sysbuild.cmake registers its
+      # binaries, so point them at the signed hex files once all binaries are known.
+      get_property(extra_names GLOBAL PROPERTY DFU_EXTRA_NAMES)
+      list(LENGTH extra_names extra_names_count)
+      foreach(index RANGE ${extra_images_last_index})
+        if(index LESS extra_names_count)
+          list(GET extra_names ${index} extra_name)
+          math(EXPR extra_number "${index} + 1")
+          set(dfu_extra_${extra_number}_HEX_FILE "${CMAKE_BINARY_DIR}/${extra_name}.signed.hex"
+            CACHE FILEPATH "Hex file to flash" FORCE
+          )
+        endif()
+      endforeach()
     endif()
+
+    set(wifi_patches_image_number -1)
+    if(SB_CONFIG_WIFI_PATCHES_DFU)
+      get_property(extra_index GLOBAL PROPERTY NRF70_FW_PATCH_DFU_EXTRA_INDEX)
+      math(EXPR extra_number "${extra_index} + 1")
+      set(wifi_patches_image_number ${NCS_MCUBOOT_EXTRA_${extra_number}_IMAGE_NUMBER})
+      if("${wifi_patches_image_number}" STREQUAL "" OR wifi_patches_image_number EQUAL -1)
+        message(FATAL_ERROR "nRF70 firmware patch DFU requires SB_CONFIG_MCUBOOT_EXTRA_IMAGES to "
+          "be at least ${extra_number}"
+        )
+      endif()
+      string(APPEND dfu_slots_output_text
+        "   * Wi-Fi patches: ${wifi_patches_image_number} (Extra Image ${extra_number})\n"
+      )
+    endif()
+
+    foreach(image mcuboot;${updateable_images})
+      set_config_int(${image} CONFIG_MCUBOOT_WIFI_PATCHES_IMAGE_NUMBER
+        ${wifi_patches_image_number}
+      )
+    endforeach()
+    set(NCS_MCUBOOT_WIFI_PATCHES_IMAGE_NUMBER ${wifi_patches_image_number} CACHE INTERNAL "" FORCE)
 
     # Output details on image IDs
     string(LENGTH ${dfu_slots_output_text} dfu_slots_output_text_length)
@@ -1060,6 +1096,11 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
     include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/fast_pair/hex.cmake)
   endif()
 
+  # Validates the nRF70 patch slot layout before it is signed as an extra image
+  if(SB_CONFIG_WIFI_PATCHES_EXT_FLASH_STORE)
+    setup_nrf700x_xip_data()
+  endif()
+
   # Sign extra DFU images added via dfu_extra_add_binary()
   if(SB_CONFIG_MCUBOOT_EXTRA_IMAGES)
     include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_extra.cmake)
@@ -1078,10 +1119,6 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
      SB_CONFIG_MCUBOOT_GENERATE_DEFAULT_KEY_FILE
   )
     include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/generate_default_keyfile.cmake)
-  endif()
-
-  if(SB_CONFIG_WIFI_PATCHES_EXT_FLASH_STORE)
-    include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/nrf700x.cmake)
   endif()
 
   if(SB_CONFIG_SECURE_BOOT_BOOTCONF_LOCK_WRITES OR SB_CONFIG_MCUBOOT_BOOTCONF_LOCK_WRITES)

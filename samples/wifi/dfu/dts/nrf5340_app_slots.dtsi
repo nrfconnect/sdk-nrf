@@ -1,0 +1,31 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/*
+ * Application primary slot in internal flash, secondary slot in external flash.
+ *
+ * MCUboot is built for the secure board target in both the secure and the TF-M builds, so the
+ * slots must be the same as in nrf5340_app_ns_slots.dtsi.
+ */
+
+/delete-node/ &slot1_partition;
+
+&slot0_partition {
+	reg = <0x10000 DT_SIZE_K(904)>;
+};
+
+&mx25r64 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		slot1_partition: partition@0 {
+			reg = <0x0 DT_SIZE_K(904)>;
+			label = "image-1";
+		};
+	};
+};

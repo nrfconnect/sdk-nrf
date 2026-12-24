@@ -1,0 +1,24 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+menu "Wi-Fi DFU sample"
+
+config WIFI_DFU_SAMPLE_CONFIRM_TIMEOUT
+	int "Time to get network connectivity before reverting a test image (seconds)"
+	default 300
+	help
+	  When the application or the nRF70 firmware patch was just updated and runs in test
+	  mode, the sample confirms the images only after the device gets IP connectivity over
+	  Wi-Fi. If this does not happen within the timeout, the sample reboots without
+	  confirming and MCUboot restores the previous images.
+
+module = WIFI_DFU_SAMPLE
+module-str = Wi-Fi DFU sample
+source "subsys/logging/Kconfig.template.log_config"
+
+endmenu
+
+source "Kconfig.zephyr"
