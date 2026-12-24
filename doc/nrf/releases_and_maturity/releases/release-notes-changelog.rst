@@ -100,7 +100,8 @@ Bootloaders and DFU
 
 * Removed:
 
-  * Support for Device Firmware Update (DFU) of the nRF70 Series firmware patch, together with the ``SB_CONFIG_DFU_MULTI_IMAGE_PACKAGE_WIFI_FW_PATCH``, ``SB_CONFIG_DFU_ZIP_WIFI_FW_PATCH``, and ``CONFIG_NRF_WIFI_FW_PATCH_DFU`` Kconfig options.
+  * The Partition Manager based Device Firmware Update (DFU) of the nRF70 Series firmware patch, together with the ``SB_CONFIG_DFU_MULTI_IMAGE_PACKAGE_WIFI_FW_PATCH``, ``SB_CONFIG_DFU_ZIP_WIFI_FW_PATCH``, and ``CONFIG_NRF_WIFI_FW_PATCH_DFU`` Kconfig options.
+    Use the :kconfig:option:`SB_CONFIG_WIFI_PATCHES_DFU` Kconfig option instead.
     See the :ref:`migration_3.5` page for details.
   * The ``CONFIG_MCUMGR_GRP_OS_REBOOT_BT`` Kconfig option and the MCUmgr OS management reset hook that disabled Bluetooth and MPSL before a reboot on the nRF54L Series devices.
     The option is no longer needed, because the :c:func:`sys_reboot` function masks zero latency interrupts before it stops the system timer.
@@ -119,7 +120,8 @@ Developing with nRF93M1
 Developing with nRF70 Series
 ============================
 
-|no_changes_yet_note|
+* Added the :kconfig:option:`SB_CONFIG_WIFI_PATCHES_DFU` sysbuild Kconfig option to update the firmware patch stored in external flash as a separate MCUboot image.
+  See the :ref:`ug_nrf70_fw_patch_update` page for details.
 
 Developing with nRF71 Series
 ============================
@@ -1278,6 +1280,7 @@ Wi-Fi samples
 
   * The :ref:`wifi_coexistence_shell_sample` sample that demonstrates Wi-Fi and Bluetooth LE coexistence on the nRF7120 DK.
     The sample provides shell commands to measure Wi-Fi UDP upload throughput, Bluetooth LE throughput, or both simultaneously.
+  * The :ref:`wifi_dfu_sample` sample that demonstrates DFU of the application and the nRF70 Series firmware patch over Wi-Fi.
   * Support for the ``nrf7120dk/nrf7120/cpuapp`` board target in the following Zephyr samples:
 
     * :zephyr:code-sample:`mqtt-sn-publisher`
