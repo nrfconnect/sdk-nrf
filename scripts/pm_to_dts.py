@@ -198,9 +198,7 @@ def format_partition_size(size):
 
 
 def extend_partition(all_areas):
-    """Extend partition to include nrf70 wifi firmware if present"""
-    entries_to_skip = 0
-
+    """Nest the nrf70 wifi firmware partition in the MCUboot slot that holds it"""
     for i, area in enumerate(all_areas):
         if (
             area[0][:4] == 'slot'
@@ -208,15 +206,14 @@ def extend_partition(all_areas):
             and area[0][4] > '1'
             and len(all_areas) > (i + 1)
         ):
-            next_area_index = i + 1
+            fw_area = all_areas[i + 1]
 
-            if all_areas[next_area_index][0] == 'nrf70_wifi_fw':
-                # nrf70 firmware partition, remove and add additional label
-                all_areas[next_area_index][4] = True
-                all_areas[i][5] += 'nrf70_wifi_fw_partition: '
-                entries_to_skip += 1
-
-    return entries_to_skip
+            if fw_area[0] == 'nrf70_wifi_fw':
+                # The firmware starts after the MCUboot header of the slot, and the nrf70
+                # driver reads it from there, so keep its own address and size.
+                fw_area[0] = 'nrf70_fw_partition'
+                fw_area[5] += 'nrf70_wifi_fw_partition: '
+                fw_area[7] = area[6]
 
 
 def flash_sort(a, b, odd_area_ref):
@@ -278,15 +275,14 @@ def write_parent_partition_node(
     by_original_name,
     parent_children,
     subpartition_base_offset=0,
-    add_parent_compatible=True,
+    parent_compatible='zephyr,mapped-partition',
     add_child_compatible=True,
 ):
-    """Write a parent partition node with mapped-partition and child nodes."""
+    """Write a parent partition node with child nodes."""
     final_offset = offset - subpartition_base_offset
     node_hdr = f'{indent}{area[5]}{area[0]}: partition@{format(final_offset, "x")} {{\n'
     write_and_print(f, node_hdr)
-    if add_parent_compatible:
-        write_and_print(f, f'{indent}\tcompatible = "zephyr,mapped-partition";\n')
+    write_and_print(f, f'{indent}\tcompatible = "{parent_compatible}";\n')
     write_and_print(f, f'{indent}\tlabel = "{area[2]}";\n')
     reg_str = f'{indent}\treg = <0x{format(final_offset, "x")} '
     reg_str += f'{format_partition_size(size)}>;\n'
@@ -728,7 +724,7 @@ def main():
                     area[3],
                     external_by_original_name,
                     parent_children,
-                    add_parent_compatible=False,
+                    parent_compatible='fixed-subpartitions',
                     add_child_compatible=False,
                 )
             else:
