@@ -440,6 +440,8 @@ Wi-Fi®
   * The Connection Manager Wi-Fi connectivity layer to defer the connect request to its dedicated work queue (``wifi_conn_wq``) instead of running it synchronously in the context of the caller of :c:func:`conn_mgr_if_connect()`.
     This allows the stacks of the application, shell, and Connection Manager monitor threads to be reduced, as they no longer need to accommodate the Wi-Fi connect call chain.
   * The default value of the :kconfig:option:`CONFIG_NET_MGMT_EVENT_QUEUE_TIMEOUT` Kconfig option to ``50`` milliseconds when :kconfig:option:`CONFIG_NET_L2_WIFI_SHELL` is enabled to prevent Wi-Fi scan events from being dropped when using slow shell backends.
+  * The SoftAP mode to use the PSA-based WPA3-SAE implementation (:kconfig:option:`CONFIG_HOSTAP_CRYPTO_WPA3_PSA`) instead of the internal ``wpa_supplicant`` implementation.
+    SoftAP builds no longer need the deprecated legacy Mbed TLS bignum and ECP options.
 
 * Fixed:
 
@@ -1291,6 +1293,10 @@ Wi-Fi samples
 
   * Added the :ref:`lib_nrf71_idle_power` library to the ``nrf7120dk/nrf7120/cpuapp`` board configuration, reducing the System ON idle current.
     The Station and Scan samples also suspend the console while idle between connection or scan events.
+
+* :ref:`wifi_softap_sample` sample:
+
+  * Fixed an issue where the ``CONFIG_SOFTAP_SAMPLE_KEY_MGMT_WPA3`` Kconfig option started the access point without Protected Management Frames (PMF), so WPA3 stations could not connect.
 
 * :ref:`wifi_station_sample` sample:
 
