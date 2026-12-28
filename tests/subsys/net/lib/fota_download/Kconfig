@@ -11,3 +11,20 @@ config MOCK_TFM_PLATFORM_S0_FUNCTIONS
 	bool
 	default y
 	depends on BUILD_WITH_TFM
+
+# Needed to build fota_download with MCUboot support
+config DFU_TARGET_MCUBOOT
+	bool
+	default y
+
+config FOTA_DOWNLOAD_MCUBOOT_FLASH_BUF_SZ
+	int
+	default 512
+
+config UPDATEABLE_IMAGE_NUMBER
+	int
+	default 2
+
+config FOTA_CLIENT_AUTOSCHEDULE_UPDATE
+	bool
+	default y
