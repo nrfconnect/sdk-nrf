@@ -7,18 +7,23 @@
 #include "cracen_ml_kem_internal.h"
 #include "cracen_ml_kem_poly.h"
 
+#include <stdbool.h>
 #include <zephyr/toolchain.h>
 
 /* q^(-1) mod 2^16, used by the Montgomery reduction. The value is 62209, given
  * here as its int16_t representative.
  */
-#define ML_KEM_QINV	  (-3327)
+#define ML_KEM_QINV		(-3327)
 /* round(2^26 / q), used by the Barrett reduction */
-#define ML_KEM_BARRETT_V  20159
+#define ML_KEM_BARRETT_V	20159
 /* (128^(-1) * R^2) mod q, the final scaling of the inverse NTT */
-#define ML_KEM_INV_128_R2 1441
+#define ML_KEM_INV_128_R2	1441
 /* R^2 mod q = 2^32 mod q, converts a plain value into the Montgomery domain */
-#define ML_KEM_R2	  1353
+#define ML_KEM_R2		1353
+/* zetas[1] * R^(-1) * ML_KEM_INV_128_R2 mod q,
+ * the zeta of the last inverse NTT layer merged with the final scaling
+ */
+#define ML_KEM_INV_128_R2_ZETA1 1397
 
 /* zeta[k] * R mod q, i.e. zetas[k] = 17^brv(k) * 2^16 mod q, with the signed
  * representative closest to 0 (FIPS 203, Section 4.3).
@@ -90,28 +95,55 @@ void cracen_ml_kem_ntt(ml_kem_poly_t *poly)
 	cracen_ml_kem_reduce(poly);
 }
 
+/** One layer of the inverse NTT (FIPS 203, Algorithm 10, lines 5...10) with
+ * the sums reduced only if requested explicitly (with @p reduce).
+ */
+static ALWAYS_INLINE void invntt_layer(int16_t *w, uint32_t len, uint8_t *k, bool reduce)
+{
+	for (uint32_t start = 0; start < ML_KEM_POLY_COEFFS_COUNT; start += 2 * len) {
+		int16_t zeta = zetas[(*k)--];
+
+		for (uint32_t j = start; j < start + len; j++) {
+			int16_t t = w[j];
+			int16_t sum = t + w[j + len];
+
+			/* A sum at most doubles per layer, so reducing it before it can
+			 * exceed the int16_t range.
+			 */
+			w[j] = reduce ? barrett_reduce(sum) : sum;
+			w[j + len] = montgomery_reduce((int32_t)zeta * (w[j + len] - t));
+		}
+	}
+}
+
 void cracen_ml_kem_ntt_inversed(ml_kem_poly_t *poly)
 {
 	int16_t *w = poly->coeffs;
 	uint8_t k = (ML_KEM_POLY_COEFFS_COUNT / 2) - 1;
+	const size_t last_lyr_len = ML_KEM_POLY_COEFFS_COUNT / 2;
 
-	for (uint32_t len = 2; len <= 128; len <<= 1) {
-		for (uint32_t start = 0; start < ML_KEM_POLY_COEFFS_COUNT; start += 2 * len) {
-			int16_t zeta = zetas[k--];
+	/** Lazy reduction.
+	 *  With inputs in (-q, q), a sum grows by a factor of at most
+	 *  two per layer while a difference is brought back to (-q, q) by its
+	 *  Montgomery multiplication. Three layers keep the sums below 8q = 26632,
+	 *  within int16_t, so they are reduced on the third and the sixth layer only.
+	 */
+	invntt_layer(w, 2, &k, false);
+	invntt_layer(w, 4, &k, false);
+	invntt_layer(w, 8, &k, true);
+	invntt_layer(w, 16, &k, false);
+	invntt_layer(w, 32, &k, false);
+	invntt_layer(w, 64, &k, true);
 
-			for (uint32_t j = start; j < start + len; j++) {
-				int16_t t = w[j];
+	/** The last layer (len = 128, zeta = zetas[1]) is merged with the final scaling by
+	 *  128^(-1) * R^2.
+	 */
+	for (uint32_t j = 0; j < last_lyr_len; j++) {
+		int16_t t = w[j];
+		int16_t u = w[j + last_lyr_len];
 
-				/** Reducing sums on every stage to avoid int16 overflow. */
-				w[j] = barrett_reduce(t + w[j + len]);
-				w[j + len] = w[j + len] - t;
-				w[j + len] = montgomery_reduce(zeta * w[j + len]);
-			}
-		}
-	}
-
-	for (uint32_t j = 0; j < ML_KEM_POLY_COEFFS_COUNT; j++) {
-		w[j] = montgomery_reduce(w[j] * ML_KEM_INV_128_R2);
+		w[j] = montgomery_reduce((int32_t)(t + u) * ML_KEM_INV_128_R2);
+		w[j + last_lyr_len] = montgomery_reduce((int32_t)(u - t) * ML_KEM_INV_128_R2_ZETA1);
 	}
 }
 
