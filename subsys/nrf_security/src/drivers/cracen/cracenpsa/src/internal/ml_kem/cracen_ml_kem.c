@@ -500,7 +500,17 @@ psa_status_t cracen_ml_kem_encapsulate(const psa_key_attributes_t *attributes, c
 		goto exit;
 	}
 
-	if (!cracen_ml_kem_check_encapsulation_key(alg_params, encapsulation_key)) {
+	/** FIPS 203, Section 7.2:
+	 *  "checking of the encapsulation key need not be performed by the encapsulating
+	 *  party, nor with every execution of ML-KEM.Encaps. Instead, assurance that these
+	 *  checks have been performed can be acquired through other means".
+	 *
+	 *  A public key given as input is checked on every call.
+	 *  An ek regenerated above from the key pair seed passes the modulus check by construction,
+	 *  which is the assurance used here instead of the check.
+	 */
+	if (key_type == PSA_KEY_TYPE_ML_KEM_PUBLIC_KEY &&
+	    !cracen_ml_kem_check_encapsulation_key(alg_params, encapsulation_key)) {
 		status = PSA_ERROR_INVALID_ARGUMENT;
 		goto exit;
 	}
