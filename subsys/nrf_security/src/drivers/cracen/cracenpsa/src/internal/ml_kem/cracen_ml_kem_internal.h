@@ -34,6 +34,12 @@
 #define ML_KEM_G_OUTPUT_SZ_BYTES      64  /* G returns two 32-byte values */
 #define ML_KEM_POLY_PACKED_SZ_BYTES   384 /* ByteEncode_12 of one polynomial: 256 * 12 / 8 */
 
+/* Largest compressed polynomial of a ciphertext (the result of ByteEncode_du or ByteEncode_dv):
+ * 256 * 11 / 8 bytes.
+ * (d_u = 11 and d_v = 5 for ML-KEM-1024, FIPS 203, Table 2)
+ */
+#define ML_KEM_CT_PACKED_MAX_SZ_BYTES 352
+
 /* Maximum matrix dimension k based on the enabled parameter sets.
  *
  * !!! ORDER MATTERS !!!

@@ -50,9 +50,9 @@ static inline uint8_t value_barrier_u8(uint8_t x)
 }
 
 /* Returns the size in bytes of one compressed polynomial of the u vector. */
-static size_t ciphertext_u_poly_size(const ml_kem_params_t *params)
+static size_t ciphertext_compressed_poly_size(uint8_t bits_per_coefficient)
 {
-	return (size_t)ML_KEM_POLY_COEFFS_COUNT * params->du / 8;
+	return (size_t)ML_KEM_POLY_COEFFS_COUNT * bits_per_coefficient / 8;
 }
 
 static psa_status_t hash_chunks(psa_algorithm_t alg,
@@ -195,23 +195,50 @@ exit:
 	return status;
 }
 
+static void ciphertext_put(const ml_kem_poly_t *poly, uint8_t d, size_t offset,
+			   uint8_t *ciphertext, const uint8_t *ciphertext_cmp, uint8_t *chunk,
+			   uint8_t *diff)
+{
+	if (ciphertext_cmp == NULL) {
+		cracen_ml_kem_poly_compress_encode(poly, d, &ciphertext[offset]);
+	} else {
+		size_t len = ciphertext_compressed_poly_size(d);
+
+		cracen_ml_kem_poly_compress_encode(poly, d, chunk);
+		*diff |= (uint8_t)constant_memcmp(chunk, &ciphertext_cmp[offset], len);
+	}
+}
+
 /** @brief FIPS 203, Algorithm 14 (K-PKE.Encrypt).
  *
- * @param[in] ek           Encapsulation key ek_pke, from which t_hat and seed rho are decoded.
- *                         Its modulus check is the caller's responsibility.
- * @param[out] ciphertext  params->ciphertext_size bytes.
+ * In the comparison mode used by decapsulation, the ciphertext is not stored.
+ * Instead, each compressed polynomial is compared with the same bytes of the given
+ * @p ciphertext_cmp.
+ * This allows to optimize stack usage.
+ *
+ * @param[in] ek             Encapsulation key ek_pke, from which t_hat and seed rho are decoded.
+ *                           Its modulus check is the caller's responsibility.
+ * @param[out] ciphertext    params->ciphertext_size bytes.
+ *                           Not used if @p ciphertext_cmp is not NULL.
+ * @param[in] ciphertext_cmp NULL, or the ciphertext to compare the re-encryption with.
+ * @param[out] diff          Not used if @p ciphertext_cmp is NULL.
+ *                           Set to 0 if the re-encryption equals given @p ciphertext_cmp
+ *                           and any other value if it does not.
+ *                           The caller sets it to 0 beforehand.
  */
 static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *ek,
 				 const uint8_t *msg, const uint8_t *randomness,
-				 uint8_t *ciphertext)
+				 uint8_t *ciphertext, const uint8_t *ciphertext_cmp,
+				 uint8_t *diff)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	size_t u_poly_size = ciphertext_u_poly_size(params);
+	size_t u_poly_size = ciphertext_compressed_poly_size(params->du);
 	const uint8_t *seed_rho = ek + (size_t)params->k * ML_KEM_POLY_PACKED_SZ_BYTES;
 
 	ml_kem_poly_vec_t y_hat;
 	ml_kem_poly_t poly; /* u[i], then v */
 	ml_kem_poly_t tmp;
+	uint8_t ct_chunk[ML_KEM_CT_PACKED_MAX_SZ_BYTES];
 
 	/* Lines 9...12: y[i] = SamplePolyCBD(PRF(r, N = i)), y_hat = NTT(y) */
 	for (uint8_t i = 0; i < params->k; i++) {
@@ -245,8 +272,8 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 		cracen_ml_kem_reduce(&poly);
 
 		/* Line 22: c1 = ByteEncode_du(Compress_du(u)) */
-		cracen_ml_kem_poly_compress_encode(&poly, params->du,
-						   &ciphertext[i * u_poly_size]);
+		ciphertext_put(&poly, params->du, i * u_poly_size,
+			       ciphertext, ciphertext_cmp, ct_chunk, diff);
 	}
 
 	/* Line 21: v = NTT^(-1)(t_hat^T (.) y_hat), with t_hat[i] = ByteDecode_12(&ek[384 * i]) */
@@ -277,13 +304,14 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 	cracen_ml_kem_reduce(&poly);
 
 	/* Line 23: c2 = ByteEncode_dv(Compress_dv(v)) */
-	cracen_ml_kem_poly_compress_encode(&poly, params->dv,
-					   &ciphertext[params->k * u_poly_size]);
+	ciphertext_put(&poly, params->dv, params->k * u_poly_size,
+		       ciphertext, ciphertext_cmp, ct_chunk, diff);
 
 exit:
 	safe_memzero(y_hat, sizeof(y_hat));
 	safe_memzero(&poly, sizeof(poly));
 	safe_memzero(&tmp, sizeof(tmp));
+	safe_memzero(ct_chunk, sizeof(ct_chunk));
 	return status;
 }
 
@@ -299,7 +327,7 @@ exit:
 static void kpke_decrypt(const ml_kem_params_t *params, const uint8_t *dk,
 			 const uint8_t *ciphertext, uint8_t *msg)
 {
-	size_t u_poly_size = ciphertext_u_poly_size(params);
+	size_t u_poly_size = ciphertext_compressed_poly_size(params->du);
 
 	ml_kem_poly_t poly_w;
 	ml_kem_poly_t s_hat_j;
@@ -506,7 +534,7 @@ psa_status_t cracen_ml_kem_encapsulate(const psa_key_attributes_t *attributes, c
 
 	/* c = K-PKE.Encrypt(ek, m, r) */
 	status = kpke_encrypt(alg_params, encapsulation_key, randomness_m, randomness_r,
-			      ciphertext);
+			      ciphertext, NULL, NULL);
 	if (status != PSA_SUCCESS) {
 		goto exit;
 	}
@@ -534,8 +562,6 @@ psa_status_t cracen_ml_kem_decapsulate(const psa_key_attributes_t *attributes, c
 	/* ek and dk_pke, both regenerated from the seed */
 	uint8_t encapsulation_key_buf[ML_KEM_PK_MAX_SZ_BYTES];
 	uint8_t decapsulation_key_buf[ML_KEM_DK_PKE_MAX_SZ_BYTES];
-	/* c', the re-encryption of m' */
-	uint8_t ciphertext_buf[ML_KEM_CIPHERTEXT_MAX_SZ_BYTES];
 	/* m' */
 	uint8_t message_m[ML_KEM_MSG_SZ_BYTES];
 	uint8_t pk_digest[ML_KEM_PK_DIGEST_SZ_BYTES];
@@ -547,7 +573,7 @@ psa_status_t cracen_ml_kem_decapsulate(const psa_key_attributes_t *attributes, c
 	uint8_t rejection_secret[ML_KEM_SHARED_SECRET_SZ_BYTES];
 	/* z, the implicit rejection seed, is the second half of the key pair seed */
 	const uint8_t *rejection_seed_z;
-	uint8_t secret_cmp_res;
+	uint8_t secret_cmp_res = 0;
 	uint8_t secret_sel_mask;
 
 	(void)output_attributes;
@@ -618,9 +644,11 @@ psa_status_t cracen_ml_kem_decapsulate(const psa_key_attributes_t *attributes, c
 		goto exit;
 	}
 
-	/* c' = K-PKE.Encrypt(ek_pke, m', r') */
+	/** c' = K-PKE.Encrypt(ek_pke, m', r').
+	 *  Note: The whole c' is not stored, it is instead compared with c in produced chunks.
+	 */
 	status = kpke_encrypt(alg_params, encapsulation_key_buf, message_m, randomness_r,
-			      ciphertext_buf);
+			      NULL, ciphertext, &secret_cmp_res);
 	if (status != PSA_SUCCESS) {
 		goto exit;
 	}
@@ -628,9 +656,7 @@ psa_status_t cracen_ml_kem_decapsulate(const psa_key_attributes_t *attributes, c
 	/** Implicit rejection: a ciphertext that does not re-encrypt to itself yields
 	 *  K_bar instead of K', without revealing which of the two was returned.
 	 */
-	secret_cmp_res = (uint8_t)constant_memcmp(ciphertext,
-						  ciphertext_buf,
-						  ciphertext_length);
+	secret_cmp_res = value_barrier_u8(secret_cmp_res);
 
 	/* Spread any set bit of diff over the whole mask: for a non-zero diff either
 	 * diff or its two's complement has the most significant bit set.
@@ -645,10 +671,11 @@ psa_status_t cracen_ml_kem_decapsulate(const psa_key_attributes_t *attributes, c
 exit:
 	safe_memzero(encapsulation_key_buf, sizeof(encapsulation_key_buf));
 	safe_memzero(decapsulation_key_buf, sizeof(decapsulation_key_buf));
-	safe_memzero(ciphertext_buf, sizeof(ciphertext_buf));
 	safe_memzero(message_m, sizeof(message_m));
 	safe_memzero(pk_digest, sizeof(pk_digest));
 	safe_memzero(g_output, sizeof(g_output));
 	safe_memzero(rejection_secret, sizeof(rejection_secret));
+	safe_memzero(&secret_cmp_res, sizeof(secret_cmp_res));
+	safe_memzero(&secret_sel_mask, sizeof(secret_sel_mask));
 	return status;
 }
