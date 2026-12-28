@@ -83,6 +83,28 @@ struct ml_kem_poly_s {
 typedef struct ml_kem_poly_s ml_kem_poly_t;
 typedef ml_kem_poly_t ml_kem_poly_vec_t[ML_KEM_MATRIX_DIM_MAX];
 
+/** @brief Unreduced sum of products in the NTT domain, 32 bits per coefficient. */
+struct ml_kem_poly_acc_s {
+	int32_t coeffs[ML_KEM_POLY_COEFFS_COUNT];
+};
+typedef struct ml_kem_poly_acc_s ml_kem_poly_acc_t;
+
+/** @brief Products b[2i+1] * gamma_i of a polynomial b in the NTT domain
+ *         (FIPS 203, Algorithm 11 and Section 4.3.1).
+ *
+ * BaseCaseMultiply (FIPS 203, Algorithm 12) needs a[1] * b[1] * gamma
+ * for every pair of coefficients. When b is multiplied with several
+ * polynomials (a matrix row or column, or a dot product), b[1] * gamma
+ * is computed once (instead of once per product) and stored as the ml_kem_poly_gamma_prod_s.
+ *
+ * Inspired by mlkem-native.
+ */
+struct ml_kem_poly_gamma_prod_s {
+	int16_t coeffs[ML_KEM_POLY_COEFFS_COUNT / 2];
+};
+typedef struct ml_kem_poly_gamma_prod_s ml_kem_poly_gamma_prod_t;
+typedef ml_kem_poly_gamma_prod_t ml_kem_poly_gamma_prod_vec_t[ML_KEM_MATRIX_DIM_MAX];
+
 /** @brief Per-parameter-set constants (FIPS 203, Section 8, Table 2). */
 struct ml_kem_params_s {
 	uint8_t k;		/* matrix dimension: 2 -> 512, 3 -> 768, 4 -> 1024 */

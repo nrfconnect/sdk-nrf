@@ -115,40 +115,50 @@ void cracen_ml_kem_ntt_inversed(ml_kem_poly_t *poly)
 	}
 }
 
-/* One degree-1 base multiplication in Z_q[X]/(X^2 - zeta)
- * (FIPS 203, Algorithm 12, BaseCaseMultiply).
- */
-static ALWAYS_INLINE void base_case_multiply(int16_t *out, const int16_t *a, const int16_t *b,
-					     int16_t zeta)
-{
-	int16_t c0;
-	int16_t c1;
-
-	c0 = montgomery_reduce(a[1] * b[1]);
-	c0 = montgomery_reduce(c0 * zeta);
-	c0 = c0 + montgomery_reduce(a[0] * b[0]);
-
-	c1 = montgomery_reduce(a[0] * b[1]);
-	c1 = c1 + montgomery_reduce(a[1] * b[0]);
-
-	out[0] = c0;
-	out[1] = c1;
-}
-
-void cracen_ml_kem_multiply_ntt(ml_kem_poly_t *out, const ml_kem_poly_t *a, const ml_kem_poly_t *b)
+void cracen_ml_kem_poly_gamma_prod_compute(ml_kem_poly_gamma_prod_t *cache, const ml_kem_poly_t *b)
 {
 	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT / 4; i++) {
+		/* gamma = zeta^(2 BitRev7(i) + 1) = +/- zetas[64 + i], times R
+		 * (FIPS 203, Section 4.3.1).
+		 * montgomery_reduce() removes the R, so
+		 * cache[i] = b[2 * i + 1] * gamma_i
+		 * in the plain domain.
+		 */
 		int16_t zeta = zetas[(ML_KEM_POLY_COEFFS_COUNT / 4) + i];
 
-		base_case_multiply(&out->coeffs[4 * i],
-				   &a->coeffs[4 * i],
-				   &b->coeffs[4 * i],
-				   zeta);
+		cache->coeffs[2 * i] = montgomery_reduce((int32_t)b->coeffs[4 * i + 1] * zeta);
+		cache->coeffs[2 * i + 1] = montgomery_reduce((int32_t)b->coeffs[4 * i + 3] * -zeta);
+	}
+}
 
-		base_case_multiply(&out->coeffs[4 * i + 2],
-				   &a->coeffs[4 * i + 2],
-				   &b->coeffs[4 * i + 2],
-				   -zeta);
+void cracen_ml_kem_poly_mult_acc_ntt(ml_kem_poly_acc_t *acc, const ml_kem_poly_t *a,
+				     const ml_kem_poly_t *b,
+				     const ml_kem_poly_gamma_prod_t *b_cache,
+				     bool first)
+{
+	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT / 2; i++) {
+		/* BaseCaseMultiply (FIPS 203, Algorithm 12) without the reductions. */
+		int32_t a0 = a->coeffs[2 * i];
+		int32_t a1 = a->coeffs[2 * i + 1];
+		int32_t b0 = b->coeffs[2 * i];
+		int32_t b1 = b->coeffs[2 * i + 1];
+		int32_t c0 = a0 * b0 + a1 * b_cache->coeffs[i];
+		int32_t c1 = a0 * b1 + a1 * b0;
+
+		if (first) {
+			acc->coeffs[2 * i] = c0;
+			acc->coeffs[2 * i + 1] = c1;
+		} else {
+			acc->coeffs[2 * i] += c0;
+			acc->coeffs[2 * i + 1] += c1;
+		}
+	}
+}
+
+void cracen_ml_kem_poly_acc_reduce(ml_kem_poly_t *out, const ml_kem_poly_acc_t *acc)
+{
+	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT; i++) {
+		out->coeffs[i] = montgomery_reduce(acc->coeffs[i]);
 	}
 }
 

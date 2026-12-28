@@ -79,10 +79,19 @@ static psa_status_t hash_chunks(psa_algorithm_t alg,
  *  2. Calculate output vector per cell as follows: out = sum_j A_hat[i][j] (.) vec_in[j]
  *     (or A_hat^T when transposed).
  *     Note: The output vector is in NTT domain.
+ *
+ *  The k products are summed unreduced in @p acc and reduced once.
+ *
+ *  @param[in] cache_in  Multiplication caches of vec_in.
+ *  @param[out] tmp      Scratch polynomial; on return it holds a cell of A_hat (public).
+ *  @param[out] acc      Scratch accumulator; on return it holds the unreduced row,
+ *                       must be cleared afterwards if vec_in is secret.
  */
 static psa_status_t matrix_row_multiply(const ml_kem_params_t *params, const uint8_t *rho,
 					uint8_t i, bool transposed, const ml_kem_poly_vec_t vec_in,
-					ml_kem_poly_t *out, ml_kem_poly_t *tmp)
+					const ml_kem_poly_gamma_prod_vec_t cache_in,
+					ml_kem_poly_t *out, ml_kem_poly_t *tmp,
+					ml_kem_poly_acc_t *acc)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
 
@@ -95,15 +104,9 @@ static psa_status_t matrix_row_multiply(const ml_kem_params_t *params, const uin
 			return status;
 		}
 
-		/* The first product initializes out, so it need not be cleared. */
-		if (j == 0) {
-			cracen_ml_kem_multiply_ntt(out, tmp, &vec_in[j]);
-		} else {
-			cracen_ml_kem_multiply_ntt(tmp, tmp, &vec_in[j]);
-			cracen_ml_kem_add(out, out, tmp);
-		}
-		cracen_ml_kem_reduce(out);
+		cracen_ml_kem_poly_mult_acc_ntt(acc, tmp, &vec_in[j], &cache_in[j], j == 0);
 	}
+	cracen_ml_kem_poly_acc_reduce(out, acc);
 
 	return status;
 }
@@ -126,6 +129,8 @@ static psa_status_t kpke_keygen(const ml_kem_params_t *params, const uint8_t *d,
 	const uint8_t *sigma;
 
 	ml_kem_poly_vec_t s_hat;
+	ml_kem_poly_gamma_prod_vec_t s_cache;
+	ml_kem_poly_acc_t acc;
 	ml_kem_poly_t t_hat_i;
 	ml_kem_poly_t tmp;
 
@@ -150,11 +155,13 @@ static psa_status_t kpke_keygen(const ml_kem_params_t *params, const uint8_t *d,
 		}
 
 		cracen_ml_kem_ntt(&s_hat[i]);
+		cracen_ml_kem_poly_gamma_prod_compute(&s_cache[i], &s_hat[i]);
 	}
 
 	for (uint8_t i = 0; i < params->k; i++) {
 		/** Line 18: t_hat[i] = sum_j A_hat[i][j] (.) s_hat[j] */
-		status = matrix_row_multiply(params, rho, i, false, s_hat, &t_hat_i, &tmp);
+		status = matrix_row_multiply(params, rho, i, false, s_hat, s_cache, &t_hat_i, &tmp,
+					     &acc);
 		if (status != PSA_SUCCESS) {
 			goto exit;
 		}
@@ -189,6 +196,8 @@ static psa_status_t kpke_keygen(const ml_kem_params_t *params, const uint8_t *d,
 
 exit:
 	safe_memzero(s_hat, sizeof(s_hat));
+	safe_memzero(s_cache, sizeof(s_cache));
+	safe_memzero(&acc, sizeof(acc));
 	safe_memzero(&t_hat_i, sizeof(t_hat_i));
 	safe_memzero(&tmp, sizeof(tmp));
 	safe_memzero(g_output, sizeof(g_output));
@@ -236,6 +245,8 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 	const uint8_t *seed_rho = ek + (size_t)params->k * ML_KEM_POLY_PACKED_SZ_BYTES;
 
 	ml_kem_poly_vec_t y_hat;
+	ml_kem_poly_gamma_prod_vec_t y_cache;
+	ml_kem_poly_acc_t acc;
 	ml_kem_poly_t poly; /* u[i], then v */
 	ml_kem_poly_t tmp;
 	uint8_t ct_chunk[ML_KEM_CT_PACKED_MAX_SZ_BYTES];
@@ -248,11 +259,13 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 		}
 
 		cracen_ml_kem_ntt(&y_hat[i]);
+		cracen_ml_kem_poly_gamma_prod_compute(&y_cache[i], &y_hat[i]);
 	}
 
 	for (uint8_t i = 0; i < params->k; i++) {
 		/* Line 19: u[i] = NTT^(-1)(sum_j A_hat^T[i][j] (.) y_hat[j]) + e1[i] */
-		status = matrix_row_multiply(params, seed_rho, i, true, y_hat, &poly, &tmp);
+		status = matrix_row_multiply(params, seed_rho, i, true, y_hat, y_cache, &poly, &tmp,
+					     &acc);
 		if (status != PSA_SUCCESS) {
 			goto exit;
 		}
@@ -279,14 +292,9 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 	/* Line 21: v = NTT^(-1)(t_hat^T (.) y_hat), with t_hat[i] = ByteDecode_12(&ek[384 * i]) */
 	for (uint8_t i = 0; i < params->k; i++) {
 		cracen_ml_kem_poly_unpack(&ek[(size_t)i * ML_KEM_POLY_PACKED_SZ_BYTES], &tmp);
-		if (i == 0) {
-			cracen_ml_kem_multiply_ntt(&poly, &tmp, &y_hat[i]);
-		} else {
-			cracen_ml_kem_multiply_ntt(&tmp, &tmp, &y_hat[i]);
-			cracen_ml_kem_add(&poly, &poly, &tmp);
-		}
-		cracen_ml_kem_reduce(&poly);
+		cracen_ml_kem_poly_mult_acc_ntt(&acc, &tmp, &y_hat[i], &y_cache[i], i == 0);
 	}
+	cracen_ml_kem_poly_acc_reduce(&poly, &acc);
 	cracen_ml_kem_ntt_inversed(&poly);
 
 	/* Lines 17 and 21: e2 = SamplePolyCBD(PRF(r, N = 2k)), v = v + e2 */
@@ -309,6 +317,8 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 
 exit:
 	safe_memzero(y_hat, sizeof(y_hat));
+	safe_memzero(y_cache, sizeof(y_cache));
+	safe_memzero(&acc, sizeof(acc));
 	safe_memzero(&poly, sizeof(poly));
 	safe_memzero(&tmp, sizeof(tmp));
 	safe_memzero(ct_chunk, sizeof(ct_chunk));
@@ -329,6 +339,8 @@ static void kpke_decrypt(const ml_kem_params_t *params, const uint8_t *dk,
 {
 	size_t u_poly_size = ciphertext_compressed_poly_size(params->du);
 
+	ml_kem_poly_acc_t acc;
+	ml_kem_poly_gamma_prod_t u_cache;
 	ml_kem_poly_t poly_w;
 	ml_kem_poly_t s_hat_j;
 	ml_kem_poly_t tmp;
@@ -341,16 +353,12 @@ static void kpke_decrypt(const ml_kem_params_t *params, const uint8_t *dk,
 		cracen_ml_kem_poly_decode_decompress(&ciphertext[j * u_poly_size], params->du,
 						     &tmp);
 		cracen_ml_kem_ntt(&tmp);
+		cracen_ml_kem_poly_gamma_prod_compute(&u_cache, &tmp);
 		cracen_ml_kem_poly_unpack(&dk[(size_t)j * ML_KEM_POLY_PACKED_SZ_BYTES], &s_hat_j);
 
-		if (j == 0) {
-			cracen_ml_kem_multiply_ntt(&poly_w, &s_hat_j, &tmp);
-		} else {
-			cracen_ml_kem_multiply_ntt(&tmp, &s_hat_j, &tmp);
-			cracen_ml_kem_add(&poly_w, &poly_w, &tmp);
-		}
-		cracen_ml_kem_reduce(&poly_w);
+		cracen_ml_kem_poly_mult_acc_ntt(&acc, &s_hat_j, &tmp, &u_cache, j == 0);
 	}
+	cracen_ml_kem_poly_acc_reduce(&poly_w, &acc);
 	cracen_ml_kem_ntt_inversed(&poly_w);
 
 	/* Line 4: v' = Decompress_dv(ByteDecode_dv(c2)) */
@@ -364,6 +372,8 @@ static void kpke_decrypt(const ml_kem_params_t *params, const uint8_t *dk,
 	/* Line 7: msg = ByteEncode_1(Compress_1(w)) */
 	cracen_ml_kem_poly_compress_encode(&poly_w, 1, msg);
 
+	safe_memzero(&acc, sizeof(acc));
+	safe_memzero(&u_cache, sizeof(u_cache));
 	safe_memzero(&poly_w, sizeof(poly_w));
 	safe_memzero(&s_hat_j, sizeof(s_hat_j));
 	safe_memzero(&tmp, sizeof(tmp));
