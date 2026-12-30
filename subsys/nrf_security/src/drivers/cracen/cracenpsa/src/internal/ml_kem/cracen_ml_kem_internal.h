@@ -78,7 +78,10 @@
  * reduced to the range (-ML_KEM_PRIME_NUM, ML_KEM_PRIME_NUM).
  */
 struct ml_kem_poly_s {
-	int16_t coeffs[ML_KEM_POLY_COEFFS_COUNT];
+	union {
+		int16_t coeffs[ML_KEM_POLY_COEFFS_COUNT];
+		uint32_t pairs[ML_KEM_POLY_COEFFS_COUNT / 2];
+	};
 };
 typedef struct ml_kem_poly_s ml_kem_poly_t;
 typedef ml_kem_poly_t ml_kem_poly_vec_t[ML_KEM_MATRIX_DIM_MAX];
@@ -100,7 +103,10 @@ typedef struct ml_kem_poly_acc_s ml_kem_poly_acc_t;
  * Inspired by mlkem-native.
  */
 struct ml_kem_poly_gamma_prod_s {
-	int16_t coeffs[ML_KEM_POLY_COEFFS_COUNT / 2];
+	union {
+		int16_t coeffs[ML_KEM_POLY_COEFFS_COUNT / 2];
+		uint32_t pairs[ML_KEM_POLY_COEFFS_COUNT / 4];
+	};
 };
 typedef struct ml_kem_poly_gamma_prod_s ml_kem_poly_gamma_prod_t;
 typedef ml_kem_poly_gamma_prod_t ml_kem_poly_gamma_prod_vec_t[ML_KEM_MATRIX_DIM_MAX];
