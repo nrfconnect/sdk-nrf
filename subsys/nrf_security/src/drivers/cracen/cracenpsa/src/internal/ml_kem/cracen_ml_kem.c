@@ -24,10 +24,10 @@
 /** The constant-time properties of this implementation are claimed for Cortex-M33 only.
  *
  *  - On Cortex-M33 MUL, MLA and UMULL are fixed latency, which is what lets the Montgomery and
- *    Barrett reductions and the reciprocal of Compress_d (see cracen_ml_kem_packing.c)
+ *    Plantard reductions and the reciprocal of Compress_d (see cracen_ml_kem_packing.c)
  *    run in constant time. So are the multiplies and SIMD adds of the DSP extension that
- *    cracen_ml_kem_poly.c uses (SMULBB, SMULTB, SMLABB, SMLATB, SMLATT,
- *    SMLADX, SADD16, SSUB16), which are single-cycle.
+ *    cracen_ml_kem_poly.c uses (SMULBB, SMLABB, SMLATB, SMLATT,
+ *    SMLAWB, SMLAWT, SMLADX, SADD16, SSUB16), which are single-cycle.
  *  - Division operations (UDIV and SDIV) terminate early on all Cortex-M cores that
  *    implement them, so these are omitted.
  */

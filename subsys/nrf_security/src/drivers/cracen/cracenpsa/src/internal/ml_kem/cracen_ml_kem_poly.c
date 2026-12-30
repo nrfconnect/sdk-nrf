@@ -27,39 +27,51 @@ _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__,
  * here as its int16_t representative.
  */
 #define ML_KEM_QINV_NEG		3327
-/* round(2^26 / q), used by the Barrett reduction */
-#define ML_KEM_BARRETT_V	20159
-/* (128^(-1) * R^2) mod q, the final scaling of the inverse NTT */
-#define ML_KEM_INV_128_R2	1441
-/* R^2 mod q = 2^32 mod q, converts a plain value into the Montgomery domain */
-#define ML_KEM_R2		1353
-/* zetas[1] * R^(-1) * ML_KEM_INV_128_R2 mod q,
- * the zeta of the last inverse NTT layer merged with the final scaling
- */
-#define ML_KEM_INV_128_R2_ZETA1 1397
 
-/* zeta[k] * R mod q, i.e. zetas[k] = 17^brv(k) * 2^16 mod q, with the signed
- * representative closest to 0 (FIPS 203, Section 4.3).
- * Pre-scaling by R lets the transforms multiply by a zeta with
- * a single montgomery_reduce() call.
+#define ML_KEM_PL_ONE		  1290167
+/* c = 128^(-1) * R mod q = 512 */
+#define ML_KEM_PL_INV_128_R	  660565712
+/* c = zeta^BitRev7(1) * 128^(-1) * R mod q = 3063 */
+#define ML_KEM_PL_INV_128_R_ZETA1 (-343184530)
+/* c = R mod q = 2285, cancels the R^(-1) */
+#define ML_KEM_PL_R		  (-1346934772)
+
+/* c = zeta^BitRev7(k) = 17^BitRev7(k) mod q (FIPS 203, Section 4.3), in the
+ * form of pair_plantard_mul().
  */
-static const int16_t zetas[ML_KEM_POLY_COEFFS_COUNT / 2] = {
-	-1044, -758, -359, -1517, 1493, 1422, 287, 202,
-	-171, 622, 1577, 182, 962, -1202, -1474, 1468,
-	573, -1325, 264, 383, -829, 1458, -1602, -130,
-	-681, 1017, 732, 608, -1542, 411, -205, -1571,
-	1223, 652, -552, 1015, -1293, 1491, -282, -1544,
-	516, -8, -320, -666, -1618, -1162, 126, 1469,
-	-853, -90, -271, 830, 107, -1421, -247, -951,
-	-398, 961, -1508, -725, 448, -1065, 677, -1275,
-	-1103, 430, 555, 843, -1251, 871, 1550, 105,
-	422, 587, 177, -235, -291, -460, 1574, 1653,
-	-246, 778, 1159, -147, -777, 1483, -602, 1119,
-	-1590, 644, -872, 349, 418, 329, -156, -75,
-	817, 1097, 603, 610, 1322, -1285, -1465, 384,
-	-1215, -136, 1218, -1335, -874, 220, -1187, -1659,
-	-1185, -1530, -1278, 794, -1510, -854, -870, 478,
-	-108, -308, 996, 991, 958, -1460, 1522, 1628,
+static const int32_t zetas[ML_KEM_POLY_COEFFS_COUNT / 2] = {
+	1290167, -2064267850, -966335387, -51606696,
+	-886345008, 812805466, -1847519726, 1094061961,
+	1370157786, -1819136043, 249002309, 1028263423,
+	-700560902, -89021551, 734105254, -2042335004,
+	381889552, -1137927652, 1727534157, 1904287092,
+	-365117376, 72249375, -1404992306, 1719793153,
+	1839778722, -1593356747, 690239562, -576704831,
+	-1207596692, -580575333, -1748176836, 1059227441,
+	372858380, 427045412, -98052723, -2029433330,
+	1544330385, -1322421592, -1357256112, -1643673276,
+	838608814, -1744306333, -1052776604, 815385801,
+	-598637677, 42575524, 1703020976, -1824296713,
+	-1303069080, 1851390228, 1041165097, 583155668,
+	1855260730, -594767174, 1979116801, -1195985186,
+	-879894171, -918599193, 1910737929, 836028479,
+	-1103093132, -282546662, 1583035408, 1174052340,
+	21932846, -732815087, 752167598, -877313836,
+	2112004044, 932791035, -1343064270, 1419184147,
+	1817845876, -860541660, -61928036, 300609006,
+	975366559, -1513366368, -405112566, -359956706,
+	-2097812203, 2130066388, -696690399, -1986857806,
+	-1912028096, 1228239371, 1884934581, -828287475,
+	1211467195, -1317260922, -1150829327, -1214047529,
+	945692709, -1279846067, 345764865, 826997308,
+	2043625172, -1330162596, -1666896289, -140628247,
+	483812777, -1006330577, -1598517417, 2122325384,
+	1371447953, 411563403, -717333078, 976656727,
+	-1586905910, 723783915, -1113414472, -948273044,
+	-677337888, 1408862808, 519937465, 1323711759,
+	1474661346, -1521107372, -714752743, 1143088322,
+	-2073299022, 1563682897, -1877193576, 1327582261,
+	-1572714068, -508325958, 1141798155, -1515946703,
 };
 
 /* Data lane 0 of the SIMD instruction */
@@ -147,7 +159,7 @@ static ALWAYS_INLINE int32_t mac_cross(uint32_t a, uint32_t b, int32_t acc)
 #endif /* ML_KEM_POLY_USE_DSP */
 }
 
-/* Montgomery reduction, for |a| < 2^15 * q */
+/* Montgomery reduction of a product of two variables, for |a| < 2^15 * q */
 static ALWAYS_INLINE int32_t montgomery_high(int32_t a)
 {
 	int32_t t = lane0((uint32_t)a) * ML_KEM_QINV_NEG;
@@ -155,21 +167,47 @@ static ALWAYS_INLINE int32_t montgomery_high(int32_t a)
 	return mac_bb((uint32_t)t, ML_KEM_PRIME_NUM, a);
 }
 
-static ALWAYS_INLINE uint32_t pair_montgomery_mul(uint32_t a, int16_t zeta)
+/* Plantard multiplication by a constant (improved Plantard arithmetic, Huang et al.,
+ * TCHES 2022(4), with alpha = 3), in two steps per lane.
+ */
+static ALWAYS_INLINE int32_t plantard_t_lane0(uint32_t a, int32_t b_qinv)
 {
-	uint32_t z = (uint32_t)(int32_t)zeta;
-
-	return pair_of_high_halves(montgomery_high(mac_bb(a, z, 0)),
-				   montgomery_high(mac_tb(a, z, 0)));
+#if defined(ML_KEM_POLY_USE_DSP)
+	return __smlawb(b_qinv, (int32_t)a, 0);
+#else
+	return (int32_t)((uint32_t)lane0(a) * (uint32_t)b_qinv) >> 16;
+#endif /* ML_KEM_POLY_USE_DSP */
 }
 
-/* Barrett reduction of both lanes, from any int16_t to (-q, q). */
-static ALWAYS_INLINE uint32_t pair_barrett_reduce(uint32_t a)
+static ALWAYS_INLINE int32_t plantard_t_lane1(uint32_t a, int32_t b_qinv)
 {
-	int32_t t0 = mac_bb(a, ML_KEM_BARRETT_V, 1 << 25) >> 26;
-	int32_t t1 = mac_tb(a, ML_KEM_BARRETT_V, 1 << 25) >> 26;
+#if defined(ML_KEM_POLY_USE_DSP)
+	return __smlawt(b_qinv, (int32_t)a, 0);
+#else
+	return (int32_t)((uint32_t)lane1(a) * (uint32_t)b_qinv) >> 16;
+#endif /* ML_KEM_POLY_USE_DSP */
+}
 
-	return pair_sub(a, make_pair(t0 * ML_KEM_PRIME_NUM, t1 * ML_KEM_PRIME_NUM));
+static ALWAYS_INLINE int32_t plantard_finish(int32_t t)
+{
+#if defined(ML_KEM_POLY_USE_DSP)
+	return __smlabt(t, ML_KEM_PRIME_NUM << 16, (1 << 3) * ML_KEM_PRIME_NUM);
+#else
+	return lane0((uint32_t)t) * ML_KEM_PRIME_NUM + (1 << 3) * ML_KEM_PRIME_NUM;
+#endif /* ML_KEM_POLY_USE_DSP */
+}
+
+/* Returns both lanes of @p a multiplied by the constant c (given as @p b_qinv), mod q. */
+static ALWAYS_INLINE uint32_t pair_plantard_mul(uint32_t a, int32_t b_qinv)
+{
+	return pair_of_high_halves(plantard_finish(plantard_t_lane0(a, b_qinv)),
+				   plantard_finish(plantard_t_lane1(a, b_qinv)));
+}
+
+/* Reduces both lanes to [-(q + 1) / 2, (q - 1) / 2] (a Plantard multiplication by 1). */
+static ALWAYS_INLINE uint32_t pair_reduce(uint32_t a)
+{
+	return pair_plantard_mul(a, ML_KEM_PL_ONE);
 }
 
 void cracen_ml_kem_ntt(ml_kem_poly_t *poly)
@@ -182,16 +220,15 @@ void cracen_ml_kem_ntt(ml_kem_poly_t *poly)
 	 */
 	for (uint32_t len = ML_KEM_POLY_COEFFS_COUNT / 4; len >= 2; len >>= 1) {
 		for (uint32_t start = 0; start < ML_KEM_POLY_COEFFS_COUNT / 2; start += 2 * len) {
-			int16_t zeta = zetas[k++];
+			int32_t zeta = zetas[k++];
 
 			for (uint32_t j = start; j < start + len; j++) {
-				uint32_t t = pair_montgomery_mul(w[j + len], zeta);
+				uint32_t t = pair_plantard_mul(w[j + len], zeta);
 
-				/** Lazy reduction: |t| < q, so each of the seven stages
-				 *  grows the coefficient bound by at most q. With
-				 *  |input| < q the output stays below 8q since NTT for ML-KEM
-				 *  has seven layers: 8 * 3329 = 26632 < 32767
-				 *  (so no lane overflows int16).
+				/** Lazy reduction: |t| <= (q + 1) / 2, so each of the seven
+				 *  stages grows the coefficient bound by at most (q + 1) / 2.
+				 *  With |input| < q the output stays below
+				 *  q + 7 * 1665 = 14984 < 32767 (so no lane overflows int16).
 				 */
 				w[j + len] = pair_sub(w[j], t);
 				w[j] = pair_add(w[j], t);
@@ -199,13 +236,13 @@ void cracen_ml_kem_ntt(ml_kem_poly_t *poly)
 		}
 	}
 
-	/* The last layermerged with the final reduction to (-q, q). */
+	/* The last layer merged with the final reduction to [-(q + 1) / 2, (q - 1) / 2]. */
 	for (uint32_t j = 0; j < ML_KEM_POLY_COEFFS_COUNT / 2; j += 2) {
-		int16_t zeta = zetas[k++];
-		uint32_t t = pair_montgomery_mul(w[j + 1], zeta);
+		int32_t zeta = zetas[k++];
+		uint32_t t = pair_plantard_mul(w[j + 1], zeta);
 
-		w[j + 1] = pair_barrett_reduce(pair_sub(w[j], t));
-		w[j] = pair_barrett_reduce(pair_add(w[j], t));
+		w[j + 1] = pair_reduce(pair_sub(w[j], t));
+		w[j] = pair_reduce(pair_add(w[j], t));
 	}
 }
 
@@ -215,18 +252,15 @@ void cracen_ml_kem_ntt(ml_kem_poly_t *poly)
 static ALWAYS_INLINE void invntt_layer(uint32_t *w, uint32_t len, uint32_t *k, bool reduce)
 {
 	for (uint32_t start = 0; start < ML_KEM_POLY_COEFFS_COUNT / 2; start += 2 * len) {
-		int16_t zeta = zetas[(*k)--];
+		int32_t zeta = zetas[(*k)--];
 
 		for (uint32_t j = start; j < start + len; j++) {
 			uint32_t t = w[j];
 			uint32_t u = w[j + len];
 			uint32_t sum = pair_add(t, u);
 
-			/* A sum at most doubles per layer, so reducing it before it can
-			 * exceed the int16_t range.
-			 */
-			w[j] = reduce ? pair_barrett_reduce(sum) : sum;
-			w[j + len] = pair_montgomery_mul(pair_sub(u, t), zeta);
+			w[j] = reduce ? pair_reduce(sum) : sum;
+			w[j + len] = pair_plantard_mul(pair_sub(u, t), zeta);
 		}
 	}
 }
@@ -238,45 +272,44 @@ void cracen_ml_kem_ntt_inversed(ml_kem_poly_t *poly)
 	const size_t last_lyr_len = ML_KEM_POLY_COEFFS_COUNT / 4;
 
 	/** Lazy reduction.
-	 *  With inputs in (-q, q), a sum grows by a factor of at most
-	 *  two per layer while a difference is brought back to (-q, q) by its
-	 *  Montgomery multiplication. Three layers keep the sums below 8q = 26632,
-	 *  within int16_t, so they are reduced on the third and the sixth layer only.
-	 *  The sums and differences of the last layer stay below 2q.
+	 *  With inputs in (-q, q), a sum or a difference grows by a factor of at most two
+	 *  per layer, while a difference is brought back to [-1665, 1664] by its
+	 *  Plantard multiplication. Three layers keep them below 8q = 26632, so the
+	 *  sums are reduced to [-1665, 1664] on the third layer. The next three layers
+	 *  keep them below 8 * 1665 = 13320, and the sums and differences of the last
+	 *  layer below 16 * 1665 = 26640 < 32767: no second reduction is needed.
 	 */
 	invntt_layer(w, 1, &k, false);
 	invntt_layer(w, 2, &k, false);
 	invntt_layer(w, 4, &k, true);
 	invntt_layer(w, 8, &k, false);
 	invntt_layer(w, 16, &k, false);
-	invntt_layer(w, 32, &k, true);
+	invntt_layer(w, 32, &k, false);
 
 	/** The last layer (len = 128 coefficients, zeta = zetas[1]) is merged with the final
-	 *  scaling by 128^(-1) * R^2.
+	 *  scaling by 128^(-1) * R.
 	 */
 	for (uint32_t j = 0; j < last_lyr_len; j++) {
 		uint32_t t = w[j];
 		uint32_t u = w[j + last_lyr_len];
 
-		w[j] = pair_montgomery_mul(pair_add(t, u), ML_KEM_INV_128_R2);
-		w[j + last_lyr_len] = pair_montgomery_mul(pair_sub(u, t), ML_KEM_INV_128_R2_ZETA1);
+		w[j] = pair_plantard_mul(pair_add(t, u), ML_KEM_PL_INV_128_R);
+		w[j + last_lyr_len] = pair_plantard_mul(pair_sub(u, t), ML_KEM_PL_INV_128_R_ZETA1);
 	}
 }
 
 void cracen_ml_kem_poly_gamma_prod_compute(ml_kem_poly_gamma_prod_t *cache, const ml_kem_poly_t *b)
 {
 	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT / 4; i++) {
-		/* gamma = zeta^(2 BitRev7(i) + 1) = +/- zetas[64 + i], times R
+		/* gamma = zeta^(2 BitRev7(i) + 1) = +/- zetas[64 + i]
 		 * (FIPS 203, Section 4.3.1).
-		 * The Montgomery reduction removes the R.
 		 */
 		int32_t zeta = zetas[(ML_KEM_POLY_COEFFS_COUNT / 4) + i];
 
 		cache->pairs[i] =
-			pair_of_high_halves(montgomery_high(mac_tb(b->pairs[2 * i],
-								   (uint32_t)zeta, 0)),
-					    montgomery_high(mac_tb(b->pairs[2 * i + 1],
-								   (uint32_t)-zeta, 0)));
+			pair_of_high_halves(plantard_finish(plantard_t_lane1(b->pairs[2 * i], zeta)),
+					    plantard_finish(plantard_t_lane1(b->pairs[2 * i + 1],
+									     -zeta)));
 	}
 }
 
@@ -330,13 +363,13 @@ void cracen_ml_kem_subtract(ml_kem_poly_t *out, const ml_kem_poly_t *a, const ml
 void cracen_ml_kem_reduce(ml_kem_poly_t *poly)
 {
 	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT / 2; i++) {
-		poly->pairs[i] = pair_barrett_reduce(poly->pairs[i]);
+		poly->pairs[i] = pair_reduce(poly->pairs[i]);
 	}
 }
 
 void cracen_ml_kem_to_montgomery(ml_kem_poly_t *poly)
 {
 	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT / 2; i++) {
-		poly->pairs[i] = pair_montgomery_mul(poly->pairs[i], ML_KEM_R2);
+		poly->pairs[i] = pair_plantard_mul(poly->pairs[i], ML_KEM_PL_R);
 	}
 }

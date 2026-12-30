@@ -13,9 +13,13 @@
  *
  * @details
  * Similarly to the ML-DSA implementation, NTT-domain values use lazy reduction.
- * This means that every multiplication is a single multiply-and-reduce,
- * and the R^(-1) factor it introduces is cancelled either by the final scaling
- * of the inverse NTT or by cracen_ml_kem_to_montgomery().
+ * This means that every multiplication is a single multiply-and-reduce.
+ * A multiplication by a known constant (the NTT twiddles, the zetas of the
+ * multiplication cache and the scalings) is a Plantard multiplication, which
+ * returns the product itself, in [-(q + 1) / 2, (q - 1) / 2].
+ * A product of two variables is a Montgomery reduction,
+ * and the R^(-1) factor it introduces is cancelled either by the final
+ * scaling of the inverse NTT or by cracen_ml_kem_to_montgomery().
  * The cancellation by cracen_ml_kem_to_montgomery() is used
  * for values that stay in the NTT domain.
  *
