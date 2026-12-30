@@ -12,13 +12,18 @@
 #include <cracen_psa_xof.h>
 #include <cracen/common.h>
 #include <nrf_security_mem_helpers.h>
+#include <stdbool.h>
 #include <string.h>
 #include <zephyr/sys/util.h>
+#include <zephyr/toolchain.h>
 
 #define ML_KEM_XOF_BLOCK_SZ_BYTES	CONFIG_CRACEN_XOF_OUT_POOL_BUF_SIZE
 
-/* The number of bytes reqired by a single iteration of the rejection loop. */
+/* The XOF output is squeezed in ML_KEM_XOF_BYTES_PER_SQUEEZE blocks at a time. */
 #define ML_KEM_XOF_BYTES_PER_SQUEEZE	3
+
+#define ML_KEM_XOF_BYTES_PER_GROUP	12
+#define ML_KEM_XOF_CANDIDATES_PER_GROUP	8
 
 /* The eta values of the parameter sets (FIPS 203, Table 2). The largest one
  * bounds the PRF output (64 * eta bytes).
@@ -39,16 +44,57 @@
 /* The PRF seed of SamplePolyCBD: sigma || nonce */
 #define ML_KEM_PRF_SEED_SZ_BYTES	(ML_KEM_SEED_HALF_SZ_BYTES + 1)
 
+/** Stores one SampleNTT candidate d if it is below q (FIPS 203, Algorithm 7, lines 8...15).
+ *
+ *  With @p room (at least 8 free coefficients for the 8 candidates of a group) the candidate
+ *  is stored in any case and kept by incrementing @p j; the next candidate then overwrites a
+ *  rejected one.
+ */
+static ALWAYS_INLINE void sample_ntt_keep(ml_kem_poly_t *out, uint32_t *j, uint32_t d, bool room)
+{
+	if (room) {
+		out->coeffs[*j] = (int16_t)d;
+		*j += (d < ML_KEM_PRIME_NUM) ? 1 : 0;
+	} else if (d < ML_KEM_PRIME_NUM && *j < ML_KEM_POLY_COEFFS_COUNT) {
+		out->coeffs[*j] = (int16_t)d;
+		*j += 1;
+	}
+}
+
+/* Parses 12 bytes of XOF output into eight 12-bit candidates
+ * (FIPS 203, Algorithm 7, lines 5 and 6 for four consecutive groups of three bytes).
+ */
+static ALWAYS_INLINE void sample_ntt_group(ml_kem_poly_t *out, uint32_t *j, const uint8_t *bytes,
+					   bool room)
+{
+	uint32_t w0 = cracen_get_le32(&bytes[0]);
+	uint32_t w1 = cracen_get_le32(&bytes[4]);
+	uint32_t w2 = cracen_get_le32(&bytes[8]);
+
+	sample_ntt_keep(out, j, w0 & 0xFFFu, room);
+	sample_ntt_keep(out, j, (w0 >> 12) & 0xFFFu, room);
+	sample_ntt_keep(out, j, (w0 >> 24) | ((w1 & 0xFu) << 8), room);
+	sample_ntt_keep(out, j, (w1 >> 4) & 0xFFFu, room);
+	sample_ntt_keep(out, j, (w1 >> 16) & 0xFFFu, room);
+	sample_ntt_keep(out, j, (w1 >> 28) | ((w2 & 0xFFu) << 4), room);
+	sample_ntt_keep(out, j, (w2 >> 8) & 0xFFFu, room);
+	sample_ntt_keep(out, j, w2 >> 20, room);
+}
+
 psa_status_t cracen_ml_kem_sample_ntt(const uint8_t *rho, uint8_t index0, uint8_t index1,
 				      ml_kem_poly_t *out)
 {
 	cracen_xof_operation_t operation;
 	psa_status_t status;
 	uint8_t seed[ML_KEM_XOF_SEED_SZ_BYTES];
-	uint8_t bytes[ML_KEM_XOF_BYTES_PER_SQUEEZE * ML_KEM_XOF_BLOCK_SZ_BYTES];
+	uint8_t bytes[ML_KEM_XOF_BYTES_PER_SQUEEZE * ML_KEM_XOF_BLOCK_SZ_BYTES] __aligned(4);
 	size_t available = sizeof(bytes);
 	size_t pos = 0;
 	uint32_t j = 0;
+	bool room;
+
+	_Static_assert(sizeof(bytes) % ML_KEM_XOF_BYTES_PER_GROUP == 0,
+		       "The XOF output is parsed in groups of 12 bytes");
 
 	memcpy(seed, rho, ML_KEM_SEED_HALF_SZ_BYTES);
 	seed[ML_KEM_SEED_HALF_SZ_BYTES] = index0;
@@ -69,11 +115,8 @@ psa_status_t cracen_ml_kem_sample_ntt(const uint8_t *rho, uint8_t index0, uint8_
 		goto exit;
 	}
 
+	/* FIPS 203, Algorithm 7, eight candidates at a time. */
 	while (j < ML_KEM_POLY_COEFFS_COUNT) {
-		/* FIPS 203, Algorithm 7: three bytes carry two 12-bit candidates. */
-		uint32_t d1;
-		uint32_t d2;
-
 		if (pos == available) {
 			/* Rejections exhausted the buffer: squeeze one more block. */
 			available = sizeof(bytes);
@@ -84,19 +127,10 @@ psa_status_t cracen_ml_kem_sample_ntt(const uint8_t *rho, uint8_t index0, uint8_
 			pos = 0;
 		}
 
-		d1 = bytes[pos] + 256u * ((uint32_t)bytes[pos + 1] & 0x0Fu);
-		d2 = ((uint32_t)bytes[pos + 1] >> 4) + 16u * bytes[pos + 2];
-		pos += ML_KEM_XOF_BYTES_PER_SQUEEZE;
+		room = (j <= ML_KEM_POLY_COEFFS_COUNT - ML_KEM_XOF_CANDIDATES_PER_GROUP);
 
-		if (d1 < ML_KEM_PRIME_NUM) {
-			out->coeffs[j] = (int16_t)d1;
-			j++;
-		}
-
-		if (d2 < ML_KEM_PRIME_NUM && j < ML_KEM_POLY_COEFFS_COUNT) {
-			out->coeffs[j] = (int16_t)d2;
-			j++;
-		}
+		sample_ntt_group(out, &j, &bytes[pos], room);
+		pos += ML_KEM_XOF_BYTES_PER_GROUP;
 	}
 
 exit:
