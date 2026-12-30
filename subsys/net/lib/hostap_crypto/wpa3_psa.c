@@ -68,8 +68,14 @@ struct wpa3_psa_setup_params {
 	bool gdh;
 };
 
-/* Internal PSA operation context */
+/*
+ * Internal PSA operation context, stored in sae_data->tmp. The supplicant
+ * reads and writes sae->tmp fields directly (bssid, own_addr, peer_addr,
+ * peer_rejected_groups, ...), so a real struct sae_temporary_data must
+ * sit at offset 0.
+ */
 struct wpa3_psa_operation {
+	struct sae_temporary_data tmp;
 	psa_pake_operation_t pake_op;
 	psa_pake_cipher_suite_t cipher_suite;
 	psa_key_id_t password_key;
@@ -97,6 +103,9 @@ struct wpa3_psa_operation {
 	u16 send_confirm;
 	u16 rc;
 };
+
+BUILD_ASSERT(offsetof(struct wpa3_psa_operation, tmp) == 0,
+	     "sae_data->tmp must point at the embedded sae_temporary_data");
 
 /*
  * init_psa_op() allocates this as one contiguous chunk. It is mostly the
@@ -191,8 +200,7 @@ static int init_psa_op(struct sae_data *sae)
 	os_memset(op->kck, 0, sizeof(op->kck));
 	os_memset(op->pmkid, 0, sizeof(op->pmkid));
 
-	/* Store in sae_data->tmp */
-	sae->tmp = (struct sae_temporary_data *)op;
+	sae->tmp = &op->tmp;
 
 	return 0;
 }
@@ -230,14 +238,15 @@ int sae_set_group(struct sae_data *sae, int group)
 
 	/* Handle group selection - group 0 means auto-select, default to group 19 (NIST P-256) */
 	if (group == 0) {
-		group = 19;
-	} else if (group != 19) {
+		group = WPA3_PSA_SAE_GROUP_19;
+	} else if (group != WPA3_PSA_SAE_GROUP_19) {
 		wpa_printf(MSG_DEBUG, "WPA3-PSA: Only group 19 (NIST P-256) is supported, got %d",
 			   group);
 		return -1;
 	}
 
 	op->group = group;
+	sae->group = group;
 	return 0;
 }
 
@@ -302,6 +311,11 @@ int sae_prepare_commit(const u8 *addr1, const u8 *addr2, const u8 *password, siz
 			   "WPA3-PSA: sae_prepare_commit failed - invalid parameters (addr1=%p, "
 			   "addr2=%p, password=%p)",
 			   addr1, addr2, password);
+		return -1;
+	}
+
+	if (wpa_key_mgmt_sae_ext_key(sae->akmp)) {
+		wpa_printf(MSG_ERROR, "WPA3-PSA: SAE-EXT-KEY AKM is not supported");
 		return -1;
 	}
 
@@ -423,13 +437,32 @@ int sae_write_commit(struct sae_data *sae, struct wpabuf *buf, const struct wpab
 	}
 	wpabuf_put_data(buf, scalar_elem, WPA3_PSA_SAE_COMMIT_PSA_LEN);
 
+	/* Kept so sae_parse_commit() can check that the peer echoes it */
+	os_free(op->tmp.pw_id);
+	op->tmp.pw_id = NULL;
+	op->tmp.pw_id_len = 0;
 	if (identifier) {
+		op->tmp.pw_id = os_memdup(identifier, identifier_len);
+		if (!op->tmp.pw_id) {
+			return -1;
+		}
+		op->tmp.pw_id_len = identifier_len;
+
 		wpabuf_put_u8(buf, WLAN_EID_EXTENSION);
 		wpabuf_put_u8(buf, 1 + identifier_len);
 		wpabuf_put_u8(buf, WLAN_EID_EXT_PASSWORD_IDENTIFIER);
 		wpabuf_put_data(buf, identifier, identifier_len);
 		wpa_printf(MSG_DEBUG, "WPA3-PSA: own Password Identifier: %.*s",
 			   (int)identifier_len, identifier);
+	}
+
+	if (sae->h2e && op->tmp.own_rejected_groups) {
+		wpabuf_put_u8(buf, WLAN_EID_EXTENSION);
+		wpabuf_put_u8(buf, 1 + wpabuf_len(op->tmp.own_rejected_groups));
+		wpabuf_put_u8(buf, WLAN_EID_EXT_REJECTED_GROUPS);
+		wpabuf_put_buf(buf, op->tmp.own_rejected_groups);
+		wpa_hexdump_buf(MSG_DEBUG, "WPA3-PSA: own Rejected Groups",
+				op->tmp.own_rejected_groups);
 	}
 
 	if (sae->h2e && token) {
@@ -449,6 +482,149 @@ int sae_write_commit(struct sae_data *sae, struct wpabuf *buf, const struct wpab
 	return 0;
 }
 
+static bool wpa3_psa_is_ext_elem(const u8 *pos, const u8 *end, u8 ext_id)
+{
+	return end - pos >= 3 && pos[0] == WLAN_EID_EXTENSION && pos[1] >= 1 &&
+	       end - pos - 2 >= pos[1] && pos[2] == ext_id;
+}
+
+/**
+ * wpa3_psa_parse_password_id - Validate the peer's Password Identifier element
+ * @sae: SAE data
+ * @op: PSA operation holding the identifier sent in our commit
+ * @h2e: Whether the peer commit uses H2E
+ * @pos: Current position in the commit, advanced past the element if present
+ * @end: End of the commit
+ *
+ * The peer must echo the identifier we sent (IEEE Std 802.11-2020, 12.4.5.4),
+ * and may only use one with H2E.
+ *
+ * Returns: WLAN_STATUS_SUCCESS or WLAN_STATUS_UNKNOWN_PASSWORD_IDENTIFIER
+ */
+static u16 wpa3_psa_parse_password_id(struct sae_data *sae, struct wpa3_psa_operation *op,
+				      int h2e, const u8 **pos, const u8 *end)
+{
+	const u8 *id;
+	size_t id_len;
+
+	if (!wpa3_psa_is_ext_elem(*pos, end, WLAN_EID_EXT_PASSWORD_IDENTIFIER)) {
+		if (op->tmp.pw_id) {
+			wpa_printf(MSG_DEBUG,
+				   "WPA3-PSA: No Password Identifier included, but expected one");
+			return WLAN_STATUS_UNKNOWN_PASSWORD_IDENTIFIER;
+		}
+		return WLAN_STATUS_SUCCESS;
+	}
+
+	id = *pos + 3;
+	id_len = (*pos)[1] - 1;
+	wpa_hexdump_ascii(MSG_DEBUG, "WPA3-PSA: Peer Password Identifier", id, id_len);
+
+	if (!h2e) {
+		wpa_printf(MSG_DEBUG,
+			   "WPA3-PSA: Password Identifier included, but H2E is not used");
+		return WLAN_STATUS_UNKNOWN_PASSWORD_IDENTIFIER;
+	}
+
+	if (sae->no_pw_id || !op->tmp.pw_id || id_len != op->tmp.pw_id_len ||
+	    os_memcmp(id, op->tmp.pw_id, id_len) != 0) {
+		wpa_printf(MSG_DEBUG,
+			   "WPA3-PSA: Password Identifier does not match the one we sent");
+		return WLAN_STATUS_UNKNOWN_PASSWORD_IDENTIFIER;
+	}
+
+	*pos = id + id_len;
+	return WLAN_STATUS_SUCCESS;
+}
+
+/**
+ * wpa3_psa_parse_rejected_groups - Store the peer's Rejected Groups element
+ * @op: PSA operation
+ * @pos: Current position in the commit, advanced past the element if present
+ * @end: End of the commit
+ *
+ * The list is left in sae->tmp->peer_rejected_groups, where the SME checks
+ * it against the groups enabled locally to detect a downgrade.
+ *
+ * Returns: WLAN_STATUS_SUCCESS or WLAN_STATUS_UNSPECIFIED_FAILURE
+ */
+static u16 wpa3_psa_parse_rejected_groups(struct wpa3_psa_operation *op, const u8 **pos,
+					  const u8 *end)
+{
+	const u8 *groups;
+	size_t groups_len;
+
+	if (!wpa3_psa_is_ext_elem(*pos, end, WLAN_EID_EXT_REJECTED_GROUPS)) {
+		return WLAN_STATUS_SUCCESS;
+	}
+
+	groups = *pos + 3;
+	groups_len = (*pos)[1] - 1;
+	if (groups_len == 0 || (groups_len & 1)) {
+		wpa_printf(MSG_DEBUG,
+			   "WPA3-PSA: Invalid length of the Rejected Groups element payload: %zu",
+			   groups_len);
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	op->tmp.peer_rejected_groups = wpabuf_alloc_copy(groups, groups_len);
+	if (!op->tmp.peer_rejected_groups) {
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+	wpa_hexdump_buf(MSG_DEBUG, "WPA3-PSA: Peer Rejected Groups",
+			op->tmp.peer_rejected_groups);
+
+	*pos = groups + groups_len;
+	return WLAN_STATUS_SUCCESS;
+}
+
+/**
+ * wpa3_psa_parse_akm_suite_selector - Check the peer's AKM Suite Selector element
+ * @sae: SAE data
+ * @pos: Current position in the commit
+ * @end: End of the commit
+ *
+ * The selector has to match ours (IEEE Std 802.11-2020, 12.4.5.4). It is only
+ * sent for the SAE-EXT-KEY AKMs, which need the group-dependent hash that
+ * this implementation does not support, so those are refused here as well.
+ *
+ * Returns: WLAN_STATUS_SUCCESS or WLAN_STATUS_UNSPECIFIED_FAILURE
+ */
+static u16 wpa3_psa_parse_akm_suite_selector(struct sae_data *sae, const u8 *pos,
+					     const u8 *end)
+{
+	if (wpa3_psa_is_ext_elem(pos, end, WLAN_EID_EXT_AKM_SUITE_SELECTOR)) {
+		if (pos[1] < 1 + RSN_SELECTOR_LEN) {
+			return WLAN_STATUS_UNSPECIFIED_FAILURE;
+		}
+		sae->peer_akm_suite_selector = RSN_SELECTOR_GET(pos + 3);
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: Peer AKM Suite Selector: %08x",
+			   sae->peer_akm_suite_selector);
+	}
+
+	if (sae->own_akm_suite_selector &&
+	    sae->own_akm_suite_selector != sae->peer_akm_suite_selector) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: AKM Suite Selector mismatch: own=%08x peer=%08x",
+			   sae->own_akm_suite_selector, sae->peer_akm_suite_selector);
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	if (!sae->akmp) {
+		if (sae->peer_akm_suite_selector == RSN_AUTH_KEY_MGMT_SAE_EXT_KEY) {
+			sae->akmp = WPA_KEY_MGMT_SAE_EXT_KEY;
+		} else if (sae->peer_akm_suite_selector == RSN_AUTH_KEY_MGMT_FT_SAE_EXT_KEY) {
+			sae->akmp = WPA_KEY_MGMT_FT_SAE_EXT_KEY;
+		}
+	}
+
+	if (wpa_key_mgmt_sae_ext_key(sae->akmp)) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: SAE-EXT-KEY AKM is not supported");
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	return WLAN_STATUS_SUCCESS;
+}
+
 /**
  * sae_parse_commit - Parse and process received commit message (exact same API as original)
  * @sae: SAE data
@@ -460,16 +636,40 @@ int sae_write_commit(struct sae_data *sae, struct wpabuf *buf, const struct wpab
  * @h2e: H2E flag
  * @ie_offset: IE offset
  *
- * Returns: 0 on success, SAE_SILENTLY_DISCARD on discard, -1 on failure
+ * Returns: WLAN_STATUS_SUCCESS on success, SAE_SILENTLY_DISCARD on discard,
+ * another WLAN_STATUS_* code on failure
  */
 u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 **token,
 		     size_t *token_len, int *allowed_groups, int h2e, int *ie_offset)
 {
 	struct wpa3_psa_operation *op;
+	const u8 *pos, *end;
+	u16 res;
 
 	op = get_psa_op(sae);
 	if (!op) {
 		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	/*
+	 * IEEE Std 802.11-2020, 12.4.8.6.1: once Accepted, a new commit must
+	 * not reuse the accepted peer-scalar. The PAKE operation is single use
+	 * and keeps nothing to compare against, so only take a commit while
+	 * Committed, which is also the only state the SME calls this in.
+	 */
+	if (sae->state != SAE_COMMITTED) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: Unexpected commit in state %s",
+			   sae_state_txt(sae->state));
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	if (len < WPA3_PSA_SAE_GROUP_LEN) {
+		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	res = sae_group_allowed(sae, allowed_groups, WPA_GET_LE16(data));
+	if (res != WLAN_STATUS_SUCCESS) {
+		return res;
 	}
 
 	/* Update H2E flag if peer indicates H2E support */
@@ -479,9 +679,40 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 		wpa_printf(MSG_DEBUG, "WPA3-PSA: Peer indicates H2E support");
 	}
 
-	/* SAE commit on wire is 98 bytes: [group][scalar][element] */
-	if (len != WPA3_PSA_SAE_COMMIT_WIRE_LEN) {
+	/* [group][scalar][element], optionally followed by elements */
+	if (len < WPA3_PSA_SAE_COMMIT_WIRE_LEN) {
 		return WLAN_STATUS_UNSPECIFIED_FAILURE;
+	}
+
+	pos = data + WPA3_PSA_SAE_COMMIT_WIRE_LEN;
+	end = data + len;
+	if (end > pos) {
+		wpa_hexdump(MSG_DEBUG, "WPA3-PSA: Elements after the commit-element", pos,
+			    end - pos);
+	}
+
+	res = wpa3_psa_parse_password_id(sae, op, h2e, &pos, end);
+	if (res != WLAN_STATUS_SUCCESS) {
+		return res;
+	}
+
+	wpabuf_free(op->tmp.peer_rejected_groups);
+	op->tmp.peer_rejected_groups = NULL;
+	if (h2e) {
+		res = wpa3_psa_parse_rejected_groups(op, &pos, end);
+		if (res != WLAN_STATUS_SUCCESS) {
+			return res;
+		}
+
+		/* Only an AP sends one, skip it to reach the AKM Suite Selector */
+		if (wpa3_psa_is_ext_elem(pos, end, WLAN_EID_EXT_ANTI_CLOGGING_TOKEN)) {
+			pos += 2 + pos[1];
+		}
+	}
+
+	res = wpa3_psa_parse_akm_suite_selector(sae, pos, end);
+	if (res != WLAN_STATUS_SUCCESS) {
+		return res;
 	}
 
 	/*
@@ -497,13 +728,13 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 		return SAE_SILENTLY_DISCARD;
 	}
 
-	/* Store the full commit message for PSA processing */
-	os_memcpy(op->shared_key, data, len);
-	op->shared_key_len = len;
+	/* Store the commit message for PSA processing, the elements are already handled */
+	os_memcpy(op->shared_key, data, WPA3_PSA_SAE_COMMIT_WIRE_LEN);
+	op->shared_key_len = WPA3_PSA_SAE_COMMIT_WIRE_LEN;
 
 	/* Also store for context calculation */
-	os_memcpy(op->peer_commit, data, len);
-	op->peer_commit_len = len;
+	os_memcpy(op->peer_commit, data, WPA3_PSA_SAE_COMMIT_WIRE_LEN);
+	op->peer_commit_len = WPA3_PSA_SAE_COMMIT_WIRE_LEN;
 
 	/*
 	 * Process the commit using PSA. Do not propagate the -1 error as u16, it
@@ -520,12 +751,8 @@ u16 sae_parse_commit(struct sae_data *sae, const u8 *data, size_t len, const u8 
 		*token_len = 0;
 	}
 
-	if (allowed_groups) {
-		*allowed_groups = 0; /* No groups specified */
-	}
-
 	if (ie_offset) {
-		*ie_offset = len; /* No IE offset since we use the full message */
+		*ie_offset = WPA3_PSA_SAE_COMMIT_WIRE_LEN;
 	}
 
 	return WLAN_STATUS_SUCCESS;
@@ -637,11 +864,25 @@ int sae_check_confirm(struct sae_data *sae, const u8 *data, size_t len, int *ie_
  */
 u16 sae_group_allowed(struct sae_data *sae, int *allowed_groups, u16 group)
 {
-	/* Only allow group 19 */
-	if (group == 19) {
-		return WLAN_STATUS_SUCCESS;
+	if (allowed_groups && !int_array_includes(allowed_groups, group)) {
+		wpa_printf(MSG_DEBUG,
+			   "WPA3-PSA: Proposed group %u not enabled in the current configuration",
+			   group);
+		return WLAN_STATUS_FINITE_CYCLIC_GROUP_NOT_SUPPORTED;
 	}
-	return WLAN_STATUS_FINITE_CYCLIC_GROUP_NOT_SUPPORTED;
+
+	if (sae->state == SAE_COMMITTED && group != sae->group) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: Do not allow group to be changed (%u -> %u)",
+			   sae->group, group);
+		return WLAN_STATUS_FINITE_CYCLIC_GROUP_NOT_SUPPORTED;
+	}
+
+	if (group != WPA3_PSA_SAE_GROUP_19) {
+		wpa_printf(MSG_DEBUG, "WPA3-PSA: Unsupported Finite Cyclic Group %u", group);
+		return WLAN_STATUS_FINITE_CYCLIC_GROUP_NOT_SUPPORTED;
+	}
+
+	return WLAN_STATUS_SUCCESS;
 }
 
 /**
@@ -695,6 +936,11 @@ int sae_prepare_commit_pt(struct sae_data *sae, const struct sae_pt *pt, const u
 		return -1;
 	}
 
+	if (wpa_key_mgmt_sae_ext_key(sae->akmp)) {
+		wpa_printf(MSG_ERROR, "WPA3-PSA: SAE-EXT-KEY AKM is not supported");
+		return -1;
+	}
+
 	/* PSA PAKE handles PT internally, use standard SAE flow */
 
 	/* Initialize PSA operation if not already done */
@@ -710,6 +956,22 @@ int sae_prepare_commit_pt(struct sae_data *sae, const struct sae_pt *pt, const u
 	/* Store addresses for the SAE flow */
 	os_memcpy(op->own_addr, addr1, ETH_ALEN);
 	os_memcpy(op->peer_addr, addr2, ETH_ALEN);
+
+	/* Groups the AP rejected so far, advertised in our H2E commit */
+	if (rejected_groups && int_array_len(rejected_groups) > 0) {
+		size_t count = int_array_len(rejected_groups);
+		struct wpabuf *groups;
+		size_t i;
+
+		groups = wpabuf_alloc(count * 2);
+		if (!groups) {
+			return -1;
+		}
+		for (i = 0; i < count; i++) {
+			wpabuf_put_le16(groups, rejected_groups[i]);
+		}
+		op->tmp.own_rejected_groups = groups;
+	}
 
 	/* Retrieve password and SSID from PT password map if not already set */
 	if (op->password_len == 0 || op->ssid_len == 0) {
@@ -1777,6 +2039,19 @@ static void wpa3_psa_cleanup_operation(struct wpa3_psa_operation *op)
 		psa_destroy_key(op->password_key);
 		op->password_key = PSA_KEY_ID_NULL;
 	}
+
+	wpabuf_free(op->tmp.anti_clogging_token);
+	op->tmp.anti_clogging_token = NULL;
+	wpabuf_free(op->tmp.own_rejected_groups);
+	op->tmp.own_rejected_groups = NULL;
+	wpabuf_free(op->tmp.peer_rejected_groups);
+	op->tmp.peer_rejected_groups = NULL;
+	os_free(op->tmp.pw_id);
+	op->tmp.pw_id = NULL;
+	os_free(op->tmp.parsed_pw_id);
+	op->tmp.parsed_pw_id = NULL;
+	os_free(op->tmp.dec_pw_id);
+	op->tmp.dec_pw_id = NULL;
 
 	/* Clear sensitive data */
 	os_memset(op->password, 0, sizeof(op->password));

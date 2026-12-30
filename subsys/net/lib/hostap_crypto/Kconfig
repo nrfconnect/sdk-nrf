@@ -153,9 +153,10 @@ config HEAP_MEM_POOL_ADD_SIZE_WPA3_PSA
 	default 4096
 	help
 	  Covers the SAE PSA context in wpa3_psa.c: one contiguous
-	  struct wpa3_psa_operation (2696 bytes, mostly the embedded
-	  psa_pake_operation_t). Zephyr sums HEAP_MEM_POOL_ADD_SIZE_* into the
-	  system heap; wpa3_psa.c build-asserts that the context fits.
+	  struct wpa3_psa_operation (about 2.8 KB, mostly the embedded
+	  psa_pake_operation_t and sae_temporary_data). Zephyr sums
+	  HEAP_MEM_POOL_ADD_SIZE_* into the system heap; wpa3_psa.c
+	  build-asserts that the context fits.
 
 	  With WIFI_NM_WPA_SUPPLICANT_GLOBAL_HEAP=n the supplicant uses its own
 	  pool; size WIFI_NM_WPA_SUPPLICANT_HEAP instead.
