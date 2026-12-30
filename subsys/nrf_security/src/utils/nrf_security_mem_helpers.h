@@ -41,6 +41,17 @@ enum constant_count_match {
 int constant_memcmp(const void *s1, const void *s2, size_t n);
 
 /**
+ * @brief Compare memory areas in constant time, one 32-bit word at a time.
+ *
+ * @param[in] s1 Pointer to the first memory area.
+ * @param[in] s2 Pointer to the second memory area.
+ * @param[in] n  Number of bytes to compare. Must be a multiple of 4.
+ *
+ * @return Zero if the first @p n bytes of @p s1 and @p s2 are equal.
+ */
+int constant_memcmp_words(const void *s1, const void *s2, size_t n);
+
+/**
  * @brief Compare a memory area to zero in constant time.
  *
  * @param[in] s1 Pointer to the memory area.
