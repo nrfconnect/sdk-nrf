@@ -5,6 +5,7 @@
  */
 
 #include <nrf_security_mem_helpers.h>
+#include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/util.h>
 
 #if defined(__GNUC__) || defined(__clang__)
@@ -25,6 +26,24 @@ int constant_memcmp(const void *s1, const void *s2, size_t n)
 	for (size_t i = 0; i < n; i++) {
 		x |= a[i] ^ b[i];
 	}
+
+	return x;
+}
+
+int constant_memcmp_words(const void *s1, const void *s2, size_t n)
+{
+	const uint8_t *a = s1;
+	const uint8_t *b = s2;
+	volatile uint32_t diff = 0;
+	volatile uint8_t x;
+
+	for (size_t i = 0; i < n; i += sizeof(uint32_t)) {
+		diff |= sys_get_le32(&a[i]) ^ sys_get_le32(&b[i]);
+	}
+
+	diff |= diff >> 16;
+	diff |= diff >> 8;
+	x = (uint8_t)diff;
 
 	return x;
 }

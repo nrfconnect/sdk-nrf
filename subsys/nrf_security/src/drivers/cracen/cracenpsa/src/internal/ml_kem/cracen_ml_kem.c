@@ -19,6 +19,7 @@
 #include <psa/crypto_values.h>
 #include <string.h>
 #include <zephyr/sys/util.h>
+#include <zephyr/toolchain.h>
 
 /** The constant-time properties of this implementation are claimed for Cortex-M33 only.
  *
@@ -216,7 +217,7 @@ static void ciphertext_put(const ml_kem_poly_t *poly, uint8_t d, size_t offset,
 		size_t len = ciphertext_compressed_poly_size(d);
 
 		cracen_ml_kem_poly_compress_encode(poly, d, chunk);
-		*diff |= (uint8_t)constant_memcmp(chunk, &ciphertext_cmp[offset], len);
+		*diff |= constant_memcmp_words(chunk, &ciphertext_cmp[offset], len);
 	}
 }
 
@@ -251,7 +252,7 @@ static psa_status_t kpke_encrypt(const ml_kem_params_t *params, const uint8_t *e
 	ml_kem_poly_acc_t acc;
 	ml_kem_poly_t poly; /* u[i], then v */
 	ml_kem_poly_t tmp;
-	uint8_t ct_chunk[ML_KEM_CT_PACKED_MAX_SZ_BYTES];
+	uint8_t ct_chunk[ML_KEM_CT_PACKED_MAX_SZ_BYTES] __aligned(4);
 
 	/* Lines 9...12: y[i] = SamplePolyCBD(PRF(r, N = i)), y_hat = NTT(y) */
 	for (uint8_t i = 0; i < params->k; i++) {
@@ -390,7 +391,7 @@ static void kpke_decrypt(const ml_kem_params_t *params, const uint8_t *dk,
 bool cracen_ml_kem_check_encapsulation_key(const ml_kem_params_t *params, const uint8_t *ek)
 {
 	ml_kem_poly_t poly;
-	uint8_t reencoded_poly_buf[ML_KEM_POLY_PACKED_SZ_BYTES];
+	uint8_t reencoded_poly_buf[ML_KEM_POLY_PACKED_SZ_BYTES] __aligned(4);
 	bool valid = true;
 
 	for (uint8_t i = 0; i < params->k; i++) {
@@ -400,8 +401,8 @@ bool cracen_ml_kem_check_encapsulation_key(const ml_kem_params_t *params, const 
 		cracen_ml_kem_reduce(&poly);
 		cracen_ml_kem_poly_pack(&poly, reencoded_poly_buf);
 
-		valid &= (constant_memcmp(&ek[poly_offset], reencoded_poly_buf,
-					  sizeof(reencoded_poly_buf)) == 0);
+		valid &= (constant_memcmp_words(&ek[poly_offset], reencoded_poly_buf,
+						sizeof(reencoded_poly_buf)) == 0);
 	}
 
 	return valid;
@@ -464,7 +465,7 @@ psa_status_t cracen_ml_kem_encapsulate(const psa_key_attributes_t *attributes, c
 	const ml_kem_params_t *alg_params;
 	/* ek */
 	const uint8_t *encapsulation_key;
-	uint8_t encapsulation_key_buf[ML_KEM_PK_MAX_SZ_BYTES];
+	uint8_t encapsulation_key_buf[ML_KEM_PK_MAX_SZ_BYTES] __aligned(4);
 	/* m */
 	uint8_t randomness_m[ML_KEM_MSG_SZ_BYTES];
 	uint8_t pk_digest[ML_KEM_PK_DIGEST_SZ_BYTES];
@@ -582,8 +583,8 @@ psa_status_t cracen_ml_kem_decapsulate(const psa_key_attributes_t *attributes, c
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
 	const ml_kem_params_t *alg_params;
 	/* ek and dk_pke, both regenerated from the seed */
-	uint8_t encapsulation_key_buf[ML_KEM_PK_MAX_SZ_BYTES];
-	uint8_t decapsulation_key_buf[ML_KEM_DK_PKE_MAX_SZ_BYTES];
+	uint8_t encapsulation_key_buf[ML_KEM_PK_MAX_SZ_BYTES] __aligned(4);
+	uint8_t decapsulation_key_buf[ML_KEM_DK_PKE_MAX_SZ_BYTES] __aligned(4);
 	/* m' */
 	uint8_t message_m[ML_KEM_MSG_SZ_BYTES];
 	uint8_t pk_digest[ML_KEM_PK_DIGEST_SZ_BYTES];

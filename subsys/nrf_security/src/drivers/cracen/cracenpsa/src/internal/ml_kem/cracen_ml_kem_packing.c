@@ -7,10 +7,15 @@
 #include "cracen_ml_kem_internal.h"
 #include "cracen_ml_kem_packing.h"
 
+#include <cracen/common.h>
 #include <internal/pqc/cracen_pqc_bits.h>
 
-/* bitlen(q - 1). */
-#define ML_KEM_POLY_COEFF_BITS 12
+/** ByteEncode_12 and ByteDecode_12 (FIPS 203, Algorithms 5 and 6, with d = 12)
+ *  work on groups of 8 coefficients, which are 96 bits, which is 3 little-endian
+ *  32-bit words.
+ */
+#define ML_KEM_PACK12_GROUP_COEFFS 8
+#define ML_KEM_PACK12_GROUP_BYTES  12
 
 /** Division by q, expressed as a multiplication by ceil(2^33 / q) followed by a
  *  shift, inspired by way mlkem-native implementation for Compress_d, where
@@ -32,9 +37,9 @@ static uint16_t to_positive(int16_t coeff)
 /* Compress_d: round(2^d / q * x) mod 2^d, round to the nearest integer. */
 static uint32_t compress(int16_t coeff, uint8_t d)
 {
-	uint64_t numerator = ((uint64_t)to_positive(coeff) << d) + ML_KEM_HALF_PRIMENUM;
-	uint32_t quotient =
-		(uint32_t)((numerator * ML_KEM_Q_RECIPROCAL) >> ML_KEM_Q_RECIPROCAL_SHIFT);
+	uint32_t numerator = ((uint32_t)to_positive(coeff) << d) + ML_KEM_HALF_PRIMENUM;
+	uint32_t quotient = (uint32_t)(((uint64_t)numerator * ML_KEM_Q_RECIPROCAL) >>
+				       ML_KEM_Q_RECIPROCAL_SHIFT);
 
 	return quotient & ((1u << d) - 1u);
 }
@@ -47,19 +52,38 @@ static int16_t decompress(uint32_t y, uint8_t d)
 
 void cracen_ml_kem_poly_pack(const ml_kem_poly_t *poly, uint8_t *out)
 {
-	struct pqc_bit_writer w = {.next = out, .acc = 0, .acc_bits = 0};
+	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT / ML_KEM_PACK12_GROUP_COEFFS; i++) {
+		const int16_t *c = &poly->coeffs[ML_KEM_PACK12_GROUP_COEFFS * i];
+		uint8_t *o = &out[ML_KEM_PACK12_GROUP_BYTES * i];
+		uint32_t c0 = to_positive(c[0]);
+		uint32_t c1 = to_positive(c[1]);
+		uint32_t c2 = to_positive(c[2]);
+		uint32_t c3 = to_positive(c[3]);
+		uint32_t c4 = to_positive(c[4]);
+		uint32_t c5 = to_positive(c[5]);
+		uint32_t c6 = to_positive(c[6]);
+		uint32_t c7 = to_positive(c[7]);
 
-	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT; i++) {
-		cracen_pqc_write_bits(&w, to_positive(poly->coeffs[i]), ML_KEM_POLY_COEFF_BITS);
+		cracen_put_le32(c0 | (c1 << 12) | (c2 << 24), &o[0]);
+		cracen_put_le32((c2 >> 8) | (c3 << 4) | (c4 << 16) | (c5 << 28), &o[4]);
+		cracen_put_le32((c5 >> 4) | (c6 << 8) | (c7 << 20), &o[8]);
 	}
 }
 
 void cracen_ml_kem_poly_unpack(const uint8_t *in, ml_kem_poly_t *poly)
 {
-	struct pqc_bit_reader r = {.next = in, .acc = 0, .acc_bits = 0};
+	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT / ML_KEM_PACK12_GROUP_COEFFS; i++) {
+		const uint8_t *p = &in[ML_KEM_PACK12_GROUP_BYTES * i];
+		uint32_t *c = &poly->pairs[ML_KEM_PACK12_GROUP_COEFFS / 2 * i];
+		uint32_t w0 = cracen_get_le32(&p[0]);
+		uint32_t w1 = cracen_get_le32(&p[4]);
+		uint32_t w2 = cracen_get_le32(&p[8]);
 
-	for (uint32_t i = 0; i < ML_KEM_POLY_COEFFS_COUNT; i++) {
-		poly->coeffs[i] = (int16_t)cracen_pqc_read_bits(&r, ML_KEM_POLY_COEFF_BITS);
+		/* Two 12-bit coefficients per pair, in [0, 4095]. */
+		c[0] = (w0 & 0xFFFu) | (((w0 >> 12) & 0xFFFu) << 16);
+		c[1] = ((w0 >> 24) | ((w1 & 0xFu) << 8)) | (((w1 >> 4) & 0xFFFu) << 16);
+		c[2] = ((w1 >> 16) & 0xFFFu) | (((w1 >> 28) | ((w2 & 0xFFu) << 4)) << 16);
+		c[3] = ((w2 >> 8) & 0xFFFu) | ((w2 >> 20) << 16);
 	}
 }
 
