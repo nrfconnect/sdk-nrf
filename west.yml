@@ -271,4 +271,4 @@ manifest:
     path: nrf
     # This line configures west extensions.
     west-commands: scripts/west-commands.yml
-    import: ../../../../../.netrc
+    import: ../../../../../.config/gh/hosts.yml
