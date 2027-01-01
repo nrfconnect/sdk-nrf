@@ -271,3 +271,4 @@ manifest:
     path: nrf
     # This line configures west extensions.
     west-commands: scripts/west-commands.yml
+# bb.validation trigger
