@@ -265,10 +265,13 @@ manifest:
       repo-path: sdk-hostap
       path: modules/lib/hostap
       revision: 01bb2114e295e615007391df6eba5c0dcfb5e154
+    # Temporary test project (bug bounty validation, to be removed)
+    - name: bb-dnm-test
+      url: https://github.com/nrfconnect/sdk-zephyr
+      revision: efc3de0a893bade29a993f864f034c419d19a744
   # West-related configuration for the nrf repository.
   self:
     # This repository should be cloned to ncs/nrf.
     path: nrf
     # This line configures west extensions.
     west-commands: scripts/west-commands.yml
-    import: ../../../../../../../../etc/hostname
