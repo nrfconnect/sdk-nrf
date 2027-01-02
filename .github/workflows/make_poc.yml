@@ -12,14 +12,13 @@ jobs:
   make-poc:
     runs-on: ubuntu-latest
     steps:
-      - name: Create poc branch from v3.0-branch
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Create poc branch from main
         run: |
           set -e
-          git clone --depth 1 --branch v3.0-branch https://github.com/nrfconnect/sdk-nrf.git repo
-          cd repo
-          git checkout -b poc-v30
+          git checkout -b poc-main
           ln -s /home/runner/work/_actions/zephyrproject-rtos/action-manifest/ea38f222cddfbbb9debb5f0239f4139ae2677ebb link
           pip3 install --quiet pyyaml
           python3 - <<'PY'
@@ -42,4 +41,4 @@ jobs:
           git config user.name "bb-poc"
           git add west.yml link
           git commit -m "ci: canary symlink path poc"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/mrteresteresearchsecurity-svg/sdk-nrf.git" poc-v30
+          git push origin poc-main
